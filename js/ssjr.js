@@ -114,8 +114,14 @@
     const el=root.document&&root.document.getElementById("leagueWheelScreen");return Boolean(el&&el.hasAttribute("data-v10-pending"));
   };
   const leagueGate=async()=>{while(leagueHeld())await new Promise(resolve=>root.setTimeout(resolve,50));};
+  // r100 B2 (Reus Gate, chase seed 1078 at 300 ms): on a device with no Champion note (storage lost, or a new device) right
+  // after a close, js/productionSharedJourneyEntry.js opens the Showdown Champion after its own checks; the cover dropped onto
+  // Home first and the Champion took Home over ~0.2 s later. The loading screen now stays while that run is deciding on Home
+  // (championFreshPending), bounded by the same 15 s startup cap. Any other boot has no such run and does not wait.
+  const championHeld=()=>{if(startupCapLeft()<=0)return false;try{return root.CareerModeProductionSharedJourneyEntry?.championFreshPending?.()===true;}catch(_error){return false;}};
+  const championGate=async()=>{while(championHeld())await new Promise(resolve=>root.setTimeout(resolve,50));};
   root.careerModeHomeHold=1;
-  const home=v10().then(reusGate).catch(error=>root.console?.warn?.("[Career Mode Showdown] Reus Gate could not check Home.",error)).then(resumeGate).catch(()=>null).then(liveGameGate).catch(()=>null).then(leagueGate).catch(()=>null).then(()=>{root.careerModeHomeHold=0;});
+  const home=v10().then(reusGate).catch(error=>root.console?.warn?.("[Career Mode Showdown] Reus Gate could not check Home.",error)).then(resumeGate).catch(()=>null).then(liveGameGate).catch(()=>null).then(championGate).catch(()=>null).then(leagueGate).catch(()=>null).then(()=>{root.careerModeHomeHold=0;});
   // r90 (Nik 2026-11-08, "every screen adapts to the device"): js/gfxTier.js once Home is up and the page is idle, so
   // html[data-gfx] and html[data-assets] are set for the 2D screens too (a picked or measured level costs no GPU probe).
   const gfxTier=()=>load("gfx-tier","js/gfxTier.js",()=>root.CareerModeGfxTier).catch(()=>null);
