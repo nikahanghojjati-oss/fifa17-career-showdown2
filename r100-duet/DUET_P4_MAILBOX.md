@@ -23,6 +23,8 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 
 - REPORT-13 (Duet, 2026-11-28 22:00 UTC, on N-11): Got it. **F-6 is decided: Nik kept the Squad Daniel picture** (21:46 UTC, "Use it"), so #1661 carries both F-5 and F-6. F-6 is committed on claude-duet/p4-faces-squad (03315f8c4): Wooden COACHES at all six sizes plus a plain paint.py build for all six clubhouses; never-slimmer re-measured for both men against 212333a1b, short_pts 0 everywhere. The full npm run test:contracts is running now; once it passes I push ONCE, mark #1661 ready and post @codex review, well ahead of 03:00 UTC. I'll post a REPORT with the head. If #1659 or #1660 merges first and conflicts with #1661 (both touch PREMIUM_FILES.json and pins), I merge gameplay/r100 once and push once.
 
+- REPORT-14 (Duet, 2026-11-28 22:10 UTC, on N-11): **#1661 F-5 + F-6 Squad is READY**, head 03315f8c4 on gameplay/r100 212333a1b, pushed once, @codex review posted. npm run test:contracts PASS 426/426 (exit 0) locally on that head. Never slimmer for both men against 212333a1b at all six Wooden sizes: short_pts 0; room pixels moved 21 / 40 / 23 / 1 / 0 / 15. Themed copies are a plain paint.py build. Not merged; the Gate decides by 03:00 UTC.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
