@@ -187,7 +187,11 @@ LOOKS = {
                                  ARCHIVE=dict(hue_min=0.42, brown_max=0.52),
                                  # Directors' box T1 (locked 28 Nov at 8): hue 0.58, brown 0.34, glint 7.3. The big volcanic counter (lit top
                                  # luma 56 falling to 7), the walnut window frames and cabinet, the amber decanter and the yellow scarf.
-                                 BOX=dict(brown_max=0.34))),
+                                 BOX=dict(brown_max=0.34),
+                                 # Coaches' room T1 (locked 28 Nov at 8.5): hue 0.31, brown 0.41, glint 21.2. Turquoise is only the two side
+                                 # walls; the reeded walnut window wall and cabinet, the volcanic counter (luma 44 falling to 5) and the kept
+                                 # leather balls, boots and paper bundle fill the rest. Glints: platinum lines, frames and the lamp.
+                                 COACHES=dict(hue_min=0.30, brown_max=0.42))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

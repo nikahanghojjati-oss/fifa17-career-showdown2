@@ -23,7 +23,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 3. Warm lamp light drifts turquoise to sage or khaki. The light asks for warm-white lamps and a pool of "the same blue-green, only lighter (#86CFE0), never grey, sage, olive, khaki or cream".
 4. A colour-only lamp edit recoloured the whole panel, which Nik called unrealistic. Every pool is round, fades before the joints, and no panel is a different colour from its neighbours.
 5. Astra paints silver-grey veins as pale gold; accepted.
-6. Fiery veins come back as chains of orange blobs with dark holes, or as beaded ribbons (Hall). The stone wording now asks for thin, solid, continuous lines and clean black between them. They still came back as wide spotted ribbons on the Box counter, so it now says pencil-thin, one even colour, no spots or holes.
+6. Fiery veins come back as chains of orange blobs with dark holes, or as beaded ribbons (Hall). The stone wording now asks for thin, solid, continuous lines and clean black between them. They still came back as wide spotted ribbons on the Box counter, so it now says pencil-thin, one even colour, no spots or holes. Image 2's own counter (cut from the approved Board) has the same spotted veins, so Astra copies them; they match the approved stone and no longer cost points.
 
 ## Scoreboard
 | Picture | Predicted | First try | Tries to lock | What cost the extra tries |
@@ -34,6 +34,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 | Hall (TQ-4) | 8.5 | 7.5 | 2 (T1E1, locked 28 Nov under the 8-and-above bar) | the column veins came back as orange chains with dark holes over a crackle web; a pillars-only edit gave long calm veins, still faintly beaded (8). Batch 1 now asks for thin, solid, continuous veins, never dotted, beaded, chain-like or ribbon-wide |
 | Archive (TQ-5) | 8.5 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try with the solid-vein wording: scale 1.000, men 5.3, glint 5.3; counter falls step by step from luma 54 to 9 with a few long veins; volcanic arches with platinum lines, walnut shelves, both niches and their objects kept |
 | Directors' box (TQ-6) | 8.5 | 8 | 1 (T1, locked 28 Nov under the 8-and-above bar) | scale 1.001, men 6.0, stadium view kept (diff 2.4), counter falls from luma 56 to 7; two of the counter veins came back as wide ribbons with dark spots inside (leopard-like). Batch 1 now asks for pencil-thin veins of one even colour with no spots or holes |
+| Coaches' room (TQ-7) | 8.5 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | scale 1.001, men 6.5, pitch view kept (diff 2.8); balls, boots, papers, lamp and door kept; counter falls from luma 44 to 5. The spotted counter veins are copied from Image 2 (the approved Board counter has the same), so they are the approved stone, not a fault |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Turquoise 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.

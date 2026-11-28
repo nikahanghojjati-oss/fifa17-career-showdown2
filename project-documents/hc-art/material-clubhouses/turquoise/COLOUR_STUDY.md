@@ -24,6 +24,7 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 - Hall: hue_min 0.42, brown_max 0.46. The lit volcanic floor and stairs, the two lamp-lit volcanic columns, the reeded walnut door and side table, the kept leather bag and the gold-patterned runner rug are warm by design; every wall is turquoise (T1E1: hue 0.43, brown 0.45).
 - Archive: hue_min 0.42, brown_max 0.52. The huge volcanic counter, the volcanic arches and the walnut shelves fill the centre; both side walls are turquoise (T1: hue 0.43, brown 0.51).
 - Directors' box: brown_max 0.34. The big volcanic counter, the walnut window frames and cabinet, the amber decanter and the yellow scarf (T1: hue 0.58, brown 0.34).
+- Coaches' room: hue_min 0.30, brown_max 0.42. Turquoise is only the two side walls; the walnut window wall and cabinet, the volcanic counter and the kept balls, boots and papers fill the rest (T1: hue 0.31, brown 0.41).
 
 ## Pilot measurements
 | Master | hue | brown | sat | luma | glint | spread | detail |
@@ -34,3 +35,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Hall T1E1 | 0.43 | 0.45 | | | 21.2 | | |
 | Archive T1 | 0.43 | 0.51 | 0.41 | 28.1 | 5.3 | 84 | 4.23 |
 | Box T1 | 0.58 | 0.34 | 0.42 | 30.7 | 7.3 | 83 | 4.60 |
+| Coaches T1 | 0.31 | 0.41 | 0.44 | 23.2 | 21.2 | 86 | 4.54 |
