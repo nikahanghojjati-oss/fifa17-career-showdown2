@@ -47,6 +47,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 | Directors' box, phone (T-17) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 1.002, men 5.2; window, stadium, floodlights and upright bar kept in place, counter edge at 58%, three thin calm counter veins, turquoise wall band with volcanic pillars either side of the window; turquoise veins lean a little gold, held at 8.5 |
 | Coaches' room, phone (T-18) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 0.999, men 5.6; shelf with both leather balls, wall lamp, the three windows and the door kept in place, counter edge at 39%, thin calm counter veins; turquoise veins lean a little gold, held at 8.5 |
 | Players' tunnel, phone (T-19) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 1.000, men 4.2; tunnel, square volcanic pillars, walnut handrails, steps and pitch opening kept in place, counter edge at 50%, thin calm counter veins; turquoise veins lean a little gold, held at 8.5 |
+| Club room, phone (T-20) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 1.002 (no men, whole-picture fit, peak 0.045 but frames line up in the side-by-side); both lamps, both pennants, the three-pane window at 17-42%, two volcanic strips, trophies and balls kept; passes with no override; lamp metal reads a little brass and the wall near the lamps a touch green, held at 8.5 |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Turquoise 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.

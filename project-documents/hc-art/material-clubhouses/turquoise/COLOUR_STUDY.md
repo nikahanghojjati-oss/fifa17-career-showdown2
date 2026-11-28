@@ -59,3 +59,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Box phone T1 | 0.73 | 0.25 | 0.28 | 28.8 | 4.9 | 71 | 2.97 |
 | Coaches phone T1 | 0.54 | 0.42 | 0.38 | 29.3 | 13.8 | 84 | 3.14 |
 | Tunnel phone T1 | 0.56 | 0.42 | 0.30 | 32.5 | 0.9 | 82 | 2.12 |
+| Club phone T1 | 0.81 | 0.07 | 0.75 | 58.2 | 6.2 | 85 | 3.79 |
