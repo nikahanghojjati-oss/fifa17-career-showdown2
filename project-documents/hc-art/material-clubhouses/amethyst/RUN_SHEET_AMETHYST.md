@@ -39,3 +39,4 @@ Image links are pinned to commit `4a65aac2`, so they never move.
 | Loading tunnel (AM-10) | 8.5 | 1 | no crest (Reus stands in front of the far end); clean clear violet, square pillars, rails, bulkhead lamp, mat and pitch kept |
 | Material slab (AM-11) | 8 | 1 | same broad diagonal violet bands as the room walls; median hue 268, no warm drift; not seamless, which is fine because the slab is shown with cover, no-repeat |
 | Home phone (A-12) | 8.5 | 1 | rail exactly at 50%, men untouched (diff 5.7), median hue 272; no crest on phones |
+| Board Room phone (A-13) | 8.5 | 1 | rail 52.4% vs 52.6%, men diff 4.8, median hue 272 |
