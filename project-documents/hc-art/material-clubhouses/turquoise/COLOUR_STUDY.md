@@ -35,6 +35,7 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 - Archive phone: brown_max 0.30. The volcanic counter fills the lower half and the volcanic arches catch warm light; the kept ball and books are warm (T1E1: brown 0.28).
 - Box phone: sat 0.20-0.85, brown_max 0.27. The black volcanic counter fills the lower 42% of the band, as in the Home phone (T1: sat 0.28, brown 0.25).
 - Coaches phone: brown_max 0.43. The reeded walnut door, the kept leather balls, the lamp shade and the counter's warm top wash (T1: brown 0.42).
+- Tunnel phone: sat 0.20-0.85, brown_max 0.43. The black counter fills the lower half with its warm top wash, plus the dark floor and walnut rails (T1: sat 0.30, brown 0.42).
 
 ## Pilot measurements
 | Master | hue | brown | sat | luma | glint | spread | detail |
@@ -57,3 +58,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Archive phone T1E1 | 0.63 | 0.28 | 0.55 | 27.5 | 3.6 | 76 | 2.67 |
 | Box phone T1 | 0.73 | 0.25 | 0.28 | 28.8 | 4.9 | 71 | 2.97 |
 | Coaches phone T1 | 0.54 | 0.42 | 0.38 | 29.3 | 13.8 | 84 | 3.14 |
+| Tunnel phone T1 | 0.56 | 0.42 | 0.30 | 32.5 | 0.9 | 82 | 2.12 |

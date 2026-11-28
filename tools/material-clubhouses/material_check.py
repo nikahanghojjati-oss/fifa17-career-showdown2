@@ -226,7 +226,10 @@ LOOKS = {
                                  BOX_PHONE=dict(sat=(0.20, 0.85), brown_max=0.27),
                                  # Coaches phone T1 (locked 28 Nov at 8.5): brown 0.42. The reeded walnut door, the two kept leather
                                  # balls, the cream lamp shade and the warm wash along the counter top all sit in the band.
-                                 COACHES_PHONE=dict(brown_max=0.43))),
+                                 COACHES_PHONE=dict(brown_max=0.43),
+                                 # Tunnel phone T1 (locked 28 Nov at 8.5): sat 0.30, brown 0.42. The black volcanic counter fills the
+                                 # lower half of the band with its warm top wash, and the dark ribbed floor and walnut rails add warmth.
+                                 TUNNEL_PHONE=dict(sat=(0.20, 0.85), brown_max=0.43))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
