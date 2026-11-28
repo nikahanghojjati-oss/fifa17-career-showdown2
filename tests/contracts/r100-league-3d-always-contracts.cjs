@@ -175,7 +175,7 @@ async function g3(){
 // ---- G4: the startup loading screen waits for Select League ----
 async function g4(){
   const S=read("js/ssjr.js");
-  assert.ok(S.includes(".then(liveGameGate).catch(()=>null).then(leagueGate).catch(()=>null).then(()=>{root.careerModeHomeHold=0;});"),"Home is handed over only after the League gate");
+  assert.ok(S.includes(".then(liveGameGate).catch(()=>null).then(championGate).catch(()=>null).then(leagueGate).catch(()=>null).then(()=>{root.careerModeHomeHold=0;});"),"Home is handed over only after the League gate");
   const src=pick(S,/  const leagueHeld=\(\)=>\{[\s\S]*?\n  \};\n  const leagueGate=[^\n]*\n/);
   const ctx={left:15000,active:"leagueWheelScreen",pendingAttr:true,ticks:0};
   ctx.startupCapLeft=()=>ctx.left;

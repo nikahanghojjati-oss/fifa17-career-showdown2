@@ -549,6 +549,9 @@ async function signIn(m,label,{fresh=false}={}){
   }
   await m.page.waitForFunction(text=>document.getElementById("onlinePlayerIdentityBadge")?.textContent===text,label.toUpperCase(),{timeout:30000});
   await m.page.waitForFunction(()=>{const s=window.CareerModePersistentNikDanielPair?.getState?.();return Boolean(s&&s.initialized===true&&s.busy===false);},null,{timeout:30000});
+  // r100 B2: signed in means the sign-in card has closed. Right after a close it stays up while a fresh browser's Showdown
+  // Champion decides (js/onlinePlayerIdentity.js), and Home under it is not reachable yet (#mainMenu still reads as visible).
+  await m.page.locator("#onlinePlayerIdentityOverlay").waitFor({state:"detached",timeout:20000}).catch(()=>{});
   // A seasons/connect screen opened by the first tap is left with its own back button, so the run starts on Showdown Home.
   await backToShowdownHome(m);
 }
