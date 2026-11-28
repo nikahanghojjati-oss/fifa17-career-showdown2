@@ -217,7 +217,10 @@ LOOKS = {
                                  OFFICE_PHONE=dict(hue_min=0.20, brown_max=0.75),
                                  # Hall phone T1 (locked 28 Nov at 8): brown 0.36, like the desktop Hall (0.45). The reeded walnut double
                                  # door, side table and stair rail, the kept dark floor tiles, the two volcanic columns and the counter.
-                                 HALL_PHONE=dict(brown_max=0.37))),
+                                 HALL_PHONE=dict(brown_max=0.37),
+                                 # Archive phone T1E1 (locked 28 Nov at 8.5): brown 0.28. The black volcanic counter fills the lower half
+                                 # and the volcanic vault arches catch warm light; the kept ball and books in the niches are warm by identity.
+                                 ARCHIVE_PHONE=dict(brown_max=0.30))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

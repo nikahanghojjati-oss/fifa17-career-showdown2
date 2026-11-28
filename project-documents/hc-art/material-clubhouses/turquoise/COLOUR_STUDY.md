@@ -32,6 +32,7 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 - Home phone: sat from 0.20, brown_max 0.27. The black volcanic counter fills the lower half of the band (sat 0.19, luma 20); the wall above is the same turquoise as the desktop rooms (sat 0.96). Brown is that warm-black stone, its lit veins and the lamp pillar (T1: brown 0.25, sat 0.25).
 - Office phone: hue_min 0.20, brown_max 0.75, like the desktop Office. The flat black desk top fills the lower 60% of the band (T1E1: hue 0.23, brown 0.74).
 - Hall phone: brown_max 0.37, like the desktop Hall. The walnut door, table and stair rail, the kept floor tiles, the volcanic columns and the counter (T1: brown 0.36).
+- Archive phone: brown_max 0.30. The volcanic counter fills the lower half and the volcanic arches catch warm light; the kept ball and books are warm (T1E1: brown 0.28).
 
 ## Pilot measurements
 | Master | hue | brown | sat | luma | glint | spread | detail |
@@ -51,3 +52,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Board phone T1 | 0.70 | 0.20 | 0.45 | 31.9 | 4.0 | 90 | 2.63 |
 | Office phone T1E1 | 0.23 | 0.74 | 0.39 | 27.0 | 4.2 | 49 | 2.27 |
 | Hall phone T1 | 0.59 | 0.36 | 0.40 | 32.8 | 8.5 | 83 | 3.36 |
+| Archive phone T1E1 | 0.63 | 0.28 | 0.55 | 27.5 | 3.6 | 76 | 2.67 |
