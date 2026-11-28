@@ -41,6 +41,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Loading | T1 | 8 | LOCKED first try: anchors held (align 0.996, -3,-4 px); square pillars, no capitals; veins chained, polish next. Empty room, so the master is a straight resize of the raw (align would leave a 12 px black edge) |
 | Loading | T1 E1 veins | 8.5 | LOCKED: veins smooth bands, framing as T1 (align 0.999, -0.9,-5.0 px); straight resize master |
 | Slab | T1 | 8 | LOCKED first try: deep from the night target (field #5d4b62, luma 77), ivory text contrast 6.8 median, 4.9 at its brightest; veins cloudy and feathered with one branch, polish next |
+| Slab | T1 E1 veins | 8.5 | LOCKED: veins one smooth band each, matching the rooms; luma 82, ivory text contrast 6.4 median, 4.7 at its brightest; two veins touch at the lower right |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
