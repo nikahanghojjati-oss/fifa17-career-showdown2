@@ -214,7 +214,10 @@ LOOKS = {
                                  # Office phone T1E1 (locked 28 Nov at 8.5): hue 0.23, brown 0.74, like the desktop Office (0.18/0.74).
                                  # The flat black volcanic desk top fills the lower 60% of the band by design, lit warm near the lamp;
                                  # the walls above it are turquoise (left panel and the strip under the window).
-                                 OFFICE_PHONE=dict(hue_min=0.20, brown_max=0.75))),
+                                 OFFICE_PHONE=dict(hue_min=0.20, brown_max=0.75),
+                                 # Hall phone T1 (locked 28 Nov at 8): brown 0.36, like the desktop Hall (0.45). The reeded walnut double
+                                 # door, side table and stair rail, the kept dark floor tiles, the two volcanic columns and the counter.
+                                 HALL_PHONE=dict(brown_max=0.37))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
