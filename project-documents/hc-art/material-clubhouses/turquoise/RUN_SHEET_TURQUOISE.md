@@ -44,6 +44,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 | Office, phone (T-14) | 8.5 | 7.5 | 2 (T1E1, locked 28 Nov) | scale 1.003, men 7.8; window and floodlight, lamp, ball and both blotters kept, flat desk top in black stone. T1's middle desk vein came back as a wide chain with holes and a hot orange blob (lava-like); E1 in the same chat made it one thin solid vein |
 | Hall, phone (T-15) | 8.5 | 8 | 1 (T1, locked 28 Nov) | scale 1.000, men 4.4; columns, double door with fanlight, side table and lamp, wall lamp, stairs and floor all kept; reeded walnut door, black volcanic columns, teal ceiling. The lamp pools on the turquoise turn a little yellow-green (right wall lamp, behind the left man) |
 | Archive, phone (T-16) | 8.5 | 7.5 | 2 (T1E1, locked 28 Nov) | scale 0.999, men 6.3; vault of volcanic arches, both lit niches and their objects kept, clean turquoise walls. T1's diagonal counter vein came back as a wide swirling lava ribbon; E1 made it thin. T-17 to T-21 now ask that the biggest vein be as thin as the others |
+| Directors' box, phone (T-17) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 1.002, men 5.2; window, stadium, floodlights and upright bar kept in place, counter edge at 58%, three thin calm counter veins, turquoise wall band with volcanic pillars either side of the window; turquoise veins lean a little gold, held at 8.5 |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Turquoise 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.

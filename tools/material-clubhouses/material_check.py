@@ -220,7 +220,10 @@ LOOKS = {
                                  HALL_PHONE=dict(brown_max=0.37),
                                  # Archive phone T1E1 (locked 28 Nov at 8.5): brown 0.28. The black volcanic counter fills the lower half
                                  # and the volcanic vault arches catch warm light; the kept ball and books in the niches are warm by identity.
-                                 ARCHIVE_PHONE=dict(brown_max=0.30))),
+                                 ARCHIVE_PHONE=dict(brown_max=0.30),
+                                 # Box phone T1 (locked 28 Nov at 8.5): sat 0.28, brown 0.25. Like the Home phone, the black volcanic
+                                 # counter fills the lower 42% of the band (low sat, warm veins), so the band mean drops below 0.30.
+                                 BOX_PHONE=dict(sat=(0.20, 0.85), brown_max=0.27))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
