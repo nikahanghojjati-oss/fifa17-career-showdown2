@@ -23,6 +23,8 @@
 //      itself shows, does not hold the landing (it lands as before); nor does a screen the game shows after the player's own.
 //   S11 with no season accepted yet, the held step's fallback is the rest of the entry: Career Start opens on Home; and
 //      when that rest fails, the entry's own failure handling runs: GET READY opens, one error reported (Verify #1658).
+//      Codex #1658: so does every held landing that fails on Home (Career Start held directly, the dashboard, the Champion
+//      screen, League Roulette): GET READY opens with one error, exactly as when it failed at once.
 // And why the reload got ~1 s slower per season (F8 part B): js/sparkSharedHistoryConvergence.js, which the Multi Season read
 // runs on every resume, read the accepted seasons one after another (~4 round trips each on a fresh page).
 //   H1 season 1 is read first, alone (it warms the documents every season shares), then seasons 2..N side by side; each
@@ -87,7 +89,7 @@ function createDom(){
 
 // js/productionSharedJourneyEntry.js entered through openSharedExperience (the reload resume and Home's CONTINUE with an ACTIVE
 // session both end there: openPanel({resumeActive:true})). The season resume waits on `gate` (its reads, slow at 300 ms).
-function page({accepted=6,cover="gone",live=true,results=false,route="opens",held=false,resumedZero=false,careerStart="opens"}={}){
+function page({accepted=6,cover="gone",live=true,results=false,route="opens",held=false,resumedZero=false,careerStart="opens",dashboard="opens"}={}){
   const dom=createDom();
   const calls={navigate:[],resume:0,decorate:0,careerStart:0,routeOpen:0,release:0,errors:[]};
   const loading=new dom.El("div");loading.id="loadingScreen";dom.body.append(loading);
@@ -101,7 +103,7 @@ function page({accepted=6,cover="gone",live=true,results=false,route="opens",hel
     loadRuntimeStyle:async()=>true,loadRuntimeScript:async key=>{throw new Error(`unexpected load ${key}`);},
     ensureSaveLibraryRuntimeAuthority:async()=>true,ensureGameplayModules:async()=>true,
     getActiveScreenName:()=>active,
-    navigateTo:async name=>{calls.navigate.push(name);show(name);return true;},
+    navigateTo:async name=>{calls.navigate.push(name);if(name==="dashboard"&&dashboard==="throw")throw new Error("dashboard lost");show(name);return true;},
     CareerModeSaveLibraryRuntime:{isReady:()=>true,getLibrarySnapshot:()=>({activeSaveId:null,saves:[]}),saveCurrentShowdown:()=>true,clearActiveShowdown(){}},
     CareerModeOnlinePlayerIdentity:{getState:()=>({status:"ready",managerId:"nik",registered:true}),subscribe:()=>()=>{}},
     CareerModeProductionFirebaseRuntime:{ensureAccountServices:async()=>({ok:true})},
@@ -270,6 +272,19 @@ async function main(){
       p.tap("nav");p.show(screen);release();await run;await settle();
       assert.deepEqual(p.calls.navigate,[],`${screen}: a browse screen the player opened holds it`);
     }
+  });
+  await check("S11b a held landing that fails on Home opens GET READY, as when it fails at once (Career Start held directly, the dashboard)",async()=>{
+    const c=page({accepted:0,careerStart:"throw"});const release=c.holdResume();const run=c.enter();await settle();
+    c.tap();c.show("standings");release();await run;await settle();
+    assert.deepEqual([c.calls.careerStart,c.getReady()],[0,false],"held over Standings");
+    c.tap("nav");c.show("mainMenu");await settle();
+    assert.deepEqual([c.calls.careerStart,c.getReady(),c.calls.errors.length],[1,true,1],"Career Start failed on Home: GET READY opens, one error");
+    const now=page({accepted:0,careerStart:"throw"});const go=now.holdResume();const runNow=now.enter();await settle();go();await runNow;await settle();
+    assert.deepEqual([now.getReady(),now.calls.errors.length],[true,1],"the same failure at once: GET READY, one error (as before)");
+    const d=page({dashboard:"throw"});const goD=d.holdResume();const runD=d.enter();await settle();
+    d.tap();d.show("standings");goD();await runD;await settle();
+    d.tap("nav");d.show("mainMenu");await settle();
+    assert.deepEqual([d.getReady(),d.calls.errors.length],[true,1],"the dashboard failed on Home: GET READY opens, one error");
   });
   const History=require(path.join(ROOT,"js","sparkSharedHistoryConvergence.js"));
   const history=({delays={},bad={}}={})=>{

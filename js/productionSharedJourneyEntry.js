@@ -732,13 +732,16 @@
   function startupCoverGone(){const cover=root.document?.getElementById?.("loadingScreen");return !cover||cover.hidden===true||Boolean(cover.classList?.contains?.("hidden"));}
   function liveGameKept(){try{return root.sessionStorage?.getItem(LIVE_GAME_KEY)==="1";}catch(_error){return false;}}
   async function land(entry,step){
-    if(entry&&entry.fromHome&&startupCoverGone()&&playerLeftHome(entry)){if(entry.seq===entrySeq)deferredLanding={seq:entry.seq,step};return true;}
+    if(entry&&entry.fromHome&&startupCoverGone()&&playerLeftHome(entry)){if(entry.seq===entrySeq)deferredLanding={seq:entry.seq,step,entry};return true;}
     return step(false);
   }
   function landDeferred(){
     const due=deferredLanding;if(!due||activeScreen()!=="mainMenu")return;
     deferredLanding=null;if(due.seq!==entrySeq||!liveGameKept())return;
-    void Promise.resolve().then(()=>due.step(true)).then(()=>applyLocalDrawLock()).catch(error=>report("Could not enter the Showdown",error));
+    // Codex #1658: a held landing that fails on Home (Career Start, the dashboard, the Champion screen, League Roulette) gets the
+    // entry's own failure handling, as when it failed at once inside openSharedExperience: an ended Showdown goes Home,
+    // anything else opens GET READY with the error reported once. Never a silent report over a bare Home.
+    void Promise.resolve().then(()=>due.step(true)).then(()=>applyLocalDrawLock(),error=>enterFailed(due.entry,due.entry.confirmed||null,error)).catch(error=>report("Could not enter the Showdown",error));
   }
   // What openSharedExperience does once no accepted season resumed (also a held Results landing that could not open).
   async function enterAfterResume(entry,confirmed){
@@ -760,7 +763,7 @@
     const entry={seq:++entrySeq,fromHome:activeScreen()==="mainMenu",startedAt:Date.now()};deferredLanding=null;
     try{
       await ensureSaveAuthority();
-      confirmed=await confirmedSetupSnapshot();
+      confirmed=await confirmedSetupSnapshot();entry.confirmed=confirmed;
       if(confirmed&&await resumeAcceptedSeason(entry,confirmed)){applyLocalDrawLock();return true;}
       return await enterAfterResume(entry,confirmed);
     }catch(error){return enterFailed(entry,confirmed,error);}
