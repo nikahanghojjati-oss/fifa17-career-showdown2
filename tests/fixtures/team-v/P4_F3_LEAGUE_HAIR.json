@@ -47,22 +47,22 @@
    "band_p90": 17.0
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "496c9716d106971a9910edbef9f527576dbf7ab2734f5580d27b4c979a241085",
-   "band_px": 10283,
-   "band_mean": 10.68,
-   "band_p90": 22.0
+   "sha256": "5b0f42723fefad34d009266b61e55ea3a9ae7cf7472d82e320d2d67869363be4",
+   "band_px": 10800,
+   "band_mean": 10.54,
+   "band_p90": 21.0
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "6fdfb4db4dbd32c296cd7302c833b65dc1dd78159c71ac8abef6349ba78ed97b",
-   "band_px": 5852,
-   "band_mean": 12.63,
-   "band_p90": 27.0
+   "sha256": "fc21f085da3d9b23eb0b8b65a9999a69a0d7523ba1e0a694529d7b4826c03d85",
+   "band_px": 6209,
+   "band_mean": 11.98,
+   "band_p90": 26.0
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "a0ab57440c225e575fcb9caff762bbdca63f649c1b036d4c0505559d71d7e318",
-   "band_px": 26624,
-   "band_mean": 9.77,
-   "band_p90": 21.0
+   "sha256": "7d3bc18a1d0003c30546dd057b5f6e7b1ada21c4e4b9801e8bf8f2acef3615c5",
+   "band_px": 27417,
+   "band_mean": 9.42,
+   "band_p90": 20.0
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_BOX_PLATE_HC_V4_1920.webp": {
    "sha256": "0b9c5728a802b97a4ea538b0feec511e010c54dffffd3b941498c90f1088dcc1",

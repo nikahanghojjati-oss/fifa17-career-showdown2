@@ -927,17 +927,17 @@
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "496c9716d106971a9910edbef9f527576dbf7ab2734f5580d27b4c979a241085",
+   "sha256": "5b0f42723fefad34d009266b61e55ea3a9ae7cf7472d82e320d2d67869363be4",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_LAPIS_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "6fdfb4db4dbd32c296cd7302c833b65dc1dd78159c71ac8abef6349ba78ed97b",
+   "sha256": "fc21f085da3d9b23eb0b8b65a9999a69a0d7523ba1e0a694529d7b4826c03d85",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_LAPIS_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "a0ab57440c225e575fcb9caff762bbdca63f649c1b036d4c0505559d71d7e318",
+   "sha256": "7d3bc18a1d0003c30546dd057b5f6e7b1ada21c4e4b9801e8bf8f2acef3615c5",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_LAPIS_P1_2X.webp",
    "room": "BOX"
   },
