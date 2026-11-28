@@ -19,6 +19,8 @@
 //      the same way, and opens when Home shows.
 //   S10 a held results landing keeps its fallback (Codex #1658): when Results cannot open on Home (false, or a throw), the
 //      held season is released and the dashboard opens, exactly as when it could not open at once.
+//   S11 with no season accepted yet, the held step's fallback is the rest of the entry: Career Start opens on Home; and
+//      when that rest fails, the entry's own failure handling runs: GET READY opens, one error reported (Verify #1658).
 // And why the reload got ~1 s slower per season (F8 part B): js/sparkSharedHistoryConvergence.js, which the Multi Season read
 // runs on every resume, read the accepted seasons one after another (~4 round trips each on a fresh page).
 //   H1 season 1 is read first, alone (it warms the documents every season shares), then seasons 2..N side by side; each
@@ -67,7 +69,7 @@ function createDom(){
 
 // js/productionSharedJourneyEntry.js entered through openSharedExperience (the reload resume and Home's CONTINUE with an ACTIVE
 // session both end there: openPanel({resumeActive:true})). The season resume waits on `gate` (its reads, slow at 300 ms).
-function page({accepted=6,cover="gone",live=true,results=false,route="opens",held=false}={}){
+function page({accepted=6,cover="gone",live=true,results=false,route="opens",held=false,resumedZero=false,careerStart="opens"}={}){
   const dom=createDom();
   const calls={navigate:[],resume:0,decorate:0,careerStart:0,routeOpen:0,release:0,errors:[]};
   const loading=new dom.El("div");loading.id="loadingScreen";dom.body.append(loading);
@@ -91,8 +93,8 @@ function page({accepted=6,cover="gone",live=true,results=false,route="opens",hel
     CareerModeSparkRemoteJoining:{getState:()=>remoteState,openPanel:async()=>true,closePanel(){},subscribe:()=>()=>{}},
     CareerModeProductionSharedShowdownSetup:{refresh:async()=>setupState,getState:()=>setupState},
     CareerModeProductionSharedMultiSeasonProgression:{install(){},lastError:()=>null,decorateDashboard(){calls.decorate+=1;},releaseHeldSeason(){calls.release+=1;},
-      resumeFromAuthority:async()=>{calls.resume+=1;if(gate)await gate.promise;return accepted>0?{rivalryId:RIVALRY,season:accepted+1,acceptedSeasons:accepted,totalSeasons:10,terminal:false,heldForReview:held}:null;}},
-    CareerModeProductionSharedCareerStart:{openPanel:async()=>{calls.careerStart+=1;return true;},closePanel(){}},
+      resumeFromAuthority:async()=>{calls.resume+=1;if(gate)await gate.promise;return accepted>0||resumedZero?{rivalryId:RIVALRY,season:accepted+1,acceptedSeasons:accepted,totalSeasons:10,terminal:false,heldForReview:held}:null;}},
+    CareerModeProductionSharedCareerStart:{openPanel:async()=>{calls.careerStart+=1;if(careerStart==="throw")throw new Error("Career Start lost");return true;},closePanel(){}},
     CareerModeProductionSharedTerminalClose:{install(){},getState:()=>null,refresh:async()=>null},
     CareerModeProductionSharedSeasonResults:{install(){}},
     CareerModeProductionSharedShowdownPresentation:{activate:async()=>true,isPresentationActive:()=>false},
@@ -105,7 +107,7 @@ function page({accepted=6,cover="gone",live=true,results=false,route="opens",hel
   vm.createContext(sandbox);vm.runInContext(ENTRY,sandbox,{filename:"productionSharedJourneyEntry.js"});
   const api=sandbox.CareerModeProductionSharedJourneyEntry;api.install();
   return {api,calls,
-    screen:()=>active,show,setCover,dropLive:()=>{liveFlag=null;},
+    screen:()=>active,show,getReady:()=>dom.shown("productionSharedJourneyEntryOverlay"),setCover,dropLive:()=>{liveFlag=null;},
     tap:()=>dom.document.dispatch("pointerdown"),
     holdResume(){let release;gate={promise:new Promise(resolve=>{release=resolve;})};return ()=>{const r=release;gate=null;r();};},
     async enter(){const run=api.openPanel({resumeActive:true});await settle();return run;}};
@@ -200,6 +202,20 @@ async function main(){
       now.tap();go();await runNow;await settle();
       assert.deepEqual([now.calls.routeOpen,now.calls.navigate,now.calls.release,now.calls.decorate],[1,["dashboard"],1,1],`${route}: still on Home it falls back at once, the same way`);
     }
+  });
+  await check("S11 no season accepted: a held Results landing that cannot open runs the rest of the entry, with its own failure handling",async()=>{
+    const p=page({accepted:0,resumedZero:true,results:true,route:"false"});const release=p.holdResume();const run=p.enter();await settle();
+    p.tap();p.show("standings");release();await run;await settle();
+    assert.deepEqual([p.calls.routeOpen,p.calls.careerStart],[0,0],"nothing lands over Standings");
+    p.tap();p.show("mainMenu");await settle();
+    assert.deepEqual([p.calls.routeOpen,p.calls.careerStart,p.calls.navigate,p.calls.errors.length],[1,1,[],0],"Results could not open: Career Start opens on Home (the rest of the entry)");
+    const f=page({accepted:0,resumedZero:true,results:true,route:"throw",careerStart:"throw"});const go=f.holdResume();const runF=f.enter();await settle();
+    f.tap();f.show("standings");go();await runF;await settle();
+    assert.equal(f.getReady(),false,"no GET READY over Standings");
+    f.tap();f.show("mainMenu");await settle();
+    assert.equal(f.calls.careerStart,1,"Career Start was tried");
+    assert.equal(f.getReady(),true,"its failure opens GET READY, as the immediate entry does");
+    assert.deepEqual(f.calls.errors.length,1,"one error reported");
   });
   const History=require(path.join(ROOT,"js","sparkSharedHistoryConvergence.js"));
   const history=({delays={},bad={}}={})=>{
