@@ -569,7 +569,7 @@
    "552": "retired"
   }
  },
- "updated": "2026-11-28T16:24:26Z",
+ "updated": "2026-11-28T16:26:06Z",
  "counts": {
   "merged": 226,
   "retired": 209,
@@ -4178,7 +4178,7 @@
    "pr": 458,
    "draft": true,
    "pr_url": "https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/458",
-   "branch": "qa/job-1467-tap-targets"
+   "branch": null
   },
   "1468": {
    "state": "merged",
