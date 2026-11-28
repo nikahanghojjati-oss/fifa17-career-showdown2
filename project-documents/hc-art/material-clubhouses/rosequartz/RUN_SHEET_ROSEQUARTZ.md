@@ -51,6 +51,7 @@ Image links are pinned to commit `a6c0666d`, so they never move.
 | Archive, phone (RQ-16) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 1.001, men 4.9, all checks pass; vault, both lit niches and their objects kept; the ball in the left niche took a rose tint |
 | Directors' Box, phone (RQ-17) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 1.001, men 4.6; window, stadium and floodlights kept clear; glint 8.0 at first, then 5.3 with the stadium view left out, all on the slim rose gold frame lines and rail, so the Box phone ceiling is 5.5. Prompt fix: the two 'behind the men' lines now name the window, since the window is behind them |
 | Coaches' Room, phone (RQ-18) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 1.001, men 7.7, all checks pass; the whole wall row kept (narrow window, lamp pillar, wide window, door, narrow window), both leather balls on the shelf, training pitch clear; the 'window behind the men' lines held |
+| Tunnel, phone (RQ-19) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 0.999, men 4.6, all checks pass; tunnel opening, steps, square pillars, handrails and ribbed mat kept; warm wash on the pillars near the pitch end |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Rosequartz 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.
