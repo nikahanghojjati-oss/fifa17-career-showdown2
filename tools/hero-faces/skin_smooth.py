@@ -12,9 +12,10 @@ same change by difference transfer: small_new = small_old + resize(big_new - big
 stay exactly the old file's.
 
 Run: python3 tools/hero-faces/skin_smooth.py            (rewrites the files listed in JOBS)
-     python3 tools/hero-faces/skin_smooth.py --preview  (writes before/after crops to /tmp only)
+     python3 tools/hero-faces/skin_smooth.py --preview  (writes the fixed pictures as PNG to a new temporary folder and prints it)
 """
-import sys, hashlib
+import tempfile
+import os, sys, hashlib
 import numpy as np, cv2
 from PIL import Image
 
@@ -126,7 +127,7 @@ def fit_similarity(big, small, hard):
     assert err < 12, f"the smaller picture's face is not the same art (mean {err:.1f} levels off)"
     return A
 
-def run(preview=False):
+def run(preview=None):
     report = {}
     for name, job in JOBS.items():
         big = load(job["big"]); mode = big.mode
@@ -156,9 +157,8 @@ def run(preview=False):
             full = src.copy(); full[..., :3] = rgbn
             img = Image.fromarray(full)
             if preview:
-                img.save(f"/tmp/claude-0/s/skin_{rel.rsplit('/',1)[1]}.png")
+                img.save(os.path.join(preview, f"skin_{rel.rsplit('/',1)[1]}.png"))
             else:
-                import os
                 data, q = encode(img, int(os.path.getsize(f"{ROOT}/{rel}") * 1.06))
                 open(f"{ROOT}/{rel}", "wb").write(data)
                 report[name][rel] = {"q": q, "sha256": hashlib.sha256(data).hexdigest()}
@@ -166,4 +166,6 @@ def run(preview=False):
 
 if __name__ == "__main__":
     import json
-    print(json.dumps(run("--preview" in sys.argv), indent=1))
+    pv = tempfile.mkdtemp(prefix="skin_preview_") if "--preview" in sys.argv else None
+    if pv: print("preview folder:", pv)
+    print(json.dumps(run(pv), indent=1))
