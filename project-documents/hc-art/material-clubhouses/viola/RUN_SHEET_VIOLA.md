@@ -26,6 +26,8 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Archive | T2 | 7.5 | framing anchors held it; capitals horse-like and under the bar, counter veins beaded |
 | Archive | T2E1 | 8 | capitals now horned kneeling bulls, fully below the bar |
 | Archive | T2E2 | 8.5 | LOCKED (veins one smooth band; align 1.000, men 6.6) |
+| Box | T1 A | 7.5 | framing held (anchors); walls lean pink (hue 347), counter falls off weakly, counter vein beaded |
+| Box | T1 B | 8 | LOCKED (cooler violet, counter blocks with real falloff, align 1.000, men 6.0); veins rough, polish next |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
