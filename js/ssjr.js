@@ -114,9 +114,9 @@
     const el=root.document&&root.document.getElementById("leagueWheelScreen");return Boolean(el&&el.hasAttribute("data-v10-pending"));
   };
   const leagueGate=async()=>{while(leagueHeld())await new Promise(resolve=>root.setTimeout(resolve,50));};
-  // r100 B2 (Reus Gate, chase seed 1078 at 300 ms): on a device with no Champion note (storage lost, or a new device) right
+  // r100 B2 (Reus Gate, chase seed 1078 at 300 ms): on a signed-in device whose storage was lost (no Champion note) right
   // after a close, js/productionSharedJourneyEntry.js opens the Showdown Champion after its own checks; the cover dropped onto
-  // Home first and the Champion took Home over ~0.2 s later. The loading screen now stays while that run is deciding on Home
+  // Home first and the Champion took Home over ~0.2 s later. (A brand-new browser is covered by B2's sign-in card hold.) The loading screen now stays while that run is deciding on Home
   // (championFreshPending), bounded by the same 15 s startup cap. Any other boot has no such run and does not wait.
   const championHeld=()=>{if(startupCapLeft()<=0)return false;try{return root.CareerModeProductionSharedJourneyEntry?.championFreshPending?.()===true;}catch(_error){return false;}};
   const championGate=async()=>{while(championHeld())await new Promise(resolve=>root.setTimeout(resolve,50));};
