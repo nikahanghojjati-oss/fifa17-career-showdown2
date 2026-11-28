@@ -30,6 +30,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Box | T1 B | 8 | LOCKED (cooler violet, counter blocks with real falloff, align 1.000, men 6.0); veins rough, polish next |
 | Box | T1 B E1 | 8.5 | LOCKED, replaces T1 B (veins one smooth band; align 1.000, men 7.2) |
 | Coaches | T1 | 8 | LOCKED first try (anchors held; align 1.000, men 6.1); veins beaded, polish next |
+| Coaches | T1 E1 veins | 8.5 | LOCKED: veins one smooth band each, colours unchanged (align 1.000, men 7.4) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
