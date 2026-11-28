@@ -17,10 +17,14 @@
 //      fires it there (Verify #1658: without landDeferred's Home check it landed on top of the next screen).
 //   S9 the season's results route (H2's FIJ repro, seed 2811301: the late resume pulled Nik to Season Results) is held
 //      the same way, and opens when Home shows.
+//   S10 a held results landing keeps its fallback (Codex #1658): when Results cannot open on Home (false, or a throw), the
+//      held season is released and the dashboard opens, exactly as when it could not open at once.
 // And why the reload got ~1 s slower per season (F8 part B): js/sparkSharedHistoryConvergence.js, which the Multi Season read
 // runs on every resume, read the accepted seasons one after another (~4 round trips each on a fresh page).
-//   H1 the seasons are read side by side; each season's Scoring read follows its own commit read; History gets them in order.
-//   H2 the same failure is reported as before: the first failing season in season order, whatever lands first.
+//   H1 season 1 is read first, alone (it warms the documents every season shares), then seasons 2..N side by side; each
+//      season's Scoring read follows its own commit read; History gets them in order.
+//   H2 the same failure is reported as before: the first failing season in season order, whatever lands first; a failing
+//      season 1 starts no other season's reads.
 // Run: node tests/contracts/r100-resume-stays-contracts.cjs
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -63,9 +67,9 @@ function createDom(){
 
 // js/productionSharedJourneyEntry.js entered through openSharedExperience (the reload resume and Home's CONTINUE with an ACTIVE
 // session both end there: openPanel({resumeActive:true})). The season resume waits on `gate` (its reads, slow at 300 ms).
-function page({accepted=6,cover="gone",live=true,results=false}={}){
+function page({accepted=6,cover="gone",live=true,results=false,route="opens",held=false}={}){
   const dom=createDom();
-  const calls={navigate:[],resume:0,decorate:0,careerStart:0,routeOpen:0,errors:[]};
+  const calls={navigate:[],resume:0,decorate:0,careerStart:0,routeOpen:0,release:0,errors:[]};
   const loading=new dom.El("div");loading.id="loadingScreen";dom.body.append(loading);
   const setCover=state=>{loading.hidden=state==="gone";if(state==="gone")loading.classList.add("hidden");else loading.classList.remove("hidden");};setCover(cover);
   let active="mainMenu",liveFlag=live?"1":null,gate=null;
@@ -86,8 +90,8 @@ function page({accepted=6,cover="gone",live=true,results=false}={}){
     CareerModeSparkConnectedRivalry:{initialize:async()=>true,getState:()=>({attached:true,rivalryId:RIVALRY})},
     CareerModeSparkRemoteJoining:{getState:()=>remoteState,openPanel:async()=>true,closePanel(){},subscribe:()=>()=>{}},
     CareerModeProductionSharedShowdownSetup:{refresh:async()=>setupState,getState:()=>setupState},
-    CareerModeProductionSharedMultiSeasonProgression:{install(){},lastError:()=>null,decorateDashboard(){calls.decorate+=1;},releaseHeldSeason(){},
-      resumeFromAuthority:async()=>{calls.resume+=1;if(gate)await gate.promise;return accepted>0?{rivalryId:RIVALRY,season:accepted+1,acceptedSeasons:accepted,totalSeasons:10,terminal:false,heldForReview:false}:null;}},
+    CareerModeProductionSharedMultiSeasonProgression:{install(){},lastError:()=>null,decorateDashboard(){calls.decorate+=1;},releaseHeldSeason(){calls.release+=1;},
+      resumeFromAuthority:async()=>{calls.resume+=1;if(gate)await gate.promise;return accepted>0?{rivalryId:RIVALRY,season:accepted+1,acceptedSeasons:accepted,totalSeasons:10,terminal:false,heldForReview:held}:null;}},
     CareerModeProductionSharedCareerStart:{openPanel:async()=>{calls.careerStart+=1;return true;},closePanel(){}},
     CareerModeProductionSharedTerminalClose:{install(){},getState:()=>null,refresh:async()=>null},
     CareerModeProductionSharedSeasonResults:{install(){}},
@@ -96,7 +100,7 @@ function page({accepted=6,cover="gone",live=true,results=false}={}){
     // The season's results route (resumeSeasonResults): this phone's Transfer War view hint for the resumed season.
     readStorageValue:key=>results&&key===`cms.transferViews.v1:${RIVALRY}:${accepted+1}:playerTwo`?"1":null,
     CareerModeProductionSharedTransferChallenge:{refresh:async()=>true,canResumeResults:()=>true,install(){}},
-    CareerModeProductionSharedSeasonResultsRoute:{install(){},open:async()=>{calls.routeOpen+=1;return sandbox.navigateTo("seasonEntry");}}};
+    CareerModeProductionSharedSeasonResultsRoute:{install(){},open:async()=>{calls.routeOpen+=1;if(route==="throw")throw new Error("results lost");if(route==="false")return false;return sandbox.navigateTo("seasonEntry");}}};
   sandbox.globalThis=sandbox;sandbox.currentShowdown={rounds:accepted>0?[{round:1}]:[],currentRound:accepted+1};
   vm.createContext(sandbox);vm.runInContext(ENTRY,sandbox,{filename:"productionSharedJourneyEntry.js"});
   const api=sandbox.CareerModeProductionSharedJourneyEntry;api.install();
@@ -182,6 +186,21 @@ async function main(){
     still.tap();go();await runStill;await settle();
     assert.deepEqual([still.calls.routeOpen,still.calls.navigate],[1,["seasonEntry"]],"still on Home: it opens at once, as before");
   });
+  await check("S10 a held results landing keeps its fallback: Results cannot open on Home (false or a throw), the dashboard opens",async()=>{
+    for(const route of ["false","throw"]){
+      const p=page({results:true,route,held:true});const release=p.holdResume();const run=p.enter();await settle();
+      p.tap();p.show("standings");release();await run;await settle();
+      assert.deepEqual([p.calls.routeOpen,p.calls.navigate,p.calls.release],[0,[],0],`${route}: nothing lands over Standings, the season stays held`);
+      p.tap();p.show("mainMenu");await settle();
+      assert.equal(p.calls.routeOpen,1,`${route}: Home tries Results, once`);
+      assert.deepEqual(p.calls.navigate,["dashboard"],`${route}: Results could not open: the dashboard opens (it used to stay on Home)`);
+      assert.deepEqual([p.calls.release,p.calls.decorate,p.calls.errors.length],[1,1,0],`${route}: the held season is released and the dashboard decorated, no error`);
+      assert.equal(p.calls.resume,1,`${route}: no second resume read`);
+      const now=page({results:true,route,held:true});const go=now.holdResume();const runNow=now.enter();await settle();
+      now.tap();go();await runNow;await settle();
+      assert.deepEqual([now.calls.routeOpen,now.calls.navigate,now.calls.release,now.calls.decorate],[1,["dashboard"],1,1],`${route}: still on Home it falls back at once, the same way`);
+    }
+  });
   const History=require(path.join(ROOT,"js","sparkSharedHistoryConvergence.js"));
   const history=({delays={},bad={}}={})=>{
     const seen={inFlight:0,max:0,order:[],built:null};
@@ -197,11 +216,12 @@ async function main(){
       authorityReader:async()=>({managerSlots:[{accountId:"uid_nik",slotId:"playerTwo"}],setup:{leagueId:"league"}})});
     return {seen,read:through=>provider.read({rivalryId:RIVALRY,sessionId:SESSION,deviceId:DEVICE,user:{uid:"uid_nik"},firestore:{},firebaseSdk:{doc(){},runTransaction(){}},throughSeason:through})};
   };
-  await check("H1 History reads the accepted seasons side by side; each Scoring read follows its own commit read; History gets them in order",async()=>{
+  await check("H1 History reads season 1 first, then seasons 2..N side by side; each Scoring read follows its own commit read; History gets them in order",async()=>{
     const h=history({delays:{1:30,2:5,3:20}});
     const out=await h.read(7);
     assert.equal(out.ok,true,out.code);
-    assert.equal(h.seen.max,7,"all seven seasons' reads are in flight together (one after another took ~4 round trips a season)");
+    assert.deepEqual(h.seen.order.slice(0,2),["commit1","scoring1"],"season 1 is read first, alone (it warms the shared documents)");
+    assert.equal(h.seen.max,6,"seasons 2..7 are in flight together (one after another took ~4 round trips a season)");
     for(let n=1;n<=7;n+=1)assert.ok(h.seen.order.indexOf(`commit${n}`)<h.seen.order.indexOf(`scoring${n}`),`season ${n}: Scoring after its commit`);
     assert.deepEqual(h.seen.built,[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7]],"History gets the seasons in season order");
   });
@@ -213,6 +233,9 @@ async function main(){
     const t=history({delays:{3:30,5:1},bad:{commit3:"throw",commit5:"SEASON_COMMIT_NOT_FOUND"}});
     const thrown=await t.read(5);
     assert.equal(thrown.ok,false);assert.equal(thrown.code,"THROWN_commit3","a read that throws is reported in season order too");
+    const first=history({bad:{commit1:"SEASON_COMMIT_NOT_FOUND"}});
+    assert.equal((await first.read(10)).code,"SEASON_COMMIT_NOT_FOUND","a failing season 1 is reported");
+    assert.deepEqual(first.seen.order,["commit1"],"and starts no other season's reads");
     const fine=history({bad:{scoring1:"SCORING_PENDING"}});
     assert.equal((await fine.read(1)).code,"SCORING_PENDING","a one-season read is unchanged");
   });

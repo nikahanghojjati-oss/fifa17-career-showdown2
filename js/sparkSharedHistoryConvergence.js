@@ -68,20 +68,21 @@
         // H1 F8 (r100): the seasons are read side by side, not one after another. Each season's reads are its own (its commit,
         // results and the two private results), so on a fresh page (a reload) one after another cost ~4 round trips more for
         // every accepted season: at 300 ms a request the reload's resume grew ~1 s a season and outlasted the 15 s startup
-        // cap from season 7. The same documents are read (the documents every season shares are read once: the budget layer
-        // shares a read in flight), and each season's answer is still checked in season order, so the same failure is reported (a
-        // failing season no longer stops the later seasons' reads: those are paid only when a read fails).
-        const reads=[];
-        for(let seasonNumber=1;seasonNumber<=throughSeason;seasonNumber+=1){
-          const shared={...options,rivalryId,sessionId,deviceId,seasonNumber,teamCount};delete shared.throughSeason;
-          reads.push((async()=>{const commit=await commitProvider.read(shared);if(!commit||commit.ok!==true||commit.committed!==true||commit.phase!=="ACKNOWLEDGED"||commit.revision!==3)return {commit};return {commit,scoring:await scoringProvider.read(shared)};})().catch(thrown=>({thrown})));
-        }
-        for(const {commit,scoring,thrown} of await Promise.all(reads)){
+        // cap from season 7. Season 1 is read first, alone: its reads warm the documents every season shares (the budget
+        // layer's copy), so seasons 2..N, read side by side after it, find them warm instead of each re-checking a cold copy.
+        // Each season's answer is still checked in season order, so the same failure is reported (a failing season among
+        // 2..N no longer stops the later seasons' reads: those are paid only when a read fails).
+        const readSeason=seasonNumber=>{const shared={...options,rivalryId,sessionId,deviceId,seasonNumber,teamCount};delete shared.throughSeason;
+          return (async()=>{const commit=await commitProvider.read(shared);if(!commit||commit.ok!==true||commit.committed!==true||commit.phase!=="ACKNOWLEDGED"||commit.revision!==3)return {commit};return {commit,scoring:await scoringProvider.read(shared)};})().catch(thrown=>({thrown}));};
+        const accept=({commit,scoring,thrown})=>{
           if(thrown)throw thrown;
           if(!commit||commit.ok!==true||commit.committed!==true||commit.phase!=="ACKNOWLEDGED"||commit.revision!==3)hcpFail(commit?.code||"HISTORY_CONVERGENCE_COMMIT_NOT_ACKNOWLEDGED");
           if(!scoring||scoring.ok!==true||scoring.authoritative!==true||scoring.phase!=="SCORING_RECONCILED")hcpFail(scoring?.code||"HISTORY_CONVERGENCE_SCORING_INVALID");
           seasons.push({commit:{...commit,rivalryId},scoring:{...scoring,rivalryId}});
-        }
+        };
+        if(throughSeason>=1)accept(await readSeason(1));
+        const later=[];for(let seasonNumber=2;seasonNumber<=throughSeason;seasonNumber+=1)later.push(readSeason(seasonNumber));
+        for(const read of await Promise.all(later))accept(read);
         const projection=historyModule.buildProjection({rivalryId,setup:authority.setup,managerSlots:authority.managerSlots,seasons});historyModule.verifyProjection(projection);
         return hcpFreeze({ok:true,authoritative:true,runtimeRevision:RUNTIME_REVISION,phase:"HISTORY_CONVERGED",revision:1,rivalryId,managerRole:actor.slotId,throughSeason,acceptedRevisionKey:projection.acceptedRevisionKey,projection});
       }catch(error){return hcpError(error);}

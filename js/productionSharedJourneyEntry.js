@@ -385,24 +385,25 @@
   }
   // Job 19: a fresh runtime (reload) re-establishes the exact ACTIVE session and then resumes at the
   // provider-authoritative active season instead of replaying Career Start and season 1.
-  async function resumeSeasonResults(resumed,entry){
-    const confirmed=root.CareerModeProductionSharedShowdownSetup?.getState?.();if(!confirmed||confirmed.ready!==true)return false;
+  // Returns the Season Results route ready to open (or null): opening it is the entry's landing (resumeAcceptedSeason).
+  async function seasonResultsRoute(resumed){
+    const confirmed=root.CareerModeProductionSharedShowdownSetup?.getState?.();if(!confirmed||confirmed.ready!==true)return null;
     const season=Number(resumed.season),role=confirmed.managerRole,rivalryId=confirmed.rivalryId;
     // F1: a Showdown whose seasons are all accepted resumes on its final season's results too: Final Winner and the automatic
     // close follow there, as on a phone that never reloaded (it used to land on a SHOWDOWN COMPLETE dashboard with a dead button).
-    if(!rivalryId||!role||!Number.isInteger(season)||season<1)return false;
+    if(!rivalryId||!role||!Number.isInteger(season)||season<1)return null;
     // A hint selects a possible route, never gameplay authority. Missing/unavailable storage keeps the full-screen fallback.
     let hint=null;try{hint=root.readStorageValue?.(`cms.transferViews.v1:${rivalryId}:${season}:${role}`);}catch(_error){}
-    if(!hint)return false;
+    if(!hint)return null;
     await loadScript("ssjr-production-transfer-challenge","js/productionSharedTransferChallenge.js",()=>root.CareerModeProductionSharedTransferChallenge);
     const transfer=root.CareerModeProductionSharedTransferChallenge;await transfer.refresh();
-    if(!transfer.canResumeResults())return false;
+    if(!transfer.canResumeResults())return null;
     transfer.install();
     await loadScript("ssjr-production-season-results-route","js/productionSharedSeasonResultsRoute.js",()=>root.CareerModeProductionSharedSeasonResultsRoute);
-    const route=root.CareerModeProductionSharedSeasonResultsRoute;route.install();return land(entry,()=>route.open());
+    const route=root.CareerModeProductionSharedSeasonResultsRoute;route.install();return route;
   }
   function localSeasonPlayed(){try{const showdown=typeof currentShowdown!=="undefined"?currentShowdown:null;return Boolean(showdown&&(Array.isArray(showdown.rounds)&&showdown.rounds.length>0||Number(showdown.currentRound)>1));}catch(_error){return false;}}
-  async function resumeAcceptedSeason(entry){
+  async function resumeAcceptedSeason(entry,confirmed){
     await loadScript("ssjr-production-multi-season","js/productionSharedMultiSeasonProgression.js",()=>root.CareerModeProductionSharedMultiSeasonProgression);
     const progression=root.CareerModeProductionSharedMultiSeasonProgression;
     if(!progression||typeof progression.resumeFromAuthority!=="function")return false;
@@ -414,8 +415,20 @@
     if(!resumed&&progression.lastError?.()&&localSeasonPlayed()){const error=new Error("Your season could not be checked. Check your internet, then press START again.");error.code="MULTI_SEASON_RESUME_UNREAD";throw error;}
     if(!resumed||!Number.isInteger(resumed.acceptedSeasons)||resumed.acceptedSeasons<0)return false;
     // The Results route is a nicer landing, never a new way to fail: any error here keeps the existing fallback.
-    let routed=false;try{routed=await resumeSeasonResults(resumed,entry);}catch(_error){}
-    if(routed)return true;
+    let route=null;try{route=await seasonResultsRoute(resumed);}catch(_error){}
+    if(!route)return afterSeasonResults(entry,progression,resumed);
+    // Codex #1658: a held Results landing keeps its fallback. When it runs later (deferred) and Results cannot open, the
+    // rest of this entry runs then, exactly as it would have now: the dashboard (or the Champion screen), or, with no
+    // season accepted, the rest of openSharedExperience, with its own failure handling.
+    return land(entry,async deferred=>{
+      let routed=false;try{routed=await route.open();}catch(_error){}
+      if(routed)return true;
+      if(!deferred)return afterSeasonResults(entry,progression,resumed);
+      try{if(await afterSeasonResults(entry,progression,resumed)){applyLocalDrawLock();return true;}return await enterAfterResume(entry,confirmed);}
+      catch(error){return enterFailed(entry,confirmed,error);}
+    });
+  }
+  async function afterSeasonResults(entry,progression,resumed){
     if(resumed.heldForReview===true)progression.releaseHeldSeason?.();
     // F1: every season accepted and the final results could not open: a closed Showdown shows its Champion screen (or Home),
     // never the SHOWDOWN COMPLETE dashboard.
@@ -696,12 +709,27 @@
   function liveGameKept(){try{return root.sessionStorage?.getItem(LIVE_GAME_KEY)==="1";}catch(_error){return false;}}
   async function land(entry,step){
     if(entry&&entry.fromHome&&lastInputAt>=entry.startedAt&&startupCoverGone()&&activeScreen()!=="mainMenu"){if(entry.seq===entrySeq)deferredLanding={seq:entry.seq,step};return true;}
-    return step();
+    return step(false);
   }
   function landDeferred(){
     const due=deferredLanding;if(!due||activeScreen()!=="mainMenu")return;
     deferredLanding=null;if(due.seq!==entrySeq||!liveGameKept())return;
-    void Promise.resolve().then(due.step).then(()=>applyLocalDrawLock()).catch(error=>report("Could not enter the Showdown",error));
+    void Promise.resolve().then(()=>due.step(true)).then(()=>applyLocalDrawLock()).catch(error=>report("Could not enter the Showdown",error));
+  }
+  // What openSharedExperience does once no accepted season resumed (also a held Results landing that could not open).
+  async function enterAfterResume(entry,confirmed){
+    if(await showdownClosedNow()){await land(entry,openClosedShowdown);return true;}
+    if(confirmed&&await leaveIfEnded(confirmed,true))return true;
+    if(confirmed){await land(entry,async()=>{await openCareerStart();if(await leaveIfEnded(confirmed,false))return;applyLocalDrawLock();});return true;}
+    await loadScript("ssjr-polished-presentation","js/productionSharedShowdownPresentation.js",()=>root.CareerModeProductionSharedShowdownPresentation);
+    const presentation=root.CareerModeProductionSharedShowdownPresentation;if(!presentation||typeof presentation.activate!=="function")throw new Error("Showdown presentation is unavailable.");
+    await land(entry,async()=>{await presentation.activate();applyLocalDrawLock();});return true;
+  }
+  async function enterFailed(entry,confirmed,error){
+    // An entry that failed because its Showdown was ended under it (the resume's reads or Career Start's own read hit the
+    // closed rivalry) goes Home too, instead of GET READY over the ended Showdown's Career Start.
+    try{if(confirmed&&await leaveIfEnded(confirmed,true))return true;}catch(_error){}
+    report("Could not enter the Showdown",error);await land(entry,()=>openPanel({routeToRemote:false}));return false;
   }
   async function openSharedExperience(){
     closePanel();let confirmed=null;
@@ -709,19 +737,9 @@
     try{
       await ensureSaveAuthority();
       confirmed=await confirmedSetupSnapshot();
-      if(confirmed&&await resumeAcceptedSeason(entry)){applyLocalDrawLock();return true;}
-      if(await showdownClosedNow()){await land(entry,openClosedShowdown);return true;}
-      if(confirmed&&await leaveIfEnded(confirmed,true))return true;
-      if(confirmed){await land(entry,async()=>{await openCareerStart();if(await leaveIfEnded(confirmed,false))return;applyLocalDrawLock();});return true;}
-      await loadScript("ssjr-polished-presentation","js/productionSharedShowdownPresentation.js",()=>root.CareerModeProductionSharedShowdownPresentation);
-      const presentation=root.CareerModeProductionSharedShowdownPresentation;if(!presentation||typeof presentation.activate!=="function")throw new Error("Showdown presentation is unavailable.");
-      await land(entry,async()=>{await presentation.activate();applyLocalDrawLock();});return true;
-    }catch(error){
-      // An entry that failed because its Showdown was ended under it (the resume's reads or Career Start's own read hit the
-      // closed rivalry) goes Home too, instead of GET READY over the ended Showdown's Career Start.
-      try{if(confirmed&&await leaveIfEnded(confirmed,true))return true;}catch(_error){}
-      report("Could not enter the Showdown",error);await land(entry,()=>openPanel({routeToRemote:false}));return false;
-    }
+      if(confirmed&&await resumeAcceptedSeason(entry,confirmed)){applyLocalDrawLock();return true;}
+      return await enterAfterResume(entry,confirmed);
+    }catch(error){return enterFailed(entry,confirmed,error);}
   }
   function remoteBoundToAuthority(remote,account,pairing,rivalry){return Boolean(remote&&remote.sessionState==="active"&&remote.sessionId&&remote.pendingAction==null&&rivalry&&rivalry.rivalryId&&remote.rivalryId===rivalry.rivalryId&&account&&account.accountId&&remote.accountId===account.accountId&&pairing&&pairing.deviceId&&remote.deviceId===pairing.deviceId&&Number.isFinite(remote.expiresAtEpochMs)&&Date.now()<remote.expiresAtEpochMs);}
   async function statusSnapshot(){

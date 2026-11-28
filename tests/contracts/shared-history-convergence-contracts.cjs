@@ -137,7 +137,8 @@ const sources=[source(1,season1,"playerOne",hash("a")),source(2,season2,"draw",h
   assert.match(providerSource,/sparkSharedShowdownSetup\.js/,"History Convergence must rebuild the canonical setup state through the setup provider instead of treating the compact ledger as the full setup.");
   assert.match(providerSource,/sharedShowdownCatalog\.js/);assert.match(providerSource,/teamCount=hcpTeamCount\(authority\.setup,catalogModule\)/);
   assert.match(providerSource,/setupProvider\.read\(options\)/);
-  assert.match(providerSource,/for\(let seasonNumber=1;seasonNumber<=throughSeason;seasonNumber\+=1\)/);
+  // r100 F8: every season 1..N is still read: season 1 first, alone, then 2..N side by side (r100-resume-stays-contracts H1/H2).
+  assert.match(providerSource,/if\(throughSeason>=1\)accept\(await readSeason\(1\)\);\s*const later=\[\];for\(let seasonNumber=2;seasonNumber<=throughSeason;seasonNumber\+=1\)later\.push\(readSeason\(seasonNumber\)\);/);
   assert.match(providerSource,/commitProvider\.read\(shared\)/);
   assert.match(providerSource,/scoringProvider\.read\(shared\)/);
   assert.doesNotMatch(providerSource,/\bcollection\s*\(|\bgetDocs\s*\(|\bquery\s*\(/,"History Convergence must use exact season addressing, never collection listing");
