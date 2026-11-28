@@ -41,3 +41,4 @@ Image links are pinned to commit `4a65aac2`, so they never move.
 | Home phone (A-12) | 8.5 | 1 | rail exactly at 50%, men untouched (diff 5.7), median hue 272; no crest on phones |
 | Board Room phone (A-13) | 8.5 | 1 | rail 52.4% vs 52.6%, men diff 4.8, median hue 272 |
 | Office phone (A-14) | 8.5 | 1 | desk edge exactly at 40%, men diff 5.2, median hue 284; Astra turned the old leather ball dark grey, so the ball was put back from Image 1 (masked paste, ball only) |
+| Hall phone (A-15) | 8.5 | 1 | scale 0.999, men 5.0 OK, counter 67.2 vs 67.4, purple 271, warm 9%; door, fanlight, lamp, table, stairs, wall lamp all in place; pillars restyled as platinum-lined amethyst pilasters |
