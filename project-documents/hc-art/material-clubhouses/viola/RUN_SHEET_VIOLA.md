@@ -38,6 +38,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Club | T1 | 7.5 | anchors held; bull capitals at 0-12% under the nav bar |
 | Club | T1 E1 capitals | 8 | LOCKED: capitals ~13-23% in view; veins chained, polish in a fresh chat from the lock (2nd edits drift) |
 | Club | T2 veins from lock (fresh chat) | 8.5 | LOCKED: veins smooth bands, capitals kept, align 0.998 |
+| Loading | T1 | 8 | LOCKED first try: anchors held (align 0.996, -3,-4 px); square pillars, no capitals; veins chained, polish next. Empty room, so the master is a straight resize of the raw (align would leave a 12 px black edge) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
