@@ -348,3 +348,13 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   - Then a look pass on all 11, the gallery and Nik's "merge r100". Release around Fri 4 Dec.
   - The P2 Story starts after the final cut, so it can mention all 11.
   - #1647 Wooden merges on green.
+- N-40 (2026-11-28 22:05 UTC, from the lead, FOR EVERY P3 WINDOW: Rose Quartz, Amethyst, Viola, Turquoise and any other). Nik is running the remaining clubhouses in parallel. **This replaces N-39's one-a-day targets.**
+  **Merge order into gameplay/r100, one at a time:** #1659 → #1660 → #1647 Wooden → the new clubhouses in the order they become ready (Rose Quartz first) → #1661 whenever it's ready.
+  **Rules for each clubhouse PR (to keep the Gate queue short):**
+  1. Open it as a DRAFT as soon as it's wired. **Only ONE clubhouse PR is ready at a time.**
+  2. When the one before it merges, the desk posts the new tip here. The NEXT PR then does ONE base merge, keeping both sides in index.html, the service-worker lists, PREMIUM_FILES, the test clubhouse lists and the F10 pins. Then it goes ready with `@codex review`.
+  3. Pass your own contracts locally first: own-art, hero-faces (current Wooden heroes, F-1/F-3/F-10), League 3D, premium-only, and the planted-FAIL checks (A-41 exact rebuild).
+  4. ART ONLY: no gameplay JS beyond the clubhouse picker and lists.
+  5. The lead merges on Gate 32/32 plus a clean Codex on the exact head.
+  **Times:** if all 11 are merged by **Sun 29 noon Boston**, the freeze stays Sun 3 PM, and Fable and the release stay on the old track (release Tue 1 Dec). Any clubhouse later than that moves the freeze back by the same amount.
+  Post a REPORT here when your PR opens as a draft (branch, PR number, head), and again when it's ready.
