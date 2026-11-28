@@ -6,6 +6,7 @@
   "emerald",
   "lapis",
   "matte",
+  "rosequartz",
   "ruby",
   "silver"
  ],
@@ -81,6 +82,24 @@
    "band_px": 26624,
    "band_mean": 6.92,
    "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "4ff4311b388a8a94a0437876939e0fd1426e804b16194efaf48fd701c478eeca",
+   "band_px": 10283,
+   "band_mean": 5.51,
+   "band_p90": 13.0
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "ccc9e79223e08e6774309653651ea9085bf2acb2a98ddb037dc4b0d9742a77fd",
+   "band_px": 5852,
+   "band_mean": 6.56,
+   "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "c9a89aa36489e55a64731f8075d12b567302d655e8a63a450f3a2f06268c5c58",
+   "band_px": 26624,
+   "band_mean": 5.18,
+   "band_p90": 12.0
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_BOX_PLATE_HC_V4_1920.webp": {
    "sha256": "87659cab3780ad5b756c6479601b92d7164abdf90cea1427812bfc3354ed8d2c",
