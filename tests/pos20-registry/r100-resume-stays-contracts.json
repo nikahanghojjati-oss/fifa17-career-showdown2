@@ -1,0 +1,11 @@
+{
+  "path": "tests/contracts/r100-resume-stays-contracts.cjs",
+  "patterns": [
+    "^js/productionSharedJourneyEntry\\.js$",
+    "^js/sparkSharedHistoryConvergence\\.js$",
+    "^js/ssjr\\.js$",
+    "^js/app\\.js$",
+    "^tests/contracts/r100\\-resume\\-stays\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-resume\\-stays\\-contracts\\.json$"
+  ]
+}

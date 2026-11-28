@@ -1,0 +1,192 @@
+"use strict";
+// H1 F8 (r100, 2026-11-28): in a 10-season Showdown on a slow network the reload's resume was still reading when js/app.js's
+// 15 s startup cap let the loading screen go. Nik had Home, opened STANDINGS, and ~4 s later the resume landed on SHOWDOWN
+// HOME (js/productionSharedJourneyEntry.js resumeAcceptedSeason -> navigateTo("dashboard")), closing Standings under him.
+// The rule (openSharedExperience's land()): an entry that started on Home does not land while the loading screen is gone,
+// the player has tapped since the entry started, and the active screen is no longer Home. Its landing runs, unchanged, the
+// next time Home shows (no read, no tap); a newer entry or a dropped live-game flag drops it. Otherwise it lands as before.
+//   S1 the H1 repro: the resume finishes while the player is on Standings: Standings stays; back on Home it lands, once,
+//      with no second resume read.
+//   S2 the player is still on Home: it lands at once, as before.
+//   S3 the loading screen is still up: it lands as before (nothing the player did moved the page).
+//   S4 the screen changed without a tap (the game itself): it lands as before.
+//   S5 a newer entry (the player's own CONTINUE) drops the held landing: one landing, never two.
+//   S6 the Showdown left this tab (live-game flag dropped) before Home: the held landing is dropped; Home shows.
+//   S7 Career Start (no season accepted yet) is held the same way.
+// And why the reload got ~1 s slower per season (F8 part B): js/sparkSharedHistoryConvergence.js, which the Multi Season read
+// runs on every resume, read the accepted seasons one after another (~4 round trips each on a fresh page).
+//   H1 the seasons are read side by side; each season's Scoring read follows its own commit read; History gets them in order.
+//   H2 the same failure is reported as before: the first failing season in season order, whatever lands first.
+// Run: node tests/contracts/r100-resume-stays-contracts.cjs
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const ROOT=path.resolve(__dirname,"../..");
+const read=file=>fs.readFileSync(path.join(ROOT,file),"utf8");
+const ENTRY=process.env.F8_ENTRY_FILE?fs.readFileSync(process.env.F8_ENTRY_FILE,"utf8"):read("js/productionSharedJourneyEntry.js");
+const RIVALRY="pair_3"+"7".repeat(63),SESSION="session_"+"6".repeat(64),DEVICE="device_"+"1".repeat(32);
+let passed=0;
+async function check(name,f){await f();passed+=1;console.log(`ok ${passed} ${name}`);}
+async function settle(){for(let pass=0;pass<3;pass+=1){await new Promise(resolve=>setTimeout(resolve,5));for(let i=0;i<40;i+=1)await new Promise(resolve=>setImmediate(resolve));}}
+
+// The small DOM of tests/contracts/r100-ended-entry-contracts.cjs, with document listeners (taps, screen-shown).
+function createDom(){
+  const byId=new Map();
+  class El{
+    constructor(tag){this.tagName=String(tag).toUpperCase();this.children=[];this.parent=null;this._id="";this.className="";this.textContent="";this.dataset={};this.attributes={};this.listeners={};this.disabled=false;this.type="";this.style={};
+      const self=this;this.classList={add:(...c)=>{const s=new Set(self.className.split(/\s+/).filter(Boolean));c.forEach(x=>s.add(x));self.className=[...s].join(" ");},remove:(...c)=>{self.className=self.className.split(/\s+/).filter(x=>x&&!c.includes(x)).join(" ");},contains:c=>self.className.split(/\s+/).includes(c)};}
+    get id(){return this._id;}set id(v){this._id=String(v);if(this.connected())byId.set(this._id,this);}
+    connected(){let n=this;while(n){if(n===body)return true;n=n.parent;}return false;}
+    register(){if(this._id)byId.set(this._id,this);for(const c of this.children)c.register();}
+    append(...nodes){for(const n of nodes){if(typeof n==="string")continue;n.parent=this;this.children.push(n);if(this.connected())n.register();}}
+    replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+    remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this);this.parent=null;if(byId.get(this._id)===this)byId.delete(this._id);}
+    insertBefore(n){this.append(n);return n;}
+    addEventListener(type,fn){(this.listeners[type]||(this.listeners[type]=[])).push(fn);}
+    setAttribute(k,v){this.attributes[k]=String(v);}getAttribute(k){return Object.hasOwn(this.attributes,k)?this.attributes[k]:null;}
+    removeAttribute(k){delete this.attributes[k];}hasAttribute(k){return Object.hasOwn(this.attributes,k);}
+    querySelector(selector){const m=/^([.#])([\w-]+)$/.exec(selector);if(!m)return null;const hit=n=>m[1]==="."?n.classList.contains(m[2]):n._id===m[2];const walk=n=>{for(const c of n.children){if(hit(c))return c;const deep=walk(c);if(deep)return deep;}return null;};return walk(this);}
+    get innerText(){return [this.textContent,...this.children.map(c=>c.innerText)].filter(Boolean).join(" ");}
+  }
+  const body=new El("body");
+  const docListeners=new Map();
+  const document={visibilityState:"visible",body,documentElement:body,createElement:tag=>new El(tag),getElementById:id=>byId.get(id)||null,querySelector:selector=>body.querySelector(selector),
+    addEventListener(type,fn){if(!docListeners.has(type))docListeners.set(type,[]);docListeners.get(type).push(fn);},
+    dispatch(type,detail){for(const fn of [...(docListeners.get(type)||[])])fn({type,detail});}};
+  return {document,El,body,shown:id=>{const n=byId.get(id);return Boolean(n&&n.connected()&&!n.classList.contains("hidden"));}};
+}
+
+// js/productionSharedJourneyEntry.js entered through openSharedExperience (the reload resume and Home's CONTINUE with an ACTIVE
+// session both end there: openPanel({resumeActive:true})). The season resume waits on `gate` (its reads, slow at 300 ms).
+function page({accepted=6,cover="gone",live=true}={}){
+  const dom=createDom();
+  const calls={navigate:[],resume:0,decorate:0,careerStart:0,errors:[]};
+  const loading=new dom.El("div");loading.id="loadingScreen";dom.body.append(loading);
+  const setCover=state=>{loading.hidden=state==="gone";if(state==="gone")loading.classList.add("hidden");else loading.classList.remove("hidden");};setCover(cover);
+  let active="mainMenu",liveFlag=live?"1":null,gate=null;
+  const show=name=>{active=name;dom.document.dispatch("career-mode-screen-shown",{screen:name});};
+  const remoteState={sessionState:"active",sessionId:SESSION,pendingAction:null,rivalryId:RIVALRY,accountId:"uid_nik",deviceId:DEVICE,expiresAtEpochMs:Date.now()+3_600_000};
+  const setupState={ready:true,rivalryId:RIVALRY,managerRole:"playerTwo",setup:{phase:"SHOWDOWN_CONFIRMED",revision:6}};
+  const sandbox={console,setTimeout,clearTimeout,Promise,Date,document:dom.document,MutationObserver:class{observe(){}disconnect(){}},
+    sessionStorage:{getItem:key=>key==="careerModeShowdown.liveGame.v1"?liveFlag:null,setItem(){},removeItem:key=>{if(key==="careerModeShowdown.liveGame.v1")liveFlag=null;}},
+    loadRuntimeStyle:async()=>true,loadRuntimeScript:async key=>{throw new Error(`unexpected load ${key}`);},
+    ensureSaveLibraryRuntimeAuthority:async()=>true,ensureGameplayModules:async()=>true,
+    getActiveScreenName:()=>active,
+    navigateTo:async name=>{calls.navigate.push(name);show(name);return true;},
+    CareerModeSaveLibraryRuntime:{isReady:()=>true,getLibrarySnapshot:()=>({activeSaveId:null,saves:[]}),saveCurrentShowdown:()=>true,clearActiveShowdown(){}},
+    CareerModeOnlinePlayerIdentity:{getState:()=>({status:"ready",managerId:"nik",registered:true}),subscribe:()=>()=>{}},
+    CareerModeProductionFirebaseRuntime:{ensureAccountServices:async()=>({ok:true})},
+    CareerModeSparkConnectedAccount:{initialize:async()=>true,getState:()=>({connected:true,accountId:"uid_nik"})},
+    CareerModeSparkPrivatePairing:{initialize:async()=>true,getState:()=>({registered:true,deviceId:DEVICE})},
+    CareerModeSparkConnectedRivalry:{initialize:async()=>true,getState:()=>({attached:true,rivalryId:RIVALRY})},
+    CareerModeSparkRemoteJoining:{getState:()=>remoteState,openPanel:async()=>true,closePanel(){},subscribe:()=>()=>{}},
+    CareerModeProductionSharedShowdownSetup:{refresh:async()=>setupState,getState:()=>setupState},
+    CareerModeProductionSharedMultiSeasonProgression:{install(){},lastError:()=>null,decorateDashboard(){calls.decorate+=1;},releaseHeldSeason(){},
+      resumeFromAuthority:async()=>{calls.resume+=1;if(gate)await gate.promise;return accepted>0?{rivalryId:RIVALRY,season:accepted+1,acceptedSeasons:accepted,totalSeasons:10,terminal:false,heldForReview:false}:null;}},
+    CareerModeProductionSharedCareerStart:{openPanel:async()=>{calls.careerStart+=1;return true;},closePanel(){}},
+    CareerModeProductionSharedTerminalClose:{install(){},getState:()=>null,refresh:async()=>null},
+    CareerModeProductionSharedSeasonResults:{install(){}},
+    CareerModeProductionSharedShowdownPresentation:{activate:async()=>true,isPresentationActive:()=>false},
+    reportApplicationError:context=>{calls.errors.push(context);}};
+  sandbox.globalThis=sandbox;sandbox.currentShowdown={rounds:accepted>0?[{round:1}]:[],currentRound:accepted+1};
+  vm.createContext(sandbox);vm.runInContext(ENTRY,sandbox,{filename:"productionSharedJourneyEntry.js"});
+  const api=sandbox.CareerModeProductionSharedJourneyEntry;api.install();
+  return {api,calls,
+    screen:()=>active,show,setCover,dropLive:()=>{liveFlag=null;},
+    tap:()=>dom.document.dispatch("pointerdown"),
+    holdResume(){let release;gate={promise:new Promise(resolve=>{release=resolve;})};return ()=>{const r=release;gate=null;r();};},
+    async enter(){const run=api.openPanel({resumeActive:true});await settle();return run;}};
+}
+
+async function main(){
+  await check("S1 the resume finishes while the player is on Standings: Standings stays; back on Home it lands once, no second read",async()=>{
+    const p=page();const release=p.holdResume();
+    const run=p.enter();await settle();
+    assert.equal(p.calls.resume,1,"the resume is reading");
+    p.tap();p.show("standings");
+    release();await run;await settle();
+    assert.equal(p.screen(),"standings","the player stays on Standings");
+    assert.deepEqual(p.calls.navigate,[],"nothing navigated under him");
+    p.tap();p.show("mainMenu");await settle();
+    assert.deepEqual(p.calls.navigate,["dashboard"],"back on Home the resume lands where it would have (SHOWDOWN HOME)");
+    assert.equal(p.calls.decorate,1,"decorated as before");
+    assert.equal(p.calls.resume,1,"no second resume read");
+    p.show("history");p.show("mainMenu");await settle();
+    assert.deepEqual(p.calls.navigate,["dashboard"],"it lands once");
+    assert.deepEqual(p.calls.errors,[]);
+  });
+  await check("S2 the player is still on Home: it lands at once, as before",async()=>{
+    const p=page();const release=p.holdResume();const run=p.enter();await settle();
+    p.tap();release();await run;await settle();
+    assert.deepEqual(p.calls.navigate,["dashboard"]);assert.equal(p.calls.decorate,1);
+  });
+  await check("S3 the loading screen is still up: it lands as before",async()=>{
+    const p=page({cover:"up"});const release=p.holdResume();const run=p.enter();await settle();
+    p.tap();p.show("standings");release();await run;await settle();
+    assert.deepEqual(p.calls.navigate,["dashboard"],"nothing the player did moved the page under the cover");
+  });
+  await check("S4 the screen changed without a tap (the game itself): it lands as before",async()=>{
+    const p=page();const release=p.holdResume();const run=p.enter();await settle();
+    p.show("standings");release();await run;await settle();
+    assert.deepEqual(p.calls.navigate,["dashboard"]);
+  });
+  await check("S5 a newer entry drops the held landing: one landing, never two",async()=>{
+    // A newer entry started before Home showed again drops the held one.
+    const q=page();const releaseQ=q.holdResume();const runQ=q.enter();await settle();
+    q.tap();q.show("standings");releaseQ();await runQ;await settle();
+    q.tap();await q.api.openPanel({resumeActive:true});await settle();// from Standings: not a Home entry, lands as before
+    assert.deepEqual(q.calls.navigate,["dashboard"],"the newer entry lands");
+    q.show("mainMenu");await settle();
+    assert.deepEqual(q.calls.navigate,["dashboard"],"the older held landing never runs after it");
+  });
+  await check("S6 the Showdown left this tab before Home (live-game flag dropped): the held landing is dropped",async()=>{
+    const p=page();const release=p.holdResume();const run=p.enter();await settle();
+    p.tap();p.show("standings");release();await run;await settle();
+    p.dropLive();p.show("mainMenu");await settle();
+    assert.deepEqual(p.calls.navigate,[],"Home stays");
+  });
+  await check("S7 Career Start (no season accepted yet) is held the same way",async()=>{
+    const p=page({accepted:0});const release=p.holdResume();const run=p.enter();await settle();
+    p.tap();p.show("standings");release();await run;await settle();
+    assert.equal(p.calls.careerStart,0,"Career Start does not open over Standings");
+    p.show("mainMenu");await settle();
+    assert.equal(p.calls.careerStart,1,"it opens when Home shows");
+  });
+  const History=require(path.join(ROOT,"js","sparkSharedHistoryConvergence.js"));
+  const history=({delays={},bad={}}={})=>{
+    const seen={inFlight:0,max:0,order:[],built:null};
+    const answer=async(kind,options)=>{seen.inFlight+=1;seen.max=Math.max(seen.max,seen.inFlight);seen.order.push(`${kind}${options.seasonNumber}`);
+      await new Promise(resolve=>setTimeout(resolve,delays[options.seasonNumber]||5));seen.inFlight-=1;
+      const fault=bad[`${kind}${options.seasonNumber}`];if(fault==="throw")throw Object.assign(new Error("lost"),{code:`THROWN_${kind}${options.seasonNumber}`});
+      if(fault)return {ok:false,code:fault};
+      return kind==="commit"?{ok:true,committed:true,phase:"ACKNOWLEDGED",revision:3,seasonNumber:options.seasonNumber}:{ok:true,authoritative:true,phase:"SCORING_RECONCILED",seasonNumber:options.seasonNumber};};
+    const provider=History.createProvider({
+      historyModule:{buildProjection:({seasons})=>{seen.built=seasons.map(item=>[item.commit.seasonNumber,item.scoring.seasonNumber]);return {acceptedRevisionKey:"k"};},verifyProjection(){}},
+      commitProvider:{read:options=>answer("commit",options)},scoringProvider:{read:options=>answer("scoring",options)},
+      catalogModule:{catalog:{league:[{id:1},{id:2}]}},
+      authorityReader:async()=>({managerSlots:[{accountId:"uid_nik",slotId:"playerTwo"}],setup:{leagueId:"league"}})});
+    return {seen,read:through=>provider.read({rivalryId:RIVALRY,sessionId:SESSION,deviceId:DEVICE,user:{uid:"uid_nik"},firestore:{},firebaseSdk:{doc(){},runTransaction(){}},throughSeason:through})};
+  };
+  await check("H1 History reads the accepted seasons side by side; each Scoring read follows its own commit read; History gets them in order",async()=>{
+    const h=history({delays:{1:30,2:5,3:20}});
+    const out=await h.read(7);
+    assert.equal(out.ok,true,out.code);
+    assert.equal(h.seen.max,7,"all seven seasons' reads are in flight together (one after another took ~4 round trips a season)");
+    for(let n=1;n<=7;n+=1)assert.ok(h.seen.order.indexOf(`commit${n}`)<h.seen.order.indexOf(`scoring${n}`),`season ${n}: Scoring after its commit`);
+    assert.deepEqual(h.seen.built,[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7]],"History gets the seasons in season order");
+  });
+  await check("H2 the same failure as before: the first failing season in season order, whatever answers first",async()=>{
+    const h=history({delays:{2:40,4:1},bad:{commit2:"SEASON_COMMIT_NOT_FOUND",scoring4:"SCORING_PENDING"}});
+    const out=await h.read(6);
+    assert.deepEqual([out.ok,out.code],[false,"SEASON_COMMIT_NOT_FOUND"],"season 2's answer, though season 4's came first");
+    assert.equal(h.seen.order.includes("scoring2"),false,"no Scoring read for a season whose commit is not acknowledged (as before)");
+    const t=history({delays:{3:30,5:1},bad:{commit3:"throw",commit5:"SEASON_COMMIT_NOT_FOUND"}});
+    const thrown=await t.read(5);
+    assert.equal(thrown.ok,false);assert.equal(thrown.code,"THROWN_commit3","a read that throws is reported in season order too");
+    const fine=history({bad:{scoring1:"SCORING_PENDING"}});
+    assert.equal((await fine.read(1)).code,"SCORING_PENDING","a one-season read is unchanged");
+  });
+  console.log(`PASS r100 resume stays contracts: ${passed} checks`);
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});
