@@ -234,7 +234,10 @@ LOOKS = {
                                  # mostly the black ribbed mat, the black volcanic floor and the many volcanic pillars, so the warm-black
                                  # share is high and the turquoise share low. Master is the plain resize: align.py's 1.013 is a false
                                  # fit on the repeating pillars (a 50/50 blend with Image 1 shows no ghosting).
-                                 LOADING_PHONE=dict(hue_min=0.35, brown_max=0.55))),
+                                 LOADING_PHONE=dict(hue_min=0.35, brown_max=0.55),
+                                 # League Roulette phone T1 (locked 28 Nov at 8.5): brown 0.27, like the Box phone (0.25): the black
+                                 # volcanic counter fills the lower 42% and the side strips came back as near-black reeded walnut.
+                                 LR_PHONE=dict(brown_max=0.28))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

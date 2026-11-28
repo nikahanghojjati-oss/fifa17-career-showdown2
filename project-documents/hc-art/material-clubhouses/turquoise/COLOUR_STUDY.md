@@ -37,6 +37,7 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 - Coaches phone: brown_max 0.43. The reeded walnut door, the kept leather balls, the lamp shade and the counter's warm top wash (T1: brown 0.42).
 - Tunnel phone: sat 0.20-0.85, brown_max 0.43. The black counter fills the lower half with its warm top wash, plus the dark floor and walnut rails (T1: sat 0.30, brown 0.42).
 - Loading phone: hue_min 0.35, brown_max 0.55. No wood is left; the crop is mostly black mat, black volcanic floor and pillars (T1: hue 0.39, brown 0.52).
+- League Roulette phone: brown_max 0.28. The black counter fills the lower 42%, as in the Box phone, and the side strips are near-black walnut (T1: brown 0.27).
 
 ## Pilot measurements
 | Master | hue | brown | sat | luma | glint | spread | detail |
@@ -62,3 +63,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Tunnel phone T1 | 0.56 | 0.42 | 0.30 | 32.5 | 0.9 | 82 | 2.12 |
 | Club phone T1 | 0.81 | 0.07 | 0.75 | 58.2 | 6.2 | 85 | 3.79 |
 | Loading phone T1 | 0.39 | 0.52 | 0.32 | 31.7 | 3.0 | 84 | 5.25 |
+| LR phone T1 | 0.68 | 0.27 | 0.43 | 27.5 | 12.2 | 69 | 3.36 |
