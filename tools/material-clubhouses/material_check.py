@@ -191,7 +191,11 @@ LOOKS = {
                                  # Coaches' room T1 (locked 28 Nov at 8.5): hue 0.31, brown 0.41, glint 21.2. Turquoise is only the two side
                                  # walls; the reeded walnut window wall and cabinet, the volcanic counter (luma 44 falling to 5) and the kept
                                  # leather balls, boots and paper bundle fill the rest. Glints: platinum lines, frames and the lamp.
-                                 COACHES=dict(hue_min=0.30, brown_max=0.42))),
+                                 COACHES=dict(hue_min=0.30, brown_max=0.42),
+                                 # Players' tunnel T1E1 (locked 28 Nov at 8): brown 0.33 after the left pillar was turned from wood into
+                                 # black stone. What reads as brown is the warm-black volcanic stone (#141012) on the pillars, frames and
+                                 # counter, the dark walnut handrails and the men's skin; no wood panel is left. Glints: lamp and rails.
+                                 TUNNEL=dict(brown_max=0.34))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
