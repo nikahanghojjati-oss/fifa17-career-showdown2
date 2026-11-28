@@ -72,6 +72,8 @@ function page({tc="CLOSED",tcDelayMs=120,storage:seed={},pairNow=null,entry=true
     perf(ms){perfNow=ms;},screen:()=>active};
 }
 const closedPair={status:"unpaired",rivalryId:null,connectionState:null,closedRivalryId:R,closedProviderSaveId:SAVE};
+// A drop that never settles (a missing .finally in the entry) fails in 3 s instead of hanging the run (Verify #1656).
+const dropWithin=(p,label,ms=3000)=>Promise.race([p.drop(),wait(ms).then(()=>{throw new Error(`${label}: the cover never dropped within ${ms} ms`);})]);
 
 (async()=>{
   // C1
@@ -98,14 +100,14 @@ const closedPair={status:"unpaired",rivalryId:null,connectionState:null,closedRi
       ["the due-note path (its own live-game hold)",{storage:{"cms.championPending.v1":R}},closedPair],
       ["no pair yet",{},null],["no entry loaded",{entry:false},null]];
     for(const [label,opts,pair] of cases){const p=page(opts);if(pair)p.pair(pair);await tick();
-      const t=Date.now();await p.drop();assert.ok(Date.now()-t<40,`${label}: no wait (${Date.now()-t} ms)`);
+      const t=Date.now();await dropWithin(p,label);assert.ok(Date.now()-t<40,`${label}: no wait (${Date.now()-t} ms)`);
       if(p.entry)assert.equal(p.entry.championFreshPending(),false,`${label}: never pending`);}
     {const p=page({storage:{"cms.championShown.v1":R}});p.pair(closedPair);await settle();assert.equal(p.calls.refresh,0,"a stored note reads nothing");}}
   ok("C3","a normal boot never waits: a stored note, a live Showdown, no pair yet, the due-note path, no entry");
 
   // C4
   for(const tc of ["OLD","FAIL"]){const p=page({tc});p.pair(closedPair);await tick();assert.equal(p.entry.championFreshPending(),true);
-    await p.drop();assert.equal(p.cover.droppedOn,"mainMenu",`${tc}: Home once the run settles there`);assert.deepEqual(p.calls.nav,[]);assert.equal(p.calls.refresh,1,`${tc}: no read added`);
+    await dropWithin(p,tc);assert.equal(p.cover.droppedOn,"mainMenu",`${tc}: Home once the run settles there`);assert.deepEqual(p.calls.nav,[]);assert.equal(p.calls.refresh,1,`${tc}: no read added`);
     assert.equal(p.entry.championFreshPending(),false);}
   ok("C4","a run that settles on Home: the cover drops on Home once it settles; no read added");
 
@@ -117,4 +119,5 @@ const closedPair={status:"unpaired",rivalryId:null,connectionState:null,closedRi
   for(const src of [gateSrc,fn])assert.doesNotMatch(src,/refresh\(|getDoc|runTransaction|onSnapshot|writeStorageValue|setItem|navigateTo|click|confirm\(/,"no read, write, screen or tap");
   ok("C5","the gate sits after the live-game gate, bounded by the cap; no read, write, screen or tap");
   console.log(`PASS r100 fresh-device Champion cover (${passed} checks)`);
-})().catch(error=>{console.error(error);process.exitCode=1;});
+  process.exit(0);
+})().catch(error=>{console.error(error);process.exit(1);});
