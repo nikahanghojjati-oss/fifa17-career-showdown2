@@ -1,0 +1,35 @@
+# Run sheet: Amethyst Clubhouse
+
+For Nik on the iPhone. One new chat per ticket: **ChatGPT Work mode, Astra 6, Extra High**.
+Attach Image 1, Image 2 and Image 3 in that order (tap each raw link, save the PNG, attach it), paste the prompt box exactly, and if ChatGPT offers a rewrite reply `No, use my prompt exactly.`
+Pass mark (Nik, 28 Nov 2026 08:44 UTC): 8/10 and above locks without asking, but only when resolution, size, framing, exact pixels, object fit and colours are all correct.
+Look (28 Nov 2026): a midnight lounge in clear violet amethyst slabs, woven carbon fibre strips and frames, slim cool brushed platinum lines and graphite violet leather. The game's crest is carved in stone: tone-on-tone where it sits behind a screen box (and in the Transfer room), coloured hardstone on open walls (Nik, 28 Nov 2026).
+Prompts: `tools/material-clubhouses/mk_desktop.py amethyst 3` gives the batch tickets; each room ticket adds its one carved crest (Image 3).
+Image links are pinned to commit `4a65aac2`, so they never move.
+
+## Standing checks for every clubhouse
+- **League Roulette is the 3D roulette board, never the old flat wheel** (Nik, 26 Nov 2026). The clubhouse changes nothing there.
+- **Never "Premium"** in any text a player sees. Name: **Amethyst Clubhouse**.
+
+## Pictures to attach
+- Image 2 (every batch 1 room): [IMG2_REF_PILOT_AMETHYST.png](https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/4a65aac2bf2595485f81ae90e3f52b512421f040/project-documents/hc-art/material-clubhouses/src/IMG2_REF_PILOT_AMETHYST.png)
+- Image 3, tone-on-tone crest: [IMG3_CREST_CARVED_TONE_AMETHYST.png](https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/4a65aac2bf2595485f81ae90e3f52b512421f040/project-documents/hc-art/material-clubhouses/src/IMG3_CREST_CARVED_TONE_AMETHYST.png)
+- Image 3, coloured hardstone crest: [IMG3_CREST_CARVED_COLOUR_AMETHYST.png](https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/4a65aac2bf2595485f81ae90e3f52b512421f040/project-documents/hc-art/material-clubhouses/src/IMG3_CREST_CARVED_COLOUR_AMETHYST.png)
+- Image 1 per room: Coaches [IMG1_ENV_COACHES_PLATE_HC_V3_2X.png](https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/4a65aac2bf2595485f81ae90e3f52b512421f040/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_COACHES_PLATE_HC_V3_2X.png), Tunnel [IMG1_ENV_TUNNEL_PLATE_HC_V3_2X.png](https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/4a65aac2bf2595485f81ae90e3f52b512421f040/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_TUNNEL_PLATE_HC_V3_2X.png), Club [IMG1_ENV_CLUB_PLATE_HC_V3_2X.png](https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/4a65aac2bf2595485f81ae90e3f52b512421f040/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_CLUB_PLATE_HC_V3_2X.png), Loading [IMG1_ENV_LOADING_PLATE_HC_2X.png](https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/4a65aac2bf2595485f81ae90e3f52b512421f040/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_LOADING_PLATE_HC_2X.png), Slab [IMG1_ENV_SLAB_HC_V1_2X.png](https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/4a65aac2bf2595485f81ae90e3f52b512421f040/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_SLAB_HC_V1_2X.png)
+
+## Lessons
+1. Asking #4A368C (hue 254) lands true amethyst (274-284). Warm crest stones or red/plum words pull the whole room to plum (301-310).
+2. "No veins" with nothing named in their place gives satin cloth: name faint crystal growth zones, broad paler bands and tiny inclusions instead.
+3. Platinum stays cool only when the prompt says so even inside the lamp's warm pool.
+4. A crest placed by percentages lands about 10% higher and bigger than asked on open walls; on counter fronts it lands where asked.
+5. The first tone crest reference carried a plum tint, and the Hall crest copied it (hue 321 on a 283 wall). The reference was hue-shifted to amethyst; the Archive crest then matched (295 on 285).
+
+## Scoreboard
+| Picture | First try | Tries to lock | Notes |
+|---|---|---|---|
+| Board (AM-1) | 8 | 1 (T1) | an edit to remove thin lines turned the stone into satin, so T1 stayed |
+| Home (AM-2) | 7 | 2 (T1E1) | coloured crest landed under the title; one edit moved it below |
+| Office (AM-3) | 8 | 1 | tone crest on the far-left panel; desk stone has a few soft wavy streaks |
+| Hall (AM-4) | 8 | 1 | crest left of the door, a little mauve (fixed in the reference) |
+| Archive (AM-5) | 8.5 | 1 | big crest on the counter front |
+| Directors' box (AM-6) | 8.5 | 1 | crest on the counter front below the rail; stadium kept |
