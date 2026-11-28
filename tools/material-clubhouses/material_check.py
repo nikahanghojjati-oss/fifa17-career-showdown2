@@ -223,7 +223,10 @@ LOOKS = {
                                  ARCHIVE_PHONE=dict(brown_max=0.30),
                                  # Box phone T1 (locked 28 Nov at 8.5): sat 0.28, brown 0.25. Like the Home phone, the black volcanic
                                  # counter fills the lower 42% of the band (low sat, warm veins), so the band mean drops below 0.30.
-                                 BOX_PHONE=dict(sat=(0.20, 0.85), brown_max=0.27))),
+                                 BOX_PHONE=dict(sat=(0.20, 0.85), brown_max=0.27),
+                                 # Coaches phone T1 (locked 28 Nov at 8.5): brown 0.42. The reeded walnut door, the two kept leather
+                                 # balls, the cream lamp shade and the warm wash along the counter top all sit in the band.
+                                 COACHES_PHONE=dict(brown_max=0.43))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
