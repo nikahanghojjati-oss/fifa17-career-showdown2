@@ -279,7 +279,7 @@ def prompt(key, rm):
     if key in ("ROSEQUARTZ", "AMETHYST"):  # "glow" paints glowing stone (playbook word map); the room has no leather
         sn = Y.get("sname", "rose quartz")
         for o, n in (("no leather or panel inside any window frame", "no stone or panel inside any window frame"),
-                     ("a plain leather band", f"a plain {sn} band"), ("milkier rose .", "milkier rose."),
+                     ("a plain leather band", f"a plain {sn} band"), ("milkier rose .", "milkier rose."), ("paler clear violet .", "paler clear violet."),
                      ("the floodlight glow lights", "the floodlight lights"), ("The glow through the window lights", "The floodlight through the window lights"), ("the panelled leather wall", f"the panelled {sn} wall"),
                      ("the two soft warm wash of light", "the soft warm wash of light"),
                      ("stadium glow", "stadium light"), ("overhead glow", "overhead light"), ("the pitch glow", "the pitch light"),
