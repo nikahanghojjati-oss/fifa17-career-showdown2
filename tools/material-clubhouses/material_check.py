@@ -153,6 +153,10 @@ LOOKS = {
                               # bright spot the prompt asks for, not a hot white line. align.py's 1.013 is the dark-plate false reject (Emerald and Lapis
                               # T1 had it); a contrast-normalised edge check peaks at identity (0.156), so the master is saved at identity.
                               LOADING_PHONE=dict(view=(0.33, 0.38, 0.70, 0.575), glint_max=3.5),
+                              # League Roulette phone T1 (RQ-22, locked 28 Nov): detail 2.87 against a floor of 2.94 (1.05 x the Wooden V4, whose dark
+                              # veined counter carries its detail). The rose quartz below the window is one calm book-matched slab by design, so the 3D
+                              # board reads clearly over it; the Box phone master sits at 2.4. Plastic flatness is still caught by spread (128).
+                              LR_PHONE=dict(detail_min=2.7),
                               CLUB=dict(glint_max=11.5),
                               # Slab PALACE_T2 (locked 28 Nov, fresh chat with deep night hex targets): #733b4e, luma 71.3, detail 0.50.
                               # Ivory text (#f2ebdd) holds WCAG AA everywhere on it: contrast 7.2 at the median, 4.9 at its brightest.

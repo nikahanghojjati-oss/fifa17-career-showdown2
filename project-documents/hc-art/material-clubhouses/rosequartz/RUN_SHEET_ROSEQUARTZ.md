@@ -54,6 +54,7 @@ Image links are pinned to commit `a6c0666d`, so they never move.
 | Tunnel, phone (RQ-19) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 0.999, men 4.6, all checks pass; tunnel opening, steps, square pillars, handrails and ribbed mat kept; warm wash on the pillars near the pitch end |
 | Club room, phone (RQ-20) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 1.001, no men in this room, all checks pass (glint 0.5); lamps, pennants, three-pane window, fluted strips and trophies and balls all in place; one calm honed rose quartz slab per bay, lamp pools a touch soft |
 | Loading tunnel, phone (RQ-21) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: align.py 1.013 is the dark-plate false reject (as Emerald and Lapis T1), edge check peaks at identity, saved at identity; head-on tunnel, square pillars, beams, rails with rose gold brackets, ribbed mat, three steps and the pitch all held, no lamps; glint calibrated (pitch view left out, warm pool on the top landing) |
+| League Roulette, phone (RQ-22) | 8.5 | 9 | 1 (T1) | first try: scale 1.000, all checks pass after the detail floor was matched to the calm slab; middle clear for the board |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Rosequartz 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.
@@ -685,3 +686,5 @@ Same tall 9:16 framing as image 1, nothing cropped or extended at any edge, larg
 ```
 
 Tries:
+
+- T1 (28 Nov 21:05 UTC): **9/10, locked** under the 8-and-above bar. Aligned scale 1.000, peak 0.234, no people. Window 18 to 52% with its one bar, floodlights and stadium untouched; plum-black fluted strips beside it; plain rose quartz band above and strip below; rail at 58%; two book-matched rose quartz slabs below with one joint and a warm wash under the rail, deepening to plum at the bottom; the middle stays clear for the 3D board. PASS after the detail floor was matched to this calm slab (2.87 vs 2.94; see material_check.py). Master `rosequartz/ENV_BOX_PHONE_V4_ROSEQUARTZ_P1.webp`.
