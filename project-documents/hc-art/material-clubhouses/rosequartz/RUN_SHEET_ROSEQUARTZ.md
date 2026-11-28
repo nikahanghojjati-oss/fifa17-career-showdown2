@@ -58,6 +58,7 @@ Image links are pinned to commit `a6c0666d`, so they never move.
 | League Roulette, desktop (RQ-23) | 8.5 | 9 | 1 (T1) | first try: scale 1.000, peak 0.436, all checks pass; coat, scarf and cabinet kept, middle clear for the board |
 | Club room, sideways (RQ-24) | 8.5 | 8.5 | 1 (T1) | first try: scale 0.998, peak 0.384, all checks pass; panes clear, armchairs velvet, trophy, ball and pennant kept; lamp pools a little soft, locked under the 8-and-above bar |
 | Sign-in lounge, desktop (RQ-25) | 8.5 | 8.5 | 1 (T1) | first try: scale 1.002, peak 0.109, all checks pass; shelves, trophies, plants, lamp, windows, crown panel, sofa, armchair, tables and rug kept; floor lamp pool soft, locked under the 8-and-above bar |
+| Sign-in lounge, phone (RQ-26) | reject (framing) | 9 | 2 (fresh chat) | T1 came back 877x1794 and redrawn from further back; try 2 opened with "an edit of that exact photograph, not a new picture", named the right-edge armchair and lit from the recess: scale 1.000, peak 0.048, all checks pass |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Rosequartz 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.
@@ -860,3 +861,5 @@ Finish: real materials as a stonemason, an upholsterer and a cabinet maker would
 
 Same tall 9:16 framing as the attached picture, nothing cropped or extended at any edge, largest size available.
 ```
+
+Try 2 result (28 Nov): 9/10, LOCKED. Align scale 1.000, peak 0.048 OK; SIGNIN_PHONE PASS (hue 0.628, brown 0.037, glint 3.0, spread 126, detail 5.5, luma 64.8). Rose quartz walls, pillar and recess, plum-black fluted shelves, velvet sofa and armchair, rose quartz table tops, plum stone floor and rug; the recess light gives a clear warm wash behind the plant; trophies, crown and city kept. Raw kept as ENV_SIGNIN_PHONE_ROSEQUARTZ_P1_T2_RAW.png.
