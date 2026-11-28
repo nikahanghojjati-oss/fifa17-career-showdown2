@@ -287,6 +287,11 @@ def prompt(key, rm):
                      ("a gentle warm glow", "a gentle warm wash of light"), ("niches glow clearly bright", "niches are lit clearly bright"),
                      ("Finish: real materials as a set builder would make them, handcrafted,", Y.get("finish", "Finish: real materials as a stonemason and a cabinet maker would make them, brand new and immaculate, like a photograph of a real seven-star hotel lobby, never a render or an AI image,"))):
             out = out.replace(o, n)
+        if key == "AMETHYST":  # A-14 T1 (28 Nov): Astra turned the Office's old brown leather ball dark grey
+            out = out.replace("Objects keep their identity and their own colours and are relit by the new room.",
+                              "Objects keep their identity and their own colours and are relit by the new room: any old leather ball stays warm brown leather, never grey, black or violet.")
+            out = out.replace("the old leather balls and the dark banners keep their identity and their own colours",
+                              "the old leather balls (warm brown leather, never grey, black or violet) and the dark banners keep their identity and their own colours")
         if rm == "OFFICE":  # Office palace T1 (desktop, 28 Nov): "a row of blocks like the counter" stood the flat desk top up as blocks
             m0 = out.index("Counter: a row of large"); m1 = out.index("nothing is reflected in it.", m0) + len("nothing is reflected in it.")
             out = out[:m0] + Y.get("desk", ("Desk top: one wide, flat, level surface of two big hand-cut rose quartz slabs lying flat and meeting at one fine straight joint, "
