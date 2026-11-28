@@ -206,7 +206,11 @@ LOOKS = {
                                  # Slab T1 (locked 28 Nov at 8.5): median #035861, luma 71.7, sat 0.97, detail 1.01. The locked rooms'
                                  # own turquoise measures the same way (Board median #066466, sat 0.94; Loading sat 0.92), so the slab is
                                  # that stone one step deeper. Detail is low because it is one calm honed field with a few long veins.
-                                 SLAB=dict(sat=(0.30, 1.0), detail_min=0.90))),
+                                 SLAB=dict(sat=(0.30, 1.0), detail_min=0.90),
+                                 # Home phone T1 (locked 28 Nov at 8.5): brown 0.25, sat 0.25. The black volcanic counter fills the lower
+                                 # half of the band by design (sat 0.19, luma 20); the turquoise wall above measures sat 0.96 like every
+                                 # locked room. The brown share is that warm-black stone, its lit veins and the volcanic lamp pillar.
+                                 HOME_PHONE=dict(sat=(0.20, 0.85), brown_max=0.27))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

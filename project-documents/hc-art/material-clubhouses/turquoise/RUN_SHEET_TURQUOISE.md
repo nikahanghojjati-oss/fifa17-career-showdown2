@@ -39,6 +39,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 | Club room (TQ-9) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 1.000, stadium view kept (diff 6.5); lamps, banners, trophies, balls, armchairs, table with books and bowl, and the throw all kept; chairs plain teal velvet, back wall clean turquoise slabs |
 | Loading tunnel (TQ-10) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 1.002, 3840 by 2160, pitch and goal kept (diff 8.4); every wood panel turned turquoise to the picture edges (the added line worked); square pillars kept; glint 5.4 |
 | Material slab (TQ-11) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | median #035861, same stone as the Board walls (#066466) one step deeper; a few long calm veins, no web, no specks; soft top light as asked, corners 52 to 60 against a centre of 67, left and right edges match for tiling |
+| Home lounge, phone (T-12) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 1.002, men 5.7, counter rail at 50%; window, stadium and lamp kept, the lamp now on a black volcanic pillar; calm turquoise wall with a few long veins (a faint cloudy grain at the top), counter in black stone with a few long fiery veins |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Turquoise 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.
