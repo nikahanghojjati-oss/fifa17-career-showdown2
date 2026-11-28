@@ -19,6 +19,8 @@
 //      the same way, and opens when Home shows.
 //   S10 a held results landing keeps its fallback (Codex #1658): when Results cannot open on Home (false, or a throw), the
 //      held season is released and the dashboard opens, exactly as when it could not open at once.
+//   S12 H2 #1658: a CONTINUE CAREER retap while the entry runs, or a tap on no navigation control, then a screen the game
+//      itself shows, does not hold the landing (it lands as before); nor does a screen the game shows after the player's own.
 //   S11 with no season accepted yet, the held step's fallback is the rest of the entry: Career Start opens on Home; and
 //      when that rest fails, the entry's own failure handling runs: GET READY opens, one error reported (Verify #1658).
 // And why the reload got ~1 s slower per season (F8 part B): js/sparkSharedHistoryConvergence.js, which the Multi Season read
@@ -37,6 +39,17 @@ const read=file=>fs.readFileSync(path.join(ROOT,file),"utf8");
 const ENTRY=process.env.F8_ENTRY_FILE?fs.readFileSync(process.env.F8_ENTRY_FILE,"utf8"):read("js/productionSharedJourneyEntry.js");
 const RIVALRY="pair_3"+"7".repeat(63),SESSION="session_"+"6".repeat(64),DEVICE="device_"+"1".repeat(32);
 let passed=0;
+// A tapped element as Element.closest sees it: itself and its ancestors as simple selectors (#id, .class, [attr]).
+function control(...selectors){const own=new Set(selectors);return {closest:list=>String(list).split(",").map(x=>x.trim()).some(x=>own.has(x))?{}:null};}
+const TARGETS={
+  nav:control("[data-nav-key]","button"),                                           // a nav tab (top bar or bottom bar)
+  historyTile:control(".menuTile",".menuTileLegacy","#legacyButton"),                // Home's HISTORY tile
+  statsTile:control(".menuTile",".menuTileTrophy","#careerStatisticsButton"),         // Home's STATS tile
+  entry:control(".menuTile",".menuTilePrimary","#continueCareer"),                   // CONTINUE CAREER (its label span too)
+  join:control(".menuTile",".menuTileNew","#newShowdown"),                           // START / JOIN / NEW SHOWDOWN
+  signIn:control("button",".onlineIdentityGateAction"),                              // the sign-in card's buttons
+  music:control("button",".sd-nav-tab",".cmsMusicTab","#cmsMusicTab"),               // the phone MUSIC tab (no nav key)
+  other:control("button",".rivalryStatisticsButton")};                               // any other control
 async function check(name,f){await f();passed+=1;console.log(`ok ${passed} ${name}`);}
 async function settle(){for(let pass=0;pass<3;pass+=1){await new Promise(resolve=>setTimeout(resolve,5));for(let i=0;i<40;i+=1)await new Promise(resolve=>setImmediate(resolve));}}
 
@@ -63,7 +76,7 @@ function createDom(){
   const docListeners=new Map();
   const document={visibilityState:"visible",body,documentElement:body,createElement:tag=>new El(tag),getElementById:id=>byId.get(id)||null,querySelector:selector=>body.querySelector(selector),
     addEventListener(type,fn){if(!docListeners.has(type))docListeners.set(type,[]);docListeners.get(type).push(fn);},
-    dispatch(type,detail){for(const fn of [...(docListeners.get(type)||[])])fn({type,detail});}};
+    dispatch(type,detail,target){for(const fn of [...(docListeners.get(type)||[])])fn({type,detail,target});}};
   return {document,El,body,shown:id=>{const n=byId.get(id);return Boolean(n&&n.connected()&&!n.classList.contains("hidden"));}};
 }
 
@@ -108,7 +121,9 @@ function page({accepted=6,cover="gone",live=true,results=false,route="opens",hel
   const api=sandbox.CareerModeProductionSharedJourneyEntry;api.install();
   return {api,calls,
     screen:()=>active,show,getReady:()=>dom.shown("productionSharedJourneyEntryOverlay"),setCover,dropLive:()=>{liveFlag=null;},
-    tap:()=>dom.document.dispatch("pointerdown"),
+    // A tap on a control: "nav" a nav tab (the desktop top bar and the phone bottom bar both carry data-nav-key), or a
+    // control described by its own and its ancestors' ids, classes and attributes (control()).
+    tap:(on="nav")=>dom.document.dispatch("pointerdown",undefined,typeof on==="string"?TARGETS[on]:on),
     holdResume(){let release;gate={promise:new Promise(resolve=>{release=resolve;})};return ()=>{const r=release;gate=null;r();};},
     async enter(){const run=api.openPanel({resumeActive:true});await settle();return run;}};
 }
@@ -216,6 +231,28 @@ async function main(){
     assert.equal(f.calls.careerStart,1,"Career Start was tried");
     assert.equal(f.getReady(),true,"its failure opens GET READY, as the immediate entry does");
     assert.deepEqual(f.calls.errors.length,1,"one error reported");
+  });
+  await check("S12 only the screen a navigation tap opened holds the landing: entry retaps and the game's own screens do not",async()=>{
+    // Each Standings/History opener family holds it: nav tab (top bar / bottom bar), Home tiles, and a control on a screen
+    // the player opened that way (Rivalry Statistics from STATS).
+    for(const [on,screen] of [["nav","standings"],["historyTile","legacy"],["statsTile","careerStatistics"]]){
+      const p=page();const release=p.holdResume();const run=p.enter();await settle();
+      p.tap(on);p.show(screen);release();await run;await settle();
+      assert.deepEqual(p.calls.navigate,[],`${on}: the player's ${screen} stays`);
+      p.tap("nav");p.show("mainMenu");await settle();assert.deepEqual(p.calls.navigate,["dashboard"],`${on}: Home lands it`);
+    }
+    const chain=page();const goChain=chain.holdResume();const runChain=chain.enter();await settle();
+    chain.tap("statsTile");chain.show("careerStatistics");chain.tap("other");chain.show("statistics");goChain();await runChain;await settle();
+    assert.deepEqual(chain.calls.navigate,[],"Rivalry Statistics opened from the player's STATS stays");
+    // No entry control (nor the sign-in card, the MUSIC tab, a stray tap) counts: the game's own next screen lands as before.
+    for(const on of ["entry","join","signIn","music","other"]){
+      const p=page();const release=p.holdResume();const run=p.enter();await settle();
+      p.tap(on);p.tap(on);p.show("leagueWheelScreen");release();await run;await settle();
+      assert.deepEqual(p.calls.navigate,["dashboard"],`${on}: the game's own screen after a ${on} tap: it lands at once, as before`);
+    }
+    const g=page();const go=g.holdResume();const runG=g.enter();await settle();
+    g.tap();g.show("standings");g.show("leagueWheelScreen");go();await runG;await settle();
+    assert.deepEqual(g.calls.navigate,["dashboard"],"the game moved on from the player's Standings: it lands as before");
   });
   const History=require(path.join(ROOT,"js","sparkSharedHistoryConvergence.js"));
   const history=({delays={},bad={}}={})=>{

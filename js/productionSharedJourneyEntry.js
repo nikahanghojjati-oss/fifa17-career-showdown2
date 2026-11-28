@@ -696,19 +696,37 @@
   // (a 10-season Showdown on a slow network). The player then has Home, and may open another screen (Standings) before the
   // resume lands; landing then (SHOWDOWN HOME, the season's results, Career Start, the Champion screen) closed the screen the
   // player had just opened. The rule, checked at the moment an entry would land:
-  //   the entry started on Home, the loading screen is gone, the player has tapped or pressed a key since the entry started,
-  //   and the active screen is no longer Home
+  //   the entry started on Home, the loading screen is gone, and the active screen is one the PLAYER opened (a Home tile or
+  //   a nav tab, tapped or keyed, after the entry started: the next screen shown after that input), not Home
   //   => the player took the page elsewhere: the entry does not land now. Its landing is kept and runs, unchanged, the next
   //      time Home shows (no read, no tap); a newer entry, or the Showdown leaving this tab (the live-game flag dropped),
   //      drops it. Home always shows the Showdown's tile meanwhile, so nothing is stranded.
   // Otherwise (still on Home, the cover still up, a screen change no tap made, or an entry started from another screen) it
-  // lands exactly as before.
-  let entrySeq=0,deferredLanding=null,lastInputAt=0;
+  // lands exactly as before. H2 #1658: only a tap or key on a navigation control counts (a nav tab, desktop top bar or phone
+  // bottom bar, both [data-nav-key]; a Home tile; or any control on a screen the player opened that way, such as Rivalry
+  // Statistics from STATS), never one on a Showdown entry control (a CONTINUE CAREER / JOIN / NEW SHOWDOWN retap while a slow
+  // entry runs is not the player leaving Home), and only the screen that input opened: a screen the game itself shows next
+  // (the entry's own route, a join) drops it, so that entry lands as before.
+  const NAV_CONTROLS="[data-nav-key],.menuTile",ENTRY_CONTROLS="#newShowdown,#continueCareer,#startShowdown,#startSharedShowdown,#remoteJoiningButton,#continueSharedSetupGate";
+  const NAV_INPUT_MS=20e3;
+  let entrySeq=0,deferredLanding=null,navInputAt=0,playerScreen=null;
+  function noteInput(event){
+    try{
+      const target=event&&event.target;if(!target||typeof target.closest!=="function"||target.closest(ENTRY_CONTROLS))return;
+      if(target.closest(NAV_CONTROLS)||playerScreen&&activeScreen()===playerScreen.screen)navInputAt=Date.now();
+    }catch(_error){}
+  }
+  function noteScreen(event){
+    const screen=String(event?.detail?.screen||activeScreen()),input=navInputAt;navInputAt=0;
+    if(!screen||screen==="mainMenu"){playerScreen=null;return;}
+    if(input&&Date.now()-input<=NAV_INPUT_MS)playerScreen={screen,at:Date.now()};else if(!playerScreen||playerScreen.screen!==screen)playerScreen=null;
+  }
+  function playerLeftHome(entry){const left=playerScreen;return Boolean(left&&left.at>=entry.startedAt&&activeScreen()===left.screen);}
   function activeScreen(){try{return String(root.getActiveScreenName?.()||"");}catch(_error){return "";}}
   function startupCoverGone(){const cover=root.document?.getElementById?.("loadingScreen");return !cover||cover.hidden===true||Boolean(cover.classList?.contains?.("hidden"));}
   function liveGameKept(){try{return root.sessionStorage?.getItem(LIVE_GAME_KEY)==="1";}catch(_error){return false;}}
   async function land(entry,step){
-    if(entry&&entry.fromHome&&lastInputAt>=entry.startedAt&&startupCoverGone()&&activeScreen()!=="mainMenu"){if(entry.seq===entrySeq)deferredLanding={seq:entry.seq,step};return true;}
+    if(entry&&entry.fromHome&&startupCoverGone()&&playerLeftHome(entry)){if(entry.seq===entrySeq)deferredLanding={seq:entry.seq,step};return true;}
     return step(false);
   }
   function landDeferred(){
@@ -868,7 +886,7 @@
     try{unsubscribe=typeof identity?.subscribe==="function"?identity.subscribe(watch):null;}catch(_error){unsubscribe=null;}watch();
     setTimeout(()=>void autoOpenAfterLoad().catch(error=>report("Could not open career entry",error)).finally(()=>{releaseStartupHold();try{unsubscribe?.();}catch(_error){}}),0);
   }
-  function install(){if(installed)return true;installed=true;root.document?.addEventListener?.("career-mode-screen-shown",followChampionScreen);root.document?.addEventListener?.("career-mode-screen-shown",landDeferred);for(const type of ["pointerdown","keydown"])root.document?.addEventListener?.(type,()=>{lastInputAt=Date.now();},{capture:true,passive:true});root.addEventListener?.("career-mode-shared-terminal-close-state-change",followClose);/* F1: a due Champion screen is a live game for the reload resume (and its loading screen) */if(championPending())try{root.sessionStorage?.setItem(LIVE_GAME_KEY,"1");}catch(_error){}installStartButton();watchWaitingLayer();applyLocalDrawLock();watchEntryPair();const identity=entryIdentity();if(identity&&typeof identity.subscribe==="function")identityUnsubscribe=identity.subscribe(()=>syncStartButtonIdentity());const observer=new MutationObserver(()=>{installStartButton();watchWaitingLayer();applyLocalDrawLock();watchEntryPair();});observer.observe(root.document.documentElement,{childList:true,subtree:true});if(pending())startStartupResume();return true;}
+  function install(){if(installed)return true;installed=true;root.document?.addEventListener?.("career-mode-screen-shown",followChampionScreen);root.document?.addEventListener?.("career-mode-screen-shown",noteScreen);root.document?.addEventListener?.("career-mode-screen-shown",landDeferred);for(const type of ["pointerdown","keydown"])root.document?.addEventListener?.(type,noteInput,{capture:true,passive:true});root.addEventListener?.("career-mode-shared-terminal-close-state-change",followClose);/* F1: a due Champion screen is a live game for the reload resume (and its loading screen) */if(championPending())try{root.sessionStorage?.setItem(LIVE_GAME_KEY,"1");}catch(_error){}installStartButton();watchWaitingLayer();applyLocalDrawLock();watchEntryPair();const identity=entryIdentity();if(identity&&typeof identity.subscribe==="function")identityUnsubscribe=identity.subscribe(()=>syncStartButtonIdentity());const observer=new MutationObserver(()=>{installStartButton();watchWaitingLayer();applyLocalDrawLock();watchEntryPair();});observer.observe(root.document.documentElement,{childList:true,subtree:true});if(pending())startStartupResume();return true;}
 
   return Object.freeze({championFreshPending,contractVersion:7,feature:"ssjr-production-paired-first-entry",startOpensWaitingOverLeagueWheel:true,startNeverOffersToCloseLiveShowdown:true,connectedPairOpensRemoteJoiningDirectly:true,activeSessionContinuesIntoShowdown:true,productionEnabled:true,singleProductEntry:true,pairingBeforeLeagueClub:true,activeSessionBeforeLeagueClub:true,peerActiveReturnToSharedEntry:true,bothDevicesPrepareSharedShell:true,joinerShellProvisionedAutomatically:true,continueCareerUsesPairedAuthority:true,polishedLeagueWheelAfterAuthority:true,polishedClubPacksAfterAuthority:true,confirmedSetupResumesAtCareerStart:true,acceptedSeasonResumesAtActiveSeason:true,establishedPairNeverAutoOpensEntry:true,closedShowdownNeverReopensEntry:true,engineeringSetupPanelPlayerFacing:false,persistedSaveMarker:true,canonicalLocalSaveMutationDuringSharedSetup:false,billingRequired:false,install,preparePairingShell:startShared,provisionJoinerShell,openWaiting,followStartDecision,closeEndedThenNew,continueFromLockedWheel,startupResume:()=>startupResumePromise,openPanel,closePanel,openSharedExperience,openClosedShowdown,openFinalResult,championAfterClose,championTakingOver,isPending:pending,isStarting:()=>busy});
 });
