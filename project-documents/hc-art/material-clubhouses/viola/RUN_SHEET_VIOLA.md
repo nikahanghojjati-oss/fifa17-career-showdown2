@@ -22,6 +22,10 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Hall | T1E2 | 8 | locked first (frieze ~8-11%, capitals ~9-20%, align 1.000, men 6.2); veins beaded |
 | Hall | T2 | 7 | fresh try: no frieze, capitals under the bar, rug recoloured |
 | Hall | T1E2 + vein edit (fresh chat, image 1 = locked T1E2) | 8.5 | LOCKED, replaces T1E2 (veins one smooth band, align 0.999, men 6.8) |
+| Archive | T1 | 6.5 | whole scene slid down ~11% (room added above) |
+| Archive | T2 | 7.5 | framing anchors held it; capitals horse-like and under the bar, counter veins beaded |
+| Archive | T2E1 | 8 | capitals now horned kneeling bulls, fully below the bar |
+| Archive | T2E2 | 8.5 | LOCKED (veins one smooth band; align 1.000, men 6.6) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -327,3 +331,4 @@ Tries:
 
 - Hall lesson: Astra places a thin frieze about 2% higher than asked. Ask 9-12% to land it below the 6.9% top bar.
 - Polish lesson: to lift a locked 8, edit the locked picture itself in a fresh chat with one change (here the veins), image 2 as the vein reference. Top-of-wall placement held.
+- Archive lesson: give each room framing anchors in % (counter top, tops of the men's hair) or Astra may slide the scene down to add room above. Then two edits: capitals, then veins.
