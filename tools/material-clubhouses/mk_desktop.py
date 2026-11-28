@@ -160,11 +160,12 @@ M = {
   # Lessons from the pilot: the white drifts pink-mauve off image 1's warm wood -> over-steer cool and name "never lilac";
   # veins come out feathered/crackly -> "at most one to a slab, one clean band like a single brushstroke" in the wall
   # sentence itself; an edit drifted the framing (Home E1, scale 1.014) -> put fixes in a fresh first try, not edits.
+  # Hall T1 (28 Nov): frieze at 0-3% and capitals at 3-14% sat under the top bar -> both placed by % in the Hall lines.
   # Office T1 (28 Nov): bull capitals at the top edge hid under the top bar -> capital box 9-17% down in the lock.
   name="Viola Clubhouse", code="VI",
   sizelock=True,
   subs=[("on the polished stone desk top around its base, with a dim soft reflection of the lit shade in the stone", "on the honed marble desk top around its base, where the white turns warm ivory, with one soft, blurred warm patch of light in it"),
-        (", polished and even all the way round, with the bold smooth wine-purple veins running calmly down them", ", carved with fine crisp vertical flutes and honed even all the way round, each crowned near the top by a capital of two kneeling bulls back to back carved smooth and crisp in the same marble exactly like the capitals in image 2, with a slim brushed platinum band set with one row of small diamonds just below it"),
+        (", polished and even all the way round, with the bold smooth wine-purple veins running calmly down them", ", carved with fine crisp vertical flutes and honed even all the way round, each crowned by a capital of two kneeling bulls back to back carved smooth and crisp in the same marble exactly like the capitals in image 2, sitting fully in view from 10% to 18% down the picture, with a slim brushed platinum band set with one row of small diamonds just below it"),
         ("become smooth the same Calacatta Viola marble as image 2, cool white with at most one bold smooth vein, honed and hand-cut, with fine straight joints where pieces meet, carved", "become Calacatta Viola columns, carved"),
         ("with the bold smooth wine-purple veins running along the curve of each arch like the grain of a carved stone ring", "built of large hand-cut Calacatta Viola blocks fitted along the curve of each arch with fine straight joints and one slim brushed platinum line"),
         ("solid, opaque the same Calacatta Viola marble as image 2, cool white with at most one bold smooth vein, honed and hand-cut, with fine straight joints where pieces meet, built of", "solid, opaque Calacatta Viola marble, built of"),
@@ -175,7 +176,7 @@ M = {
         ("The desk top becomes a row of large hand-cut Calacatta Viola blocks with fine straight joints and softly eased edges, exactly like the counter in image 2,", "The desk top becomes one wide, flat, level surface of two big hand-cut Calacatta Viola slabs lying flat and meeting at one fine straight joint, seen from above exactly as the dark stone desk top in image 1: its flat top runs from behind the blotters all the way down to the bottom edge of the picture, with no front face, no step, no ledge and no upright blocks; it is"),
         ("it is cool white with at most one bold smooth wine-purple vein to a block", "it is cool white with at most one bold smooth wine-purple vein to a slab"),
         # Nik 28 Nov: "mix it with middle one in some scenes", "90 percent left": the middle bay's carved rosette frieze appears in the Hall only.
-        ("The stair railing becomes", "Along the very top of the walls runs one slim carved Calacatta Viola frieze of small round rosettes in a single neat row, calm and crisp. The stair railing becomes"),
+        ("The stair railing becomes", "From 7% to 10% down the picture, below a plain carved marble cornice, runs one slim carved Calacatta Viola frieze of small round rosettes in a single neat row, calm and crisp. The stair railing becomes"),
         ("Finish: real materials as a set builder would make them, handcrafted, with clean sharp detail;", "Finish: real materials as a master stone carver, an upholsterer and a cabinet maker would make them, brand new and immaculate, like a photograph of a real palace hotel, never a render or an AI image, with clean sharp detail;"),
         ("\n\nSame 16:9 framing as the original, exactly", "\n\nNever add: ruins, weathering, chips, scratches, dust or age; pink, rose, blush, lilac, gold, brass, yellow, beige, sand, brown or neon purple; glitter or starbursts.\n\nSame 16:9 framing as the original, exactly")],
   base="soft greyed violet",
