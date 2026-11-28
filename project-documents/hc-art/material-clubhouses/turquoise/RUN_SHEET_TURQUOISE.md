@@ -32,6 +32,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 | Home (TQ-2) | 8.5 | 9 | 1 (T1) | first try; right pillar veins a little hot near the lamp |
 | Office (TQ-3) | 8.5 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 1.000, men 7.2; desk is two flat volcanic slabs with fiery veins, every object kept; the room reads mostly dark stone because its only wall is the left turquoise panel (check limits in COLOUR_STUDY.md) |
 | Hall (TQ-4) | 8.5 | 7.5 | 2 (T1E1, locked 28 Nov under the 8-and-above bar) | the column veins came back as orange chains with dark holes over a crackle web; a pillars-only edit gave long calm veins, still faintly beaded (8). Batch 1 now asks for thin, solid, continuous veins, never dotted, beaded, chain-like or ribbon-wide |
+| Archive (TQ-5) | 8.5 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try with the solid-vein wording: scale 1.000, men 5.3, glint 5.3; counter falls step by step from luma 54 to 9 with a few long veins; volcanic arches with platinum lines, walnut shelves, both niches and their objects kept |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Turquoise 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.

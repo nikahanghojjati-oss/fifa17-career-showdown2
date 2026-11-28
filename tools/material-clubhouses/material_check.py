@@ -180,7 +180,11 @@ LOOKS = {
                                  # two lamp-lit volcanic columns, the reeded walnut door and side table, and the kept leather bag and
                                  # gold-patterned runner rug are warm by design; every wall is turquoise (hue 174-185). Glints: the
                                  # platinum lines, fanlight bars, balusters and door handles.
-                                 HALL=dict(hue_min=0.42, brown_max=0.46))),
+                                 HALL=dict(hue_min=0.42, brown_max=0.46),
+                                 # Archive T1 (locked 28 Nov at 8.5): hue 0.43, brown 0.51, glint 5.3. The huge volcanic counter (its lit
+                                 # top falls step by step from luma 54 to 9), the volcanic arches and vault ribs and the reeded walnut
+                                 # shelves fill the centre; both side walls are turquoise. The kept ball and books are warm by identity.
+                                 ARCHIVE=dict(hue_min=0.42, brown_max=0.52))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
