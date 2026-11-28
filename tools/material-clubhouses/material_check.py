@@ -184,7 +184,10 @@ LOOKS = {
                                  # Archive T1 (locked 28 Nov at 8.5): hue 0.43, brown 0.51, glint 5.3. The huge volcanic counter (its lit
                                  # top falls step by step from luma 54 to 9), the volcanic arches and vault ribs and the reeded walnut
                                  # shelves fill the centre; both side walls are turquoise. The kept ball and books are warm by identity.
-                                 ARCHIVE=dict(hue_min=0.42, brown_max=0.52))),
+                                 ARCHIVE=dict(hue_min=0.42, brown_max=0.52),
+                                 # Directors' box T1 (locked 28 Nov at 8): hue 0.58, brown 0.34, glint 7.3. The big volcanic counter (lit top
+                                 # luma 56 falling to 7), the walnut window frames and cabinet, the amber decanter and the yellow scarf.
+                                 BOX=dict(brown_max=0.34))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
