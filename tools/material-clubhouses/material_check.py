@@ -195,7 +195,11 @@ LOOKS = {
                                  # Players' tunnel T1E1 (locked 28 Nov at 8): brown 0.33 after the left pillar was turned from wood into
                                  # black stone. What reads as brown is the warm-black volcanic stone (#141012) on the pillars, frames and
                                  # counter, the dark walnut handrails and the men's skin; no wood panel is left. Glints: lamp and rails.
-                                 TUNNEL=dict(brown_max=0.34))),
+                                 TUNNEL=dict(brown_max=0.34),
+                                 # Club room T1 (locked 28 Nov at 8.5): hue 0.42, brown 0.47. The big honed black volcanic floor and the
+                                 # counter (warm black, #141012) fill nearly half the frame, with the reeded walnut shelves and the kept
+                                 # gold trophies, leather balls and dark banners; walls and chairs are clean turquoise and teal velvet.
+                                 CLUB=dict(hue_min=0.40, brown_max=0.48))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

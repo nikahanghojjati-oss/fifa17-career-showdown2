@@ -36,6 +36,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 | Directors' box (TQ-6) | 8.5 | 8 | 1 (T1, locked 28 Nov under the 8-and-above bar) | scale 1.001, men 6.0, stadium view kept (diff 2.4), counter falls from luma 56 to 7; two of the counter veins came back as wide ribbons with dark spots inside (leopard-like). Batch 1 now asks for pencil-thin veins of one even colour with no spots or holes |
 | Coaches' room (TQ-7) | 8.5 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | scale 1.001, men 6.5, pitch view kept (diff 2.8); balls, boots, papers, lamp and door kept; counter falls from luma 44 to 5. The spotted counter veins are copied from Image 2 (the approved Board counter has the same), so they are the approved stone, not a fault |
 | Players' tunnel (TQ-8) | 7.5 | 8 | 2 (T1, then E1 left pillar, locked 28 Nov) | scale 1.000, men 5.3, pitch and goal kept. T1 turned the far-left pillar into mid-brown wood (brown 0.38); E1 made it black volcanic stone (brown 0.33). Wall veins a little beaded |
+| Club room (TQ-9) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 1.000, stadium view kept (diff 6.5); lamps, banners, trophies, balls, armchairs, table with books and bowl, and the throw all kept; chairs plain teal velvet, back wall clean turquoise slabs |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Turquoise 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.

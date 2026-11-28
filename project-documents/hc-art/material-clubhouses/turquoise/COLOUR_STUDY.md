@@ -26,6 +26,7 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 - Directors' box: brown_max 0.34. The big volcanic counter, the walnut window frames and cabinet, the amber decanter and the yellow scarf (T1: hue 0.58, brown 0.34).
 - Coaches' room: hue_min 0.30, brown_max 0.42. Turquoise is only the two side walls; the walnut window wall and cabinet, the volcanic counter and the kept balls, boots and papers fill the rest (T1: hue 0.31, brown 0.41).
 - Players' tunnel: brown_max 0.34. The brown share is the warm-black volcanic stone on the pillars, frames and counter, the walnut handrails and skin; no wood is left (T1E1: brown 0.33).
+- Club room: hue_min 0.40, brown_max 0.48. The black volcanic floor and counter fill nearly half the frame, with walnut shelves and the kept trophies, balls and banners (T1: hue 0.42, brown 0.47).
 
 ## Pilot measurements
 | Master | hue | brown | sat | luma | glint | spread | detail |
@@ -38,3 +39,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Box T1 | 0.58 | 0.34 | 0.42 | 30.7 | 7.3 | 83 | 4.60 |
 | Coaches T1 | 0.31 | 0.41 | 0.44 | 23.2 | 21.2 | 86 | 4.54 |
 | Tunnel T1E1 | 0.55 | 0.33 | 0.35 | 41.7 | 21.5 | 119 | 6.41 |
+| Club T1 | 0.42 | 0.47 | 0.49 | 39.6 | 22.7 | 88 | 5.01 |
