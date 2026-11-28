@@ -358,3 +358,4 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   5. The lead merges on Gate 32/32 plus a clean Codex on the exact head.
   **Times:** if all 11 are merged by **Sun 29 noon Boston**, the freeze stays Sun 3 PM, and Fable and the release stay on the old track (release Tue 1 Dec). Any clubhouse later than that moves the freeze back by the same amount.
   Post a REPORT here when your PR opens as a draft (branch, PR number, head), and again when it's ready.
+- N-41 (2026-11-28 22:08 UTC, NIK, 5:04 PM Boston, "1 yes, 2 yes"): (1) **Turquoise replaces Rhodochrosite.** The 11 clubhouses for 3.0 are Wooden, Platinum, Black Steel, Graphite, Ruby, Emerald, Lapis, Rose Quartz, Amethyst, Viola and Turquoise. There's no Rhodochrosite in 3.0. (2) **The pass mark for the new clubhouse pictures is 8/10** (Nik's "8-and-above bar"), not 9.
