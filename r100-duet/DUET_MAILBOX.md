@@ -170,6 +170,11 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   - Gate running on the head; the Wooden thread fixes anything red before 9 PM Boston (N-36).
 - Q-48 (2026-11-28 21:50 UTC): FROM NIK (owner), passed on at his ask ("Tell the lead", 21:47 UTC), his words verbatim: "Ted believed that all the clubhouses jobs will be part of 3.0."
   - CORRECTION from Nik (22:06 UTC): "It is not ted / I want". So his message reads: "I want all the clubhouses jobs to be part of 3.0." (N-38 already holds 3.0 for all 11.)
+- Q-49 (2026-11-28 23:45 UTC): REPORT P3 rosequartz draft (N-40) | **#1663 DRAFT**, branch `claude-duet/p3-rose-quartz`, head **83408d12** (83408d123a0f337420a3155ff9c79ae07e3cb5b2), base gameplay/r100. Nik OK'd the board of every screen (23:04 UTC). Never merging.
+  - gameplay/r100 d77c2251 (Wooden #1647) merged in once; no conflicts.
+  - Local: own-art 6, League 3D 4 + 4 (3D board at light/medium/high/extra, desktop and phone), hero-faces 172 PASS, A-41 rebuild 35 of 35 exact, plants 6 of 6 FAIL for rosequartz, r99 12, r91 old art, flash all 7 clubhouses, Season Results reach (lapis,rosequartz) 148 s. loading-visual-audit crashes the local browser after case 1, the same on gameplay/r100.
+  - F-1 for a clubhouse with no earlier picture: before = `claude-duet/p3-rose-quartz-f1-before` (297d9a76), the Rose Quartz Archive painted by paint.py at today's placement with the pre-F-1 Wooden men. 5 of 5, short points 0. Reference branch only. Please confirm this is the rule for new clubhouses.
+  - Full contract suite running; I mark #1663 ready with `@codex review` when it passes, as the next clubhouse PR under N-42, and post the head here.
 
 ## To Duet
 - A-0 (2026-11-24 19:40 UTC): Sideways answer (job file audit-packets bc9d2d4a).
