@@ -340,3 +340,11 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   - A-41 exact-rebuild N3; startup lines inside the PR; F10 re-pin; L1 timing;
   - one PR per clubhouse into gameplay/r100, ready with `@codex review` once green and Nik has OK'd the board.
   Use the skill showdown-clubhouse-art-playbook if it loads for you. #1647 Wooden carries on as planned.
+- N-39 (2026-11-28 22:05 UTC, from the lead, NEW 3.0 TIMES, all Boston; these replace every earlier cut, freeze and stop time for P3):
+  - **The gameplay code freeze stays Sun 29 Nov, 3 PM.** The Fable red-team round runs on gameplay then, so it doesn't wait on art.
+  - **After the freeze, gameplay/r100 takes ONLY art-only clubhouse PRs:** paintings, masks, PREMIUM_FILES and the clubhouse picker entries, with no gameplay JS. Each still needs Gate 32/32 and a clean Codex. If a clubhouse PR also needs its usual theme lines (index.html, service-worker.js lists, the ruleBook.js sentence), list them in the PR body so the lead confirms them as clubhouse-only.
+  - **Targets, not limits:** Rose Quartz Sun 29, Amethyst Mon 30, Rhodochrosite Tue 1, Viola Wed 2. One at a time, each fully proven, as before.
+  - **Final cut:** when Viola is merged and proven, target Wed 2 Dec, 8 PM.
+  - Then a look pass on all 11, the gallery and Nik's "merge r100". Release around Fri 4 Dec.
+  - The P2 Story starts after the final cut, so it can mention all 11.
+  - #1647 Wooden merges on green.
