@@ -15,6 +15,8 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Home | T1 | 7 | marble pink-mauve, vein behind title |
 | Home | T1E1 | - | colour fixed, framing drifted (scale 1.014): rejected |
 | Home | T2 | 8 | LOCKED master |
+| Office | T1 | 7.5 | capitals at the top edge, under the top bar |
+| Office | T1E1 | 8 | LOCKED (capitals 6-16% down, only horn tips touch the bar line) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
