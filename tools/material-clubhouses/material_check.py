@@ -154,8 +154,24 @@ LOOKS = {
                               # Detail sits under the counters' 0.56-0.64 at slab scale because the slab is one calm field of soft
                               # misty clouds with no joints or lamp edges. (T1E2, 8.5: luma 88.3, contrast 5.4, was replaced.)
                               SLAB=dict(detail_min=0.45))),
+    # Turquoise (was Rhodochrosite; Nik's "Mix" pick and rename, 28 Nov 2026 09:19 UTC): book-matched Persian turquoise
+    # walls (#338EA0, lamp pool #86CFE0, deeper #226778), black volcanic stone (#141012) with deep red, burnt orange and
+    # old gold veins on pillars, strips, counter and floor, near-black reeded walnut, brushed platinum lines, deep teal
+    # velvet (#1F5C68), deep teal ceiling (#0E323E). Hue band 170-200: turquoise and teal; Emerald's green sits under 170
+    # (its band runs to 175, Turquoise must not drift there) and Lapis's ultramarine over 200.
+    # Calibrated on the pilot (Board TQ2_T2E2 locked 28 Nov, Home TQ3_T1 locked 28 Nov; reasons: turquoise/COLOUR_STUDY.md).
+    # col_luma_min 30: the volcanic stone (#141012) and the reeded walnut are near-black with a warm cast (89% of the Board's
+    # "brown" pixels sit under luma 40), so hue and brown count only pixels at luma 30 or more; the lit red, orange and gold
+    # veins still count as brown. Board: hue 0.77, brown 0.15. glint_max 27: every glint on both masters sits on the thin
+    # brushed platinum frame lines (Board 26.4, Home 15.6; overlays checked), none on stone; an eye check of the glint
+    # overlay is part of every Turquoise room's score.
+    "TURQUOISE": dict(name="Turquoise Clubhouse", hue=(170, 200), hue_min=0.50, brown_max=0.20, sat=(0.30, 0.85),
+                      luma=(14, 80), gold_max=0.04, pale_max=0.06, col_luma_min=30, glint_max=27.0,
+                      # Home TQ3_T1: hue 0.49, brown 0.32. The two lamp-lit volcanic pillars beside the window, the walnut
+                      # sideboard and table, the kept ball and the whisky are warm by identity.
+                      rooms=dict(HOME=dict(hue_min=0.45, brown_max=0.33))),
 }
-ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
+ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
 
 PHONE_SIZE = (590, 1048)  # phone bands (ROOM_PHONE): 1179x2096 masters, checked at half size
@@ -293,7 +309,7 @@ def check(key, room, d, sib):
     L = luma(M)
     h, s, _ = hsv(M)
     surf = free & (L >= 6) & (L <= 140)
-    col = free & (s > 0.15) & (L >= 6)
+    col = free & (s > 0.15) & (L >= cfg.get("col_luma_min", 6))  # Turquoise: its near-black volcanic stone and walnut are left out
     if cfg.get("view"):  # the city lights are not a room surface: hue and brown leave them out too (E-25, 26 Nov)
         x0, y0, x1, y1 = cfg["view"]; H, Wd = col.shape
         col = col.copy(); col[int(y0 * H):int(y1 * H), int(x0 * Wd):int(x1 * Wd)] = False
