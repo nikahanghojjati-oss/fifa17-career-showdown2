@@ -229,7 +229,12 @@ LOOKS = {
                                  COACHES_PHONE=dict(brown_max=0.43),
                                  # Tunnel phone T1 (locked 28 Nov at 8.5): sat 0.30, brown 0.42. The black volcanic counter fills the
                                  # lower half of the band with its warm top wash, and the dark ribbed floor and walnut rails add warmth.
-                                 TUNNEL_PHONE=dict(sat=(0.20, 0.85), brown_max=0.43))),
+                                 TUNNEL_PHONE=dict(sat=(0.20, 0.85), brown_max=0.43),
+                                 # Loading phone T1 (locked 28 Nov at 8.5): hue 0.37, brown 0.53. No wood is left; the phone crop is
+                                 # mostly the black ribbed mat, the black volcanic floor and the many volcanic pillars, so the warm-black
+                                 # share is high and the turquoise share low. Master is the plain resize: align.py's 1.013 is a false
+                                 # fit on the repeating pillars (a 50/50 blend with Image 1 shows no ghosting).
+                                 LOADING_PHONE=dict(hue_min=0.35, brown_max=0.55))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
