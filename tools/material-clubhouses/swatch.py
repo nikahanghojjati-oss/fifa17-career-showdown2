@@ -63,7 +63,12 @@ STONE_FROM = {"TUNNEL": "COACHES", "HOME": "OFFICE"}
 COMPOSE_LOOK = {"LAPIS": {"HOME": ((360, 575, 560, 905), (700, 1180, 900, 1400), 50)},
                # Rose Quartz (28 Nov): the shared box is the plain plum ceiling and moulding, so Image 2 showed no wall stone;
                # the lamp-lit rose quartz wall slab left of the window, over the Office desk stone.
-               "ROSEQUARTZ": {"HOME": ((420, 590, 620, 870), (700, 1180, 900, 1400), 50)}}
+               "ROSEQUARTZ": {"HOME": ((420, 590, 620, 870), (700, 1180, 900, 1400), 50)},
+               # Turquoise (28 Nov): the shared Home box is the plain deep teal ceiling, and the shared Tunnel box is the black stone
+               # pillar the tunnel fix made (TQ-8 E1), so Image 2 showed no turquoise; Home uses the Rose Quartz box (the veined
+               # turquoise slab left of the window), Tunnel the veined turquoise slab under the right wall lamp.
+               "TURQUOISE": {"HOME": ((420, 590, 620, 870), (700, 1180, 900, 1400), 50),
+                             "TUNNEL": ((2740, 460, 2940, 638), (1180, 1310, 1380, 1488), 50)}}
 # R-20 (26 Nov): the Club materials strip held a window band, a floor with a vein and an armchair edge, none of which the Club phone
 # has; IMG2_REF_CLUB_MAT_<LOOK>_SWATCH.png is now one stitched leather wall panel cut from the accepted desktop painting at this box (9:16).
 MAT_BOX = {"CLUB_MAT": ("CLUB", (600, 578, 850, 1022))}  # room whose accepted desktop painting gives the stone patch
