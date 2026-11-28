@@ -210,7 +210,11 @@ LOOKS = {
                                  # Home phone T1 (locked 28 Nov at 8.5): brown 0.25, sat 0.25. The black volcanic counter fills the lower
                                  # half of the band by design (sat 0.19, luma 20); the turquoise wall above measures sat 0.96 like every
                                  # locked room. The brown share is that warm-black stone, its lit veins and the volcanic lamp pillar.
-                                 HOME_PHONE=dict(sat=(0.20, 0.85), brown_max=0.27))),
+                                 HOME_PHONE=dict(sat=(0.20, 0.85), brown_max=0.27),
+                                 # Office phone T1E1 (locked 28 Nov at 8.5): hue 0.23, brown 0.74, like the desktop Office (0.18/0.74).
+                                 # The flat black volcanic desk top fills the lower 60% of the band by design, lit warm near the lamp;
+                                 # the walls above it are turquoise (left panel and the strip under the window).
+                                 OFFICE_PHONE=dict(hue_min=0.20, brown_max=0.75))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

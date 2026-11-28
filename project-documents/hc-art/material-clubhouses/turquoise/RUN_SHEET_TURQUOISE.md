@@ -41,6 +41,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 | Material slab (TQ-11) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | median #035861, same stone as the Board walls (#066466) one step deeper; a few long calm veins, no web, no specks; soft top light as asked, corners 52 to 60 against a centre of 67, left and right edges match for tiling |
 | Home lounge, phone (T-12) | 8.5 | 8.5 | 1 (T1, locked 28 Nov) | scale 1.002, men 5.7, counter rail at 50%; window, stadium and lamp kept, the lamp now on a black volcanic pillar; calm turquoise wall with a few long veins (a faint cloudy grain at the top), counter in black stone with a few long fiery veins |
 | Board Room, phone (T-13) | 8.5 | 8.5 | 1 (T1, the better of two runs of the same prompt, locked 28 Nov) | scale 1.002, men 5.3; kept the panel layout (walnut crown band, dado rail, book-matched turquoise pairs) and the walnut door; counter falls to black with a few long fiery veins. The other run (8) lost the dado rail and turned the door turquoise. Both walls show a faint cloudy grain |
+| Office, phone (T-14) | 8.5 | 7.5 | 2 (T1E1, locked 28 Nov) | scale 1.003, men 7.8; window and floodlight, lamp, ball and both blotters kept, flat desk top in black stone. T1's middle desk vein came back as a wide chain with holes and a hot orange blob (lava-like); E1 in the same chat made it one thin solid vein |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Turquoise 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.
