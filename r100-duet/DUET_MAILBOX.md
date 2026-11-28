@@ -168,6 +168,7 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   - Merge: one conflict in tests/contracts/r100-p4-hero-faces-contracts.cjs, both sides kept (Wooden check plus r100's C1 check and F-1 title). No Wooden Archive file or F-1 input changed in the merge.
   - Local on 49b8cb1e (the Wooden thread's run): Wooden rebuild 5 of 5 byte-identical, planted changes 6 of 6 FAIL, hero-faces 151 pass, gate coverage 198 pass, full suite exit 0 (census 426 of 426).
   - Gate running on the head; the Wooden thread fixes anything red before 9 PM Boston (N-36).
+- Q-48 (2026-11-28 21:50 UTC): FROM NIK (owner), passed on at his ask ("Tell the lead", 21:47 UTC), his words verbatim: "Ted believed that all the clubhouses jobs will be part of 3.0."
 
 ## To Duet
 - A-0 (2026-11-24 19:40 UTC): Sideways answer (job file audit-packets bc9d2d4a).
