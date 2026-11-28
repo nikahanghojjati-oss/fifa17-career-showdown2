@@ -706,22 +706,28 @@
   // bottom bar, both [data-nav-key]; a Home tile; or any control on a screen the player opened that way, such as Rivalry
   // Statistics from STATS), never one on a Showdown entry control (a CONTINUE CAREER / JOIN / NEW SHOWDOWN retap while a slow
   // entry runs is not the player leaving Home), and only the screen that input opened: a screen the game itself shows next
-  // (the entry's own route, a join) drops it, so that entry lands as before.
-  const NAV_CONTROLS="[data-nav-key],.menuTile",ENTRY_CONTROLS="#newShowdown,#continueCareer,#startShowdown,#startSharedShowdown,#remoteJoiningButton,#continueSharedSetupGate";
+  // (the entry's own route, a join) drops it, so that entry lands as before. Verify #1658: only a browse screen can be the
+  // player's (Standings with its THIS SHOWDOWN / CAREER views, History, STATS, Rivalry Statistics, Trophy Room, Rules,
+  // Settings, Story), never a game screen; the CAREER tab is a Showdown entry (it opens the live step); and the tab already
+  // active (HOME on Home) or a locked bar's tab (only a notice) navigates nowhere, so it does not count.
+  const NAV_CONTROLS="[data-nav-key],.menuTile",ENTRY_CONTROLS="#newShowdown,#continueCareer,#startShowdown,#startSharedShowdown,#remoteJoiningButton,#continueSharedSetupGate,[data-nav-key=\"career\"]";
+  const BROWSE_SCREENS=Object.freeze(["standings","legacy","careerStatistics","statistics","trophyRoom","ruleBook","settings","story"]);
   const NAV_INPUT_MS=20e3;
   let entrySeq=0,deferredLanding=null,navInputAt=0,playerScreen=null;
   function noteInput(event){
     try{
       const target=event&&event.target;if(!target||typeof target.closest!=="function"||target.closest(ENTRY_CONTROLS))return;
-      if(target.closest(NAV_CONTROLS)||playerScreen&&activeScreen()===playerScreen.screen)navInputAt=Date.now();
+      const nav=target.closest(NAV_CONTROLS);
+      if(nav&&(nav.disabled===true||nav.getAttribute?.("aria-current")==="page"||nav.getAttribute?.("aria-disabled")==="true"))return;
+      if(nav||playerScreen&&activeScreen()===playerScreen.screen)navInputAt=Date.now();
     }catch(_error){}
   }
   function noteScreen(event){
     const screen=String(event?.detail?.screen||activeScreen()),input=navInputAt;navInputAt=0;
-    if(!screen||screen==="mainMenu"){playerScreen=null;return;}
+    if(!BROWSE_SCREENS.includes(screen)){playerScreen=null;return;}
     if(input&&Date.now()-input<=NAV_INPUT_MS)playerScreen={screen,at:Date.now()};else if(!playerScreen||playerScreen.screen!==screen)playerScreen=null;
   }
-  function playerLeftHome(entry){const left=playerScreen;return Boolean(left&&left.at>=entry.startedAt&&activeScreen()===left.screen);}
+  function playerLeftHome(entry){const left=playerScreen;return Boolean(left&&left.at>=entry.startedAt&&BROWSE_SCREENS.includes(left.screen)&&activeScreen()===left.screen);}
   function activeScreen(){try{return String(root.getActiveScreenName?.()||"");}catch(_error){return "";}}
   function startupCoverGone(){const cover=root.document?.getElementById?.("loadingScreen");return !cover||cover.hidden===true||Boolean(cover.classList?.contains?.("hidden"));}
   function liveGameKept(){try{return root.sessionStorage?.getItem(LIVE_GAME_KEY)==="1";}catch(_error){return false;}}

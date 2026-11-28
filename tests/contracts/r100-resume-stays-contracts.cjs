@@ -40,7 +40,9 @@ const ENTRY=process.env.F8_ENTRY_FILE?fs.readFileSync(process.env.F8_ENTRY_FILE,
 const RIVALRY="pair_3"+"7".repeat(63),SESSION="session_"+"6".repeat(64),DEVICE="device_"+"1".repeat(32);
 let passed=0;
 // A tapped element as Element.closest sees it: itself and its ancestors as simple selectors (#id, .class, [attr]).
-function control(...selectors){const own=new Set(selectors);return {closest:list=>String(list).split(",").map(x=>x.trim()).some(x=>own.has(x))?{}:null};}
+function control(...selectors){const attrs=typeof selectors[selectors.length-1]==="object"?selectors.pop():{},own=new Set(selectors);
+  const element={disabled:attrs.disabled===true,getAttribute:key=>Object.hasOwn(attrs,key)?String(attrs[key]):null};
+  return {closest:list=>String(list).split(",").map(x=>x.trim()).some(x=>own.has(x))?element:null};}
 const TARGETS={
   nav:control("[data-nav-key]","button"),                                           // a nav tab (top bar or bottom bar)
   historyTile:control(".menuTile",".menuTileLegacy","#legacyButton"),                // Home's HISTORY tile
@@ -49,7 +51,10 @@ const TARGETS={
   join:control(".menuTile",".menuTileNew","#newShowdown"),                           // START / JOIN / NEW SHOWDOWN
   signIn:control("button",".onlineIdentityGateAction"),                              // the sign-in card's buttons
   music:control("button",".sd-nav-tab",".cmsMusicTab","#cmsMusicTab"),               // the phone MUSIC tab (no nav key)
-  other:control("button",".rivalryStatisticsButton")};                               // any other control
+  other:control("button",".rivalryStatisticsButton"),                                // any other control
+  homeOnHome:control("[data-nav-key]",'[data-nav-key="home"]',{"aria-current":"page"}),  // HOME retapped while on Home
+  lockedTab:control("[data-nav-key]",{"aria-disabled":"true"}),                       // a locked bar's tab (a notice only)
+  careerTab:control("[data-nav-key]",'[data-nav-key="career"]')};                     // CAREER: the Showdown's live step                               // any other control
 async function check(name,f){await f();passed+=1;console.log(`ok ${passed} ${name}`);}
 async function settle(){for(let pass=0;pass<3;pass+=1){await new Promise(resolve=>setTimeout(resolve,5));for(let i=0;i<40;i+=1)await new Promise(resolve=>setImmediate(resolve));}}
 
@@ -245,7 +250,7 @@ async function main(){
     chain.tap("statsTile");chain.show("careerStatistics");chain.tap("other");chain.show("statistics");goChain();await runChain;await settle();
     assert.deepEqual(chain.calls.navigate,[],"Rivalry Statistics opened from the player's STATS stays");
     // No entry control (nor the sign-in card, the MUSIC tab, a stray tap) counts: the game's own next screen lands as before.
-    for(const on of ["entry","join","signIn","music","other"]){
+    for(const on of ["entry","join","signIn","music","other","homeOnHome","lockedTab","careerTab"]){
       const p=page();const release=p.holdResume();const run=p.enter();await settle();
       p.tap(on);p.tap(on);p.show("leagueWheelScreen");release();await run;await settle();
       assert.deepEqual(p.calls.navigate,["dashboard"],`${on}: the game's own screen after a ${on} tap: it lands at once, as before`);
@@ -253,6 +258,18 @@ async function main(){
     const g=page();const go=g.holdResume();const runG=g.enter();await settle();
     g.tap();g.show("standings");g.show("leagueWheelScreen");go();await runG;await settle();
     assert.deepEqual(g.calls.navigate,["dashboard"],"the game moved on from the player's Standings: it lands as before");
+    // Only a browse screen is ever the player's: a nav tap whose route opened a game screen (the STANDINGS tab before the
+    // results view is ready opens SHOWDOWN HOME), or the CAREER tab's live step, lands as before.
+    for(const [on,screen] of [["nav","dashboard"],["careerTab","seasonEntry"]]){
+      const p=page();const release=p.holdResume();const run=p.enter();await settle();
+      p.tap(on);p.show(screen);release();await run;await settle();
+      assert.deepEqual(p.calls.navigate,["dashboard"],`${on} -> ${screen}: a game screen never holds it`);
+    }
+    for(const screen of ["trophyRoom","statistics","ruleBook","settings","story"]){
+      const p=page();const release=p.holdResume();const run=p.enter();await settle();
+      p.tap("nav");p.show(screen);release();await run;await settle();
+      assert.deepEqual(p.calls.navigate,[],`${screen}: a browse screen the player opened holds it`);
+    }
   });
   const History=require(path.join(ROOT,"js","sparkSharedHistoryConvergence.js"));
   const history=({delays={},bad={}}={})=>{
