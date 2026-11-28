@@ -53,6 +53,7 @@ Image links are pinned to commit `a6c0666d`, so they never move.
 | Coaches' Room, phone (RQ-18) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 1.001, men 7.7, all checks pass; the whole wall row kept (narrow window, lamp pillar, wide window, door, narrow window), both leather balls on the shelf, training pitch clear; the 'window behind the men' lines held |
 | Tunnel, phone (RQ-19) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 0.999, men 4.6, all checks pass; tunnel opening, steps, square pillars, handrails and ribbed mat kept; warm wash on the pillars near the pitch end |
 | Club room, phone (RQ-20) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 1.001, no men in this room, all checks pass (glint 0.5); lamps, pennants, three-pane window, fluted strips and trophies and balls all in place; one calm honed rose quartz slab per bay, lamp pools a touch soft |
+| Loading tunnel, phone (RQ-21) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: align.py 1.013 is the dark-plate false reject (as Emerald and Lapis T1), edge check peaks at identity, saved at identity; head-on tunnel, square pillars, beams, rails with rose gold brackets, ribbed mat, three steps and the pitch all held, no lamps; glint calibrated (pitch view left out, warm pool on the top landing) |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Rosequartz 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.

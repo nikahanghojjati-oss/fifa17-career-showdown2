@@ -148,6 +148,11 @@ LOOKS = {
                               # (the view, left out). The other 5.3 sit on the slim brushed rose gold lines of the window frame and
                               # fluted strips and on the rail: soft satin lines at 2x, not stone hot spots.
                               BOX_PHONE=dict(view=(0.09, 0.18, 0.91, 0.52), glint_max=5.5),
+                              # Loading phone T1 (locked 28 Nov): glint 4.35, of which 1.34 is the pitch, goal and crowd in the tunnel opening (the view,
+                              # left out). The other 3.0 sit on the top landing and step nosings in the pitch light's warm pool: soft pale rose stone, the
+                              # bright spot the prompt asks for, not a hot white line. align.py's 1.013 is the dark-plate false reject (Emerald and Lapis
+                              # T1 had it); a contrast-normalised edge check peaks at identity (0.156), so the master is saved at identity.
+                              LOADING_PHONE=dict(view=(0.33, 0.38, 0.70, 0.575), glint_max=3.5),
                               CLUB=dict(glint_max=11.5),
                               # Slab PALACE_T2 (locked 28 Nov, fresh chat with deep night hex targets): #733b4e, luma 71.3, detail 0.50.
                               # Ivory text (#f2ebdd) holds WCAG AA everywhere on it: contrast 7.2 at the median, 4.9 at its brightest.
