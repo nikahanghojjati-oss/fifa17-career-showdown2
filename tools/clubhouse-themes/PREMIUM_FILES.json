@@ -847,7 +847,7 @@
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOARD_PHONE_HC_V3.webp": {
-   "sha256": "ead644ea298d49419dd91c71e5256140ede30bf6088be6309fe6806314487f75",
+   "sha256": "e8e5476bbe73b2ec496547a6dba64f00c1b39d65121172f73c54de9b183fe3cc",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_LAPIS_P1.webp",
    "room": "BOARD"
   },
@@ -857,17 +857,17 @@
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOARD_PLATE_HC_V3_1920.webp": {
-   "sha256": "192304d43713f488346d2a924fc8a639659fd438fbad8aeafa213b08d1b83288",
+   "sha256": "dc9210970cdd1a4560c5f48b5f3c228b1fb9263c78d60f21178bd60dd1805125",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_LAPIS_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOARD_PLATE_HC_V3_1X.webp": {
-   "sha256": "4d62f2926df51589c6beaf572c872906170f94ea9c0ada484fe28e56743144b4",
+   "sha256": "a70003eb31ce46368436a72cac6b9e0224698c379a904e47bc6bcf974c4c7375",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_LAPIS_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOARD_PLATE_HC_V3_2X.webp": {
-   "sha256": "00046ca05cf066a92bb0878628577344ba57ded1a8d6b6000ce9681be755c5c4",
+   "sha256": "ecb1cc3972a0f5129f7122f83678291c268e9dc30b48d92b52f22f36e2a5a74a",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_LAPIS_P1_2X.webp",
    "room": "BOARD"
   },
