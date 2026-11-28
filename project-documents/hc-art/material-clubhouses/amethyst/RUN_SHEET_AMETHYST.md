@@ -44,3 +44,4 @@ Image links are pinned to commit `4a65aac2`, so they never move.
 | Hall phone (A-15) | 8.5 | 1 | scale 0.999, men 5.0 OK, counter 67.2 vs 67.4, purple 271, warm 9%; door, fanlight, lamp, table, stairs, wall lamp all in place; pillars restyled as platinum-lined amethyst pilasters |
 | Archive phone (A-16) | 8.5 | 1 | scale 1.003, men 6.4 OK, counter 50.4 vs 50.4, purple 275, warm 8%; vault arches, both lit niches, brown ball and scarf kept |
 | Box phone (A-17) | 8.5 | 1 | scale 1.001, men 4.7 OK, counter 58.1 vs 58.1, purple 274, warm 5%; window, stadium, floodlights, centre bar and top wall band in place |
+| Coaches phone (A-18) | 8.5 | 1 | scale 1.005, men 5.8 OK, counter 38.9 vs 39.0, purple 271, warm 4%; both brown balls on the shelf, lamp, narrow windows, wide window, door and training pitch all in place |
