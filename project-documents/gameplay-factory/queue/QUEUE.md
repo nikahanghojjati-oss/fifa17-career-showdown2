@@ -1,4 +1,4 @@
-# Mega factory queue · updated 2026-11-28T17:06:04Z
+# Mega factory queue · updated 2026-11-28T17:09:56Z
 
 Stage | tickets | picked up | merged
 --- | --- | --- | ---
