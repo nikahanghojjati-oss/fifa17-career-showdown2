@@ -34,3 +34,4 @@ Image links are pinned to commit `4a65aac2`, so they never move.
 | Archive (AM-5) | 8.5 | 1 | big crest on the counter front |
 | Directors' box (AM-6) | 8.5 | 1 | crest on the counter front below the rail; stadium kept |
 | Coaches' room (AM-7) | 8.5 | 1 | crest on the counter front; pitch, balls, boots, papers, lamp and door kept |
+| Players' tunnel (AM-8) | 8 | 1 | crest over the far exit; the far ceiling beams became a flat header wall for it and the opening's top came down a little; steps, goal and pitch kept |
