@@ -57,6 +57,7 @@ Image links are pinned to commit `a6c0666d`, so they never move.
 | League Roulette, phone (RQ-22) | 8.5 | 9 | 1 (T1) | first try: scale 1.000, all checks pass after the detail floor was matched to the calm slab; middle clear for the board |
 | League Roulette, desktop (RQ-23) | 8.5 | 9 | 1 (T1) | first try: scale 1.000, peak 0.436, all checks pass; coat, scarf and cabinet kept, middle clear for the board |
 | Club room, sideways (RQ-24) | 8.5 | 8.5 | 1 (T1) | first try: scale 0.998, peak 0.384, all checks pass; panes clear, armchairs velvet, trophy, ball and pennant kept; lamp pools a little soft, locked under the 8-and-above bar |
+| Sign-in lounge, desktop (RQ-25) | 8.5 | 8.5 | 1 (T1) | first try: scale 1.002, peak 0.109, all checks pass; shelves, trophies, plants, lamp, windows, crown panel, sofa, armchair, tables and rug kept; floor lamp pool soft, locked under the 8-and-above bar |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Rosequartz 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.
@@ -792,3 +793,5 @@ Finish: real materials as a stonemason, an upholsterer and a cabinet maker would
 
 Same 16:9 framing as image 1, nothing cropped or extended at any edge, largest size available.
 ```
+
+Tries: T1 (28 Nov) locked at 8.5. SIGNIN PASS (hue 0.754, brown 0.041, glint 4.35, spread 130, detail 7.3, luma 58.2). The black marble and lit gold panels are gone; rose quartz walls and pillar, plum-black fluted shelves, velvet sofa and armchair, plum stone floor. The check's Wooden reference (plates-v2/ENV_SETTINGS_PLATE_V2_2X.webp) was made locally from the Image 1 PNG and not committed, as for Lapis.

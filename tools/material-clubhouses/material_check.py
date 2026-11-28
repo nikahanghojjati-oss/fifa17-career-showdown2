@@ -162,7 +162,10 @@ LOOKS = {
                               # Ivory text (#f2ebdd) holds WCAG AA everywhere on it: contrast 7.2 at the median, 4.9 at its brightest.
                               # Detail sits under the counters' 0.56-0.64 at slab scale because the slab is one calm field of soft
                               # misty clouds with no joints or lamp edges. (T1E2, 8.5: luma 88.3, contrast 5.4, was replaced.)
-                              SLAB=dict(detail_min=0.45))),
+                              SLAB=dict(detail_min=0.45),
+                              # Sign-in lounge (RQ-25/26): the same view boxes and floors as Ruby, Emerald and Lapis.
+                              SIGNIN=dict(spread_min=60, detail_min=3.1, view=(0.43, 0.0, 1.0, 0.43)),
+                              SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46)))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
