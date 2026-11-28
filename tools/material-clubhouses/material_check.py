@@ -199,7 +199,10 @@ LOOKS = {
                                  # Club room T1 (locked 28 Nov at 8.5): hue 0.42, brown 0.47. The big honed black volcanic floor and the
                                  # counter (warm black, #141012) fill nearly half the frame, with the reeded walnut shelves and the kept
                                  # gold trophies, leather balls and dark banners; walls and chairs are clean turquoise and teal velvet.
-                                 CLUB=dict(hue_min=0.40, brown_max=0.48))),
+                                 CLUB=dict(hue_min=0.40, brown_max=0.48),
+                                 # Loading tunnel T1 (locked 28 Nov at 8.5): brown 0.28. Every wood panel became turquoise; the brown share
+                                 # is the warm-black volcanic stone (#141012) on the many square pillars, the counter and the walnut rails.
+                                 LOADING=dict(brown_max=0.30))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
