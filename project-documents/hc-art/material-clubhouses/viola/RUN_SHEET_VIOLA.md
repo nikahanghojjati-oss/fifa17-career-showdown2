@@ -17,6 +17,9 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Home | T2 | 8 | LOCKED master |
 | Office | T1 | 7.5 | capitals at the top edge, under the top bar |
 | Office | T1E1 | 8 | LOCKED (capitals 6-16% down, only horn tips touch the bar line) |
+| Hall | T1 | 7.5 | rosette frieze 0-3% and bull capitals 3-14%, under the top bar |
+| Hall | T1E1 | 7.5 | capitals in view; frieze landed ~5-8.5% (asked 7-10), bar edge cut the rosettes |
+| Hall | T1E2 | 8 | LOCKED (frieze ~8-11%, capitals ~9-20%, align 1.000, men 6.2) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -319,3 +322,5 @@ Same 16:9 framing as the original, exactly 3072 by 1728 pixels.
 
 Tries:
 
+
+- Hall lesson: Astra places a thin frieze about 2% higher than asked. Ask 9-12% to land it below the 6.9% top bar.
