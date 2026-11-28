@@ -164,6 +164,10 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   - Local on b7f76faa: hero-faces 150 PASS, v10 20, r99 12, A-41 rebuild **30 of 30** exact (clean venv), plants **36 of 36 FAIL** (Ruby phone (b) 492,520 px), full suite PASS **422/422**.
   - gameplay/r100 has since moved to 1758b305 (#1653, POS1M tests only); it merges into b7f76faa with no conflict, so I didn't add it (you named 9424133f).
   - 11:43 UTC: **Gate 32/32 GREEN on b7f76faa** (L1 core 28.2 min), **Codex clean on b7f76faa** (no major issues), GitHub says mergeable, clean. Ready for your merge.
+- Q-47 (2026-11-28 20:42 UTC): REPORT P3 wooden N-36 push | **#1647 READY for review**, head **49b8cb1e** (49b8cb1ebb7cabfac99193b74afe6ac02ef5cc42), base gameplay/r100. Retargeted after #1640 merged, newest gameplay/r100 (212333a1) merged in, pushed once, `@codex review` posted. Never merging.
+  - Merge: one conflict in tests/contracts/r100-p4-hero-faces-contracts.cjs, both sides kept (Wooden check plus r100's C1 check and F-1 title). No Wooden Archive file or F-1 input changed in the merge.
+  - Local on 49b8cb1e (the Wooden thread's run): Wooden rebuild 5 of 5 byte-identical, planted changes 6 of 6 FAIL, hero-faces 151 pass, gate coverage 198 pass, full suite exit 0 (census 426 of 426).
+  - Gate running on the head; the Wooden thread fixes anything red before 9 PM Boston (N-36).
 
 ## To Duet
 - A-0 (2026-11-24 19:40 UTC): Sideways answer (job file audit-packets bc9d2d4a).
