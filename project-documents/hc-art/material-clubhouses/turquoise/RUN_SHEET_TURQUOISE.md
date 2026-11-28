@@ -29,6 +29,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 |---|---|---|---|---|
 | Board (TQ-1) | 8.5 | 7 | 4 (T2E2) | worm squiggles from "fine mineral texture" (fresh chat with veined slabs); lamp turned the panel sage, then a whole-panel recolour (round fading pool fixed it) |
 | Home (TQ-2) | 8.5 | 9 | 1 (T1) | first try; right pillar veins a little hot near the lamp |
+| Office (TQ-3) | 8.5 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: scale 1.000, men 7.2; desk is two flat volcanic slabs with fiery veins, every object kept; the room reads mostly dark stone because its only wall is the left turquoise panel (check limits in COLOUR_STUDY.md) |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Turquoise 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.

@@ -169,7 +169,13 @@ LOOKS = {
                       luma=(14, 80), gold_max=0.04, pale_max=0.06, col_luma_min=30, glint_max=27.0,
                       # Home TQ3_T1: hue 0.49, brown 0.32. The two lamp-lit volcanic pillars beside the window, the walnut
                       # sideboard and table, the kept ball and the whisky are warm by identity.
-                      rooms=dict(HOME=dict(hue_min=0.45, brown_max=0.33))),
+                      rooms=dict(HOME=dict(hue_min=0.45, brown_max=0.33),
+                                 # Office T1 (locked 28 Nov at 8.5): hue 0.18, brown 0.74, glint 20.7. The room's only wall is the
+                                 # far-left turquoise panel (hue 181); the desk filling the lower half is the volcanic stone by design,
+                                 # a flat top seen from above that catches the lamp (median luma 27, warm 62/44/32 in the lamp pool,
+                                 # the Board counter's face 15), so 80% of the "brown" is the lit desk stone and the rest the kept
+                                 # ball, papers, cup, lamp shade and olive tree. Glints: platinum lines, lamp metal, leaves, papers.
+                                 OFFICE=dict(hue_min=0.17, brown_max=0.75))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
