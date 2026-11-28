@@ -569,7 +569,7 @@
    "552": "retired"
   }
  },
- "updated": "2026-11-28T14:31:24Z",
+ "updated": "2026-11-28T14:35:25Z",
  "counts": {
   "merged": 226,
   "retired": 209,
@@ -4185,7 +4185,7 @@
    "pr": 459,
    "draft": true,
    "pr_url": "https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/459",
-   "branch": "qa/job-1468-long-names-audit"
+   "branch": null
   },
   "1469": {
    "state": "merged",
