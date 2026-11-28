@@ -570,7 +570,11 @@
   // Results' host draws Final Winner as today) but only when that close is FRESH_CHAMPION_MS old or less by the server-checked
   // close time. Older closes, ended early (DELETED), another save or any failure keep Home. A device that played to the end
   // notes its Champion as shown, so it never reads here; a settled answer is noted too, so a device reads here once at most.
-  const FRESH_CHAMPION_MS=10*60*1000;let freshChampionTried=false;
+  const FRESH_CHAMPION_MS=10*60*1000;let freshChampionTried=false,freshChampionRunning=false;
+  // r100 B2 (Reus Gate, chase seeds 1078-1081 at 300 ms): js/ssjr.js keeps the loading screen up while this page's fresh-device
+  // run is still deciding on Home, so the cover drops straight onto the Champion screen (or onto Home once it settles there)
+  // and Home never shows under a Champion that lands a moment later. Bounded by js/ssjr.js's 15 s startup cap. No read here.
+  function championFreshPending(){return freshChampionRunning&&root.getActiveScreenName?.()==="mainMenu";}
   function closedShowdownOf(pair){
     if(!pair)return "";
     if(!pair.rivalryId&&validRivalry(pair.closedRivalryId))return pair.closedRivalryId;
@@ -594,9 +598,9 @@
     if(freshChampionTried||pageLeftHome||enteringRivalryId||championPending())return;
     const rivalryId=closedShowdownOf(pair);if(!rivalryId||championShown()===rivalryId||entryCloseTried.has(rivalryId))return;
     if(root.getActiveScreenName?.()!=="mainMenu")return;
-    freshChampionTried=true;entryCloseTried.add(rivalryId);
+    freshChampionTried=true;entryCloseTried.add(rivalryId);freshChampionRunning=true;
     const outcome={settle:true};
-    void championForClosedRivalry(rivalryId,pair,{recentOnly:true,outcome}).then(shown=>{
+    void championForClosedRivalry(rivalryId,pair,{recentOnly:true,outcome}).finally(()=>{freshChampionRunning=false;}).then(shown=>{
       // Shown (noted by openClosedShowdown), too old by the server clock, ended early or another save: settled, never read here
       // again. Codex on #1617: an answer that may change (clock not known, the page left Home) is never settled.
       if(shown){noteChampionShown(rivalryId);return;}
@@ -821,5 +825,5 @@
   }
   function install(){if(installed)return true;installed=true;root.document?.addEventListener?.("career-mode-screen-shown",followChampionScreen);root.addEventListener?.("career-mode-shared-terminal-close-state-change",followClose);/* F1: a due Champion screen is a live game for the reload resume (and its loading screen) */if(championPending())try{root.sessionStorage?.setItem(LIVE_GAME_KEY,"1");}catch(_error){}installStartButton();watchWaitingLayer();applyLocalDrawLock();watchEntryPair();const identity=entryIdentity();if(identity&&typeof identity.subscribe==="function")identityUnsubscribe=identity.subscribe(()=>syncStartButtonIdentity());const observer=new MutationObserver(()=>{installStartButton();watchWaitingLayer();applyLocalDrawLock();watchEntryPair();});observer.observe(root.document.documentElement,{childList:true,subtree:true});if(pending())startStartupResume();return true;}
 
-  return Object.freeze({contractVersion:7,feature:"ssjr-production-paired-first-entry",startOpensWaitingOverLeagueWheel:true,startNeverOffersToCloseLiveShowdown:true,connectedPairOpensRemoteJoiningDirectly:true,activeSessionContinuesIntoShowdown:true,productionEnabled:true,singleProductEntry:true,pairingBeforeLeagueClub:true,activeSessionBeforeLeagueClub:true,peerActiveReturnToSharedEntry:true,bothDevicesPrepareSharedShell:true,joinerShellProvisionedAutomatically:true,continueCareerUsesPairedAuthority:true,polishedLeagueWheelAfterAuthority:true,polishedClubPacksAfterAuthority:true,confirmedSetupResumesAtCareerStart:true,acceptedSeasonResumesAtActiveSeason:true,establishedPairNeverAutoOpensEntry:true,closedShowdownNeverReopensEntry:true,engineeringSetupPanelPlayerFacing:false,persistedSaveMarker:true,canonicalLocalSaveMutationDuringSharedSetup:false,billingRequired:false,install,preparePairingShell:startShared,provisionJoinerShell,openWaiting,followStartDecision,closeEndedThenNew,continueFromLockedWheel,startupResume:()=>startupResumePromise,openPanel,closePanel,openSharedExperience,openClosedShowdown,openFinalResult,championAfterClose,championTakingOver,isPending:pending,isStarting:()=>busy});
+  return Object.freeze({championFreshPending,contractVersion:7,feature:"ssjr-production-paired-first-entry",startOpensWaitingOverLeagueWheel:true,startNeverOffersToCloseLiveShowdown:true,connectedPairOpensRemoteJoiningDirectly:true,activeSessionContinuesIntoShowdown:true,productionEnabled:true,singleProductEntry:true,pairingBeforeLeagueClub:true,activeSessionBeforeLeagueClub:true,peerActiveReturnToSharedEntry:true,bothDevicesPrepareSharedShell:true,joinerShellProvisionedAutomatically:true,continueCareerUsesPairedAuthority:true,polishedLeagueWheelAfterAuthority:true,polishedClubPacksAfterAuthority:true,confirmedSetupResumesAtCareerStart:true,acceptedSeasonResumesAtActiveSeason:true,establishedPairNeverAutoOpensEntry:true,closedShowdownNeverReopensEntry:true,engineeringSetupPanelPlayerFacing:false,persistedSaveMarker:true,canonicalLocalSaveMutationDuringSharedSetup:false,billingRequired:false,install,preparePairingShell:startShared,provisionJoinerShell,openWaiting,followStartDecision,closeEndedThenNew,continueFromLockedWheel,startupResume:()=>startupResumePromise,openPanel,closePanel,openSharedExperience,openClosedShowdown,openFinalResult,championAfterClose,championTakingOver,isPending:pending,isStarting:()=>busy});
 });
