@@ -34,6 +34,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Tunnel | T1 | 7.5 | anchors held; front bull capitals at 0-14% under the nav bar |
 | Tunnel | T1 E1 capitals | 8 | LOCKED: front capitals now ~12-26%, fully in view; veins chained, polish next |
 | Tunnel | T1 E2 veins | – | not locked: veins smooth, but framing zoomed about 1% and shifted (align 0.99, -18,-10 px), leaving a black band on the right and bottom edges; redo the polish in a fresh chat from the locked picture |
+| Tunnel | T2 veins from lock (fresh chat) | 8.5 | LOCKED: veins smooth bands, capitals kept, align 0.998 +0.1,0.0, men 7.4 |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
