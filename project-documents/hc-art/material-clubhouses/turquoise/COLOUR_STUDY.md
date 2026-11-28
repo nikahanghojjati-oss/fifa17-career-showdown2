@@ -28,6 +28,7 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 - Players' tunnel: brown_max 0.34. The brown share is the warm-black volcanic stone on the pillars, frames and counter, the walnut handrails and skin; no wood is left (T1E1: brown 0.33).
 - Club room: hue_min 0.40, brown_max 0.48. The black volcanic floor and counter fill nearly half the frame, with walnut shelves and the kept trophies, balls and banners (T1: hue 0.42, brown 0.47).
 - Loading tunnel: brown_max 0.30. No wood is left; the brown share is the warm-black stone on the many pillars, the counter and the walnut rails (T1: brown 0.28).
+- Slab: sat up to 1.0, detail_min 0.90. The locked rooms' turquoise itself measures sat 0.8 to 0.94 with almost no red (Board median #066466), and the slab is one calm field (T1: median #035861, sat 0.97, detail 1.01).
 
 ## Pilot measurements
 | Master | hue | brown | sat | luma | glint | spread | detail |
@@ -42,3 +43,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Tunnel T1E1 | 0.55 | 0.33 | 0.35 | 41.7 | 21.5 | 119 | 6.41 |
 | Club T1 | 0.42 | 0.47 | 0.49 | 39.6 | 22.7 | 88 | 5.01 |
 | Loading T1 | 0.64 | 0.28 | 0.43 | 44.4 | 5.4 | 94 | 5.38 |
+| Slab T1 | 1.00 | 0.00 | 0.97 | 71.7 | 0.0 | 27 | 1.01 |

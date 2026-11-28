@@ -202,7 +202,11 @@ LOOKS = {
                                  CLUB=dict(hue_min=0.40, brown_max=0.48),
                                  # Loading tunnel T1 (locked 28 Nov at 8.5): brown 0.28. Every wood panel became turquoise; the brown share
                                  # is the warm-black volcanic stone (#141012) on the many square pillars, the counter and the walnut rails.
-                                 LOADING=dict(brown_max=0.30))),
+                                 LOADING=dict(brown_max=0.30),
+                                 # Slab T1 (locked 28 Nov at 8.5): median #035861, luma 71.7, sat 0.97, detail 1.01. The locked rooms'
+                                 # own turquoise measures the same way (Board median #066466, sat 0.94; Loading sat 0.92), so the slab is
+                                 # that stone one step deeper. Detail is low because it is one calm honed field with a few long veins.
+                                 SLAB=dict(sat=(0.30, 1.0), detail_min=0.90))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
