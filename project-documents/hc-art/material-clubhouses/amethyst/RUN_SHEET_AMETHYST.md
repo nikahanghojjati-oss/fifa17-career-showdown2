@@ -33,3 +33,4 @@ Image links are pinned to commit `4a65aac2`, so they never move.
 | Hall (AM-4) | 8 | 1 | crest left of the door, a little mauve (fixed in the reference) |
 | Archive (AM-5) | 8.5 | 1 | big crest on the counter front |
 | Directors' box (AM-6) | 8.5 | 1 | crest on the counter front below the rail; stadium kept |
+| Coaches' room (AM-7) | 8.5 | 1 | crest on the counter front; pitch, balls, boots, papers, lamp and door kept |
