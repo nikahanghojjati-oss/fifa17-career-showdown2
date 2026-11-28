@@ -46,3 +46,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Loading T1 | 0.64 | 0.28 | 0.43 | 44.4 | 5.4 | 94 | 5.38 |
 | Slab T1 | 1.00 | 0.00 | 0.97 | 71.7 | 0.0 | 27 | 1.01 |
 | Home phone T1 | 0.68 | 0.25 | 0.25 | 33.2 | 5.3 | 76 | 2.81 |
+| Board phone T1 | 0.70 | 0.20 | 0.45 | 31.9 | 4.0 | 90 | 2.63 |
