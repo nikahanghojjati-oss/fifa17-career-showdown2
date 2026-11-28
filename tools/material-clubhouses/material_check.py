@@ -175,7 +175,12 @@ LOOKS = {
                                  # a flat top seen from above that catches the lamp (median luma 27, warm 62/44/32 in the lamp pool,
                                  # the Board counter's face 15), so 80% of the "brown" is the lit desk stone and the rest the kept
                                  # ball, papers, cup, lamp shade and olive tree. Glints: platinum lines, lamp metal, leaves, papers.
-                                 OFFICE=dict(hue_min=0.17, brown_max=0.75))),
+                                 OFFICE=dict(hue_min=0.17, brown_max=0.75),
+                                 # Hall T1E1 (locked 28 Nov at 8): hue 0.43, brown 0.45, glint 21.2. The lit volcanic floor and stairs, the
+                                 # two lamp-lit volcanic columns, the reeded walnut door and side table, and the kept leather bag and
+                                 # gold-patterned runner rug are warm by design; every wall is turquoise (hue 174-185). Glints: the
+                                 # platinum lines, fanlight bars, balusters and door handles.
+                                 HALL=dict(hue_min=0.42, brown_max=0.46))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

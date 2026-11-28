@@ -21,6 +21,7 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 - glint_max 27: on both masters every glint sits on the thin brushed platinum frame lines (Board 26.4, Home 15.6), none on stone. Every Turquoise room's score includes an eye check of the glint overlay.
 - Home: hue_min 0.45, brown_max 0.33. Its two lamp-lit volcanic pillars beside the window, the walnut sideboard and table, the kept ball and the whisky are warm by identity (master: hue 0.49, brown 0.32).
 - Office: hue_min 0.17, brown_max 0.75. Its only wall is the far-left turquoise panel and the volcanic desk fills the lower half; a flat top seen from above catches the lamp (median luma 27, the Board counter's face 15), so 80% of the "brown" is lit desk stone and the rest the kept ball, papers, cup, shade and olive tree (T1: hue 0.18, brown 0.74).
+- Hall: hue_min 0.42, brown_max 0.46. The lit volcanic floor and stairs, the two lamp-lit volcanic columns, the reeded walnut door and side table, the kept leather bag and the gold-patterned runner rug are warm by design; every wall is turquoise (T1E1: hue 0.43, brown 0.45).
 
 ## Pilot measurements
 | Master | hue | brown | sat | luma | glint | spread | detail |
@@ -28,3 +29,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Board TQ2_T2E2 | 0.77 | 0.15 | 0.55 | 46.2 | 26.4 | 100 | 5.21 |
 | Home TQ3_T1 | 0.49 | 0.32 | 0.57 | 38.5 | 15.6 | 118 | 5.82 |
 | Office T1 | 0.18 | 0.74 | 0.39 | 49.3 | 20.7 | 179 | 5.18 |
+| Hall T1E1 | 0.43 | 0.45 | | | 21.2 | | |
