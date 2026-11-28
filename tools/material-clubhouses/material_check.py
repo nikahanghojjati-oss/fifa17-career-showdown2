@@ -144,6 +144,10 @@ LOOKS = {
                               # Club PALACE_T1E2 (locked 28 Nov): glint 11.0. 1194 of 1464 points are the thin lamp-lit eased top
                               # edge of the counter after the counter light edit (1.9 before it), the rest the stadium floodlights
                               # and the lamps; the wall slabs and the counter face hold none.
+                              # Box phone T1 (locked 28 Nov): glint 8.0, of which 2.7 is the stadium floodlights through the window
+                              # (the view, left out). The other 5.3 sit on the slim brushed rose gold lines of the window frame and
+                              # fluted strips and on the rail: soft satin lines at 2x, not stone hot spots.
+                              BOX_PHONE=dict(view=(0.09, 0.18, 0.91, 0.52), glint_max=5.5),
                               CLUB=dict(glint_max=11.5),
                               # Slab PALACE_T2 (locked 28 Nov, fresh chat with deep night hex targets): #733b4e, luma 71.3, detail 0.50.
                               # Ivory text (#f2ebdd) holds WCAG AA everywhere on it: contrast 7.2 at the median, 4.9 at its brightest.
