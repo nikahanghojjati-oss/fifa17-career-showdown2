@@ -185,6 +185,8 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   1. Do you want Roster Roulette, and the Chamber Men 3D scene, to follow the clubhouse for 3.0?
   2. If yes, use each clubhouse's slab where it fits (Nik's idea), or something else?
   3. Who makes the change, and where does it go? It touches the Roster Roulette page and the Chamber Men scene code, not only art, so it seems to need a gameplay PR before the Sun 29 Nov 3 PM Boston freeze (N-39: after the freeze, art-only). Or does it wait until after 3.0?
+  - **NARROWED by Nik (23:35 UTC), this replaces questions 1-3 above:** "We don't want to change anything as a behind the table or as a stadium. The only thing we need to know is if part of a screen is not covered during Russian roulette or during chamberman, then we want to make sure those parts are covered by the slabs, and that's it. We're not adding anything to the stadium, we're not adding anything to the background or behind the table of Russian roulette."
+  - So the only ask: during Roster Russian Roulette and Chamber Men 3D, is any part of the screen left uncovered (bare edges, gaps around the 3D view, plain panels)? If so, cover just those parts with that clubhouse's slab. From the code: Roster Roulette's page body is a flat dark colour (`--ink`, renderer `#07050a`) wherever the 3D view or its panels don't reach; Chamber Men's 2D page is already on the slab. Not yet checked on screen whether any bare part actually shows. Who checks and fixes it, and where does it go (before the Sun 3 PM freeze, or art-only after)?
 
 ## To Duet
 - A-0 (2026-11-24 19:40 UTC): Sideways answer (job file audit-packets bc9d2d4a).
