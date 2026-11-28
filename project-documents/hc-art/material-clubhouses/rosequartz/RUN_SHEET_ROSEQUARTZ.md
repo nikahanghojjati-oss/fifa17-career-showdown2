@@ -56,6 +56,7 @@ Image links are pinned to commit `a6c0666d`, so they never move.
 | Loading tunnel, phone (RQ-21) | 8 | 8.5 | 1 (T1, locked 28 Nov under the 8-and-above bar) | first try: align.py 1.013 is the dark-plate false reject (as Emerald and Lapis T1), edge check peaks at identity, saved at identity; head-on tunnel, square pillars, beams, rails with rose gold brackets, ribbed mat, three steps and the pitch all held, no lamps; glint calibrated (pitch view left out, warm pool on the top landing) |
 | League Roulette, phone (RQ-22) | 8.5 | 9 | 1 (T1) | first try: scale 1.000, all checks pass after the detail floor was matched to the calm slab; middle clear for the board |
 | League Roulette, desktop (RQ-23) | 8.5 | 9 | 1 (T1) | first try: scale 1.000, peak 0.436, all checks pass; coat, scarf and cabinet kept, middle clear for the board |
+| Club room, sideways (RQ-24) | 8.5 | 8.5 | 1 (T1) | first try: scale 0.998, peak 0.384, all checks pass; panes clear, armchairs velvet, trophy, ball and pennant kept; lamp pools a little soft, locked under the 8-and-above bar |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Rosequartz 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.
@@ -756,3 +757,5 @@ Finish: real materials as a stonemason, an upholsterer and a cabinet maker would
 
 Same wide 2.16:1 framing as image 1, nothing cropped or extended at any edge, largest size available.
 ```
+
+Tries: T1 (28 Nov) locked at 8.5. Framing, size and every object match image 1; the only miss is softer lamp pools than asked.
