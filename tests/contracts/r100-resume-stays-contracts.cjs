@@ -13,6 +13,10 @@
 //   S5 a newer entry (the player's own CONTINUE) drops the held landing: one landing, never two.
 //   S6 the Showdown left this tab (live-game flag dropped) before Home: the held landing is dropped; Home shows.
 //   S7 Career Start (no season accepted yet) is held the same way.
+//   S8 a held landing waits for Home itself: the player moving on to another screen (Standings, then History) never
+//      fires it there (Verify #1658: without landDeferred's Home check it landed on top of the next screen).
+//   S9 the season's results route (H2's FIJ repro, seed 2811301: the late resume pulled Nik to Season Results) is held
+//      the same way, and opens when Home shows.
 // And why the reload got ~1 s slower per season (F8 part B): js/sparkSharedHistoryConvergence.js, which the Multi Season read
 // runs on every resume, read the accepted seasons one after another (~4 round trips each on a fresh page).
 //   H1 the seasons are read side by side; each season's Scoring read follows its own commit read; History gets them in order.
@@ -59,9 +63,9 @@ function createDom(){
 
 // js/productionSharedJourneyEntry.js entered through openSharedExperience (the reload resume and Home's CONTINUE with an ACTIVE
 // session both end there: openPanel({resumeActive:true})). The season resume waits on `gate` (its reads, slow at 300 ms).
-function page({accepted=6,cover="gone",live=true}={}){
+function page({accepted=6,cover="gone",live=true,results=false}={}){
   const dom=createDom();
-  const calls={navigate:[],resume:0,decorate:0,careerStart:0,errors:[]};
+  const calls={navigate:[],resume:0,decorate:0,careerStart:0,routeOpen:0,errors:[]};
   const loading=new dom.El("div");loading.id="loadingScreen";dom.body.append(loading);
   const setCover=state=>{loading.hidden=state==="gone";if(state==="gone")loading.classList.add("hidden");else loading.classList.remove("hidden");};setCover(cover);
   let active="mainMenu",liveFlag=live?"1":null,gate=null;
@@ -88,7 +92,11 @@ function page({accepted=6,cover="gone",live=true}={}){
     CareerModeProductionSharedTerminalClose:{install(){},getState:()=>null,refresh:async()=>null},
     CareerModeProductionSharedSeasonResults:{install(){}},
     CareerModeProductionSharedShowdownPresentation:{activate:async()=>true,isPresentationActive:()=>false},
-    reportApplicationError:context=>{calls.errors.push(context);}};
+    reportApplicationError:context=>{calls.errors.push(context);},
+    // The season's results route (resumeSeasonResults): this phone's Transfer War view hint for the resumed season.
+    readStorageValue:key=>results&&key===`cms.transferViews.v1:${RIVALRY}:${accepted+1}:playerTwo`?"1":null,
+    CareerModeProductionSharedTransferChallenge:{refresh:async()=>true,canResumeResults:()=>true,install(){}},
+    CareerModeProductionSharedSeasonResultsRoute:{install(){},open:async()=>{calls.routeOpen+=1;return sandbox.navigateTo("seasonEntry");}}};
   sandbox.globalThis=sandbox;sandbox.currentShowdown={rounds:accepted>0?[{round:1}]:[],currentRound:accepted+1};
   vm.createContext(sandbox);vm.runInContext(ENTRY,sandbox,{filename:"productionSharedJourneyEntry.js"});
   const api=sandbox.CareerModeProductionSharedJourneyEntry;api.install();
@@ -152,6 +160,27 @@ async function main(){
     assert.equal(p.calls.careerStart,0,"Career Start does not open over Standings");
     p.show("mainMenu");await settle();
     assert.equal(p.calls.careerStart,1,"it opens when Home shows");
+  });
+  await check("S8 a held landing waits for Home itself: moving on to another screen never fires it there",async()=>{
+    const p=page();const release=p.holdResume();const run=p.enter();await settle();
+    p.tap();p.show("standings");release();await run;await settle();
+    p.tap();p.show("history");await settle();
+    p.tap();p.show("careerStats");await settle();
+    assert.deepEqual(p.calls.navigate,[],"no landing on History or Career: only Home runs it");
+    assert.equal(p.screen(),"careerStats","the player stays where he went");
+    p.tap();p.show("mainMenu");await settle();
+    assert.deepEqual(p.calls.navigate,["dashboard"],"Home runs it, once");
+  });
+  await check("S9 the season's results route is held the same way (H2 FIJ seed 2811301), and opens when Home shows",async()=>{
+    const p=page({results:true});const release=p.holdResume();const run=p.enter();await settle();
+    p.tap();p.show("standings");release();await run;await settle();
+    assert.equal(p.calls.routeOpen,0,"Season Results does not open over Standings");
+    assert.deepEqual(p.calls.navigate,[]);assert.equal(p.screen(),"standings");
+    p.tap();p.show("mainMenu");await settle();
+    assert.equal(p.calls.routeOpen,1,"Home opens the results route, once");assert.deepEqual(p.calls.navigate,["seasonEntry"]);
+    const still=page({results:true});const go=still.holdResume();const runStill=still.enter();await settle();
+    still.tap();go();await runStill;await settle();
+    assert.deepEqual([still.calls.routeOpen,still.calls.navigate],[1,["seasonEntry"]],"still on Home: it opens at once, as before");
   });
   const History=require(path.join(ROOT,"js","sparkSharedHistoryConvergence.js"));
   const history=({delays={},bad={}}={})=>{
