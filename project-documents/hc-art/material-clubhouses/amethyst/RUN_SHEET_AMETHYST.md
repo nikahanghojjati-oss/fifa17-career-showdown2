@@ -37,3 +37,4 @@ Image links are pinned to commit `4a65aac2`, so they never move.
 | Players' tunnel (AM-8) | 8 | 1 | crest over the far exit; the far ceiling beams became a flat header wall for it and the opening's top came down a little; steps, goal and pitch kept |
 | Club room (AM-9) | 8 | 1 | coloured hardstone crest on the open back wall between the armchairs; lamp pools a touch warm like Home and Hall; stadium, armchairs, table, banners and trophies kept |
 | Loading tunnel (AM-10) | 8.5 | 1 | no crest (Reus stands in front of the far end); clean clear violet, square pillars, rails, bulkhead lamp, mat and pitch kept |
+| Material slab (AM-11) | 8 | 1 | same broad diagonal violet bands as the room walls; median hue 268, no warm drift; not seamless, which is fine because the slab is shown with cover, no-repeat |
