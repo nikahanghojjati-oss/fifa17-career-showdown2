@@ -1197,7 +1197,7 @@ const V10_IMAGES={
     "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V3_2X.webp":"e1e44317c12be1dae044d91653509c3d068cea5962d3cd0f2a985198a796193b",
     "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_1920.webp":"4ff4311b388a8a94a0437876939e0fd1426e804b16194efaf48fd701c478eeca",
     "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_1X.webp":"ccc9e79223e08e6774309653651ea9085bf2acb2a98ddb037dc4b0d9742a77fd",
-    "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_2X.webp":"c9a89aa36489e55a64731f8075d12b567302d655e8a63a450f3a2f06268c5c58",
+    "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_2X.webp":"4ba026f393ee0faa84376d8da73b87cc47513d79e75e3cb60f0b10b57120f242",
     "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_SIDEWAYS_HC_V4.webp":"92bd81e8ce9ab5b12feda28c330501176572280cd96534b7ad81ffdb7c2e0fce",
     "visual-assets/v10_1/plates-hc/rosequartz/ENV_CLUB_PHONE_HC_V4.webp":"ee58a1a66da2f2bce2aa309a6949513163ec8386d0f3c04621a27c2791b89209",
     "visual-assets/v10_1/plates-hc/rosequartz/ENV_CLUB_PLATE_HC_V3_1X.webp":"98ee125eaccb491308a7440e3b95b00d98faca06417151c783606d456718d3cd",
