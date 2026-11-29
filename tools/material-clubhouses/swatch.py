@@ -70,11 +70,17 @@ COMPOSE_LOOK = {"LAPIS": {"HOME": ((360, 575, 560, 905), (700, 1180, 900, 1400),
                "AMETHYST": {"BOARD": ((1300, 1090, 1500, 1275), (1300, 1340, 1500, 1528), 52),
                             "OFFICE": ((1300, 1090, 1500, 1275), (700, 1180, 900, 1400), 40),
                             "COACHES": ((420, 470, 620, 609), (600, 1310, 800, 1527), 39),
-                            "TUNNEL": ((145, 322, 345, 500), (600, 1310, 800, 1488), 50)}}
+                            "TUNNEL": ((145, 322, 345, 500), (600, 1310, 800, 1488), 50)},
+                # V-12 (29 Nov): the Viola Home shared box is the unlit upper wall, a flat grey-mauve; the lit alcove marble
+                # left of the lamp-lit sideboard holds one soft wine vein and no objects
+                "VIOLA": {"HOME": ((380, 560, 580, 700), (700, 1180, 900, 1400), 50)}}
 # Rooms whose Image 2 wall comes from another room's painting (look-specific), like STONE_FROM for the stone.
 WALL_FROM_LOOK = {"AMETHYST": {"OFFICE": "BOARD"}}
 # Look-specific materials-only boxes (room, box), replacing MAT_BOX for that look.
 MAT_BOX_LOOK = {"AMETHYST": {"CLUB_MAT": ("LOADING", (3300, 620, 3550, 1064))}}
+# Per-look Loading materials box (V-21, 29 Nov): the shared box in the Viola Loading painting is mostly a dark fluted
+# ebony door panel, which Astra would spread over the phone walls; this is the marble pillar face beside it, one vein, no rail.
+LOADING_MAT_LOOK = {"VIOLA": (440, 560, 720, 1058)}
 # R-20 (26 Nov): the Club materials strip held a window band, a floor with a vein and an armchair edge, none of which the Club phone
 # has; IMG2_REF_CLUB_MAT_<LOOK>_SWATCH.png is now one stitched leather wall panel cut from the accepted desktop painting at this box (9:16).
 MAT_BOX = {"CLUB_MAT": ("CLUB", (600, 578, 850, 1022))}  # room whose accepted desktop painting gives the stone patch
@@ -104,7 +110,10 @@ def fit916(im, name=None):
 # E-13 (26 Nov): the desktop paintings' counter stone reads as soft smoke at swatch scale, and Astra copied it (Board phone
 # try 1 came back with a smoky counter although the prompt asked for crisp growth lines). Where a look has an accepted phone
 # counter with crisp growth lines, Image 2's stone below the rail is replaced by a patch of it (box in that phone master).
-CRISP_STONE = {"EMERALD": ("ENV_HOME_PHONE_EMERALD_P1.webp", (0, 1330, 1179, 1900))}
+CRISP_STONE = {"EMERALD": ("ENV_HOME_PHONE_EMERALD_P1.webp", (0, 1330, 1179, 1900)),
+               # V-12/V-13 (29 Nov): both Viola phone first tries copied the desktop swatch's feathered veins and needed a vein
+               # polish; the Home phone's polished counter (T1E1, one smooth band) now gives Image 2's stone below the rail.
+               "VIOLA": ("ENV_HOME_PHONE_VIOLA_P1.webp", (0, 1090, 1179, 1740))}
 RAIL_PC = {"BOARD": ANCHOR["BOARD"][1], **{k: v[2] for k, v in COMPOSE.items()}}
 
 
@@ -145,7 +154,7 @@ def main():
             cuts["CLUB"] = p.crop((0, 0, 1104, 1728)); cuts["CLUB_MAT"] = p.crop((560, 0, 1050, 1728))
         elif room == "LOADING":
             cuts["LOADING"] = p.crop((2624, 0, 3840, 2160)).resize((973, 1728), Image.LANCZOS)
-            cuts["LOADING_MAT"] = p.crop((60, 700, 680, 1430))
+            cuts["LOADING_MAT"] = p.crop(LOADING_MAT_LOOK.get(LOOK, (60, 700, 680, 1430)))
         else:
             a, b = run(room); cuts[room] = p.crop((a, 0, b, 1728))
     for name, im in cuts.items():

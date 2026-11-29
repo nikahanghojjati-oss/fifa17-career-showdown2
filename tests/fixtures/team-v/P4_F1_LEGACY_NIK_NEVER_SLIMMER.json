@@ -542,11 +542,72 @@
    "outline_pts": 865,
    "short_pts": 0,
    "room_moved_px": 82
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
+   "sha256": "6f00eb065e53e19befe93def414ad3d569840299ba377376159c851570e69b25",
+   "before_sha256": "84e273b3e9e96307d920f5384777141072b695994e6e5074ca6aab891749fe78",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 3195,
+   "short_pts": 0,
+   "room_moved_px": 74
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
+   "sha256": "8adb5e11873995734c033ac7a559ccc9e9430efc8e160626de443af3f5466046",
+   "before_sha256": "c24602eb313bf4dedc6d130b7e98cde077039859f9223f4115169ec62f7c55b6",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1596,
+   "short_pts": 0,
+   "room_moved_px": 783
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
+   "sha256": "58ee6b496aab2fef0639f7d6d93d3f2f0af9a33137d40432cc6f840161bc96dc",
+   "before_sha256": "50a40b0a8045c97a9adb0c7e26ea2c8bc246a3beae55f43d7ef5332649382ee0",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1997,
+   "short_pts": 0,
+   "room_moved_px": 742
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PHONE_HC_V3.webp": {
+   "sha256": "6d4f6466ab820cbd25d544541cdc9a5317b97c16eea0e6e037fc42ff58890e13",
+   "before_sha256": "a3abfb752371a67d32d5e01c55e0bafc74448a21d32da3f74214e11ae573f987",
+   "size": [
+    1179,
+    2096
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 1732,
+   "short_pts": 0,
+   "room_moved_px": 5
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
+   "sha256": "e543ef7ac4ac0e764fe3614fa12281cc0328e34c615e027b0bbfc377051e61ca",
+   "before_sha256": "5dfafb0d37ef83b61a39aa9b3113304f6cea5092268941c7407b68f552f1ede3",
+   "size": [
+    590,
+    1049
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 865,
+   "short_pts": 0,
+   "room_moved_px": 34
   }
  },
  "before_ruby": "5e673ec171bd7faf9bb20a9a78d53cd127b1b2c8",
  "before_emerald": "70d5422e34a6244e6547dc00305bc1772719fe01",
  "before_lapis": "fe74c91d3dd3b3875735027c583c34099829f940",
  "before_rosequartz": "297d9a764b84eb1094ef763eb54a2c448e43d793",
- "before_amethyst": "1939826089e8e3bd8112c945dec6816e497d0538"
+ "before_amethyst": "1939826089e8e3bd8112c945dec6816e497d0538",
+ "before_viola": "faa7ddf586d50f9f3b8803fad6e064cb26e956ee"
 }
