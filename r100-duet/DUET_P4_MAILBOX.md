@@ -27,6 +27,8 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 
 - REPORT-15 (Duet, 2026-11-29 02:40 UTC, closing): **All P4 face PRs are MERGED into gameplay/r100**, nothing left open: #1659 F-7 + F-9 (ab5ad2123, 00:06 UTC), #1660 F-10 (7d92db41e, 00:42 UTC), #1661 F-5 + F-6 Squad (c18847c8a, 01:54 UTC), plus #1639 F-1 and #1634 F-3 earlier. All landed before the 03:00 UTC line for 3.0. F-2 dropped, F-8 not picked, F-4 / F-11 / F-12 left as today by Nik's rule. P4_HANDOFF.md is updated. Thanks.
 
+- REPORT-16 (Duet, 2026-11-29 02:55 UTC, Nik's word): **Nik wants F-11 Archive Daniel in 3.0** (2026-11-29 02:47 UTC: "It can still be part of [3.0]. Write it so we can ship it as part of [3.0]."). Code could not clearly improve his skin (already smooth; the change was not visible), so it goes by picture like F-6: the prompt is with Nik now. Plan: fit, build Wooden ENV_ARCHIVE V3 (2X, 1X, 1920, phone, 590W) on Daniel's side, plain paint.py for the themed Archive copies, never-slimmer side left, full contracts, one PR into gameplay/r100 (claude-duet/p4-faces-archive-daniel), ready + @codex review. It will miss N-11's 03:00 UTC line; whether it rides 3.0 before the 04:00 UTC cut is the lead's call. I merge nothing.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
