@@ -1,6 +1,8 @@
 """F-11 Archive Daniel: carry the head Nik made for Daniel (2026-11-29, ChatGPT chat mode, one picture in one go, edit of
 today's 620 px crop at 2X (420, 60)) into every Wooden Archive (ARCHIVE V3) file. Daniel is image-left.
-usage: python3 tools/hero-faces/build_archive_daniel.py FIT_2X.png REPO OUTDIR
+usage: python3 tools/hero-faces/build_archive_daniel.py FIT_2X.png REPO OUTDIR [LEFT_DIR RIGHT_DIR]
+LEFT_DIR and RIGHT_DIR hold the base files (Daniel's and Nik's); without them they are read from git at BASES. The Gate's
+tools/hero-faces/reproduce_wooden_archive.py passes its own F-1 rebuild and inputs/F-1/before, so it needs no git history.
 FIT_2X.png is today's ENV_ARCHIVE_PLATE_HC_V3_2X with the picture fitted in (SIFT on the room only, partial affine).
 Same steps as build_squad_daniel.py (F-6): zone inside the hero mask on his head only, about 6 px feather, never_slimmer cover,
 desktop 2X/1X/1920, the phone mapped on the man's head, 590W resized from it (Archive has no TALL). Then tools/clubhouse-themes/paint.py, pin.py, manifest.py."""
@@ -8,14 +10,18 @@ import sys, os, io, subprocess, cv2, numpy as np
 sys.path.insert(0, os.path.join(sys.argv[2], 'tools/hero-faces')); import never_slimmer as NS
 from PIL import Image
 FIT, REPO, OUT = sys.argv[1:4]
+DIRS = dict(zip(('left', 'right'), sys.argv[4:6]))
 SIDE = 'left'  # Daniel is always image-left
 SIDES = ('left', 'right')  # re-encoding must not cost Nik (F-5) his edge either
 BASES = {'left': 'c18847c8a', 'right': '5485f7f4'}  # Daniel: gameplay/r100 before F-11; Nik: the base his F-1 proof uses
 P = os.path.join(REPO, 'visual-assets/v10_1/plates-hc/')
 MASKS = os.path.join(REPO, 'tools/clubhouse-themes/masks/')
 os.makedirs(OUT, exist_ok=True)
-def today(name):  # the file as it was on gameplay/r100 before F-11, so a rerun gives the same bytes after they are committed
-    return Image.open(io.BytesIO(subprocess.run(['git', '-C', REPO, 'show', BASES['left'] + ':visual-assets/v10_1/plates-hc/' + name], capture_output=True, check=True).stdout))
+def base(side, name):  # the bytes of a base file, so a rerun gives the same bytes after F-11 is committed
+    if side in DIRS: return open(os.path.join(DIRS[side], name), 'rb').read()
+    return subprocess.run(['git', '-C', REPO, 'show', BASES[side] + ':visual-assets/v10_1/plates-hc/' + name], capture_output=True, check=True).stdout
+def today(name):  # the file as it was on gameplay/r100 before F-11
+    return Image.open(io.BytesIO(base('left', name)))
 old2 = np.asarray(today('ENV_ARCHIVE_PLATE_HC_V3_2X.webp').convert('RGB'))
 e2 = np.asarray(Image.open(FIT).convert('RGB'))
 assert e2.shape == old2.shape
@@ -39,9 +45,9 @@ def cover(arr, old, mask):
 FIXED = {'ENV_ARCHIVE_PLATE_HC_V3_2X.webp': (90, 4), 'ENV_ARCHIVE_PLATE_HC_V3_1X.webp': (89, 5)}
 
 def write(name, arr, ref, mask):
-    size0 = len(subprocess.run(['git', '-C', REPO, 'show', BASES[SIDE] + ':visual-assets/v10_1/plates-hc/' + ref], capture_output=True, check=True).stdout); lim = int(size0 * 1.20)
+    size0 = len(base(SIDE, ref)); lim = int(size0 * 1.20)
     # measure each man against the base his never_slimmer fixture uses
-    olds = {sd: np.asarray(Image.open(io.BytesIO(subprocess.run(['git', '-C', REPO, 'show', BASES[sd] + ':visual-assets/v10_1/plates-hc/' + ref], capture_output=True, check=True).stdout)).convert('RGB')) for sd in SIDES}
+    olds = {sd: np.asarray(Image.open(io.BytesIO(base(sd, ref))).convert('RGB')) for sd in SIDES}
     old = olds[SIDE]
     for rnd in range(4):
         ok, best = [], None
