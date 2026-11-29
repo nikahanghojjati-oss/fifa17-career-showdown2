@@ -191,7 +191,11 @@ LOOKS = {
                              # Hall phone T1 (29 Nov): glint 7.6, below Metallic Black's 7.9. The points sit on the platinum
                              # diamond bands of the two columns, the fanlight's platinum bars and the counter rail across the
                              # full width, none on the stone.
-                             HALL_PHONE=dict(glint_max=8.0))),
+                             HALL_PHONE=dict(glint_max=8.0),
+                             # Box phone T1 (29 Nov): glint 13.7. The points sit on the window frame's slim platinum inner
+                             # line, lit warm by the floodlight along its top and right edges (as the brass line is lit in
+                             # the plate), and the pilasters' diamond bands, none on the stone. Desktop Box is 16.0.
+                             BOX_PHONE=dict(glint_max=14.0))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
