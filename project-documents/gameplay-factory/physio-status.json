@@ -1,13 +1,13 @@
 {
   "schema": "physio/v1",
-  "at": "2026-11-29T03:43:41.456Z",
+  "at": "2026-11-29T03:43:59.463Z",
   "state": "BARKING",
   "checks": [
     {
       "workflow": "Showdown Gate",
       "head_sha": "51aadd34cdbb865adf7eaae2a4490991e6dda59d",
       "pr": 1663,
-      "queued_minutes": 19,
+      "queued_minutes": 19.3,
       "action": "none",
       "attempt": 0,
       "max_attempts": 2
@@ -16,7 +16,7 @@
       "workflow": "Showdown Gate",
       "head_sha": "7af5c285c19a465aefb7727c1cdae0051e96e23d",
       "pr": 1666,
-      "queued_minutes": 4.2,
+      "queued_minutes": 4.5,
       "action": "none",
       "attempt": 0,
       "max_attempts": 2
