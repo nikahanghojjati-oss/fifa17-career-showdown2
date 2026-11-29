@@ -162,8 +162,8 @@ let checks=0;const ok=label=>{checks++;void label;};
   const PS=await import(path.join(root,'scripts/physio-status.mjs'));
   const gate=readWorkflow(root,'.github/workflows/showdown-gate.yml');
   assert.equal(gate.name,W.GATE_WORKFLOW_NAME);assert.ok(gate.jobs.seal&&gate.jobs.seal.name===W.SEAL_JOB_NAME);
-  PS.GATE_LANES.forEach((name,i)=>assert.ok(name.startsWith(`${['L1','L2','L3A','L3B','L4','L5','L6','L10'][i]} `),name));
-  // The Physio bar shows the eight single-job lanes (L1-L6 and L10); the L7 Ironman and L8 POS1M matrices (one job per leg or shard) are read
+  PS.GATE_LANES.forEach((name,i)=>assert.ok(name.startsWith(`${['L1','L2','L3A','L3B','L4','L5','L6','L10','L11'][i]} `),name));
+  // The Physio bar shows the nine single-job lanes (L1-L6, L10 and L11); the L7 Ironman and L8 POS1M matrices (one job per leg or shard) are read
   // through the seal.
   assert.deepEqual(Object.values(gate.jobs).filter(j=>j.name!=='seal'&&!/^L7 Ironman |^L8 POS1M |^L9 POS1M Ring 2 /.test(j.name)).map(j=>j.name),PS.GATE_LANES,'lane names are the gate job names');
   const coverageGates=JSON.parse(fs.readFileSync(path.join(root,'GATE_COVERAGE.json'),'utf8')).gates.map(g=>g.name);

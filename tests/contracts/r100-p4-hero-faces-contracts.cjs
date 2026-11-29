@@ -87,6 +87,49 @@ check("N3 Wooden: Gate L1 rebuilds the five Wooden Archive files from the F-1 in
   assert.ok(woodenStep, "L1 installs the Wooden ENCODER_PIP and runs reproduce_wooden_archive.py as step wooden_archive_rebuild, with no condition");
 });
 
+// N4 every clubhouse (lead, 2026-11-29: Nik wants proof that no clubhouse misses a hero face fix). Archive (N3) and the V4 hair
+// band were the only themed rooms proven; a skipped Board or Coaches repaint passed. Gate L1 now rebuilds EVERY themed hero
+// file (every room with the men, every clubhouse, desktop and phone) from today's Wooden men and requires the same bytes, and a
+// clubhouse folder or Wooden hero file with no target is a gap. Check the wiring here, so a removed step or a narrowed list fails.
+const heroesPy = read("tools/clubhouse-themes/reproduce_heroes.py").toString("utf8");
+const heroesPip = (heroesPy.match(/^ENCODER_PIP = "([^"]+)"/m) || [])[1];
+const gateMjs = read("scripts/showdown-gate.mjs").toString("utf8");
+// L11 (lead, 2026-11-29): the hero rebuild is its own Gate job, in parallel with L1, so L1 does not grow with the clubhouses.
+const l11Job = gate.split(/\n  l11-hero-rooms:\n/)[1]?.split(/\n  [a-z0-9-]+:\n/)[0] || "";
+const heroesStep = (() => {
+  const at = l11Job.indexOf("\n        id: hero_rooms_rebuild\n"), cv = l11Job.indexOf(`/bin/pip" install --disable-pip-version-check ${heroesPip}\n`);
+  return /\n        id: hero_rooms_rebuild\n        run: '"\$RUNNER_TEMP\/paint-env\/bin\/python" tools\/clubhouse-themes\/reproduce_heroes\.py'\n/.test(l11Job)
+    && !/id: hero_rooms_rebuild\n        if:/.test(l11Job) && cv >= 0 && at > cv;
+})();
+const woodenHeroRooms = fs.readdirSync(path.join(ROOT, PLATES)).map(f => (f.match(/^ENV_([A-Z]+)_PLATE_HC_V3_1920\.webp$/) || [])[1])
+  .filter(r => r && !["CLUB", "SIGNIN", "LOADING", "SLAB"].includes(r) && fs.existsSync(path.join(ROOT, `tools/clubhouse-themes/masks/ENV_${r}_PLATE_HC_V3_1920.png`)));
+check("N4 every clubhouse: Gate L11 rebuilds every themed hero room byte for byte, and a missing clubhouse or room fails", () => {
+  assert.equal(heroesPip, woodenPip, "the hero rebuild pins the same encoder and OpenCV as the Wooden rebuild");
+  // Measured (#1669 eb15cf23, 2026-11-29): 322 of the 470 files in 3 min 39 s on 4 cores, so about 5.5 min for all, about 7 with
+  // setup; L1 itself ran 41.6 min without it (contracts 37, Archive and Wooden rebuilds 2.5) and was cancelled at 45 with it.
+  const l11Minutes = Number((l11Job.match(/\n    timeout-minutes: (\d+)\n/) || [])[1]);
+  assert.ok(l11Minutes >= 22, `L11 keeps 15 min over the measured 7 min (timeout-minutes ${l11Minutes})`);
+  const l1Minutes = Number(((gate.split(/\n  l1-core:\n/)[1] || "").match(/\n    timeout-minutes: (\d+)\n/) || [])[1]);
+  assert.ok(l1Minutes >= 55, `L1 keeps 13 min over its slowest measured 41.6 min (timeout-minutes ${l1Minutes})`);
+  assert.ok(!/reproduce_heroes\.py/.test(gate.split(/\n  l1-core:\n/)[1]?.split(/\n  [a-z0-9-]+:\n/)[0] || ""), "L1 no longer runs the hero rebuild");
+  assert.ok(/\n    needs: \[[^\]]*\bl11-hero-rooms\b[^\]]*\]\n/.test(gate), "the seal needs L11");
+  assert.ok(/have != ENCODER:\n    setup_error/.test(heroesPy), "a different encoder or OpenCV is a setup error, never a skip");
+  assert.ok(/t\[5\] is not None and t\[0\] != "wooden"/.test(heroesPy), "every themed target with the men in it is rebuilt");
+  assert.ok(/ok = shipped == rebuilt\n/.test(heroesPy), "the shipped file must be the same bytes");
+  assert.ok(/return 1 if bad or gaps else 0/.test(heroesPy), "a coverage gap fails like a stale file");
+  assert.ok(/if folders != themes:/.test(heroesPy), "a clubhouse folder paint.py does not paint is a gap");
+  assert.ok(/for name in sorted\(set\(want\) - got\):/.test(heroesPy), "a clubhouse with no target for a Wooden hero file is a gap");
+  assert.ok(/if not present\(theme, name\): gaps\.append/.test(heroesPy), "a missing themed file is a gap");
+  assert.ok(/^NO_MEN_ROOMS = \("CLUB", "SIGNIN", "LOADING", "SLAB"\)$/m.test(heroesPy), "only the men-free rooms are left out");
+  assert.ok(woodenHeroRooms.length >= 8, `the Wooden hero rooms are found (${woodenHeroRooms})`);
+  const kinds = (heroesPy.match(/^PLANT_KINDS = \(([^)]*)\)$/m) || [])[1] || "";
+  for (const room of [...woodenHeroRooms, "BOX_V4"])
+    assert.ok(kinds.includes(`"${room}"`), `the planted proof covers ${room} (a new hero room needs its own planted case)`);
+  assert.ok(heroesStep, "L11 runs reproduce_heroes.py as step hero_rooms_rebuild, with no condition, after the encoder and OpenCV install");
+  assert.ok(gateMjs.includes("LANE_DEFS[L11_LANE]={job:'l11-hero-rooms',name:'L11 hero rooms',groups:[],fixed:['HERO_ROOMS_REBUILD'],steps:{hero_rooms_rebuild:['HERO_ROOMS_REBUILD']}};"),
+    "scripts/showdown-gate.mjs records HERO_ROOMS_REBUILD as the L11 proof, so the seal requires it");
+});
+
 check("C1 the clubhouse list is every themed plate folder, and paint.py paints exactly those", () => {
   assert.ok(folders.length >= 3, "silver, black and matte at least");
   assert.deepEqual(folders, paintThemes, "a themed plate folder and paint.py's THEME table disagree");
