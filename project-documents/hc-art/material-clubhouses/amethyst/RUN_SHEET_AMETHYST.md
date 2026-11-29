@@ -47,3 +47,4 @@ Image links are pinned to commit `4a65aac2`, so they never move.
 | Coaches phone (A-18) | 8.5 | 1 | scale 1.005, men 5.8 OK, counter 38.9 vs 39.0, purple 271, warm 4%; both brown balls on the shelf, lamp, narrow windows, wide window, door and training pitch all in place |
 | Tunnel phone (A-19) | 8.5 | 1 | scale 1.000, men 4.1 OK, counter 49.9 vs 49.8, purple 268, warm 4%; square pillars, handrails, steps, ribbed mat and pitch opening all in place |
 | Club phone (A-20) | 8.5 | 1 | scale 1.000, window band edge 41.7 vs 41.7, purple 277, warm 6%; both lamps, pennants, three-pane window with stadium, panelled wall, brown balls and gold trophies in place |
+| Loading phone (A-21) | 8.5 | 1 | aligner gave a false 1.05 (dark original, peak 0.07); manual check: edge match best at scale 1.00 (0.40 vs 0.31 at 1.05), pitch opening, goal, steps, rails and pillars land on the original; plain resize kept; purple 272, warm 0% |
