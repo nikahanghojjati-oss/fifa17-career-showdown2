@@ -1,0 +1,79 @@
+{
+ "note": "F-5 Squad: Nik's head from his ChatGPT picture (2026-11-28); themed copies are paint.py's own build",
+ "before": "212333a1b6106a8c2f5cc47d1c2c7fb8bb9b328f",
+ "side": "right",
+ "files": {
+  "visual-assets/v10_1/plates-hc/ENV_COACHES_PLATE_HC_V3_2X.webp": {
+   "sha256": "a54d7f316af5836816619280f3d7ae01bcefb3f9c40be044811dbb64d8c90606",
+   "before_sha256": "5fdcce8edc17fba2fee7d3c5c663189ff2593413654f7dd5df2e9f66dc5f7da9",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_COACHES_PLATE_HC_V3_1920",
+   "outline_pts": 1845,
+   "short_pts": 0,
+   "room_moved_px": 21
+  },
+  "visual-assets/v10_1/plates-hc/ENV_COACHES_PLATE_HC_V3_1X.webp": {
+   "sha256": "50a9b192d0b955e49ad593ae35a1a37ce3e99f39b4b58c8cae9fe57cab9b5c04",
+   "before_sha256": "2d04dad2a7238149a9f880bcdde9a3023f953980284a406840447358ec844aea",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_COACHES_PLATE_HC_V3_1920",
+   "outline_pts": 919,
+   "short_pts": 0,
+   "room_moved_px": 40
+  },
+  "visual-assets/v10_1/plates-hc/ENV_COACHES_PLATE_HC_V3_1920.webp": {
+   "sha256": "9479529b4f8d075252e1376e4464e6a90e97cd91a47a6d621d4aba1819711d3f",
+   "before_sha256": "0623c3ebcc0832d094f8844676ff09033122ba09854e4a086dbc61ad1ed85d7b",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_COACHES_PLATE_HC_V3_1920",
+   "outline_pts": 1152,
+   "short_pts": 0,
+   "room_moved_px": 23
+  },
+  "visual-assets/v10_1/plates-hc/ENV_COACHES_PHONE_HC_V3.webp": {
+   "sha256": "883c13cff07121df2c0ea6995849177b96bbb400e4bee1861435bf27ba6709b0",
+   "before_sha256": "c5505eca5b1dbc2149df0ef781899b3824461cff22ea84116b2316b494a8f839",
+   "size": [
+    1179,
+    2096
+   ],
+   "mask": "ENV_COACHES_PHONE_HC_V3",
+   "outline_pts": 1383,
+   "short_pts": 0,
+   "room_moved_px": 1
+  },
+  "visual-assets/v10_1/plates-hc/ENV_COACHES_PHONE_HC_V3_TALL.webp": {
+   "sha256": "e2575311665279583de540cf0b424139f1c9e24a1dcc8d6733fac4af6b9a9285",
+   "before_sha256": "8ccd17f22b9736c75cab24cf269d4f60beca2ce8dd043db1df7499800c59584a",
+   "size": [
+    1179,
+    2620
+   ],
+   "mask": "ENV_COACHES_PHONE_HC_V3_TALL",
+   "outline_pts": 1372,
+   "short_pts": 0,
+   "room_moved_px": 0
+  },
+  "visual-assets/v10_1/plates-hc/ENV_COACHES_PHONE_HC_V3_590W.webp": {
+   "sha256": "81ca17b83518f843f7bcdac801ed6e08b86c8faefb76860ffc5ae44eca4732e9",
+   "before_sha256": "9a681e5b58bdbf0408a2969a06bb5d6357b57f8a0ca38ada37986aab4e33f89e",
+   "size": [
+    590,
+    1049
+   ],
+   "mask": "ENV_COACHES_PHONE_HC_V3",
+   "outline_pts": 689,
+   "short_pts": 0,
+   "room_moved_px": 15
+  }
+ }
+}
