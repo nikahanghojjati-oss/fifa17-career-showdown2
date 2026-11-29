@@ -150,6 +150,33 @@ LOOKS = {
                               # Detail sits under the counters' 0.56-0.64 at slab scale because the slab is one calm field of soft
                               # misty clouds with no joints or lamp edges. (T1E2, 8.5: luma 88.3, contrast 5.4, was replaced.)
                               SLAB=dict(detail_min=0.45))),
+    # Viola, Persepolis palace (Nik's pick 28 Nov 2026, "90 percent left"): pale cool Calacatta Viola marble with wine-purple
+    # veins, fluted columns with double-bull capitals and brushed platinum diamond bands, aubergine velvet (#3A1838), aubergine-
+    # black ebony, soft violet light. Hue band 270-355: violet (270-300) to wine (330-350); the masters' coloured pixels sit at
+    # a median of 297-328 deg (slab 286). The stone is white marble by design, so it is the palest set: pale (hue band, sat < 0.40,
+    # luma > 110) runs 0.15-0.41 and night luma 69-109; the night bar is kept by the aubergine floors, counter and ceilings.
+    # Measured on the locked masters (28-29 Nov 2026), vs Rose Quartz 35-57 and vs Amethyst 39-67 (slab 21.5 / 21.5).
+    # Glint: 95-100% of the points sit within 4 px of a dark pixel: the pale counter's top edge against the dark room, the
+    # carved bull capitals and their platinum diamond bands against the shadowed ceiling, the tunnel's ceiling light slots and
+    # step nosings, the lamps and the stadium floodlights; none are hot spots on the wall stone, whose veins are soft.
+    # Every room's ceiling is its locked master's value plus a small margin. Reasons in viola/COLOUR_STUDY.md.
+    "VIOLA": dict(name="Viola Clubhouse", hue=(270, 355), hue_min=0.55, brown_max=0.10, sat=(0.20, 0.50),
+                  luma=(14, 112), gold_max=0.04, pale_max=0.42, provisional=True,
+                  rooms=dict(BOARD=dict(glint_max=15.5),     # 14.7: bull capitals, platinum bands, counter edge
+                             HOME=dict(glint_max=8.5),       # 7.8: counter edge, floodlights, men's hair
+                             # Office 0.50 hue, 0.200 brown: the warm desk lamp pool and the kept ball, cup and olive tree,
+                             # as on the Rose Quartz office (hue 0.457, brown 0.204).
+                             OFFICE=dict(hue_min=0.48, brown_max=0.21, glint_max=15.0),  # glint 14.6
+                             HALL=dict(glint_max=15.5),      # 14.9: rosette frieze edges, capitals
+                             ARCHIVE=dict(glint_max=15.0),   # 14.6: shelf edges, capitals
+                             BOX=dict(glint_max=16.5),       # 16.0
+                             COACHES=dict(glint_max=12.0),   # 11.7
+                             TUNNEL=dict(glint_max=43.5),    # 42.7: ceiling light slots, step nosings, 12 bull capitals
+                             CLUB=dict(glint_max=25.5),      # 24.8: 64% on the counter's lit top edge
+                             LOADING=dict(glint_max=26.5),   # 25.9: 53% on the counter's lit top edge
+                             # Slab T1E1 (locked 28 Nov): luma 79-82, sat 0.22, detail 0.64 (one calm field, no joints).
+                             # Ivory text (#F2E6D8) holds WCAG AA: contrast 6.4 at the median, 4.7 at its brightest.
+                             SLAB=dict(detail_min=0.60))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
