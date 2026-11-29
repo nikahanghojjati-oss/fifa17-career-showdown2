@@ -822,3 +822,7 @@ Never add: ruins, weathering, chips, scratches, dust or age; pink, rose, blush, 
 
 Same 16:9 framing as the original, exactly 3072 by 1728 pixels, nothing cropped or extended at any edge.
 ```
+
+Tries:
+
+- T1 (29 Nov 01:51 UTC): **8.5, LOCKED.** align 1.000, -0.1,+0.6 px, peak 0.354 OK; black top row filled from row 1. No people; three-pane window and stadium untouched; fluted marble pilasters framing marble slabs with one bold vein each; coat and striped scarf on platinum hooks; ebony glass cabinet with decanter and glasses; plain aubergine velvet band below the window; satin platinum rail at 76%; four honed marble counter blocks with a warm wash under the rail; middle calm for the board. sat 0.294, pale 0.120, brown 0.087; hue 0.542 and glint 8.7 within the LR limits. Master `viola/ENV_BOX_PLATE_EMPTY_VIOLA_P1_2X.webp`.

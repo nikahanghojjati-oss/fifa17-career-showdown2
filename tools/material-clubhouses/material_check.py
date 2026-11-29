@@ -213,7 +213,11 @@ LOOKS = {
                              # League Roulette phone T1 (29 Nov): brown 0.112, glint 9.3. About 40% of the brown pixels are the
                              # untouched stadium (warm crowd, floodlights) and 45% the asked-for warm ivory wash just under the rail;
                              # glints: rail 30%, window frame and pilaster diamond bands, the floodlights. None on the stone.
-                             LR_PHONE=dict(brown_max=0.12, glint_max=10.0))),
+                             LR_PHONE=dict(brown_max=0.12, glint_max=10.0),
+                             # League Roulette desktop T1 (29 Nov): hue 0.542, glint 8.7. Half the glint points are the satin
+                             # platinum rail at 76% (the same rail the locked Box desktop carries at 16.0), the rest the stadium
+                             # floodlights and the band edge; hue sits just under 0.55 for the yellow-black scarf, amber decanter and warm wash.
+                             LR=dict(hue_min=0.53, glint_max=9.0))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
