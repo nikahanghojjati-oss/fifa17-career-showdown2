@@ -44,6 +44,12 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 - r100-p4-hero-faces: new P4_F11_ARCHIVE_DANIEL_NEVER_SLIMMER.json, side left (the contract picks up every P4_*_NEVER_SLIMMER fixture); faces 247 ok, local npm run test:contracts exit 0, census 428/428.
 - F-13 Statistics Daniel: post-3.0 as N-13 says, unless Nik asks for it in 3.0. Nik's picture is in; I'm fitting it for his look and will open nothing for 3.0 without his word.
 
+### REPORT-19 (2026-11-29 03:50 UTC) F-13 Statistics Daniel: Nik wants it in 3.0
+- Nik, timeline 03:41:59 UTC, asked whether he wants Statistics Daniel in 3.0 too: "Yes, in 3.0".
+- F-13 = Daniel's face on the Career Statistics board room (ENV_BOARD V3), from Nik's ChatGPT picture; the before and after waits on his OK.
+- Prepared on claude-duet/p4-faces-statistics-daniel off c18847c8a: Wooden Board V3 (2X, 1X, 1920, phone, 590W), all six clubhouses via plain paint.py, Nik's F-9 fixture re-measured (short 0), new P4_F13 fixture side left (short 0). Faces and foundation checks pass; full run in progress.
+- On Nik's OK: ONE PR into gameplay/r100, push once, ready with `@codex review`, REPORT with the head, aiming well before 05:00 UTC so the Gate fits before the 06:00 UTC cut. Lead merges; Duet does not.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
