@@ -31,7 +31,10 @@ jobs:
     name: L1 core
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # r100 (11 clubhouses): the contracts alone took 33 and 37 min on the free runners (#1665, #1669) and the Archive and Wooden
+    # rebuilds add about 2.5, so L1 ran 37 and 41.6 min against 45 (the hero-room rebuild cancelled it: it now runs in L11).
+    # 55, as the other long lanes, keeps 13 min over the slowest run.
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -344,7 +347,9 @@ jobs:
     name: L3B visual
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    # r100 (11 clubhouses): the clubhouse flash proof took 44.5 of the job's 51 min on #1669 (eb15cf23); 75 holds its 60-minute
+    # limit plus the other VISUAL proofs (about 7 min).
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -1114,9 +1119,73 @@ jobs:
           overwrite: true
           retention-days: 7
 
+  # L11 hero rooms (lead, 2026-11-29): every themed hero room (every room with the men, every clubhouse, desktop and phone) is
+  # byte for byte what paint.py builds from today's Wooden men, and a clubhouse or room with no target is a gap
+  # (tools/clubhouse-themes/reproduce_heroes.py). Its own job, in parallel with L1, so L1 and the Gate do not grow with the
+  # clubhouses: 470 files in 10 themed clubhouses took about 5.5 min on 4 cores (#1669 eb15cf23, 322 files in 3 min 39 s);
+  # with setup about 7 min, so 25 leaves 18 min of margin. Every clubhouse and every room, never a sample.
+  l11-hero-rooms:
+    name: L11 hero rooms
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Fetch exact diff base
+        shell: bash
+        env:
+          GATE_EVENT: ${{ github.event_name }}
+          GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GATE_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$GATE_EVENT" == "pull_request" ]]; then base="$GATE_BASE_SHA"; else base="$GATE_BEFORE_SHA"; fi
+          if [[ -n "$base" && ! "$base" =~ ^0+$ ]]; then git fetch --no-tags --depth=1 origin "$base"; fi
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+      - name: 'TEST: Compute Showdown Gate route'
+        id: route
+        shell: bash
+        env:
+          GATE_EVENT: ${{ github.event_name }}
+          GATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GATE_BEFORE_SHA: ${{ github.event.before }}
+        run: node scripts/showdown-gate.mjs route --lane L11 --out "$RUNNER_TEMP/route.json" --github-output "$GITHUB_OUTPUT"
+      - name: Install the pinned encoder and OpenCV (tools/clubhouse-themes/reproduce_heroes.py ENCODER_PIP)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/paint-env"
+          "$RUNNER_TEMP/paint-env/bin/pip" install --disable-pip-version-check Pillow==13.0.0 numpy==2.5.3 opencv-python-headless==4.14.0.94
+      - name: 'TEST: Every themed hero room in every clubhouse is exactly what paint.py builds from today''s Wooden men'
+        id: hero_rooms_rebuild
+        run: '"$RUNNER_TEMP/paint-env/bin/python" tools/clubhouse-themes/reproduce_heroes.py'
+      - name: Record lane result
+        if: always()
+        shell: bash
+        env:
+          GATE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GATE_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GATE_JOB_STATUS: ${{ job.status }}
+          GATE_STEPS_JSON: ${{ toJSON(steps) }}
+        run: node scripts/showdown-gate.mjs finalize --lane L11 --route "$RUNNER_TEMP/route.json" --out "$RUNNER_TEMP/lane/lane.json"
+      - name: Upload lane record
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: showdown-gate-lane-L11
+          path: ${{ runner.temp }}/lane/lane.json
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
+
   seal:
     name: seal
-    needs: [l1-core, l2-browser-full, l3a, l3b, l4-remote, l5-rules-regression, l6-browser-journey, l7-ironman, l8-pos1m, l9-pos1m-ring2, l10-league-3d]
+    needs: [l1-core, l2-browser-full, l3a, l3b, l4-remote, l5-rules-regression, l6-browser-journey, l7-ironman, l8-pos1m, l9-pos1m-ring2, l10-league-3d, l11-hero-rooms]
     if: ${{ github.event_name == 'pull_request' && !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8

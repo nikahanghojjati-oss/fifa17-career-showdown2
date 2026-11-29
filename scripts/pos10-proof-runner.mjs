@@ -52,6 +52,11 @@ const serverGroups = new Set(['REMOTE','STORAGE','VISUAL','FULL']);
 const delay = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const defaultProofTimeoutMs = 30 * 60 * 1000;
 const fullBrowserAuditTimeoutMs = 5 * 60 * 1000;
+// r100 (11 clubhouses): the clubhouse flash audit runs every themed clubhouse one after another, 3 to 4.5 minutes each on the
+// free runners: the 30-minute default cut it off mid-Viola (#1669 L3B, 2026-11-29), and the next run took 44 min 27 s for all
+// ten (4.4 min each under a full queue). Its own 60-minute limit keeps every clubhouse in the run with room for a slower runner,
+// inside the 75-minute L3B job.
+const proofTimeoutMs = {V10_FLASH_CLUBHOUSES: 60 * 60 * 1000};
 
 function run(command,label,{timeoutMs=defaultProofTimeoutMs,env=process.env}={}){
   process.stdout.write(`RUN POS10 proof ${label}\n`);
@@ -133,7 +138,7 @@ async function main(){
         const command = commands[id];
         if(!command) throw new Error(`Builtin proof command missing: ${id}`);
         if(id === 'FULL_BROWSER_BUNDLE') runFullBrowserBundle();
-        else run(command,id);
+        else run(command,id,{timeoutMs:proofTimeoutMs[id] ?? defaultProofTimeoutMs});
       }
     }
   }finally{

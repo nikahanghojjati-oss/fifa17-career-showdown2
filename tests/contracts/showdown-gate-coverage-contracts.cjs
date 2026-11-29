@@ -162,7 +162,7 @@ let checks=0;const ok=()=>{checks++;};
   // 5. Lane structure, TEST: naming, step ids that record ran ids, runner pin, no POS20-named checks.
   // L7 Ironman is one matrix job (l7-ironman) whose legs are lane records L7-<leg>; every other lane is one job.
   const laneJobs=[...new Set(Object.values(gateLib.LANES).map(l=>l.job))];
-  assert.deepEqual(Object.keys(gate.jobs),[...laneJobs,'seal'],'Showdown Gate has exactly eleven lane jobs and the seal');
+  assert.deepEqual(Object.keys(gate.jobs),[...laneJobs,'seal'],'Showdown Gate has exactly twelve lane jobs and the seal');
   const l7Job=gateJob('l7-ironman');
   assert.deepEqual(l7Job.strategy?.matrix?.leg,[...gateLib.L7_LEGS],'L7 runs one job per Ironman leg, exactly the legs scripts/showdown-gate.mjs records');
   assert.equal(l7Job.strategy?.['fail-fast'],false,'one red leg never cancels the other legs');
@@ -239,7 +239,7 @@ let checks=0;const ok=()=>{checks++;};
   const oldL3Fixed=['GF_RULES_BUILD_ZERO_BILLING','GF_SHARED_SETUP_PROVIDER','GF_TRANSFER_FRESH_SESSION','GF_LIFECYCLE_1_3','GF_TERMINAL_CLOSE','GF_PERSISTENT_PAIR','GF_TWO_MANAGER_JOURNEY_3_10','GF_CAREER_INDEX','GF_COMPLETED_READ','GF_CLOSED_ADAPTER','GF_COMPLETED_TRANSFER','GF_SEASON_ACK'];
   const splitRoutes=[['full',gateLib.computeRoute({files:[],forceFull:true})],['visual-only',gateLib.computeRoute({files:['css/homeV10.css'],forceFull:false})]];
   assert.deepEqual(splitRoutes[1][1].proofGroups,['VISUAL'],'the visual-only example must actually select only VISUAL proofs');
-  assert.deepEqual(gateLib.LANE_IDS,['L1','L2','L3A','L3B','L4','L5','L6',...gateLib.L7_LEGS.map(gateLib.l7Lane),...gateLib.L8_SHARDS.map(gateLib.l8Lane),...gateLib.L9_SHARDS.map(gateLib.l9Lane),gateLib.L10_LANE]);
+  assert.deepEqual(gateLib.LANE_IDS,['L1','L2','L3A','L3B','L4','L5','L6',...gateLib.L7_LEGS.map(gateLib.l7Lane),...gateLib.L8_SHARDS.map(gateLib.l8Lane),...gateLib.L9_SHARDS.map(gateLib.l9Lane),gateLib.L10_LANE,gateLib.L11_LANE]);
   assert.deepEqual(gateLib.LANES.L3A.groups,['STORAGE']);
   assert.deepEqual(gateLib.LANES.L3B.groups,['VISUAL']);
   assert.deepEqual(gateLib.LANES.L3A.fixed,oldL3Fixed);
