@@ -39,6 +39,7 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 - Loading phone: hue_min 0.35, brown_max 0.55. No wood is left; the crop is mostly black mat, black volcanic floor and pillars (T1: hue 0.39, brown 0.52).
 - League Roulette phone: brown_max 0.28. The black counter fills the lower 42%, as in the Box phone, and the side strips are near-black walnut (T1: brown 0.27).
 - League Roulette desktop: brown_max 0.34, as the desktop Box. Volcanic counter, walnut cabinet, coat and scarf (T1: brown 0.32).
+- Sign-in lounge desktop: Emerald's view box and floors, plus hue_min 0.45 and brown_max 0.42. The black volcanic floor fills the lower 45%, with the black pillar and gold trophies (T1: hue 0.47, brown 0.41; Wooden 0.85).
 
 ## Pilot measurements
 | Master | hue | brown | sat | luma | glint | spread | detail |
@@ -67,3 +68,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | LR phone T1 | 0.68 | 0.27 | 0.43 | 27.5 | 12.2 | 69 | 3.36 |
 | LR desktop T1 | 0.57 | 0.32 | 0.36 | 27.6 | 3.4 | 93 | 4.21 |
 | Club sideways T1 | 0.74 | 0.19 | 0.78 | 52.5 | 16.0 | 98 | 5.28 |
+| Sign-in desktop T1 | 0.47 | 0.41 | 0.46 | 41.2 | 4.7 | 114 | 6.75 |

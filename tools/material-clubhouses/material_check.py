@@ -240,7 +240,13 @@ LOOKS = {
                                  LR_PHONE=dict(brown_max=0.28),
                                  # League Roulette desktop T1 (locked 29 Nov at 8.5): brown 0.32, like the desktop Box (0.34): the
                                  # volcanic counter fills the lower 24%, plus the walnut cabinet, grey coat and striped scarf.
-                                 LR=dict(brown_max=0.34))),
+                                 LR=dict(brown_max=0.34),
+                                 # Sign-in lounge (T-25, locked 29 Nov at 8.5): the same view boxes and floors as Emerald and
+                                 # Rose Quartz. The black volcanic floor with its fiery veins fills the lower 45%, with the black
+                                 # pillar, the gold trophies and crowns: hue 0.47 and brown 0.41 on T1 (Wooden 0.85), so hue_min 0.45, brown_max 0.42.
+                                 SIGNIN=dict(spread_min=60, detail_min=3.1, view=(0.43, 0.0, 1.0, 0.43),
+                                             hue_min=0.45, brown_max=0.42),
+                                 SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46)))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
