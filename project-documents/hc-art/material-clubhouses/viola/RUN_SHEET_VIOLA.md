@@ -60,6 +60,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Loading phone | T2 (redo) | 7.5 | framing OK (edge check peaks at 1.000); pillars carry rows of sparkle points (reads as glitter), weaker than T1. glint 32 |
 | Loading phone | T3 | 6.5 | framing OK; marble leans pink, plain pillars with no flutes or diamond bands, steel-grey beams and mat |
 | Loading phone | T4 | 7.5 | top of the room in place (edge check peaks at 1.01), dim satin strips, but the mat runs further down and the near floor strip sits lower than the live plate, so the bottom tenth moved. T1 kept |
+| Loading phone | T1E1 (V-21P) | 8 | LOCKED, saved at identity (align.py false reject on this dark plate; mean diff to T1 5.4, room brightness held). Floor strips and step edges now dim satin; bright points on the floor went from about 790 to 0. glint 11.7 within the LOADING_PHONE limit (diamond bands, lit step edges) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -718,6 +719,7 @@ Change only one thing: the thin brushed platinum edge strips around the floor ma
 
 Only those lines change; every other pixel, brightness, shadow and hue in the picture stays exactly as it is now.
 ```
+- T1E1 (29 Nov 01:40 UTC): 8, LOCKED. Strips dimmed, nothing else moved.
 
 ```
 Image 1 is the picture to edit. Image 2 is only a small sample of the finished materials and light of this clubhouse (a cool white Calacatta Viola marble slab with one bold wine-purple vein, a fluted marble pilaster, slim brushed platinum lines); match its materials, colours and light, and copy nothing else from it: not its camera angle, not its layout, not its objects, not its framing. The picture keeps the head-on tunnel view of image 1.

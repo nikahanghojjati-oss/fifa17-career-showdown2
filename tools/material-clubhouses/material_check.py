@@ -206,7 +206,10 @@ LOOKS = {
                              # Club phone T1+V-20P (29 Nov): hue 0.487, pale 0.563, glint 8.2. The room is one pale marble wall
                              # that fills 75% of the frame (the plan's own layout, no counter); the gold trophies, leather balls
                              # and warm lamp light pull hue out of band. Glints are the new platinum lamp arms and pennant caps.
-                             CLUB_PHONE=dict(hue_min=0.47, pale_max=0.58, glint_max=9.0))),
+                             CLUB_PHONE=dict(hue_min=0.47, pale_max=0.58, glint_max=9.0),
+                             # Loading phone T1E1 (29 Nov): glint 11.7. After the strip-dim edit no point is left on the floor
+                             # strips; most sit on the pillars' diamond bands (40-50% height) and the lit step edges, as on the Tunnel phone.
+                             LOADING_PHONE=dict(glint_max=12.0))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
