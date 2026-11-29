@@ -199,7 +199,10 @@ LOOKS = {
                              # Coaches phone T1 (29 Nov, the second of two outputs): sat 0.170, glint 9.1. The pale marble
                              # counter fills the lower 61% of the frame, as on the Office phone; the glints sit on the
                              # pilasters' diamond bands, the window frames' platinum lines and the door handle, none on the stone.
-                             COACHES_PHONE=dict(sat=(0.16, 0.50), glint_max=9.5))),
+                             COACHES_PHONE=dict(sat=(0.16, 0.50), glint_max=9.5),
+                             # Tunnel phone T1 (29 Nov): glint 12.1. Most points are the lit nosings of the steps up to the
+                             # pitch (as on the desktop Tunnel, 42.7) and the pilasters' diamond bands, none on the stone.
+                             TUNNEL_PHONE=dict(glint_max=12.5))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
