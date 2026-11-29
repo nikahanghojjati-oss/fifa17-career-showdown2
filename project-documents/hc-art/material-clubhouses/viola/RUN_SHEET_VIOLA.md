@@ -987,3 +987,6 @@ Never add: ruins, weathering, chips, scratches, dust or age; pink, rose, blush, 
 
 Same tall 9:16 framing as the attached picture, exactly 1179 by 2096 pixels, nothing cropped or extended at any edge.
 ```
+- T2 (Nov 29 02:17 UTC): 8/10, LOCKED as master. 941x1672, align scale 1.003, shift 0.2 px, peak 0.028 (weak, as on every heavy material change); the edge check peaks at 1.00 (0.330, 0.317 at 1.02, 0.233 at 0.98), and every object sits on its plan line. SIGNIN_PHONE PASS: hue 0.782, brown 0.061 (T1 0.162), sat 0.404, pale 0.259, glint 10.6 against a new room limit of 11 (recess light lines, crisp flute edges by the dark joints, platinum tray and rim, gold crown; no hot sparkle on the stone), spread 173, detail 8.1. The recess is soft now, the pillar has one horizontal diamond band and no dot rows. The veins read a little chunky and wine-magenta, within the bar. Raw kept as ENV_SIGNIN_PHONE_VIOLA_P1_T2_RAW.png.
+
+All 26 Viola pictures are now locked.
