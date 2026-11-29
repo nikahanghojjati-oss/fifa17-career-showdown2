@@ -1,5 +1,5 @@
 {
- "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis); rosequartz (Duet P3, N-29) measured against claude-duet/p3-rose-quartz-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_rosequartz); amethyst (Duet P3, N-29) measured against claude-duet/p3-amethyst-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_amethyst)",
+ "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis); rosequartz (Duet P3, N-29) measured against claude-duet/p3-rose-quartz-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_rosequartz); amethyst (Duet P3, N-29) measured against claude-duet/p3-amethyst-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_amethyst); viola (Duet P3, N-29) measured against claude-duet/p3-viola-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_viola)",
  "before": "5485f7f4132420542c1809a61501687335489d67",
  "side": "right",
  "files": {
@@ -542,11 +542,72 @@
    "outline_pts": 865,
    "short_pts": 0,
    "room_moved_px": 22
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
+   "sha256": "ee0b3d6806bcef77165f473c2a5a05c238f08b380ae1914a9c6894a897dd9ebc",
+   "before_sha256": "84e273b3e9e96307d920f5384777141072b695994e6e5074ca6aab891749fe78",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 3195,
+   "short_pts": 0,
+   "room_moved_px": 104
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
+   "sha256": "50d30b2bae62f3170769b28129ca85a769fe65d9a0f8953498ee8a8dbe0deb1c",
+   "before_sha256": "c24602eb313bf4dedc6d130b7e98cde077039859f9223f4115169ec62f7c55b6",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1596,
+   "short_pts": 0,
+   "room_moved_px": 76
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
+   "sha256": "16a05d3a438adf80816a6989e119cf7b5c5c1becd51816e6f25f550a8f5e000c",
+   "before_sha256": "50a40b0a8045c97a9adb0c7e26ea2c8bc246a3beae55f43d7ef5332649382ee0",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1997,
+   "short_pts": 0,
+   "room_moved_px": 321
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PHONE_HC_V3.webp": {
+   "sha256": "c28c4677737afd537d12a872d909973170c614436ca74d83b618588d366343ac",
+   "before_sha256": "a3abfb752371a67d32d5e01c55e0bafc74448a21d32da3f74214e11ae573f987",
+   "size": [
+    1179,
+    2096
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 1732,
+   "short_pts": 0,
+   "room_moved_px": 2
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
+   "sha256": "81959bdb4e9933dd1b1456b2c9d70c8e3c90c96c459ace7f49a561a7bd1a247f",
+   "before_sha256": "5dfafb0d37ef83b61a39aa9b3113304f6cea5092268941c7407b68f552f1ede3",
+   "size": [
+    590,
+    1049
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 865,
+   "short_pts": 0,
+   "room_moved_px": 95
   }
  },
  "before_ruby": "5e673ec171bd7faf9bb20a9a78d53cd127b1b2c8",
  "before_emerald": "70d5422e34a6244e6547dc00305bc1772719fe01",
  "before_lapis": "fe74c91d3dd3b3875735027c583c34099829f940",
  "before_rosequartz": "297d9a764b84eb1094ef763eb54a2c448e43d793",
- "before_amethyst": "1939826089e8e3bd8112c945dec6816e497d0538"
+ "before_amethyst": "1939826089e8e3bd8112c945dec6816e497d0538",
+ "before_viola": "faa7ddf586d50f9f3b8803fad6e064cb26e956ee"
 }
