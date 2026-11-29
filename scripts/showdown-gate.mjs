@@ -146,10 +146,8 @@ export function registeredContracts(){
 const LANE_DEFS={
   // ARCHIVE_PLATES_REBUILD (lead A-41, 2026-11-27): every themed Archive plate is exactly what paint.py builds, with the pinned encoder.
   // WOODEN_ARCHIVE_REBUILD (lead A-43, 2026-11-27): the Wooden Archive plates are exactly what F-1 builds from tools/hero-faces/inputs.
-  // HERO_ROOMS_REBUILD (lead, 2026-11-29): every themed hero room (every room with the men, every clubhouse, desktop and phone)
-  // is byte for byte what paint.py builds from today's Wooden men, and no clubhouse or room is missing (reproduce_heroes.py).
-  L1:{job:'l1-core',name:'L1 core',groups:['STATIC','INLINE'],fixed:['BENCHMARK','OPERATIONS_AUDIT','CONTRACTS_ALL','RULES_BUILD_ZERO_BILLING','ARCHIVE_PLATES_REBUILD','WOODEN_ARCHIVE_REBUILD','HERO_ROOMS_REBUILD'],
-    steps:{benchmark:['BENCHMARK'],operations:['OPERATIONS_AUDIT','OPERATIONS'],contracts:['CONTRACTS_ALL','@contracts'],rules:['RULES_BUILD_ZERO_BILLING'],archive_rebuild:['ARCHIVE_PLATES_REBUILD'],wooden_archive_rebuild:['WOODEN_ARCHIVE_REBUILD'],hero_rooms_rebuild:['HERO_ROOMS_REBUILD'],proof_inline:['@group:INLINE'],proof_static:['@group:STATIC']}},
+  L1:{job:'l1-core',name:'L1 core',groups:['STATIC','INLINE'],fixed:['BENCHMARK','OPERATIONS_AUDIT','CONTRACTS_ALL','RULES_BUILD_ZERO_BILLING','ARCHIVE_PLATES_REBUILD','WOODEN_ARCHIVE_REBUILD'],
+    steps:{benchmark:['BENCHMARK'],operations:['OPERATIONS_AUDIT','OPERATIONS'],contracts:['CONTRACTS_ALL','@contracts'],rules:['RULES_BUILD_ZERO_BILLING'],archive_rebuild:['ARCHIVE_PLATES_REBUILD'],wooden_archive_rebuild:['WOODEN_ARCHIVE_REBUILD'],proof_inline:['@group:INLINE'],proof_static:['@group:STATIC']}},
   L2:{job:'l2-browser-full',name:'L2 browser full',groups:['FULL'],fixed:[],steps:{proof_full:['@group:FULL']}},
   L3A:{job:'l3a',name:'L3A storage gameplay',groups:['STORAGE'],
     fixed:['GF_RULES_BUILD_ZERO_BILLING','GF_SHARED_SETUP_PROVIDER','GF_TRANSFER_FRESH_SESSION','GF_LIFECYCLE_1_3','GF_TERMINAL_CLOSE','GF_PERSISTENT_PAIR','GF_TWO_MANAGER_JOURNEY_3_10','GF_CAREER_INDEX','GF_COMPLETED_READ','GF_CLOSED_ADAPTER','GF_COMPLETED_TRANSFER','GF_SEASON_ACK'],
@@ -170,6 +168,11 @@ for(const shard of L8_SHARDS)LANE_DEFS[l8Lane(shard)]={job:'l8-pos1m',name:'L8 P
 for(const shard of L9_SHARDS)LANE_DEFS[l9Lane(shard)]={job:'l9-pos1m-ring2',name:'L9 POS1M Ring 2',shard,groups:[],fixed:['POS1M_RING2_RULES_BUILD',`POS1M_RING2_${shard}`],
   steps:{rules:['POS1M_RING2_RULES_BUILD'],pos1m_ring2:[`POS1M_RING2_${shard}`]}};
 LANE_DEFS[L10_LANE]={job:'l10-league-3d',name:'L10 League Roulette 3D',groups:[],fixed:[L10_PROOF],steps:{league3d:[L10_PROOF]}};
+// L11 hero rooms (lead, 2026-11-29): HERO_ROOMS_REBUILD, every themed hero room (every room with the men, every clubhouse,
+// desktop and phone) is byte for byte what paint.py builds from today's Wooden men, and no clubhouse or room is missing
+// (reproduce_heroes.py). Its own job, in parallel, so L1 does not grow with the clubhouses. It always runs.
+export const L11_LANE='L11';
+LANE_DEFS[L11_LANE]={job:'l11-hero-rooms',name:'L11 hero rooms',groups:[],fixed:['HERO_ROOMS_REBUILD'],steps:{hero_rooms_rebuild:['HERO_ROOMS_REBUILD']}};
 export const LANES=Object.freeze(LANE_DEFS);
 export const LANE_IDS=Object.freeze(Object.keys(LANES));
 export const ALL_GROUPS=Object.freeze([...new Set(Object.values(graph.proofBundleGroups))].sort());

@@ -47,11 +47,11 @@ const FLASH="V10_FLASH_BROWSER";
   const runner=fs.readFileSync(path.join(ROOT,"scripts/pos10-proof-runner.mjs"),"utf8");
   assert.match(runner,/V10_FLASH_BROWSER:\s*`CMS_AUDIT_RUN="pos10-impact-visual" npm run test:v10-flash`,/,"Wooden flash command unchanged");
   assert.match(runner,/V10_FLASH_CLUBHOUSES:\s*`CMS_AUDIT_RUN="pos10-impact-visual" npm run test:v10-flash:clubhouses`,/,"clubhouse flash command");
-  // r100 (11 clubhouses): ten themed clubhouses at 3 to 3.5 min each outgrew the 30-minute default; the proof has its own
+  // r100 (11 clubhouses): ten themed clubhouses at 3 to 4.5 min each outgrew the 30-minute default; the proof has its own
   // limit, and that limit (plus the rest of the VISUAL group) still fits inside the L3B job.
   const clubLimit=runner.match(/const proofTimeoutMs = \{V10_FLASH_CLUBHOUSES: (\d+) \* 60 \* 1000\};/);
   assert.ok(clubLimit,"the clubhouse flash proof has its own time limit");
-  assert.ok(Number(clubLimit[1])>=40,"the clubhouse flash limit covers ten themed clubhouses at 3.5 min each with headroom");
+  assert.ok(Number(clubLimit[1])>=55,"the clubhouse flash limit covers ten themed clubhouses at 4.5 min each with headroom");
   assert.match(runner,/else run\(command,id,\{timeoutMs:proofTimeoutMs\[id\] \?\? defaultProofTimeoutMs\}\);/,"builtin proofs use their own limit when they have one");
   const yml=fs.readFileSync(path.join(ROOT,".github/workflows/showdown-gate.yml"),"utf8");
   const l3b=yml.slice(yml.indexOf("name: L3B visual")); const jobMin=Number((l3b.match(/timeout-minutes:\s*(\d+)/)||[])[1]);
