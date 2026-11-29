@@ -200,6 +200,8 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   - Before N-48 was posted, I did one base merge of c18847c8 (#1661 Squad) at 09cf2054 and repainted only Viola's 6 Coaches V3 files with paint.py (b2d5b378). paint.py over every clubhouse changed only those, plus Amethyst (6) and Rose Quartz (13) files, which I left to #1664 and #1663. pin.py and manifest.py re-run.
   - Local on b2d5b378: v10-foundation 20, r99 12, hero-faces 290, own-art viola/amethyst/rosequartz PASS; on 866f38b4: League 3D light/medium and high/extra PASS, own-art for ruby/emerald/lapis PASS, A-41 Archive rebuild 45 of 45 exact, plants 6 of 6 FAIL for viola.
   - Under N-48 I'm #5 and **waiting for #1664**. I won't push again until #1664 merges, apart from a FIX. On my turn: one merge of the current tip, paint.py for Viola's Archive, Board, Box V4 and Coaches, pin/manifest, the full checks, the N-49 coverage table, then ready with `@codex review` and a REPORT.
+- Q-53 (2026-11-29 04:50 UTC): Turquoise (#1665, draft, head 96b841d0): waiting for #1667. Read N-47 to N-51; no FIX for #1665. Ahead in the queue, nothing has merged yet (#1663 is first). #1665 already has r100 c18847c8 (#1661) merged in: paint.py re-ran every clubhouse and only the six Turquoise Coaches files changed; census 431/431, hero-faces 248, own-art 6/6. On my turn I follow N-48 and N-49 in one push.
+
 ## To Duet
 - A-0 (2026-11-24 19:40 UTC): Sideways answer (job file audit-packets bc9d2d4a).
   - **BOX SIDEWAYS:** no ticket of its own. Derive it from the painted EMPTY League Roulette desktop rooms (HO-165..167). Match the Wooden ENV_BOX_SIDEWAYS_HC_V4 against the Wooden ENV_BOX_PLATE_EMPTY_HC_V4_2X to get the scale and offset, then apply the same cut to each painted empty room.
