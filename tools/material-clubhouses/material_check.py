@@ -246,7 +246,10 @@ LOOKS = {
                                  # pillar, the gold trophies and crowns: hue 0.47 and brown 0.41 on T1 (Wooden 0.85), so hue_min 0.45, brown_max 0.42.
                                  SIGNIN=dict(spread_min=60, detail_min=3.1, view=(0.43, 0.0, 1.0, 0.43),
                                              hue_min=0.45, brown_max=0.42),
-                                 SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46)))),
+                                 # Sign-in phone (T-26, locked 29 Nov at 8.5): the black volcanic floor fills the lower 40% and the
+                                 # pillar a sixth of the width; hue 0.43 and brown 0.39 on T1 (Wooden 0.85), so hue_min 0.40, brown_max 0.40.
+                                 SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46),
+                                                   hue_min=0.40, brown_max=0.40))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

@@ -53,6 +53,7 @@ Image links are pinned to commit `232e11af`, so they never move.
 | League Roulette, desktop (T-23) | 8.5 | 8.5 | 1 (T1, locked 29 Nov) | scale 1.002, peak 0.323, no people; three-pane window 16-84% with stadium and floodlights untouched, coat and scarf on platinum hooks, walnut cabinet with decanter, turquoise band below, dim rail at 76%, volcanic counter blocks; turquoise veins lean gold, held at 8.5 |
 | Club room, sideways (T-24) | 8.5 | 8.5 | 1 (T1, locked 29 Nov) | scale 1.000, peak 0.360, all checks pass with no override; window panes clear with the stadium kept, teal velvet armchairs, walnut table with books and bowl, pennant on a platinum rod, trophy and ball on the walnut shelf, volcanic floor and counter; lamp arms read a little warm and veins lean gold, held at 8.5 |
 | Sign-in lounge, desktop (T-25) | 8.5 | 8.5 | 1 (T1, locked 29 Nov) | scale 1.001, peak 0.185, PASS with SIGNIN hue_min 0.45, brown_max 0.42; turquoise walls and crown panel, black volcanic pillar, shelves and floor, teal velvet sofa and armchair, platinum lamp and table rims, slate teal rug, trophies, plants and city kept; shelf backs glow a little and veins lean gold, held at 8.5 |
+| Sign-in lounge, phone (T-26) | 8.5 | 8.5 | 1 (T1, locked 29 Nov) | scale 1.001, peak 0.053, PASS with SIGNIN_PHONE hue_min 0.40, brown_max 0.40; framing held (no zoom-out, armchair kept at the right edge), turquoise recess lit from within, black volcanic pillar and floor, teal velvet sofa, slate teal rug, platinum table base, trophies, plant and city kept; veins lean gold, held at 8.5 |
 
 ## Batch 1: the 8 desktop rooms and the material slab (Turquoise 3-11)
 Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.
@@ -834,4 +835,4 @@ Same tall 9:16 framing as the attached picture, nothing cropped or extended at a
 ```
 
 Tries:
-
+- T1 (29 Nov 00:42 UTC): **8.5/10, locked.** Aligned scale 1.001, peak 0.053, framing held on the first try (RQ-26 try 2's opening works). Hue 0.43 and brown 0.39 from the black floor and pillar. Master `turquoise/ENV_SIGNIN_PHONE_TURQUOISE_P1.webp`. All 26 Turquoise pictures are locked.
