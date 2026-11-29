@@ -157,6 +157,60 @@ M = {
   slab_lock="The stone stays a calm dusty rose with a soft mauve lean, exactly the rose quartz of image 2: the light only brightens it, it never tints it salmon, coral, peach, orange, lilac or candy pink; the clouds stay few, broad, soft and misty like smoke, with no lines of any kind, and the surface is honed crystal with a satin finish, brand new and flawless, never glassy, plastic, painted plaster or fabric, with no glitter, specks, streaks, cracks or scratches."),
 }
 
+# Amethyst (Nik 28 Nov 2026 08:49 UTC: midnight lounge in deep purple crystal, woven carbon fibre, platinum lines; masters
+# Board AM1 T1 20:18 UTC, Home AM2 T1E1 20:33 UTC). Built from the Rose Quartz palace entry with the materials swapped.
+# Lessons from the pilot: hue drifts warm (+15 to +40) from any red/plum word, so ask #4A368C and say "never plum";
+# "no veins" alone turns the stone into satin cloth, so name the crystal growth zones and tiny inclusions in its place;
+# platinum turns rose in the lamp pool unless "stays cool grey". Carbon is near-black: never behind the men.
+_AMR = [("rose quartz", "amethyst"), ("plum-black fluted wood strips", "woven carbon fibre strips"),
+        ("plum-black fluted wood", "woven carbon fibre"), ("brushed rose gold", "brushed platinum"),
+        ("paler, milkier rose", "paler clear violet"), ("seven-star hotel lobby", "private members' lounge"),
+        ("dusty rose deepens gradually, step by step, to a rich deep plum", "clear violet deepens gradually, step by step, to deep violet and violet near-black")]
+def _am(s):
+    for a, b in _AMR:
+        s = s.replace(a, b)
+    return s
+M["AMETHYST"] = dict(grain="soft broad violet crystal bands",
+  name="Amethyst Clubhouse", code="AM", sizelock=True,
+  subs=[(a.replace("rose quartz", "amethyst").replace("soft misty milky clouds", "soft broad violet crystal bands").replace("softly eased edges", "crisp, slightly eased edges"), _am(b))
+        for a, b in M["ROSEQUARTZ"]["subs"]],
+  base="clear violet",
+  fall="clear violet deepens to violet near-black",
+  img2=("Image 1 is the picture to edit; keep every person in it exactly. Image 2 shows only "
+        "the approved materials and light of this clubhouse, cut from two finished rooms: the big amethyst slabs, the woven "
+        "carbon fibre strips, columns and door, the slim cool brushed platinum lines, the plain graphite violet leather seats and the "
+        "amethyst counter blocks. Match its materials, colours, finish and light exactly, and copy nothing else from it: none of its "
+        "furniture, lamps, blankets, rug or layout."),
+  feel="A real private members' lounge at midnight, calm, spare and monumental, built by master craftsmen: huge slabs of hand-cut amethyst, real woven carbon fibre, slim cool brushed platinum lines and plain graphite violet leather.",
+  wall="tall slabs of amethyst exactly like the walls in image 2, each a calm clear violet with only a few soft, broad, slightly paler violet crystal bands and no lines of any kind, set in matched pairs, separated by slim upright strips of woven carbon fibre (#16141A), each edged with one slim recessed brushed platinum line; any big plain wall area is a few very large, calm slabs with fine straight joints, keeping the same panel layout",
+  stone="the same amethyst as image 2, honed, calm and hand-cut, with fine straight joints where pieces meet",
+  frame="woven carbon fibre with a slim brushed platinum inner line",
+  door="woven carbon fibre in a fine straight 2x2 twill, with one slim brushed platinum edge and a small brushed platinum handle",
+  metal="cool brushed platinum with soft broad highlights",
+  rail="a soft, dim cool brushed platinum line with no bright shine, never a bright white, rose, copper or gold line",
+  counter="a row of large hand-cut amethyst blocks with fine straight joints and crisp, slightly eased edges, exactly like the counter in image 2, each a calm clear violet with only a few soft, broad crystal bands and no lines of any kind; a soft wash of light falls along its top edge and below it the stone deepens gradually, step by step, to deep violet along the very bottom edge of the picture, so it has real light and shade; lamps show in it only as soft, blurred patches of light and nothing is reflected in it",
+  floor="honed deep violet-black stone (never velvet, suede or carpet) with soft blurred patches of light under the lamps and real soft contact shadows",
+  mat="a ribbed rubber floor mat in violet near-black with slim brushed platinum edge strips that stay a dim soft satin line",
+  handrail="woven carbon fibre with small brushed platinum brackets",
+  case="woven carbon fibre frames with a slim brushed platinum edge and honed amethyst shelves; any light strip under a shelf and the trim around the recess is a dim, soft line of light, never a bright line",
+  shelf="woven carbon fibre with a honed amethyst top and a slim brushed platinum edge",
+  seat="smooth soft nappa leather in deep graphite violet (#3B3346) exactly like the seats in image 2, one plain colour with no pattern of any kind, with neat hand-stitched seams in a slightly paler grey, a touch lighter where the lamp light falls so they read clearly against the walls",
+  materials="amethyst, woven carbon fibre, plain graphite violet leather or cool brushed platinum",
+  light_rule="Amethyst is a private members' lounge at midnight in clear violet amethyst, woven carbon fibre and slim platinum, like a film still: calm and monumental, the stone like a polished Siberian amethyst held to lamplight, never plum, magenta, mauve, pink or lapis blue.",
+  pools="Each lamp throws a wide, clearly bright pool of lamplight onto the amethyst around it, reaching across the nearest slabs and onto any seat beside it, where the stone turns a paler clear violet (#8F7ACC), never pink, plum or salmon. Away from the lamps the amethyst deepens gradually, step by step, to deep violet (#281C45), and to violet near-black (#1A1230) only in the far corners and toward the top of the ceiling, so the room has real depth and never looks evenly lit or flat; the walls and the wall above any furniture read as a clearly readable clear violet, never near-black.",
+  men=" Behind each man the stone is a clearly readable mid violet, clearly lighter than the black suits, so both men read crisply against it; woven carbon fibre never sits directly behind a man.",
+  sheen="The amethyst is honed with a satin finish, never glassy and with nothing reflected in it; the carbon fibre has a satin finish with its fine twill weave clearly visible, its sheen cool charcoal grey, never glossy, bronze or fabric; platinum appears only as slim brushed lines and small accents with soft broad highlights, cool grey even inside the lamps' warm pools, never hot white sparkle points or glitter. Up close you see the fine joints of the slabs, the twill of the carbon fibre and the soft crystal bands of the amethyst, all sharp.",
+  lock="The amethyst, everywhere it appears: real amethyst exactly like the stone in image 2, like a polished Siberian amethyst slab, cut and honed flat, a calm clear violet whose surface shows faint natural crystal growth zones, a few soft, broad, slightly paler violet bands and a few tiny natural inclusions deep inside, honed with a satin finish: hard natural crystal, never marble, glass, plastic, painted plaster, suede, satin or cloth, with no folds or drapes, no veins, no web of thin lines, no cracks, no white specks and no glitter. Colour lock: a clear cool violet (#4A368C) in the amethyst, paler clear violet (#8F7ACC) only where lamp light falls on it and deep violet (#281C45) in the deepest parts; charcoal-black woven carbon fibre (#16141A) on the strips, frames, doors, mouldings and shelves; deep violet-black lacquered plaster (#1A1230) on any ceiling; deep graphite violet leather (#3B3346) on the seating; cool brushed platinum (#C9CBD1) on the slim lines and small metal accents. The amethyst is never plum, magenta, mauve, pink, salmon or red-purple, even in the lamps' pools, and never blue like lapis; the platinum is never rose gold, pink, copper, brass, yellow gold or chrome. The warm brown wood and leather of image 1 must be gone completely from the room's walls, panels, pillars, frames, seating and floor: no tan, honey, orange-brown, khaki or light brown there, even near the lamps. Platinum is only the lamp metal, the rails, the handles and the slim lines: no metal panels or walls. On any pillar or column the amethyst is tall slabs with fine straight joints. No badge, crest or emblem anywhere unless this ticket asks for one.",
+  slab="real amethyst crystal, like a polished Siberian amethyst slab: a calm clear cool violet (#4A368C), paler clear violet (#8F7ACC) where the light is brightest and deep violet (#281C45) in its deepest tones, with faint natural crystal growth zones, a few soft, broad, slightly paler violet bands and a few tiny natural inclusions deep inside",
+  slab_lock="The stone stays a calm clear violet, exactly the amethyst of image 2: the light only brightens it, it never tints it plum, magenta, mauve, pink or lapis blue; the bands stay few, broad and soft, with no lines of any kind, and the surface is honed crystal with a satin finish, brand new and flawless, never marble, glassy, plastic, painted plaster, satin or cloth, with no folds, glitter, specks, streaks, cracks or scratches.")
+M["AMETHYST"]["subs"] = [(a, b.replace("milkier rose", "clear violet").replace("one soft, blurred warm patch of light in it", "one soft, blurred patch of light in it")) for a, b in M["AMETHYST"]["subs"]]
+# Desk and vault lines carry the Amethyst counter and fall words, so they get their own subs (the Rose Quartz sources hold RQ text).
+M["AMETHYST"]["subs"][-1:-1] = [
+    ("The desk top becomes " + M["AMETHYST"]["counter"] + ".", "The desk top becomes one wide, flat, level surface of two big hand-cut amethyst slabs lying flat and meeting at one fine straight joint, seen from above exactly as the dark stone desk top in image 1: its flat top runs from behind the blotters all the way down to the bottom edge of the picture, with no front face, no step, no ledge and no upright blocks; each slab is a calm clear violet with only a few soft, broad crystal bands and no lines of any kind, and nothing is reflected in it."),
+    ("and the clear violet deepens to violet near-black in the corners and toward the vault, so the room has depth", "and away from them the clear violet deepens gradually, step by step, to deep violet and violet near-black in the corners and at the top of the vault, so the room has real depth")]
+M["AMETHYST"]["subs"][-1] = (M["ROSEQUARTZ"]["subs"][-1][0], "Finish: real materials as a stonemason, an upholsterer and a carbon fibre maker would make them, brand new and immaculate, like a photograph of a real private members' lounge, never a render, a 3D model or an AI image, with clean sharp detail;")
+
+
 STADIUM = " and the floodlit stadium glow through the window"
 PL = "visual-assets/v10_1/plates-hc/"
 # Keep lists and room sentences: B7's mk_full.py D, unchanged except the Team V lessons marked (V) and the seating rule (S).

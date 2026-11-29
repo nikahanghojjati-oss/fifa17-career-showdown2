@@ -238,6 +238,30 @@ LOOK = {
   tilelight="border-color: rgba(255, 224, 232, .2) !important; border-bottom-color: rgba(0, 0, 0, .3) !important; "
             "background: linear-gradient(180deg, rgba(255, 232, 238, .07) 0, transparent 18%) !important;",
   title="", gold=False),
+ "amethyst": dict(  # P3 Amethyst (2026-11-28; midnight members' lounge: #4A368C clear violet amethyst / #16141A woven carbon fibre /
+                    # #C9CBD1 cool brushed platinum): deep violet panels (violet near-black to deep clear violet, never plum, which is
+                    # Rose Quartz's, nor blue, which is Lapis's), a thin cool platinum edge, cool ivory words; gold keeps its meaning as soft platinum
+  tokens="""
+  --sd-edge: rgba(201, 203, 209, .62); --sd-edge-inner: rgba(226, 222, 240, .14);
+  --sd-glass: rgba(20, 14, 38, .86); --sd-glass-strong: rgba(14, 10, 28, .96); --sd-black: #0c0814;
+  --sd-shadow-glow: 0 0 0 transparent;
+  --sd-text-primary: #efedf4; --sd-text-secondary: #c8c2d8; --sd-text-warm: #e6e2ee;
+  --r95-ink: #efedf4; --r95-ink-2: #c8c2d8; --r95-gold-ink: #d6d3e2; --r95-kicker-ink: #e2def0;
+  --r78-ivory: #efedf4; --r78-ivory-2: #c8c2d8; --r78-gold: #d6d3e2; --r78-gold-strong: #e2def0; --r78-panel: #2c2052;
+  --h95-smoke: linear-gradient(180deg, #2c2052, #1a1230);""",
+  panel="background: linear-gradient(104deg, transparent 0 56%, rgba(232, 226, 255, .035) 66%, transparent 76%), linear-gradient(180deg, #3e2c70 0%, #2c2052 44%, #1a1230 100%) !important; "
+        "border-color: #0e0a1a !important; border-image: none !important; box-shadow: 0 0 0 1px rgba(201, 203, 209, .72), 0 14px 32px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(236, 232, 255, .16), inset 0 0 0 1px rgba(201, 203, 209, .16) !important;",
+  card="border-color: rgba(201, 203, 209, .46) !important; box-shadow: inset 0 1px 0 rgba(236, 232, 255, .1) !important;",
+  label="",
+  bevel="filter: saturate(.78) brightness(.9);",
+  second="filter: saturate(.85) brightness(.94);",
+  chrome="filter: saturate(.85) brightness(.94);",
+  tile="background: linear-gradient(104deg, transparent 0 56%, rgba(232, 226, 255, .04) 66%, transparent 76%), linear-gradient(180deg, rgba(62, 44, 112, .94) 0%, rgba(44, 32, 82, .96) 46%, rgba(26, 18, 48, .98) 100%) !important; "
+       "box-shadow: 0 12px 26px rgba(0, 0, 0, .62), 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(236, 232, 255, .16) !important;",
+  tilebevel="",
+  tilelight="border-color: rgba(232, 228, 255, .2) !important; border-bottom-color: rgba(0, 0, 0, .3) !important; "
+            "background: linear-gradient(180deg, rgba(236, 232, 255, .07) 0, transparent 18%) !important;",
+  title="", gold=False),
 }
 GOLD_TOKENS = """--sd-gold-100: #fff3b0; --sd-gold-200: #fff1b8; --sd-gold-300: #ffd34d; --sd-gold-400: #f2c45b; --sd-gold-500: #f5c518;
   --sd-gold-600: #e0ae3a; --sd-gold-700: #d4a017; --sd-gold-800: #8a6a12; --sd-gold-900: #493708;
@@ -254,6 +278,7 @@ def block():
            "   Emerald: deep bottle-green malachite panels, thin satin brass, warm ivory words.\n"
            "   Lapis: deep ultramarine lapis panels, thin satin gold, warm ivory words.\n"
            "   Rose Quartz: deep plum-rose quartz panels, thin brushed rose gold, warm ivory words.\n"
+           "   Amethyst: deep violet amethyst panels, thin cool brushed platinum, cool ivory words.\n"
            "   Colour and finish only; Wooden matches none of this. */\n"]
     for t, L in LOOK.items():
         out.append(f"\n/* ---- {t} ---- */\n")

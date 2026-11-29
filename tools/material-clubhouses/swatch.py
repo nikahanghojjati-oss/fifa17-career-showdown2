@@ -63,7 +63,18 @@ STONE_FROM = {"TUNNEL": "COACHES", "HOME": "OFFICE"}
 COMPOSE_LOOK = {"LAPIS": {"HOME": ((360, 575, 560, 905), (700, 1180, 900, 1400), 50)},
                # Rose Quartz (28 Nov): the shared box is the plain plum ceiling and moulding, so Image 2 showed no wall stone;
                # the lamp-lit rose quartz wall slab left of the window, over the Office desk stone.
-               "ROSEQUARTZ": {"HOME": ((420, 590, 620, 870), (700, 1180, 900, 1400), 50)}}
+               "ROSEQUARTZ": {"HOME": ((420, 590, 620, 870), (700, 1180, 900, 1400), 50)},
+               # Amethyst (28 Nov): the carved crests sit in the shared boxes (Board wall, Office left panel, Coaches counter front),
+               # and Astra copies a badge from Image 2; plain lower wall panel of the Board between the men, calm counter left of the
+               # Coaches crest.
+               "AMETHYST": {"BOARD": ((1300, 1090, 1500, 1275), (1300, 1340, 1500, 1528), 52),
+                            "OFFICE": ((1300, 1090, 1500, 1275), (700, 1180, 900, 1400), 40),
+                            "COACHES": ((420, 470, 620, 609), (600, 1310, 800, 1527), 39),
+                            "TUNNEL": ((145, 322, 345, 500), (600, 1310, 800, 1488), 50)}}
+# Rooms whose Image 2 wall comes from another room's painting (look-specific), like STONE_FROM for the stone.
+WALL_FROM_LOOK = {"AMETHYST": {"OFFICE": "BOARD"}}
+# Look-specific materials-only boxes (room, box), replacing MAT_BOX for that look.
+MAT_BOX_LOOK = {"AMETHYST": {"CLUB_MAT": ("LOADING", (3300, 620, 3550, 1064))}}
 # R-20 (26 Nov): the Club materials strip held a window band, a floor with a vein and an armchair edge, none of which the Club phone
 # has; IMG2_REF_CLUB_MAT_<LOOK>_SWATCH.png is now one stitched leather wall panel cut from the accepted desktop painting at this box (9:16).
 MAT_BOX = {"CLUB_MAT": ("CLUB", (600, 578, 850, 1022))}  # room whose accepted desktop painting gives the stone patch
@@ -124,7 +135,9 @@ def paste_stone(im, y, look, out):
 def main():
     key = sys.argv[1].lower(); LOOK = key.upper()
     out, src = f"{HC}{key}/", f"{HC}src/"
-    COMPOSE.update(COMPOSE_LOOK.get(LOOK, {}))
+    COMPOSE.update(COMPOSE_LOOK.get(LOOK, {})); MAT_BOX.update(MAT_BOX_LOOK.get(LOOK, {}))
+    if "BOARD" in COMPOSE: ANCHOR.pop("BOARD", None)
+    WALL_FROM = WALL_FROM_LOOK.get(LOOK, {})
     cuts = {}
     for room in ROOMS:
         p = Image.open(f"{out}ENV_{room}_PLATE_{LOOK}_P1_2X.webp").convert("RGB")
@@ -137,7 +150,7 @@ def main():
             a, b = run(room); cuts[room] = p.crop((a, 0, b, 1728))
     for name, im in cuts.items():
         im.save(f"{out}REF_{name}_{LOOK}_SWATCH.webp", quality=90)
-        im2 = compose(Image.open(f"{out}ENV_{name}_PLATE_{LOOK}_P1_2X.webp").convert("RGB"), name, Image.open(f"{out}ENV_{STONE_FROM[name]}_PLATE_{LOOK}_P1_2X.webp").convert("RGB") if name in STONE_FROM else None) if name in COMPOSE else (Image.open(f"{out}ENV_{MAT_BOX[name][0]}_PLATE_{LOOK}_P1_2X.webp").convert("RGB").crop(MAT_BOX[name][1]) if name in MAT_BOX else fit916(im, name)); im2 = crisp(im2, name, LOOK, out); im2.save(f"{src}IMG2_REF_{name}_{LOOK}_SWATCH.png")
+        im2 = compose(Image.open(f"{out}ENV_{WALL_FROM.get(name, name)}_PLATE_{LOOK}_P1_2X.webp").convert("RGB"), name, Image.open(f"{out}ENV_{STONE_FROM.get(name, name)}_PLATE_{LOOK}_P1_2X.webp").convert("RGB") if name in STONE_FROM or name in WALL_FROM else None) if name in COMPOSE else (Image.open(f"{out}ENV_{MAT_BOX[name][0]}_PLATE_{LOOK}_P1_2X.webp").convert("RGB").crop(MAT_BOX[name][1]) if name in MAT_BOX else fit916(im, name)); im2 = crisp(im2, name, LOOK, out); im2.save(f"{src}IMG2_REF_{name}_{LOOK}_SWATCH.png")
         print("swatch", name, im.size, "image 2", im2.size)
     for room in ROOMS:
         f = PHONE[room]; n = "IMG1_" + os.path.basename(f).replace(".webp", ".png")

@@ -482,10 +482,71 @@
    "outline_pts": 865,
    "short_pts": 0,
    "room_moved_px": 140
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
+   "sha256": "b64172bb45321b69622af2c59199cd6a980882be6181aacb4fa7dbc03ab17023",
+   "before_sha256": "190d7b7b64178eab30b3937e7b31bd832aa1dca4479121c3e0d45d01d9b62b56",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 3195,
+   "short_pts": 0,
+   "room_moved_px": 1823
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
+   "sha256": "8178cec6c377113869bd53b9d788796342905964a3937ca3fd0b550126a33949",
+   "before_sha256": "e5b9b477aea9f1e7914714d4313d0f435d5eacef1b2cbe89a4277ad2988d0d2b",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1596,
+   "short_pts": 0,
+   "room_moved_px": 7747
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
+   "sha256": "174cb6e5c2e5bacd6d6f81810ab99f0d86db212cf87a467298311b43f08914c1",
+   "before_sha256": "648abbbb40103cfde7d456bfa977524fc3e17ff71596ae233744863126642a56",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1997,
+   "short_pts": 0,
+   "room_moved_px": 1247
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PHONE_HC_V3.webp": {
+   "sha256": "4d8e85bec011056a5e0e32e9fbfd0e0902c27151a570df54e2dfa5da9fbf1cbf",
+   "before_sha256": "a55608985035761b6051753312b40ac56045feb770a2cbb67d581cb7781c47fa",
+   "size": [
+    1179,
+    2096
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 1732,
+   "short_pts": 0,
+   "room_moved_px": 77
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
+   "sha256": "03852605851198a253ee2c7d56ec82455306a8e1240ef72d2efc6c6fa580ca07",
+   "before_sha256": "4bace6ab399f27641e2904aea164c6e21b3a42c288644b7cf7068a7f61ffa80d",
+   "size": [
+    590,
+    1049
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 865,
+   "short_pts": 0,
+   "room_moved_px": 82
   }
  },
  "before_ruby": "5e673ec171bd7faf9bb20a9a78d53cd127b1b2c8",
  "before_emerald": "70d5422e34a6244e6547dc00305bc1772719fe01",
  "before_lapis": "fe74c91d3dd3b3875735027c583c34099829f940",
- "before_rosequartz": "297d9a764b84eb1094ef763eb54a2c448e43d793"
+ "before_rosequartz": "297d9a764b84eb1094ef763eb54a2c448e43d793",
+ "before_amethyst": "1939826089e8e3bd8112c945dec6816e497d0538"
 }
