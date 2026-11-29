@@ -945,3 +945,14 @@ Tries:
 ```
 Keep this image exactly the same: the same size and shape, the same framing, layout, objects, materials and colours everywhere. Change only the light in two places. First, the warm light on the marble inside the tall recess behind the plant becomes softer and cooler: a gentle warm ivory (#F2E6D8) only near its light line, fading quickly into the cool white marble and soft greyed violet (#837EA8), never peach, orange, beige or tan, and never a bright glowing wall. Second, the light strips under the shelves and the small diamond points along the edge of the fluted pillar become dimmer, a quiet soft satin glow and a few small soft points of light, never bright white sparkle. The fluted pillar, the shelves, the sofa, the tables, the rug, the floor, the window and the city stay exactly as they are.
 ```
+- T1 edit 1 result (Nov 29 02:07 UTC): REJECTED. The recess light came out right, but the frame changed: 877x1794 instead of 941x1672 (the same wrong shape Ruby's R-26 try 2 got), align peak 0.014, and the left shelves turned into a marble cabinet. Raw kept as ENV_SIGNIN_PHONE_VIOLA_P1_T1E1_RAW.png.
+- T1 edit 2 (new chat, T1's raw as the only image, its pixel size stated):
+  - Image 1: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/viola/ENV_SIGNIN_PHONE_VIOLA_P1_T1_RAW.png
+
+```
+Edit the attached picture; it is the only image. Keep it exactly the same: the same camera, framing, zoom, layout, objects, materials and colours everywhere, and the same tall shape. The output is exactly the same size and shape as the attached picture (941 by 1672 pixels), never narrower, wider or taller, nothing cropped or extended at any edge, and nothing in it moves or changes size; the shelves on the left stay open shelves with their trophies and books, exactly as they are.
+
+Change only the light in two places. First, the warm light on the marble inside the tall recess behind the plant becomes softer and cooler: a gentle warm ivory (#F2E6D8) only near its light line, fading quickly into the cool white marble and soft greyed violet (#837EA8), never peach, orange, beige or tan, and never a bright glowing wall. Second, the light strips under the shelves and the small diamond points along the edge of the fluted pillar become dimmer, a quiet soft satin glow and a few small soft points of light, never bright white sparkle. The fluted pillar, the shelves, the sofa, the tables, the rug, the floor, the window and the city stay exactly as they are.
+
+Same tall framing as the attached picture, exactly 941 by 1672 pixels.
+```
