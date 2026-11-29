@@ -42,7 +42,7 @@ ok(`static: ${plain.length} rooms, ${rqLoading.size} tunnel sizes and the marble
 {
   const step = fs.readFileSync(path.join(ROOT, "js/leagueRouletteStep.js"), "utf8"), scene = fs.readFileSync(path.join(ROOT, "js/leagueRouletteScene3d.js"), "utf8");
   for(const [name, src] of [["js/leagueRouletteStep.js", step], ["js/leagueRouletteScene3d.js", scene]])
-    assert.doesNotMatch(src, /data-clubhouse|cmsClubhouse|cmsClubhouseTheme|\b(?:silver|black|matte|ruby|emerald|lapis|rosequartz)\b["']/, `${name} has no clubhouse switch, so Rose Quartz gets the same 3D board`);
+    assert.doesNotMatch(src, /data-clubhouse|cmsClubhouse|cmsClubhouseTheme|\b(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst)\b["']/, `${name} has no clubhouse switch, so Rose Quartz gets the same 3D board`);
   assert.match(step, /League Roulette always the 3D board, never the old wheel, in every clubhouse/, "the board's step keeps Nik's every-clubhouse rule");
   assert.match(scene, /const MARBLE_PATH="css\/r78-marble-tile\.webp";/, "the board asks for the plain marble, which the clubhouse switch rewrites");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -63,7 +63,7 @@ const DEVICES = [
   { tag: "phone 390x844", viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
   { tag: "phone sideways 844x390", viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
 ];
-const OTHER_THEME = /(?:plates-hc|assets\/loading)\/(?:silver|black|matte|ruby|emerald|lapis)\//;
+const OTHER_THEME = /(?:plates-hc|assets\/loading)\/(?:silver|black|matte|ruby|emerald|lapis|amethyst)\//;
 const ROOM = /visual-assets\/v10_1\/plates-hc\//, TUNNEL = /assets\/loading\/(?:[a-z]+\/)?ENV_LOADING_/, TILE = /css\/r78-marble-tile(?:-[a-z]+)?\.webp$/;
 const OLD_PLATE = /(?:^|\/)(ENV_[A-Z0-9_]+\.webp)$/;
 
@@ -150,7 +150,7 @@ async function league(browser, base, device, tier){
     assert.deepEqual([shown.flat, shown.pointer], [[], 0], `${tag} ${tier}: the old flat wheel and its pointer are hidden`);
     const urls = [...seen];
     assert.ok(urls.includes("css/r78-marble-tile-rosequartz.webp"), `${tag} ${tier}: the board's marble is Rose Quartz's tile`);
-    const wrong = urls.filter(u => (/(?:plates-hc|assets\/loading)\/(?:silver|black|matte|ruby|emerald|lapis)\//.test(u)) || (/plates-hc\/ENV_/.test(u)) || (/r78-marble-tile(?:-[a-z]+)?\.webp$/.test(u) && !/tile-rosequartz\.webp$/.test(u)));
+    const wrong = urls.filter(u => (/(?:plates-hc|assets\/loading)\/(?:silver|black|matte|ruby|emerald|lapis|amethyst)\//.test(u)) || (/plates-hc\/ENV_/.test(u)) || (/r78-marble-tile(?:-[a-z]+)?\.webp$/.test(u) && !/tile-rosequartz\.webp$/.test(u)));
     assert.deepEqual(wrong, [], `${tag} ${tier}: League Roulette downloads only Rose Quartz rooms and marble`);
     assert.ok(urls.some(u => /plates-hc\/rosequartz\/ENV_BOX_/.test(u)), `${tag} ${tier}: the room behind the board is Rose Quartz's box`);
   }finally{ await context.close(); }
