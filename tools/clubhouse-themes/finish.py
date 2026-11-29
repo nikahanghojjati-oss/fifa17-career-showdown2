@@ -214,6 +214,30 @@ LOOK = {
                  "text-shadow: 0 0 10px rgba(3, 8, 26, .8), 0 0 24px rgba(3, 8, 26, .62), 0 2px 4px rgba(0, 0, 0, .5) !important;"),
                (["#mainMenu.v10Home img.lockupWordmark"],
                  "filter: drop-shadow(0 0 10px rgba(3, 8, 26, .78)) drop-shadow(0 0 22px rgba(3, 8, 26, .5)) !important;")]),
+ "turquoise": dict(  # P3 Turquoise (2026-11-28; colour study #338EA0 Persian turquoise / #0E323E deep teal ceiling / #C9C9CF brushed platinum):
+                     # deep teal panels like the turquoise slab pressed dark (never Lapis blue or Emerald green), a thin brushed-platinum
+                     # edge, warm ivory words; platinum, never gold, so gold keeps its meaning as a soft platinum ink, never bright
+  tokens="""
+  --sd-edge: rgba(201, 201, 207, .66); --sd-edge-inner: rgba(226, 238, 240, .14);
+  --sd-glass: rgba(6, 26, 31, .86); --sd-glass-strong: rgba(4, 18, 22, .96); --sd-black: #041216;
+  --sd-shadow-glow: 0 0 0 transparent;
+  --sd-text-primary: #f2eee6; --sd-text-secondary: #c2d3d4; --sd-text-warm: #ebe1d3;
+  --r95-ink: #f2eee6; --r95-ink-2: #c2d3d4; --r95-gold-ink: #d8dade; --r95-kicker-ink: #e4e6ea;
+  --r78-ivory: #f2eee6; --r78-ivory-2: #c2d3d4; --r78-gold: #d8dade; --r78-gold-strong: #e4e6ea; --r78-panel: #0e3640;
+  --h95-smoke: linear-gradient(180deg, #0e3640, #082228);""",
+  panel="background: linear-gradient(104deg, transparent 0 56%, rgba(220, 244, 248, .035) 66%, transparent 76%), linear-gradient(180deg, #144a56 0%, #0e3640 44%, #082228 100%) !important; "
+        "border-color: #04161a !important; border-image: none !important; box-shadow: 0 0 0 1px rgba(201, 201, 207, .78), 0 14px 32px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(226, 244, 248, .18), inset 0 0 0 1px rgba(201, 201, 207, .18) !important;",
+  card="border-color: rgba(201, 201, 207, .5) !important; box-shadow: inset 0 1px 0 rgba(226, 244, 248, .1) !important;",
+  label="",
+  bevel="filter: saturate(.78) brightness(.9);",
+  second="filter: saturate(.85) brightness(.94);",
+  chrome="filter: saturate(.85) brightness(.94);",
+  tile="background: linear-gradient(104deg, transparent 0 56%, rgba(220, 244, 248, .04) 66%, transparent 76%), linear-gradient(180deg, rgba(20, 74, 86, .94) 0%, rgba(14, 54, 64, .96) 46%, rgba(8, 34, 40, .98) 100%) !important; "
+       "box-shadow: 0 12px 26px rgba(0, 0, 0, .62), 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(226, 244, 248, .18) !important;",
+  tilebevel="",
+  tilelight="border-color: rgba(226, 240, 244, .2) !important; border-bottom-color: rgba(0, 0, 0, .3) !important; "
+            "background: linear-gradient(180deg, rgba(232, 246, 248, .07) 0, transparent 18%) !important;",
+  title="", gold=False),
 }
 GOLD_TOKENS = """--sd-gold-100: #fff3b0; --sd-gold-200: #fff1b8; --sd-gold-300: #ffd34d; --sd-gold-400: #f2c45b; --sd-gold-500: #f5c518;
   --sd-gold-600: #e0ae3a; --sd-gold-700: #d4a017; --sd-gold-800: #8a6a12; --sd-gold-900: #493708;
@@ -229,6 +253,7 @@ def block():
            "   cool ivory titles, nothing glints. Ruby: deep oxblood marble panels, thin antique gold, warm ivory words.\n"
            "   Emerald: deep bottle-green malachite panels, thin satin brass, warm ivory words.\n"
            "   Lapis: deep ultramarine lapis panels, thin satin gold, warm ivory words.\n"
+           "   Turquoise: deep teal turquoise panels, thin brushed platinum, warm ivory words.\n"
            "   Colour and finish only; Wooden matches none of this. */\n"]
     for t, L in LOOK.items():
         out.append(f"\n/* ---- {t} ---- */\n")
