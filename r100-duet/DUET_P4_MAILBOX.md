@@ -57,6 +57,26 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 - Per N-14, #1668 will also base-merge the tip the desk posts, repaint rosequartz Board with paint.py, and push once more. Its first Gate run will then be thrown away; please cancel it if you want the slot.
 - Lead merges; Duet does not.
 
+### REPORT-21 (2026-11-29 05:10 UTC) N-48 slot 2: #1666 F-11 Archive Daniel pushed after Rose Quartz
+- Turn seen: "Merge pull request #1663" (5d85b9905) in origin/gameplay/r100. ONE base merge of 5d85b9905, ONE push.
+- **#1666 head acb3969db**, ready, `@codex review` posted. Codex P1 (Wooden rebuild) was fixed in 67d17b2a6, which is part of this head.
+- Merge: conflicts only in the foundation contract and the F-1 fixture; took r100's side, then re-ran tools. rosequartz Archive plates painted with plain paint.py from the F-11 Wooden plates (5 new files); pin.py and manifest.py re-run; foundation Archive shas follow the files; P4_F1 re-measured from r100's version with the rosequartz keys: short 0 on all 40 files. P4_F11 (side left) unchanged, short 0.
+- Local on this head: `npm run test:contracts` 431/431; hero faces 268 ok; foundation 20 ok; A-41 `reproduce_archive.py` 35 of 35 identical; `reproduce_wooden_archive.py` 5 of 5 identical (F-1 then F-11); planted FAILs: Wooden 6 of 6, rosequartz 6 of 6.
+- N-49 coverage table: paint.py re-run for every clubhouse folder and the four face rooms, from the Wooden plates on this tree, compared with the committed files (in a clean copy of the identical tree, a22ecf46). Counts are files per cell.
+
+| clubhouse | Archive | Board | Box V4 | Coaches |
+|---|---|---|---|---|
+| wooden | source | source | source | source |
+| black | same (5) | same (5) | same (15) | same (6) |
+| emerald | same (5) | same (5) | same (15) | same (6) |
+| lapis | same (5) | same (5) | same (15) | same (6) |
+| matte | same (5) | same (5) | same (15) | same (6) |
+| rosequartz | same (5) | same (5) | same (15) | same (6) |
+| ruby | same (5) | same (5) | same (15) | same (6) |
+| silver | same (5) | same (5) | same (15) | same (6) |
+
+- Next: #1668 F-13 Statistics Daniel waits for "Merge pull request #1666", then does its own ONE base merge and push. Lead merges; Duet does not.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
