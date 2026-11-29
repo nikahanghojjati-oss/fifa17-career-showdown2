@@ -49,6 +49,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Office phone | T1 | 8 | LOCKED first try: align 1.003, +1.2,+5.8 px, men 5.6; window, floodlight, lamp, ball, blotters and the flat marble desk top held; bold veins one smooth band; 3 black rows at the top filled from row 3; sat 0.174 and pale 0.53 because the desk top fills 60% of the frame (same stone as the Home counter); faint grey hairlines in the stone, polish next |
 | Office phone | T1 E1 hairlines (fresh chat from lock) | 6 | REJECTED, T1 stays master: hairlines gone but the whole room brightened (luma 108 to 132, pale 0.53 to 0.75) and the marble went flat like paint, veins fibrous; align 1.005, +1.9,+6.9 px, men 7.2 |
 | Hall phone | T1 | 8.5 | LOCKED first try (Nik's Hall bar is 8.5): align 1.000, +0.1,+0.1 px, men 4.9; fluted columns with diamond bands, arched fanlight with platinum bars, fluted ebony doors, side table, lamp, stairs and the rail at 67% all held; veins one smooth band; glint 7.6 on the diamond bands, fanlight bars and rail (ceiling 8.0); faint grey hairlines only up close |
+| Archive phone | T1 | 8 | LOCKED first try: align 1.000, +0.2,-0.1 px, men 5.3; vaulted arches, fluted columns with diamond bands, both lit niches with the ball and the scarf, rail at 50% held; colour check passes as is (glint 6.7); veins smooth but too many, running as stripes across the vaults; no polish (the Office polish brightened the room) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -516,6 +517,7 @@ Tries:
 - Image 1: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_ARCHIVE_PHONE_HC_V3.png (1179x2096)
 - Image 2: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG2_REF_ARCHIVE_VIOLA_SWATCH.png
 - Saves as `ENV_ARCHIVE_PHONE_VIOLA_P1`
+- T1 (29 Nov 01:02 UTC): 8, LOCKED. Vault veins run as stripes; kept, no polish.
 
 ```
 Image 1 is the picture to edit. Image 2 shows only the finished materials and light of this same room in this clubhouse; match its materials, colours and light exactly, and copy nothing else from it.
