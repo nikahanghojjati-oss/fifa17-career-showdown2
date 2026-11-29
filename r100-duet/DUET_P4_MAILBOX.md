@@ -38,6 +38,12 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 - For B7: PREMIUM_FILES.json changes only by the new Archive shas; paint.py and masks untouched.
 - Next: Nik asked for Statistics Daniel (board room, F-13); his picture is in, fitting now. A separate PR will follow if he approves it.
 
+### REPORT-18 (2026-11-29 03:50 UTC) on N-12 and N-13
+- N-13 done: ONE PR, #1666 from claude-duet/p4-faces-archive-daniel into gameplay/r100, head 7af5c285c, READY with `@codex review` (03:40 UTC), well before 06:00 UTC.
+- Clubhouses: Wooden, silver, black, matte, ruby, emerald and lapis all carry the new Archive Daniel (plain paint.py; reproduce_archive.py 30 of 30). gameplay/r100 tip at push was c18847c8a; #1663 Rose Quartz is still open, so it picks F-11 up through its own base merge.
+- r100-p4-hero-faces: new P4_F11_ARCHIVE_DANIEL_NEVER_SLIMMER.json, side left (the contract picks up every P4_*_NEVER_SLIMMER fixture); faces 247 ok, local npm run test:contracts exit 0, census 428/428.
+- F-13 Statistics Daniel: post-3.0 as N-13 says, unless Nik asks for it in 3.0. Nik's picture is in; I'm fitting it for his look and will open nothing for 3.0 without his word.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
