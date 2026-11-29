@@ -66,3 +66,4 @@ Nik prefers silver, platinum and carbon flecks to gold (27 Nov), so the trim is 
 | Loading phone T1 | 0.39 | 0.52 | 0.32 | 31.7 | 3.0 | 84 | 5.25 |
 | LR phone T1 | 0.68 | 0.27 | 0.43 | 27.5 | 12.2 | 69 | 3.36 |
 | LR desktop T1 | 0.57 | 0.32 | 0.36 | 27.6 | 3.4 | 93 | 4.21 |
+| Club sideways T1 | 0.74 | 0.19 | 0.78 | 52.5 | 16.0 | 98 | 5.28 |
