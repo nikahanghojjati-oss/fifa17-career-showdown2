@@ -56,6 +56,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Tunnel phone | T1 | 8 | LOCKED first try: align 1.002, -0.1,+1.0 px, men 4.2; dark top band, square fluted pilasters with diamond bands, ebony handrails, ribbed aubergine mat, pitch opening, steps and the rail at 50% held; veins smooth; step nosings lit brighter than asked; glint 12.1 on the step nosings and diamond bands (ceiling 12.5) |
 | Club phone | T1 | 7.5 | NOT LOCKED (raw kept): align 1.002, +0.0,+2.2 px; lamps, pennants, three-pane window with the blurred stadium, trophies, balls and shelf held; marble wall with fluted pilasters and two smooth veins reads well; but the lamp arms, back plates and pennant end caps are brass, against the platinum rule. Metal-only edit next (V-20P). hue 0.505, pale 0.551 (empty all-wall room) |
 | Club phone | T1E1 (V-20P) | 8 | LOCKED: align 1.002, +0.2,+2.4 px; only the lamp arms, plates, cups and pennant caps changed, now brushed platinum; wall, window, trophies and balls held (mean diff 3.8, wall +1 luma). hue 0.487, pale 0.563, glint 8.2 within the CLUB_PHONE limits |
+| Loading phone | T1 | 7 | REJECTED (raw kept): align scale 1.047, +13.7,-3.4 px, framing changed (zoomed in about 5%, steps and pitch opening moved up and closer). The look is right: fluted marble pillars with diamond bands, ebony handrails, aubergine ribbed mat, pitch held. glint 28.6 (diamond bands, lit pillar edges). Same-chat redo |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -705,6 +706,7 @@ Tries:
 - Image 1: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_LOADING_PHONE_HC.png (1179x2096)
 - Image 2: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG2_REF_LOADING_MAT_VIOLA_SWATCH.png
 - Saves as `ENV_LOADING_PHONE_VIOLA_P1`
+- T1 (29 Nov 01:27 UTC): 7, framing zoomed 4.7%. Redo in the same chat.
 
 ```
 Image 1 is the picture to edit. Image 2 is only a small sample of the finished materials and light of this clubhouse (a cool white Calacatta Viola marble slab with one bold wine-purple vein, a fluted marble pilaster, slim brushed platinum lines); match its materials, colours and light, and copy nothing else from it: not its camera angle, not its layout, not its objects, not its framing. The picture keeps the head-on tunnel view of image 1.
