@@ -20,6 +20,7 @@
 //      gate up in the same task it is hidden), and never covers a screen already drawn; other screens keep the grace
 //   G6 the board asks for that cover before it starts building (not for a rebuild on a drawn screen)
 //   G7 nothing here reads or writes Firestore or the device: 0 new reads, 0 new writes; the ledger and the result are untouched
+//   G10 (#1669 L10) a board already being built when Select League shows (started while it was hidden) still brings the cover
 //   G8 (Verify on #1633: the board crawling at 1.5 fps on a software renderer) the board keeps real time: a frame plays up to a
 //      quarter second of the drop, so a slow picture drops frames instead of playing the ball in slow motion, and the phones
 //      stay in step; still one render loop and one WebGL context per board (the old one freed before a new one is built)
@@ -259,6 +260,39 @@ async function g6(){
   ok("G6","the board brings the loading screen up before it starts building (its compile can hold the page), and only then");
 }
 
+// ---- G10 (#1669 L10, 2026-11-29): a board already being built when Select League shows still brings the cover ----
+// The L10 audit caught Nik's phone, just as the pair connected, showing Select League with the loading screen gone, the board
+// on its way (lr3d-on, no canvas yet) and #background empty (Select League's look is not drawn while it holds for the board),
+// then the loading screen coming back over the drawn board. The board had been started while the screen was hidden (no cover:
+// there was nothing to cover), and the ensure() made once it showed found that mount in flight and returned without asking for
+// the cover. Now it asks, and so does the screen watcher on the screen's first frame; a rebuild after a lost context does not.
+async function g10(){
+  const observers=[];
+  {const w=world();globalThis.MutationObserver=class{constructor(cb){observers.push(cb);}observe(){}disconnect(){}};const step=w.install();try{
+    w.screen.classList.add("hidden");const open=w.holdMount();
+    step.arm(true);step.sync({seed:"",winner:null,drops:0});const p=step.ensure();await flush();
+    assert.deepEqual(w.cover,[],"a hidden screen has nothing to cover");assert.equal(w.mounts.length,1,"the board is on its way");
+    w.screen.classList.remove("hidden");
+    for(const cb of observers)cb([]);
+    assert.deepEqual(w.cover,["leagueWheelScreen"],"the screen watcher covers the screen on its first frame while its board is still being built");
+    w.cover.length=0;step.ensure();
+    assert.deepEqual(w.cover,["leagueWheelScreen"],"and an ensure() that finds the board on its way asks for the cover too");
+    open();await p;await flush();
+    w.cover.length=0;step.ensure();for(const cb of observers)cb([]);
+    assert.deepEqual(w.cover,[],"a drawn board asks nothing more");
+  }finally{step.arm(false);w.restore();delete globalThis.MutationObserver;}}
+  {const w=world();const step=w.install();try{
+    step.arm(true);step.sync({seed:"s|r",winner:"ligue_1",drops:2});await step.ensure();
+    const first=w.mounts[0].scene;w.cover.length=0;const open=w.holdMount();
+    first.canvas.fire("webglcontextlost");w.fireTimers();await flush();
+    assert.equal(w.mounts.length,2,"a context lost for good: the board is being built again");
+    step.ensure();step.sync({seed:"s|r",winner:"ligue_1",drops:2});step.ensure();
+    assert.deepEqual(w.cover,[],"a rebuild on its way keeps its room on: no cover (unchanged)");
+    open();await flush();assert.equal(step.stage(),2);assert.deepEqual(w.cover,[]);
+  }finally{step.arm(false);w.restore();}}
+  ok("G10","a board already being built when Select League shows (started while it was hidden) brings the cover, from the screen's first frame and from every ensure(); a rebuild after a lost context still does not");
+}
+
 // ---- G7: no Firestore, no device storage, the ledger untouched ----
 function g7(){
   const strip=s=>s.replace(/\/\/.*$/gm,"");
@@ -317,4 +351,4 @@ async function g9(){
   ok("G9","Select League opened before its Team V file has registered is covered from its first frame and stays covered when the startup splash leaves");
 }
 
-(async()=>{await g1();await g2();await g3();await g4();await g5();await g6();g7();g8();await g9();console.log(`PASS r100 League Roulette 3D-always contracts (${n} checks)`);})().catch(error=>{console.error(error);process.exit(1);});
+(async()=>{await g1();await g2();await g3();await g4();await g5();await g6();g7();g8();await g9();await g10();console.log(`PASS r100 League Roulette 3D-always contracts (${n} checks)`);})().catch(error=>{console.error(error);process.exit(1);});

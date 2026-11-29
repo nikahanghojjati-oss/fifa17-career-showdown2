@@ -75,7 +75,7 @@
   #app #leagueWheelScreen.v26Skin.lr3d-on #leagueWheel,#app #leagueWheelScreen.v26Skin.lr3d-on .wheelPointer{grid-column:1!important;grid-row:1 / 7!important;transform:none!important}
 }
 `;
-  let armed=false,failed=false,scene=null,host=null,mountPromise=null,generation=0,playing=null,planKey="",screenObserver=null;
+  let armed=false,failed=false,scene=null,host=null,mountPromise=null,mountRebuild=false,generation=0,playing=null,planKey="",screenObserver=null;
   let target={seed:"",winner:null,drops:0,instant:false};
   // The board mounts on the ledger as the screen first renders it (never on a guess), so a ball dropped before the screen
   // opened is shown at once instead of rolling again.
@@ -123,7 +123,9 @@
   function lrsWatchScreen(){
     if(screenObserver||typeof root.MutationObserver!=="function")return;
     const screen=lrsById(SCREEN_ID);if(!screen)return;
-    screenObserver=new root.MutationObserver(()=>{if(!lrsShown()){if(scene||mountPromise)lrsTeardown();}else lrsLayoutSoon();});
+    // #1669 L10 (2026-11-29): a board still being built when Select League shows (it was started while the screen was hidden)
+    // is covered before that first frame (the observer runs before the paint), so the screen never shows without its board.
+    screenObserver=new root.MutationObserver(()=>{if(!lrsShown()){if(scene||mountPromise)lrsTeardown();}else{if(mountPromise&&!mountRebuild&&!lrsAlive())lrsCover();lrsLayoutSoon();}});
     screenObserver.observe(screen,{attributes:true,attributeFilter:["class"]});
   }
 
@@ -246,8 +248,12 @@
     if(!armed||failed)return Promise.resolve(null);
     const wheel=lrsById("leagueWheel");if(!wheel)return Promise.resolve(null);
     if(lrsAlive()&&host&&host.parentNode===wheel)return Promise.resolve(scene);
-    if(mountPromise)return mountPromise;
-    lrsTeardown(rebuild===true);
+    // #1669 L10 (2026-11-29): a board already on its way (started while Select League was hidden, so with no cover) still asks for
+    // the cover now the screen shows: before, this early return left the screen up with no board and no room behind it (the
+    // loading screen gone, #background empty, then the loading screen back over the drawn board). A rebuild after a lost
+    // context keeps its room on, uncovered, as before.
+    if(mountPromise){if(!mountRebuild)lrsCover();return mountPromise;}
+    lrsTeardown(rebuild===true);mountRebuild=rebuild===true;
     // r100 audit F2: the loading screen is up, whole, before the board starts building (its shader compile can hold the page
     // for seconds on a phone): js/v10Screens.js holds Select League from here until the board has drawn and its room is decoded.
     if(rebuild!==true)lrsCover();
