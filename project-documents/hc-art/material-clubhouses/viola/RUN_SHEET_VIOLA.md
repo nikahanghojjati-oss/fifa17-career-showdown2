@@ -45,6 +45,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Home phone | T1 | 8 | LOCKED first try: 941x1672 (9:16), align 1.003, +0.8,+1.2 px, men 7.8; window, lamp, fluted pillars and the counter rail at 50% held; sat 0.188 (phone floor 0.18 set); veins feathered at the edges, polish next |
 | Home phone | T1 E1 veins (fresh chat from lock) | 8.5 | LOCKED: veins one smooth band each; align 1.002, +1.2,+1.2 px, men 7.9; sat 0.183, glint 2.8 |
 | Board phone | T1 | 8 | LOCKED first try: align 1.002, +1.1,+1.2 px, men 6.3; lamp, door, fluted pilasters with diamond bands and the rail at 52% held; glint 4.9 on the diamond band, frieze line, handle (ceiling 5.5); veins cloudy and feathered, polish next |
+| Board phone | T1 E1 veins (fresh chat from lock) | 8.5 | LOCKED: veins one smooth band each; align 1.002, +1.4,+1.3 px, men 6.5; glint 6.5 on the same diamond band, frieze line, rail end and handle (ceiling 7.0) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -397,6 +398,7 @@ Tries:
 - Image 2: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG2_REF_BOARD_VIOLA_SWATCH.png
 - Saves as `ENV_BOARD_PHONE_VIOLA_P1`
 - T1 (29 Nov 00:24 UTC): 8, LOCKED. Vein polish from the locked raw next (V-13P).
+- T1E1 (29 Nov 00:42 UTC, fresh chat from the locked raw, Image 2 the pilot): 8.5, LOCKED.
 
 ```
 Image 1 is the picture to edit. Image 2 shows only the finished materials and light of this same room in this clubhouse; match its materials, colours and light exactly, and copy nothing else from it.

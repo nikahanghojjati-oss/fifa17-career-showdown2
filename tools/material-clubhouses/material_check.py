@@ -182,7 +182,8 @@ LOOKS = {
                              HOME_PHONE=dict(sat=(0.18, 0.50)),
                              # Board phone T1 (locked 29 Nov): glint 4.9; the points sit on the right pilaster's diamond band and the
                              # platinum frieze line above it, the lamp arm, the door handle and the rail's left end, none on the stone.
-                             BOARD_PHONE=dict(glint_max=5.5))),
+                             # T1E1 vein polish (locked 29 Nov): 6.5, the same places drawn a little crisper, so the ceiling is 7.0.
+                             BOARD_PHONE=dict(glint_max=7.0))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
