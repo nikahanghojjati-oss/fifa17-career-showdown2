@@ -47,6 +47,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Board phone | T1 | 8 | LOCKED first try: align 1.002, +1.1,+1.2 px, men 6.3; lamp, door, fluted pilasters with diamond bands and the rail at 52% held; glint 4.9 on the diamond band, frieze line, handle (ceiling 5.5); veins cloudy and feathered, polish next |
 | Board phone | T1 E1 veins (fresh chat from lock) | 8.5 | LOCKED: veins one smooth band each; align 1.002, +1.4,+1.3 px, men 6.5; glint 6.5 on the same diamond band, frieze line, rail end and handle (ceiling 7.0) |
 | Office phone | T1 | 8 | LOCKED first try: align 1.003, +1.2,+5.8 px, men 5.6; window, floodlight, lamp, ball, blotters and the flat marble desk top held; bold veins one smooth band; 3 black rows at the top filled from row 3; sat 0.174 and pale 0.53 because the desk top fills 60% of the frame (same stone as the Home counter); faint grey hairlines in the stone, polish next |
+| Office phone | T1 E1 hairlines (fresh chat from lock) | 6 | REJECTED, T1 stays master: hairlines gone but the whole room brightened (luma 108 to 132, pale 0.53 to 0.75) and the marble went flat like paint, veins fibrous; align 1.005, +1.9,+6.9 px, men 7.2 |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -435,6 +436,7 @@ Tries:
 - Image 2: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG2_REF_OFFICE_VIOLA_SWATCH.png
 - Saves as `ENV_OFFICE_PHONE_VIOLA_P1`
 - T1 (29 Nov 00:52 UTC): 8, LOCKED. Hairline polish from the locked raw next (V-14P).
+- V-14P (29 Nov 00:56 UTC): 6, rejected (room brightened, marble flat like paint). T1 stays the master; no further polish.
 - V-14P (new chat): Image 1 `viola/ENV_OFFICE_PHONE_VIOLA_P1_T1_RAW.png`, Image 2 `src/IMG2_REF_PILOT_VIOLA.png`
 
 ```
