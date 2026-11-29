@@ -100,6 +100,61 @@ M = {
   lock="Colour lock: every wall, panel, pillar, frame, the ceiling, the floor stone and the counter is vivid lapis blue, exactly the blues of image 2: rich deep lapis blue (#1450AE) on the leather, vivid lapis blue (#165CC4) on the stone, brighter lapis blue (#1268E8) only where the lamps fall, deep lapis blue (#0D2A66) in the shadows and corners, and ebony so dark it reads blue-black (#12131A). Every blue is vivid and jewel-like, never navy-grey, purple or teal. The warm brown wood of image 1 must be gone completely from the room's walls, panels, pillars, frames and floor: no tan, honey, orange-brown, khaki or light brown there, even near the lamps. Gold is only the lamp metal, the rails, the handles and the hairline trims: no gold panels, no gold walls and no gold flecks in the stone. The lapis is a calm field of vivid blue with a few soft, broad drifts and a sparse scattering of tiny crystal flakes spaced well apart, each a tiny soft point of light, never a starry sky, a glitter field, white patches or a web of hairline veins or cracks. On any pillar or column the drifts run straight up and down, and the stone shows a fine straight joint where two book-matched slabs meet.",
   slab="honed lapis lazuli: a deep vivid ultramarine stone, rich deep lapis blue (#1450AE) to lit lapis blue (#1268E8) with deep lapis blue (#0D2A66) in its deepest tones, with a few soft, broad, cloud-like drifts of brighter ultramarine and a sparse scattering of tiny crystal flakes spaced well apart",
   slab_lock="The stone stays a rich, vivid lapis blue, exactly the blue of the lapis in image 2: the light only brightens it, it never tints it navy-grey, purple, teal or green; the drifts stay few, broad and calm, the flakes tiny and sparse, never a starry sky or glitter, and the surface is smooth honed stone with a soft satin finish, never grainy, scratched or glassy: hard natural stone like a fine stone tabletop, never velvet, suede or fabric, with no diagonal streaks, brush marks, nap, scribbled texture, gold specks or star-shaped sparkles."),
+ "ROSEQUARTZ": dict(grain="soft misty milky clouds",
+  # Modern palace (Nik's pick 27 Nov 2026 20:54 UTC; masters Board PALACE_T1E1 21:11, Home PALACE_T1E1 21:21 UTC).
+  # Lessons from the palace pilot: first try came out evenly lit (Board) -> falloff wording from the start; thin white
+  # branching lines and pressed-pattern velvet (Home) -> "no lines of any kind", "misty clouds like smoke", "no pattern
+  # of any kind, no pressed or embossed pattern". Never "marble", "veins", "glossy", "polished", "mirror", "glow".
+  name="Rose Quartz Clubhouse", code="RQ",
+  sizelock=True,
+  subs=[("on the polished stone desk top around its base, with a dim soft reflection of the lit shade in the stone", "on the honed rose quartz desk top around its base, where the stone turns a paler, milkier rose, with one soft, blurred warm patch of light in it"),
+        (", polished and even all the way round, with the soft misty milky clouds running calmly down them", ", clad in tall rose quartz slabs with fine straight joints, honed and even all the way round, edged with slim plum-black fluted wood strips"),
+        # The pillar line read "become smooth the same rose quartz ..., clad in" (two stone phrases in a row); say it once.
+        ("become smooth the same rose quartz as image 2, honed, calm and hand-cut, with fine straight joints where pieces meet, clad in", "are clad in"),
+        ("with the soft misty milky clouds running along the curve of each arch like the grain of a carved stone ring", "built of large hand-cut rose quartz blocks fitted along the curve of each arch with fine straight joints and one slim brushed rose gold line"),
+        ("The walls become real rose quartz", "The walls become tall slabs of rose quartz set in matched pairs, separated by slim upright strips of plum-black fluted wood each edged with one slim recessed brushed rose gold line, real rose quartz"),
+        ("and the pillars become real rose quartz", "and the pillars become tall columns clad in rose quartz slabs with fine straight joints, edged with slim plum-black fluted wood strips, real rose quartz"),
+        ("on the leather or stone around it", "on the stone and velvet around it"),
+        (" and the floodlit stadium glow through the window", " and the floodlit stadium light through the window"),
+        # Office palace T1 (28 Nov): "a row of blocks like the counter" turned the flat desk top into a narrow strip over a
+        # tall block front, and the lamp-lit stone went peach (hue 15). The desk keeps its own flat top.
+        ("The desk top becomes a row of large hand-cut rose quartz blocks with fine straight joints and softly eased edges, exactly like the counter in image 2;", "The desk top becomes one wide, flat, level surface of two big hand-cut rose quartz slabs lying flat and meeting at one fine straight joint, seen from above exactly as the dark stone desk top in image 1: its flat top runs from behind the blotters all the way down to the bottom edge of the picture, with no front face, no step, no ledge and no upright blocks;"),
+        # Hall palace (28 Nov): the stone grew thin pale lines on big plain walls although the lock said "no lines"; the wall
+        # sentence now says it itself. Archive: drop the double stone phrase and the "dim reflection", and ask for the Hall's
+        # step-by-step fall to deep plum at the top (Hall T1 came out evenly lit; the light edit fixed it).
+        ("solid, opaque the same rose quartz as image 2, honed, calm and hand-cut, with fine straight joints where pieces meet, built of", "solid, opaque rose quartz, built of"),
+        (", lit only by the warm light with one soft dim reflection, so each arch edge", ", lit only by the warm light, so each arch edge"),
+        ("and the dusty rose deepens to deep plum in the corners and toward the vault, so the room has depth", "and away from them the dusty rose deepens gradually, step by step, to a rich deep plum in the corners and at the top of the vault, so the room has real depth"),
+        ("Finish: real materials as a set builder would make them, handcrafted, with clean sharp detail;", "Finish: real materials as a stonemason, an upholsterer and a cabinet maker would make them, brand new and immaculate, like a photograph of a real seven-star hotel lobby, never a render or an AI image, with clean sharp detail;")],
+  base="calm dusty rose",
+  fall="dusty rose deepens to deep plum",
+  img2=("Image 1 is the picture to edit; keep every person in it exactly. Image 2 shows only "
+        "the approved materials and light of this clubhouse, cut from two finished rooms: the big rose quartz slabs set in matched "
+        "pairs, the plum-black fluted wood, the slim brushed rose gold lines, the plain dusty mauve-rose velvet seats and the rose "
+        "quartz counter blocks. Match its materials, colours, finish and light exactly, and copy nothing else from it: none of its "
+        "furniture, lamps, blankets, ball, rug or layout."),
+  feel="The lobby of a real seven-star hotel at night in the modern palace style of the Aman and Bulgari hotels, calm, spare and monumental, built by master craftsmen: huge slabs of hand-cut rose quartz, plum-black fluted wood, slim brushed rose gold lines and plain dusty mauve-rose velvet.",
+  wall="tall slabs of rose quartz exactly like the walls in image 2, each an even dusty rose with only a few soft misty milky clouds and no lines of any kind, set in matched pairs so the soft clouds of each pair meet in a gentle matching pattern at the joint, separated by slim upright strips of plum-black fluted wood (#1E0C1C) carved in fine vertical reeds, each edged with one slim recessed brushed rose gold line; any big plain wall area is a few very large, calm slabs with fine straight joints, keeping the same panel layout",
+  stone="the same rose quartz as image 2, honed, calm and hand-cut, with fine straight joints where pieces meet",
+  frame="plum-black wood with a slim brushed rose gold inner line",
+  door="plum-black fluted wood carved in fine vertical reeds, with one slim brushed rose gold line and a small brushed rose gold handle",
+  metal="brushed rose gold with soft broad highlights",
+  rail="a soft, dim brushed rose gold line with no bright shine, never a bright yellow, copper-orange or white line",
+  counter="a row of large hand-cut rose quartz blocks with fine straight joints and softly eased edges, exactly like the counter in image 2, each an even dusty rose with only a few soft misty milky clouds and no lines of any kind; a soft warm wash of light falls along its top edge and below it the stone deepens gradually, step by step, to a deep plum along the very bottom edge of the picture, so it has real light and shade; lamps show in it only as soft, blurred warm patches of light and nothing is reflected in it",
+  floor="honed deep plum stone (never velvet, suede or carpet) with soft blurred warm patches of light under the lamps and real soft contact shadows",
+  mat="a ribbed rubber floor mat in plum near-black with slim brushed rose gold edge strips that stay a dim soft satin line",
+  handrail="plum-black wood with small brushed rose gold brackets",
+  case="plum-black fluted wood frames with a slim brushed rose gold edge and honed rose quartz shelves; any light strip under a shelf and the trim around the recess is a dim, soft line of light, never a bright line",
+  shelf="plum-black fluted wood with a honed rose quartz top and a slim brushed rose gold edge",
+  seat="smooth dusty mauve-rose velvet (#7A4474) exactly like the seats in image 2, a fine short even pile in one plain solid colour with no pattern of any kind, no pressed or embossed pattern, with neat hand-stitched seams, a touch lighter where the lamp light falls so they read clearly against the walls",
+  materials="rose quartz, plum-black fluted wood, plain dusty mauve-rose velvet or brushed rose gold",
+  light_rule="Rose Quartz is a seven-star hotel lobby at night in calm rose quartz, plum-black fluted wood and slim rose gold, like a film still: calm and monumental, the stone like a hand-carved rose quartz bowl seen by candlelight, never candy pink, salmon, wine red, violet or grape.",
+  pools="Each lamp throws a wide, clearly bright warm wash of lamplight onto the rose quartz around it, reaching across the nearest slabs and onto any seat beside it, where the stone turns a paler, milkier rose (#E0B5D0) that keeps its soft mauve lean, never peach, salmon or orange. Away from the lamps the rose quartz deepens gradually, step by step, to a richer, deeper dusty rose, and to deep plum (#4A2246) and plum near-black (#2A1230) only in the far corners and toward the top of the ceiling, so the room has real depth and never looks evenly lit or flat; the walls and the wall above any furniture read as a clearly readable dusty rose, never near-black.",
+  men=" Behind each man the stone is a clearly readable mid dusty rose with a soft warm wash of lamplight, clearly lighter than the black suits, so both men read crisply against it.",
+  sheen="The rose quartz is honed with a satin finish, the lamplight sinking a little way into it and coming back soft from within, never glassy and with nothing reflected in it; the velvet has a fine short pile; rose gold appears only as slim brushed lines and small accents with soft broad highlights, never hot white sparkle points or glitter. Up close you see the fine joints of the slabs, the reeds of the fluted wood and the misty clouds of the rose quartz, all sharp.",
+  lock="The rose quartz, everywhere it appears: real rose quartz exactly like the stone in image 2, translucent and milky, like a hand-carved rose quartz bowl seen by candlelight, a calm dusty rose with a soft mauve lean, with only a few soft, broad, misty milky clouds drifting gently deep inside, soft-edged like smoke under the surface, honed with a satin finish: hard natural crystal, never glass, plastic, resin, painted plaster or fabric, brand new and flawless, with no lines of any kind, no cracks, no glitter and no specks. Colour lock: a calm dusty rose with a soft mauve lean (#BD7CA6) in the rose quartz, paler milky rose (#E0B5D0) only where lamp light falls on it and one step deeper (#A55E8C) away from it; plum-black wood (#1E0C1C) on the fluted strips, frames, mouldings and shelves; deep plum lacquered plaster (#4A2246) on any ceiling; dusty mauve-rose velvet (#7A4474) on the seating; brushed rose gold (#B76E79) on the slim lines and small metal accents. The stone is never salmon, coral, peach, orange or lilac, and never candy or pastel pink; the velvet is never wine red, crimson, magenta, violet or grape; the rose gold is never orange copper, brass or yellow gold. The warm brown wood and leather of image 1 must be gone completely from the room's walls, panels, pillars, frames, seating and floor: no tan, honey, orange-brown, khaki or light brown there, even near the lamps. Rose gold is only the lamp metal, the rails, the handles and the slim lines: no metal panels or walls. On any pillar or column the rose quartz is tall slabs with fine straight joints.",
+  slab="real rose quartz crystal, like a hand-carved rose quartz bowl seen by candlelight: translucent and milky, a calm dusty rose with a soft mauve lean (#BD7CA6), paler milky rose (#E0B5D0) where the light is brightest and one step deeper (#A55E8C) in its deepest tones, with only a few soft, broad, misty milky clouds drifting gently deep inside, soft-edged like smoke under the surface",
+  slab_lock="The stone stays a calm dusty rose with a soft mauve lean, exactly the rose quartz of image 2: the light only brightens it, it never tints it salmon, coral, peach, orange, lilac or candy pink; the clouds stay few, broad, soft and misty like smoke, with no lines of any kind, and the surface is honed crystal with a satin finish, brand new and flawless, never glassy, plastic, painted plaster or fabric, with no glitter, specks, streaks, cracks or scratches."),
 }
 
 STADIUM = " and the floodlit stadium glow through the window"
@@ -208,10 +263,22 @@ def main():
            "Image 2 for every ticket here: the people-free cut of the two approved pilot rooms.", ""]
     tickets = [(rm, R["name"], R["img1"], R.get("size", "3072x1728"), f"ENV_{rm}_PLATE_{key}_P1_2X", desktop(L, rm, R)) for rm, R in D]
     tickets.append(("SLAB", "Material slab", "IMG1_ENV_SLAB_HC_V1_2X.png", "3072x1728", f"ENV_SLAB_{key}_P1_2X", slab(L)))
+    if L.get("sizelock"):  # Rose Quartz on: pixel-size framing lock in every room (playbook law 7)
+        sz = lambda size: size.replace("x", " by ")
+        tickets = [(rm, nm, i1, size, asset, p.replace(
+            "Keep image 1 exactly the same in camera, framing and layout.",
+            f"Keep image 1 exactly the same in camera, zoom, framing and layout, exactly {sz(size)} pixels, never narrower, wider or taller.").replace(
+            "Keep image 1 exactly the same size and framing.",
+            f"Keep image 1 exactly the same size and framing, exactly {sz(size)} pixels.").replace(
+            "Same 16:9 framing as the original, nothing cropped or extended at any edge, largest size available.",
+            f"Same 16:9 framing as the original, exactly {sz(size)} pixels, nothing cropped or extended at any edge.").replace(
+            "Same 16:9 framing as the original, largest size available.",
+            f"Same 16:9 framing as the original, exactly {sz(size)} pixels."))
+            for rm, nm, i1, size, asset, p in tickets]
     for a, b in L.get("subs", []):
         tickets = [(rm, nm, i1, sz, asset, p.replace(a, b)) for rm, nm, i1, sz, asset, p in tickets]
     for n, (rm, nm, img1, size, asset, p) in enumerate(tickets):
-        code = f"{key[0]}-{first + n}"
+        code = f"{L.get('code', key[0])}-{first + n}"
         out += [f"### {code} · {L['name']}: {nm}",
                 f"- Image 1: [{img1}]({BLOB}{img1}) ([raw]({RAW}{img1})), {size}",
                 f"- Image 2: [IMG2_REF_PILOT_{key}.png]({BLOB}IMG2_REF_PILOT_{key}.png) ([raw]({RAW}IMG2_REF_PILOT_{key}.png))",
