@@ -51,6 +51,8 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Hall phone | T1 | 8.5 | LOCKED first try (Nik's Hall bar is 8.5): align 1.000, +0.1,+0.1 px, men 4.9; fluted columns with diamond bands, arched fanlight with platinum bars, fluted ebony doors, side table, lamp, stairs and the rail at 67% all held; veins one smooth band; glint 7.6 on the diamond bands, fanlight bars and rail (ceiling 8.0); faint grey hairlines only up close |
 | Archive phone | T1 | 8 | LOCKED first try: align 1.000, +0.2,-0.1 px, men 5.3; vaulted arches, fluted columns with diamond bands, both lit niches with the ball and the scarf, rail at 50% held; colour check passes as is (glint 6.7); veins smooth but too many, running as stripes across the vaults; no polish (the Office polish brightened the room) |
 | Box phone | T1 | 8.5 | LOCKED first try: align 1.001, +0.1,-0.1 px, men 4.7; window 18-52% with its middle bar, floodlights and crowd unchanged, fluted pilasters with diamond bands, rail at 58%; veins smooth; glint 13.7 on the window frame's floodlit platinum line and the diamond bands (ceiling 14.0) |
+| Coaches phone | T1a | 8 | not picked: align 1.001, -1.2,-1.3 px, men 8.2; fluted lamp pillar and slab joint follow the plate closely; sat 0.191, glint 13.1; grey hairline web in the stone |
+| Coaches phone | T1b | 8 | LOCKED (picked over T1a): align 1.001, +1.0,-0.0 px, men 4.8; both balls on the shelf, lamp, narrow windows, wide window, door and pitch held; fluted pilasters with diamond bands (the premium touch T1a lacks); two bold veins on the counter; grey hairline web in the stone; sat 0.170 (counter fills 61%), glint 9.1 on bands, frame lines, handle (ceiling 9.5) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -588,6 +590,7 @@ Tries:
 - Image 1: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_COACHES_PHONE_HC_V3.png (1179x2096)
 - Image 2: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG2_REF_COACHES_VIOLA_SWATCH.png
 - Saves as `ENV_COACHES_PHONE_VIOLA_P1`
+- T1 (29 Nov 01:10 UTC): two outputs; T1b locked at 8 (closer men, diamond-banded pilasters). No polish.
 
 ```
 Image 1 is the picture to edit. Image 2 shows only the finished materials and light of this same room in this clubhouse; match its materials, colours and light exactly, and copy nothing else from it.

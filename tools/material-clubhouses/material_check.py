@@ -195,7 +195,11 @@ LOOKS = {
                              # Box phone T1 (29 Nov): glint 13.7. The points sit on the window frame's slim platinum inner
                              # line, lit warm by the floodlight along its top and right edges (as the brass line is lit in
                              # the plate), and the pilasters' diamond bands, none on the stone. Desktop Box is 16.0.
-                             BOX_PHONE=dict(glint_max=14.0))),
+                             BOX_PHONE=dict(glint_max=14.0),
+                             # Coaches phone T1 (29 Nov, the second of two outputs): sat 0.170, glint 9.1. The pale marble
+                             # counter fills the lower 61% of the frame, as on the Office phone; the glints sit on the
+                             # pilasters' diamond bands, the window frames' platinum lines and the door handle, none on the stone.
+                             COACHES_PHONE=dict(sat=(0.16, 0.50), glint_max=9.5))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
