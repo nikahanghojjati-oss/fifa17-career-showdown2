@@ -1,5 +1,5 @@
 {
- "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis)",
+ "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis); turquoise (Duet P3, N-29) measured against claude-duet/p3-turquoise-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_turquoise)",
  "before": "5485f7f4132420542c1809a61501687335489d67",
  "side": "right",
  "files": {
@@ -422,9 +422,70 @@
    "outline_pts": 865,
    "short_pts": 0,
    "room_moved_px": 4793
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
+   "sha256": "36d1bd6b22591078802f75dd2cd6a76568d6cd376611fd2ffd146b0cd19689cd",
+   "before_sha256": "8356857a7649ae0db177721ae9a75876f8e6fec565216e57f2117464401451a2",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 3195,
+   "short_pts": 0,
+   "room_moved_px": 147
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
+   "sha256": "713284f3a4cbd5786d16c43ac80e2cb10d49f4c29de6c087152983b2f55abe6c",
+   "before_sha256": "80a64d831d698bfcab7530a4332e9fcb047d261ed5729f4602fb668eaeb1c663",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1596,
+   "short_pts": 0,
+   "room_moved_px": 3517
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
+   "sha256": "042a77d2f8f8fc3bdcc072d048e6ab5e7a329265ae9ea1448f50e4c5a03786d8",
+   "before_sha256": "db231e56cd85d092016269770bd21b4f8a93751df157b462fe2ad914ce697f0b",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1997,
+   "short_pts": 0,
+   "room_moved_px": 1484
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PHONE_HC_V3.webp": {
+   "sha256": "c22c0d0716a4e7a15d3cff2918039706bed58b4dde4e7165dd2ceabbaffe15b4",
+   "before_sha256": "ed31c8d3c8505825d8ee1e0f3f699f40ed68102ce7488c7c779e2421d7db82eb",
+   "size": [
+    1179,
+    2096
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 1732,
+   "short_pts": 0,
+   "room_moved_px": 7394
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
+   "sha256": "dc5bdb215ffdc0567c410e751c4ccaf0c54918a9e6e2aafc79b9c72e81ebb90c",
+   "before_sha256": "8091fbf462c7502c0b9bde47b335c2e0cf750b02aff8ac453e20df92a3a3c0d5",
+   "size": [
+    590,
+    1049
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 865,
+   "short_pts": 0,
+   "room_moved_px": 1523
   }
  },
  "before_ruby": "5e673ec171bd7faf9bb20a9a78d53cd127b1b2c8",
  "before_emerald": "70d5422e34a6244e6547dc00305bc1772719fe01",
- "before_lapis": "fe74c91d3dd3b3875735027c583c34099829f940"
+ "before_lapis": "fe74c91d3dd3b3875735027c583c34099829f940",
+ "before_turquoise": "88502d6130874aa2b45d8bf53a7f3ce697d28eb4"
 }
