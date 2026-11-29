@@ -77,6 +77,26 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 
 - Next: #1668 F-13 Statistics Daniel waits for "Merge pull request #1666", then does its own ONE base merge and push. Lead merges; Duet does not.
 
+### REPORT-22 (2026-11-29 07:58 UTC) N-48 slot 3 (N-54): #1668 F-13 Statistics Daniel pushed after Archive Daniel
+- Turn seen: "Merge pull request #1666" (eba7e2a14) in origin/gameplay/r100. ONE base merge of eba7e2a14, ONE push.
+- **#1668 head ff10d5558**, ready, `@codex review` posted.
+- Merge: conflict only in the foundation contract; took r100's side, then re-ran tools. rosequartz Board V3 plates painted with plain paint.py from the F-13 Wooden plates; pin.py and manifest.py re-run; 5 foundation Board shas follow the files. F-11 touched only Archive, which this PR does not change (its Archive files are r100's, and the coverage below re-checks them). Never-slimmer P4_F13 (left) short 0 on all files, P4_F9 short 0; both unchanged by the merge.
+- Local on this head (each run alone): `npm run test:contracts` 431/431; hero faces 288 ok; foundation 20 ok; A-41 `reproduce_archive.py` 35 of 35 identical; `reproduce_wooden_archive.py` 5 of 5 identical (F-1 then F-11); planted FAILs: Wooden 6 of 6, rosequartz 6 of 6.
+- N-49 coverage table: paint.py re-run for every clubhouse folder and the four face rooms, compared with the committed files, on a clean copy of the identical tree (af9bd680, the same tree as ff10d5558). Counts are files per cell.
+
+| clubhouse | Archive | Board | Box V4 | Coaches |
+|---|---|---|---|---|
+| wooden | source | source | source | source |
+| black | same (5) | same (5) | same (15) | same (6) |
+| emerald | same (5) | same (5) | same (15) | same (6) |
+| lapis | same (5) | same (5) | same (15) | same (6) |
+| matte | same (5) | same (5) | same (15) | same (6) |
+| rosequartz | same (5) | same (5) | same (15) | same (6) |
+| ruby | same (5) | same (5) | same (15) | same (6) |
+| silver | same (5) | same (5) | same (15) | same (6) |
+
+- Next: Gate and Codex on ff10d5558; then the lead merges. Amethyst (#1664) goes after. Duet does not merge.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
