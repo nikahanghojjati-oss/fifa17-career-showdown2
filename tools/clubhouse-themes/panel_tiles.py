@@ -3,7 +3,7 @@
 that clubhouse's own painted material slab (plates-hc/<theme>/TILE_SLAB_HC_V1_512.webp), so panels show the clubhouse's stone,
 never the old shared metal grade (Nik 2026-11-25: only the premium versions, for every material).
 Metallic Black keeps its slab as painted (near-black granite). Platinum and Premium Matte Black press the slab's veins into a
-dark band so light text on the panels keeps its contrast: Platinum a grey marble with darker veins, Matte a graphite slate, Ruby a deep oxblood marble, Emerald a deep bottle-green malachite, Lapis a deep ultramarine lapis lazuli.
+dark band so light text on the panels keeps its contrast: Platinum a grey marble with darker veins, Matte a graphite slate, Ruby a deep oxblood marble, Emerald a deep bottle-green malachite, Lapis a deep ultramarine lapis lazuli, Rose Quartz a deep plum-rose quartz.
 Run after paint.py; then manifest.py."""
 import os
 import numpy as np
@@ -16,7 +16,9 @@ BAND = {"silver": ((0x17, 0x19, 0x1c), (0x36, 0x39, 0x3e)), "matte": ((0x18, 0x1
         # Emerald Clubhouse: the malachite slab pressed into a deep bottle-green band (green near-black to dark bottle green) so light text keeps its contrast
         "emerald": ((0x0b, 0x1e, 0x16), (0x16, 0x40, 0x2c)),
         # Lapis Clubhouse: the lapis lazuli slab pressed into a deep ultramarine band (blue near-black to dark lapis blue) so light text keeps its contrast
-        "lapis": ((0x08, 0x14, 0x30), (0x14, 0x30, 0x6a))}
+        "lapis": ((0x08, 0x14, 0x30), (0x14, 0x30, 0x6a)),
+        # Rose Quartz Clubhouse: the rose quartz slab pressed into a deep plum-rose band (plum near-black to deep dusty rose, never violet) so ivory text keeps its contrast
+        "rosequartz": ((0x2e, 0x12, 0x30), (0x5a, 0x2a, 0x4e))}
 
 def tile(theme):
     img = Image.open(SLAB % theme).convert("RGB").resize((256, 256), Image.LANCZOS)

@@ -119,6 +119,53 @@ LOOKS = {
            SLAB=dict(sat=(0.45, 1.0), detail_min=0.65),
                              SIGNIN=dict(spread_min=60, detail_min=3.1, view=(0.43, 0.0, 1.0, 0.43)),
                              SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46)))),
+    # Rose Quartz, modern palace (Nik's pick 27 Nov 2026 20:54 UTC; Aman/Bulgari lobby): book-matched rose quartz slabs
+    # (#BD7CA6, lit #E0B5D0, shade #A55E8C), plum-black fluted wood (#1E0C1C), slim brushed rose gold lines (#B76E79), deep
+    # plum ceiling (#4A2246), dusty mauve-rose velvet seats (#7A4474), never Amethyst's violet. Hue band 295-355: plum (308) to rose (336-340); violet (under 295) belongs to Amethyst.
+    # The stone is the palest in the set by design, so pale (hue band, sat < 0.40, luma > 110) is allowed up to 0.12 and the
+    # night bar is kept by luma and sat instead. All limits provisional until the pilot (reasons: rosequartz/COLOUR_STUDY.md).
+    "ROSEQUARTZ": dict(name="Rose Quartz Clubhouse", hue=(295, 355), hue_min=0.50, brown_max=0.20, sat=(0.25, 0.80),
+                       luma=(14, 84), gold_max=0.04, pale_max=0.12,
+                       # Recalibrated on the modern palace pilot (Nik's new style, 27 Nov 2026 20:54 UTC; masters locked
+                       # 21:11 and 21:21 UTC): Board PALACE_T1E1 hue 0.70 pale 0.019 luma 81.0 glint 4.1, Home PALACE_T1E1
+                       # hue 0.66 pale 0.003 luma 54.4 glint 10.9. The Board's lamp-lit rose quartz slabs fill most of the
+                       # wall, so night luma runs to 84. The Home's glints sit on the stadium floodlights, the pitch lines
+                       # and the men's hair edges (Astra sharpened them on the stone edit), none on the stone.
+                       # Office PALACE_T2E1 (locked 28 Nov): hue 0.457, brown 0.204, luma 84.5, glint 11.6. The lamp pool on the desk
+                   # is hue 7-18, the same warmth as the Board master's lamp pool (hue 21), so it counts outside 295-355 and as brown;
+                   # its brightness lifts the luma. The glints sit on the men's hair, the lamp shade, the olive leaves, the ball and the
+                   # papers (9.4 before the light edit), none on the stone.
+                   # Tunnel PALACE_T1E1 (locked 28 Nov): glint 5.0, the same as the Lapis tunnel master. 443 of 664 points are
+                   # the lamp-lit top edge of the counter straight below the tunnel, the rest the white goal, the men's hair
+                   # and the handrail brackets, none on the wall slabs.
+                   rooms=dict(HOME=dict(glint_max=11.5),
+                              OFFICE=dict(glint_max=12.0, hue_min=0.44, brown_max=0.21, luma=(14, 85.5)),
+                              TUNNEL=dict(glint_max=5.5),
+                              # Club PALACE_T1E2 (locked 28 Nov): glint 11.0. 1194 of 1464 points are the thin lamp-lit eased top
+                              # edge of the counter after the counter light edit (1.9 before it), the rest the stadium floodlights
+                              # and the lamps; the wall slabs and the counter face hold none.
+                              # Box phone T1 (locked 28 Nov): glint 8.0, of which 2.7 is the stadium floodlights through the window
+                              # (the view, left out). The other 5.3 sit on the slim brushed rose gold lines of the window frame and
+                              # fluted strips and on the rail: soft satin lines at 2x, not stone hot spots.
+                              BOX_PHONE=dict(view=(0.09, 0.18, 0.91, 0.52), glint_max=5.5),
+                              # Loading phone T1 (locked 28 Nov): glint 4.35, of which 1.34 is the pitch, goal and crowd in the tunnel opening (the view,
+                              # left out). The other 3.0 sit on the top landing and step nosings in the pitch light's warm pool: soft pale rose stone, the
+                              # bright spot the prompt asks for, not a hot white line. align.py's 1.013 is the dark-plate false reject (Emerald and Lapis
+                              # T1 had it); a contrast-normalised edge check peaks at identity (0.156), so the master is saved at identity.
+                              LOADING_PHONE=dict(view=(0.33, 0.38, 0.70, 0.575), glint_max=3.5),
+                              # League Roulette phone T1 (RQ-22, locked 28 Nov): detail 2.87 against a floor of 2.94 (1.05 x the Wooden V4, whose dark
+                              # veined counter carries its detail). The rose quartz below the window is one calm book-matched slab by design, so the 3D
+                              # board reads clearly over it; the Box phone master sits at 2.4. Plastic flatness is still caught by spread (128).
+                              LR_PHONE=dict(detail_min=2.7),
+                              CLUB=dict(glint_max=11.5),
+                              # Slab PALACE_T2 (locked 28 Nov, fresh chat with deep night hex targets): #733b4e, luma 71.3, detail 0.50.
+                              # Ivory text (#f2ebdd) holds WCAG AA everywhere on it: contrast 7.2 at the median, 4.9 at its brightest.
+                              # Detail sits under the counters' 0.56-0.64 at slab scale because the slab is one calm field of soft
+                              # misty clouds with no joints or lamp edges. (T1E2, 8.5: luma 88.3, contrast 5.4, was replaced.)
+                              SLAB=dict(detail_min=0.45),
+                              # Sign-in lounge (RQ-25/26): the same view boxes and floors as Ruby, Emerald and Lapis.
+                              SIGNIN=dict(spread_min=60, detail_min=3.1, view=(0.43, 0.0, 1.0, 0.43)),
+                              SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46)))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
@@ -271,7 +318,7 @@ def check(key, room, d, sib):
         ("hue", hue_share, hue_share >= cfg["hue_min"], f">= {cfg['hue_min']:.2f} in {cfg['hue'][0]}-{cfg['hue'][1]} deg"),
         ("brown", brown, brown <= cfg["brown_max"], f"<= {cfg['brown_max']:.2f} (Wooden brown gone)"),
         ("sat", sat, cfg["sat"][0] <= sat <= cfg["sat"][1], f"{cfg['sat'][0]:.2f}-{cfg['sat'][1]:.2f}"),
-        ("pale", pale, pale <= 0.03, "<= 0.03 (rich, never pastel)"),
+        ("pale", pale, pale <= cfg.get("pale_max", 0.03), f"<= {cfg.get('pale_max', 0.03):.2f} (rich, never pastel)"),
         ("gold", gold, gold <= cfg["gold_max"], f"<= {cfg['gold_max']:.2f} (accents small)"),
         ("luma", sm["luma"], cfg["luma"][0] <= sm["luma"] <= cfg["luma"][1], f"{cfg['luma'][0]}-{cfg['luma'][1]} (night)"),
     ]

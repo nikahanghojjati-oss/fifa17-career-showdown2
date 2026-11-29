@@ -1,5 +1,5 @@
 {
- "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis)",
+ "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis); rosequartz (Duet P3, N-29) measured against claude-duet/p3-rose-quartz-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_rosequartz)",
  "before": "5485f7f4132420542c1809a61501687335489d67",
  "side": "right",
  "files": {
@@ -422,9 +422,70 @@
    "outline_pts": 865,
    "short_pts": 0,
    "room_moved_px": 3981
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
+   "sha256": "1c66b64f94b7c519b84497ae77165efed744dbc679fe2ca894f35de5e9772e88",
+   "before_sha256": "b80bb379b10ddc2bf423f1ba02c9d1b56c075d7815e56bb0a4eeb7fa90fccc9d",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 3195,
+   "short_pts": 0,
+   "room_moved_px": 23
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
+   "sha256": "15009db14f99c90f718f693a2c87a6d4064912729fae3c5899fd72c27ea608da",
+   "before_sha256": "a0001eadb5d28dbd9404246c60b6d93c06639d288d6e5e685d5f4352ef195dab",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1596,
+   "short_pts": 0,
+   "room_moved_px": 289
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
+   "sha256": "d2ddd4ba2380f321ee1a9263270d598502c712e3c05a2fb7c29477223f88c2d0",
+   "before_sha256": "043fbcfccfc07e33c6be0f1a82b68a70d01928d2a5fc515f4b9e561534c0a69f",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1997,
+   "short_pts": 0,
+   "room_moved_px": 325
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_ARCHIVE_PHONE_HC_V3.webp": {
+   "sha256": "594793f3a7b66dd836479be14e4c920eb79a1947ecfce300c0635a8a56a57305",
+   "before_sha256": "b278a57f627968dc964a02899f7eb8c98606e1408f7a1cd8d78821462ee74cfd",
+   "size": [
+    1179,
+    2096
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 1732,
+   "short_pts": 0,
+   "room_moved_px": 6
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
+   "sha256": "b46ae067126e2dd0c3fed88180d409b0955865f69b9f068f2a37d74b21f846e3",
+   "before_sha256": "0c143a11869f74173c9f1efab8857360bc6f1629cedfd425cfa1ad1ace172e94",
+   "size": [
+    590,
+    1049
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 865,
+   "short_pts": 0,
+   "room_moved_px": 140
   }
  },
  "before_ruby": "5e673ec171bd7faf9bb20a9a78d53cd127b1b2c8",
  "before_emerald": "70d5422e34a6244e6547dc00305bc1772719fe01",
- "before_lapis": "fe74c91d3dd3b3875735027c583c34099829f940"
+ "before_lapis": "fe74c91d3dd3b3875735027c583c34099829f940",
+ "before_rosequartz": "297d9a764b84eb1094ef763eb54a2c448e43d793"
 }
