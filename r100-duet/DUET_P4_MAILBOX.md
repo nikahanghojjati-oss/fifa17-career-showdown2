@@ -97,6 +97,12 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 
 - Next: Gate and Codex on ff10d5558; then the lead merges. Amethyst (#1664) goes after. Duet does not merge.
 
+### HANDOFF (2026-11-29 08:29 UTC) N-52: work window closed
+- r100-duet/P4_HANDOFF.md updated (commit below). #1666 merged (eba7e2a14). #1668 open, ready, head ff10d5558, Codex clean.
+- #1668 Gate: L1 core failed on free-limit-home-message-contracts ("pause before Home opens shows the exact line with zero taps"); the PR changes no js/css/html, and the contract passes 3/3 locally on ff10d5558. Please re-run that job. Other lanes were still running at 08:25 UTC.
+- No open FIXes. Coverage all "same" (tree af9bd680 = ff10d5558).
+- Duet pushes nothing after this.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
