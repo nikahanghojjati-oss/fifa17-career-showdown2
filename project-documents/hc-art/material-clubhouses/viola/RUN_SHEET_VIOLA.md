@@ -354,6 +354,7 @@ Tries:
 
 ## Batch 2: the 10 phone bands (Viola 12-21)
 Built from the Rose Quartz phone tickets (same Wooden phone plates, same framing lines; all ten locked at 8-8.5 on the first try), with the Viola materials and light of the locked desktop prompts. Image 2 is that room's people-free swatch cut from its locked desktop painting (swatch.py viola; Home and Loading use Viola's own boxes). Start each in a NEW chat. Raw links only (Nik, 28 Nov 22:27-22:28 UTC).
+Lesson (V-12, V-13): both first tries copied the desktop swatches' feathered veins and took a vein polish. From V-14 on, Image 2's stone below the rail is the Home phone's polished counter (one smooth band; swatch.py CRISP_STONE).
 
 ### V-12 · Viola Clubhouse: Home lounge, phone
 - Image 1: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_HOME_PHONE_HC_V3.png (1179x2096)

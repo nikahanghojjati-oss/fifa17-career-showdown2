@@ -96,7 +96,10 @@ def fit916(im, name=None):
 # E-13 (26 Nov): the desktop paintings' counter stone reads as soft smoke at swatch scale, and Astra copied it (Board phone
 # try 1 came back with a smoky counter although the prompt asked for crisp growth lines). Where a look has an accepted phone
 # counter with crisp growth lines, Image 2's stone below the rail is replaced by a patch of it (box in that phone master).
-CRISP_STONE = {"EMERALD": ("ENV_HOME_PHONE_EMERALD_P1.webp", (0, 1330, 1179, 1900))}
+CRISP_STONE = {"EMERALD": ("ENV_HOME_PHONE_EMERALD_P1.webp", (0, 1330, 1179, 1900)),
+               # V-12/V-13 (29 Nov): both Viola phone first tries copied the desktop swatch's feathered veins and needed a vein
+               # polish; the Home phone's polished counter (T1E1, one smooth band) now gives Image 2's stone below the rail.
+               "VIOLA": ("ENV_HOME_PHONE_VIOLA_P1.webp", (0, 1090, 1179, 1740))}
 RAIL_PC = {"BOARD": ANCHOR["BOARD"][1], **{k: v[2] for k, v in COMPOSE.items()}}
 
 
