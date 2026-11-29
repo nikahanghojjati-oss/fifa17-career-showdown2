@@ -161,6 +161,26 @@
    "painting": "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_SILVER_P1_2X.webp",
    "room": "LOADING"
   },
+  "assets/loading/viola/ENV_LOADING_PHONE_HC.webp": {
+   "sha256": "c45e8418564406c47821df96499cb1ad593ebae7243917afad1acce6ab078443",
+   "painting": "tools/clubhouse-themes/paintings/ENV_LOADING_PHONE_VIOLA_P1.webp",
+   "room": "LOADING"
+  },
+  "assets/loading/viola/ENV_LOADING_PHONE_HC_590W.webp": {
+   "sha256": "4295054c4e1605947735b426c2d5fa62ebabb9034cf7f2f52dacb7f38e198fcb",
+   "painting": "tools/clubhouse-themes/paintings/ENV_LOADING_PHONE_VIOLA_P1.webp",
+   "room": "LOADING"
+  },
+  "assets/loading/viola/ENV_LOADING_PLATE_HC_1X.webp": {
+   "sha256": "f3d41f6cefc40abfc73675780797aa8462cee90770dad63445a0ba82e6f517c5",
+   "painting": "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_VIOLA_P1_2X.webp",
+   "room": "LOADING"
+  },
+  "assets/loading/viola/ENV_LOADING_PLATE_HC_2X.webp": {
+   "sha256": "2c64dff04b756a6bd1ba7c41aaee46ee64e3e361d87f5904dd9c54e3f7f963f5",
+   "painting": "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_VIOLA_P1_2X.webp",
+   "room": "LOADING"
+  },
   "css/r78-marble-tile-amethyst.webp": {
    "sha256": "74d7df09c8855bb83549f15b989f0b392080d13ed1d178d73817810994c7e047",
    "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_AMETHYST_P1_2X.webp",
@@ -199,6 +219,11 @@
   "css/r78-marble-tile-silver.webp": {
    "sha256": "589fd637c5ac27edd40c2760ad925600b0bda0a97663e9ad73b1b2dba1aec5f3",
    "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_SILVER_P1_2X.webp",
+   "room": "PANEL_MARBLE"
+  },
+  "css/r78-marble-tile-viola.webp": {
+   "sha256": "030e3c2a0d6e24fd7a697a80dee55ca3bcec2274b1bbe235a9b0d9d59ac84d68",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_VIOLA_P1_2X.webp",
    "room": "PANEL_MARBLE"
   },
   "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PHONE_HC_V3.webp": {
@@ -2880,6 +2905,341 @@
    "sha256": "3a33de813b203c2cdbbbd30c52e734dc1310750c04a8cbcf35d489e0af4b09e9",
    "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_SILVER_P1_2X.webp",
    "room": "SLAB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PHONE_HC_V3.webp": {
+   "sha256": "c28c4677737afd537d12a872d909973170c614436ca74d83b618588d366343ac",
+   "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_VIOLA_P1.webp",
+   "room": "ARCHIVE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
+   "sha256": "81959bdb4e9933dd1b1456b2c9d70c8e3c90c96c459ace7f49a561a7bd1a247f",
+   "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_VIOLA_P1.webp",
+   "room": "ARCHIVE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
+   "sha256": "16a05d3a438adf80816a6989e119cf7b5c5c1becd51816e6f25f550a8f5e000c",
+   "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_VIOLA_P1_2X.webp",
+   "room": "ARCHIVE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
+   "sha256": "50d30b2bae62f3170769b28129ca85a769fe65d9a0f8953498ee8a8dbe0deb1c",
+   "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_VIOLA_P1_2X.webp",
+   "room": "ARCHIVE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
+   "sha256": "ee0b3d6806bcef77165f473c2a5a05c238f08b380ae1914a9c6894a897dd9ebc",
+   "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_VIOLA_P1_2X.webp",
+   "room": "ARCHIVE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOARD_PHONE_HC_V3.webp": {
+   "sha256": "9ececd82dbc5e6845897daa143c92c2c811476decf39afc1f47fff0232a3b748",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_VIOLA_P1.webp",
+   "room": "BOARD"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOARD_PHONE_HC_V3_590W.webp": {
+   "sha256": "ce430e9e22465d24cab7577496442f2505e9f49779fe945f53b9dc3639f7ad00",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_VIOLA_P1.webp",
+   "room": "BOARD"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOARD_PLATE_HC_V3_1920.webp": {
+   "sha256": "04315d406d55c1a0ec200e8cf414fbd979f806de2fe3b23c7acde2adeb0447eb",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_VIOLA_P1_2X.webp",
+   "room": "BOARD"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOARD_PLATE_HC_V3_1X.webp": {
+   "sha256": "b276a110ae9d55861e680364cede0f1ec5be6b3b4a51fd35be9f85ed95ef5ba5",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_VIOLA_P1_2X.webp",
+   "room": "BOARD"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOARD_PLATE_HC_V3_2X.webp": {
+   "sha256": "0bcca847341faa1f6d1b4757be122a79cbaeb810e54e6876bd726862cd6981dc",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_VIOLA_P1_2X.webp",
+   "room": "BOARD"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PHONE_HC_V3.webp": {
+   "sha256": "f7a1445953ee7c47bb695d2e1cbde25feea7cfcc6027962162893da64bbd47d5",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_VIOLA_P1.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PHONE_HC_V3_590W.webp": {
+   "sha256": "be2a5f816f1cdc09b3c366d30fb85681fcdecdf0bdd07534a6e5fa738516ebce",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_VIOLA_P1.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PHONE_HC_V3_TALL.webp": {
+   "sha256": "a3e807b00f3f83738ea35387e8daa1058aca0f06cac2d4543bcb24d916354611",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_VIOLA_P1.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PHONE_HC_V3_TALL_590W.webp": {
+   "sha256": "39dc062637ec2201c7d3d30269181dd3e8baffc9796cd9981beab66d8887a786",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_VIOLA_P1.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PHONE_HC_V4.webp": {
+   "sha256": "8ee5eb1b6df0154fba118861206f8473702428adef45d57377ec7d5ece00aa41",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_V4_VIOLA_P1.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PHONE_HC_V4_590W.webp": {
+   "sha256": "a49776b990e683a161b97d3f9a63b5068fc5f2af32cbbdbecc3d921ea1816dbd",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_V4_VIOLA_P1.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PHONE_HC_V4_TALL.webp": {
+   "sha256": "aab9c472e0318515b06765b409dd6157555771713fdd9a98074808a947a49d37",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_V4_VIOLA_P1.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PHONE_HC_V4_TALL_590W.webp": {
+   "sha256": "a4b17ee3ec5b1a63874d994852ee36d594c5df283036acff72996a3d7286ec51",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_V4_VIOLA_P1.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V3_1920.webp": {
+   "sha256": "ea49f34eb2d13d6d27d4494b82413772a1fd49e2dc3585585a7e4911c62219c3",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_VIOLA_P1_2X.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V3_1X.webp": {
+   "sha256": "bddc08e30a061c6018ce5cda7f567d5ae9964401504e371b6864221888da4502",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_VIOLA_P1_2X.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V3_2X.webp": {
+   "sha256": "0ee863da3f2be17be572178ba0776d71621bd0b2639ad70adad433440ff5174c",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_VIOLA_P1_2X.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "7a7ab3f638d5be0a2bc179eb07f915192dea641d04d5198315b405b3eb94c859",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_VIOLA_P1_2X.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "30c0e7970c7ddf18693f05c1572c2831d63b044eccfd070fd020b7f9d7d383ce",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_VIOLA_P1_2X.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "c7baae650496ea8f285f497cd0223727b9ab5bb498a154ff5eccef28a34f0a4f",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_VIOLA_P1_2X.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_SIDEWAYS_HC_V4.webp": {
+   "sha256": "907b72614be26eecff34c268c4c04f766011bb05137dc06f05fa0a66a9e5381c",
+   "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_VIOLA_P1_2X.webp",
+   "room": "BOX"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_CLUB_PHONE_HC_V4.webp": {
+   "sha256": "970a8065ebd4e078de2956b17b9798bf64d390bfeac0c4741c7388aee9403c3e",
+   "painting": "tools/clubhouse-themes/paintings/ENV_CLUB_PHONE_VIOLA_P1.webp",
+   "room": "CLUB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_CLUB_PLATE_HC_V3_1X.webp": {
+   "sha256": "47ad6c89ead17e76fe8cd60ce23fa86b4cd703536c6b542a833bac1d5acf97bc",
+   "painting": "tools/clubhouse-themes/paintings/ENV_CLUB_PLATE_VIOLA_P1_2X.webp",
+   "room": "CLUB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_CLUB_PLATE_HC_V3_2X.webp": {
+   "sha256": "e4271b23c01eaba8992dca102275ba9a4b3919b63aeff00e3b7d73d9bfca86d5",
+   "painting": "tools/clubhouse-themes/paintings/ENV_CLUB_PLATE_VIOLA_P1_2X.webp",
+   "room": "CLUB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_CLUB_SIDEWAYS_HC_V4.webp": {
+   "sha256": "b0e1374741ae440c81a2e54bae4c4ddc58491b1a7fe220b842f695afb4d71930",
+   "painting": "tools/clubhouse-themes/paintings/ENV_CLUB_SIDEWAYS_VIOLA_P1.webp",
+   "room": "CLUB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_COACHES_PHONE_HC_V3.webp": {
+   "sha256": "d4683f8d5c7ebda2b2cce1a0078d23bba1249095ee901eed1f93396aa0de7dcd",
+   "painting": "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_VIOLA_P1.webp",
+   "room": "COACHES"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_COACHES_PHONE_HC_V3_590W.webp": {
+   "sha256": "e4b9920e4227d434fd048caa21d91c1a8777ceea290967373c6fac4cbd2847fb",
+   "painting": "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_VIOLA_P1.webp",
+   "room": "COACHES"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_COACHES_PHONE_HC_V3_TALL.webp": {
+   "sha256": "034b9ffa478906827962c5cc4b408e5d8581d2f14a781febc062bcad1b670790",
+   "painting": "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_VIOLA_P1.webp",
+   "room": "COACHES"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_COACHES_PLATE_HC_V3_1920.webp": {
+   "sha256": "a3582147cbb21e0795d0bc67792ee150586967a91937d60f7f09bb3da98f1cf2",
+   "painting": "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_VIOLA_P1_2X.webp",
+   "room": "COACHES"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_COACHES_PLATE_HC_V3_1X.webp": {
+   "sha256": "75de8e6d647e30988941ab1d73a63837620e57d8006e5241c13bc92c061147bd",
+   "painting": "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_VIOLA_P1_2X.webp",
+   "room": "COACHES"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_COACHES_PLATE_HC_V3_2X.webp": {
+   "sha256": "444addfdd69d2cd221afea0c9b1308d51406fc023047d4523aead3dd09cb239f",
+   "painting": "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_VIOLA_P1_2X.webp",
+   "room": "COACHES"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HALL_PHONE_HC_V3.webp": {
+   "sha256": "e844b6441f0f4ba34bf531f7be0444feac8f6fee0eaeda4b54e65d53b85ac690",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_VIOLA_P1.webp",
+   "room": "HALL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HALL_PHONE_HC_V3_590W.webp": {
+   "sha256": "215d0cb5501f19bad09eaaf964dbdb3f8e6ab96a7fb44a09af83a3f98cf226f5",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_VIOLA_P1.webp",
+   "room": "HALL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HALL_PHONE_HC_V3_TALL.webp": {
+   "sha256": "3bdf014b87cd4fba9d48ab3fce369ba33291eedb41b4b948785db350854e3e07",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_VIOLA_P1.webp",
+   "room": "HALL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HALL_PLATE_HC_V3_1920.webp": {
+   "sha256": "faa91c5f06dd7f969cfec3216eae673440ddb85b46be64641ef8c9efad57f64c",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_VIOLA_P1_2X.webp",
+   "room": "HALL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HALL_PLATE_HC_V3_1X.webp": {
+   "sha256": "19a1187023e690c4d2700081c3c1e8da876c09ccbe967c9048fa1ba93777a729",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_VIOLA_P1_2X.webp",
+   "room": "HALL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HALL_PLATE_HC_V3_2X.webp": {
+   "sha256": "e8b19bf2284a7f80c345b804a1eb60d77b4df6c3e4e2a8d5c5bf65b178cea04a",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_VIOLA_P1_2X.webp",
+   "room": "HALL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HOME_PHONE_HC_V3.webp": {
+   "sha256": "321cf24dd1f4358c44a8f8fc6cfc3d31222685a31618222a3e9152ab2eb2e830",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_VIOLA_P1.webp",
+   "room": "HOME"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HOME_PHONE_HC_V3_590W.webp": {
+   "sha256": "9058c285c6c8a4691207319683e39ec946a0880ec8973fc6d6350450e57031da",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_VIOLA_P1.webp",
+   "room": "HOME"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HOME_PLATE_HC_V3_1920.webp": {
+   "sha256": "1810d7db5dd63a095fc0c9d76f80db6a695dcd905cf5b51c51db8aa809105cbf",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_VIOLA_P1_2X.webp",
+   "room": "HOME"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HOME_PLATE_HC_V3_1X.webp": {
+   "sha256": "4599fc10f20d09cc5db3f86d43ec132625f1096c2b8c35e04694fa2cae298e2b",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_VIOLA_P1_2X.webp",
+   "room": "HOME"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_HOME_PLATE_HC_V3_2X.webp": {
+   "sha256": "67f999a4b7d6f213118082fddb44f6359760e69e2f79498a981c3c8265df7d6e",
+   "painting": "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_VIOLA_P1_2X.webp",
+   "room": "HOME"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_OFFICE_PHONE_HC_V3.webp": {
+   "sha256": "9cea7b5438f24984e0afe7668796cd1ff855b3dd7013246c3f56e317a5148726",
+   "painting": "tools/clubhouse-themes/paintings/ENV_OFFICE_PHONE_VIOLA_P1.webp",
+   "room": "OFFICE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_OFFICE_PHONE_HC_V3_590W.webp": {
+   "sha256": "e9c8a3c6602bf5dd1079a8348bd3704942a584e7a1301068f59e507fc57fc671",
+   "painting": "tools/clubhouse-themes/paintings/ENV_OFFICE_PHONE_VIOLA_P1.webp",
+   "room": "OFFICE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_OFFICE_PLATE_HC_V3_1920.webp": {
+   "sha256": "a930105cfa1b7c9cf2a1a184f075f3505d2618822a0926d2a2f50fbdadcd2af1",
+   "painting": "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_VIOLA_P1_2X.webp",
+   "room": "OFFICE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_OFFICE_PLATE_HC_V3_1X.webp": {
+   "sha256": "248c9d3e5b507950b2fadf14112a0143626796e353122cc84487c3ff0ce0214e",
+   "painting": "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_VIOLA_P1_2X.webp",
+   "room": "OFFICE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_OFFICE_PLATE_HC_V3_2X.webp": {
+   "sha256": "8a9fa46124b69ae6984c1431663e8572f809e77cfc25a9308dae1c693fbba83a",
+   "painting": "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_VIOLA_P1_2X.webp",
+   "room": "OFFICE"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SIGNIN_PHONE_HC_V1.webp": {
+   "sha256": "4c1d39946a3eddb1aafcc0500f1e537dcb446155aaaa52f4972fc1924c82c0ce",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SIGNIN_PHONE_VIOLA_P1.webp",
+   "room": "SIGNIN"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SIGNIN_PHONE_HC_V1_590W.webp": {
+   "sha256": "2d968fdd59b24f163726bcd888a7d59074b76dfb5197905647c1f2763daceb50",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SIGNIN_PHONE_VIOLA_P1.webp",
+   "room": "SIGNIN"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SIGNIN_PLATE_HC_V1_1920.webp": {
+   "sha256": "a57266bade27260de918b6efc15c4edb613277489e857ca894943b2f60ba2485",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_VIOLA_P1_2X.webp",
+   "room": "SIGNIN"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SIGNIN_PLATE_HC_V1_1X.webp": {
+   "sha256": "526a691695b7ce47cd659c8bfa4a9a8859971372f29645834f5a7e22cf3477f1",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_VIOLA_P1_2X.webp",
+   "room": "SIGNIN"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SIGNIN_PLATE_HC_V1_2X.webp": {
+   "sha256": "43310db6faa89bbea4f22aafdb872d3ba0e436c62285389a8c4e86574e0598f9",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_VIOLA_P1_2X.webp",
+   "room": "SIGNIN"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SLAB_HC_V1_1920.webp": {
+   "sha256": "325e3fc88a0a4ba9378e002e38dc9d69ec1581ce8d1a44424d59e718a0f466f4",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_VIOLA_P1_2X.webp",
+   "room": "SLAB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SLAB_HC_V1_1X.webp": {
+   "sha256": "9959003659ae7e2a28edbbc0243437c8eb9881ab2a3811aff1cd568885e0e56b",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_VIOLA_P1_2X.webp",
+   "room": "SLAB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SLAB_HC_V1_2X.webp": {
+   "sha256": "449bc38689074bce5c47391d021eefe4a4ad8d32919fa0254de8b81579c929a2",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_VIOLA_P1_2X.webp",
+   "room": "SLAB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SLAB_PHONE_HC_V1.webp": {
+   "sha256": "b9db7766f48c04978bf8f08903df4f1c0280c3b7c2815a16ed104efb413ba520",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_VIOLA_P1_2X.webp",
+   "room": "SLAB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_SLAB_PHONE_HC_V1_590W.webp": {
+   "sha256": "f4492138df041234b7b19ea5ce72a2c4fc7a8b2a5c89b82c43457212eec3aaaf",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_VIOLA_P1_2X.webp",
+   "room": "SLAB"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_TUNNEL_PHONE_HC_V3.webp": {
+   "sha256": "243e0a7e50393a9628b960b84d4dd48b365890e2a6e007338ffba0d50536fdb4",
+   "painting": "tools/clubhouse-themes/paintings/ENV_TUNNEL_PHONE_VIOLA_P1.webp",
+   "room": "TUNNEL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_TUNNEL_PHONE_HC_V3_590W.webp": {
+   "sha256": "eb19168dae770cd84e170d1b62fe9ac1a5bb38ffd911b049c760e5ba0c1e1d63",
+   "painting": "tools/clubhouse-themes/paintings/ENV_TUNNEL_PHONE_VIOLA_P1.webp",
+   "room": "TUNNEL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_TUNNEL_PLATE_HC_V3_1920.webp": {
+   "sha256": "c559beeb8806063fa6ec82578ec15edd23d2843e03ecb4d45870f7bc913ceb5b",
+   "painting": "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_VIOLA_P1_2X.webp",
+   "room": "TUNNEL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_TUNNEL_PLATE_HC_V3_1X.webp": {
+   "sha256": "c6c10e16820d1b266bd33a6d9747bc0d20e58f53ac334987a9560bc9b414fc46",
+   "painting": "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_VIOLA_P1_2X.webp",
+   "room": "TUNNEL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_TUNNEL_PLATE_HC_V3_2X.webp": {
+   "sha256": "27df34dae0141ed0dc61b106ca2d64023afb49b121f61f3840557b0cc348e1af",
+   "painting": "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_VIOLA_P1_2X.webp",
+   "room": "TUNNEL"
+  },
+  "visual-assets/v10_1/plates-hc/viola/TILE_SLAB_HC_V1_512.webp": {
+   "sha256": "07e2c0e592d0fe0c19ab218174361e411b252443b48401e623fbf9f79f7f0852",
+   "painting": "tools/clubhouse-themes/paintings/ENV_SLAB_VIOLA_P1_2X.webp",
+   "room": "SLAB"
   }
  },
  "paintings": {
@@ -2891,6 +3251,7 @@
   "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_ROSEQUARTZ_P1.webp": "fac04b854250ee0d197c359d9b15a912e078401c932a68e8f928c517dcda349f",
   "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_RUBY_P1.webp": "aa513699bfbac259bd32c8eba5ec3aee1202c63b664923decc91d18a5c56abe9",
   "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_SILVER_P1.webp": "81bcee9515aa7ef53e45b65c5bae562be04519f648e3ae89c3e2c30ae7b63c93",
+  "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_VIOLA_P1.webp": "50b7db21310874c4bf3b1445cad6475392b93a08fa9b50777b40b241c0f3d7c9",
   "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_AMETHYST_P1_2X.webp": "3ca0c4cf24ef331df6d56da16d775a6579a8ba1e981a972c54d60383add00cc5",
   "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_BLACK_P1_2X.webp": "0558ccc69b8167ec05c796cd52d98888e82d50068c5f97c98ec53833c26dbbc1",
   "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_EMERALD_P1_2X.webp": "7db587a05dc705d18570e41e69809dac6ca824592237a25d34fd4e99dcece781",
@@ -2899,6 +3260,7 @@
   "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_ROSEQUARTZ_P1_2X.webp": "1e60459df7a311c2f6ee144316e204cc03f26d62b92dccc22c36314864084337",
   "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_RUBY_P1_2X.webp": "1fc5b453a7251a5ced986812ac042b6871ca240c60eeef7dbe5c37c0b14b1e3c",
   "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_SILVER_P1_2X.webp": "a6c0c679c53617e8ef9505420eef3660633261871d4db01b0de6146ef81b4734",
+  "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_VIOLA_P1_2X.webp": "984e8b382c174cd3917b44f8e4de5d99a7887bb1940f5ed177dd4334d16a95db",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_AMETHYST_P1.webp": "c8d7b20c386869233f538e090935e2065bc5bcf3ae02b714327c6836c84b372b",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_BLACK_P1.webp": "a5a5ce4f9c573f86ec72b53d2e0ee44ca3216a699fac40bdf6998338eb24bec8",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_EMERALD_P1.webp": "6d7f005d254451503bd20fff259099f9d6e4cd020f7dd6228512928f76870440",
@@ -2907,6 +3269,7 @@
   "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_ROSEQUARTZ_P1.webp": "c5a28386c1c5a2139eb2b1096573a77c8bb60a185fa517412e3146d4e9e99739",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_RUBY_P1.webp": "39754a82a84775dcf3bfdb6b0122c4cadb614647b940b6c0915a3e0f83172a3f",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_SILVER_P1.webp": "bd6ff4116ce8aba81537be076d16b8c25dfa3a83c4cc57869a2b073f8fd07005",
+  "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_VIOLA_P1.webp": "e095dd4eb15043356aa35a04dd9286a5e66a2ae68af5e5bb82a5ebb1c757a4fd",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_AMETHYST_P1_2X.webp": "de7157c7019e32d3928324b4892380c122ea96614641a34305cd36ba875efda1",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_BLACK_P1_2X.webp": "0fa0df2ea9c0c5cc9ac86b6493364c3447e0ccfe3ce1fe9ab1ef7350153cfd27",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_EMERALD_P1_2X.webp": "c73a374b7eb35c222b3b1c0ce092602a7651045e8b45b0ba1d07e2c7c3c33b79",
@@ -2915,6 +3278,7 @@
   "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_ROSEQUARTZ_P1_2X.webp": "31a7ad9095bf2c81366eba0312f9ea0e15caff4b1bd67f05282cbfe7e0426f8d",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_RUBY_P1_2X.webp": "8b6ca83bdaf3ce267a943e2cb316f3ceaad27279ea47207e5cd68c1d9ea8553e",
   "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_SILVER_P1_2X.webp": "8fc22185392c816424271c6164ea833c38f1d77cb8200be1d6e7dc856f86d42b",
+  "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_VIOLA_P1_2X.webp": "2e82bd35062d950adc614aef4ba5d25a0f4a106c95e077ef0a42f69d56d9862b",
   "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_AMETHYST_P1.webp": "f2257dd88581c2265606ebb89f3e32d042228e4a45d71f6e39cd988c19c840fd",
   "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_BLACK_P1.webp": "ed6a2532c5f0f77a7d32c927034c2db31d2588ea8eaf002d02c9365f835e0479",
   "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_EMERALD_P1.webp": "b3e8b1bfdd4202300c9e2eef1a4db6014b2f9312d7ddec39148cd31fff98b7a1",
@@ -2931,6 +3295,8 @@
   "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_V4_ROSEQUARTZ_P1.webp": "620bd0c8b6247c56d7b0d17236e8fa28c9b6bd82a9960fcdeb0da11785314fdb",
   "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_V4_RUBY_P1.webp": "0d4c8e765ae2323f603fb79bfb0394db7f5724f29b0b3b95d096dd3e8df9a4fc",
   "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_V4_SILVER_P1.webp": "4b1e6c1b5363895a9283c0a3c623c7daf8f40c6b4dee1d2bcadbda547f87885b",
+  "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_V4_VIOLA_P1.webp": "af4cca4cd87f15b4c8e403bd68287ecdea51ce4367337fbd416d5aed5aeb1290",
+  "tools/clubhouse-themes/paintings/ENV_BOX_PHONE_VIOLA_P1.webp": "a501ad168939fe542ea59b929a62cd952f045bdb0f03f58cf7dd88c43db2437a",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_AMETHYST_P1_2X.webp": "9ca32b1b9bbb73e719957141ce38c206099b596207a88e9125ea1e89bd297760",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_BLACK_P1_2X.webp": "c59c9abef8b2204ccf8eee2ae64bcace8fb18ef394e52080f980d14995aae7d7",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMERALD_P1_2X.webp": "7f31a8263c3ad7925ae9fb39d88744148d616ff0e8ce7594669b6e9b27db633f",
@@ -2942,11 +3308,13 @@
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_ROSEQUARTZ_P1_2X.webp": "0b97a93106db16dedbfb9e7235f26e500a5c3a5b57397c0b8e83e5da67b8e222",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_RUBY_P1_2X.webp": "439cb180da8c7483514ed8cdfc80f60ac7928812b6ea283826121e7c60ae0906",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_SILVER_P1_2X.webp": "6b31dde74b1706636cbcd5dcdea1548558ee11a43fd5fc69dd5f80db8a8ab0ed",
+  "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_VIOLA_P1_2X.webp": "4ba4b06649297f948af3d9035b86941cb14239e59c834a2a2542770edf31a168",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_LAPIS_P1_2X.webp": "a29a7c0c2fd096da5661b8a2074ce7e6554d5dc6b2ee344ae31694cabee36446",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_MATTE_P1_2X.webp": "6f4e4e7cc330a6446b7c2973f57a7790a360b859597411615317b3cd7640a895",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_ROSEQUARTZ_P1_2X.webp": "43846ea9ea3452f3cbb7a82d252dfb3b4683855ac42fa78ae4977c9e9331a08e",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_RUBY_P1_2X.webp": "55f01293b179ae5e9fcaaf8a5668d7b3f49994e3fa970fca3388a1dbe26f1e8e",
   "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_SILVER_P1_2X.webp": "f0f6392684c112ed5102163d0daf745737bd1de02e2d2fe342014ac6f2a11083",
+  "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_VIOLA_P1_2X.webp": "a5a01cdbd97aafdfd54c8fa65bf438b2afe7f19a213122274b11b5653662e692",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PHONE_AMETHYST_P1.webp": "7efa1dcbc9ff93aeb29844b9c417cce483e97d41c648229af2bc6ecf0e9e7ebb",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PHONE_BLACK_P1.webp": "502f42c5d47f597c1388837989d1560f2148ffba6faa72f5abdcc879895d2ab5",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PHONE_EMERALD_P1.webp": "56daceb0cd528d462749781685e0c352ac277424bcca0e802e24bd4c776f1da0",
@@ -2955,6 +3323,7 @@
   "tools/clubhouse-themes/paintings/ENV_CLUB_PHONE_ROSEQUARTZ_P1.webp": "05770d2c38c00eb6b1727c727775b684aadb4b7fa280d5bd8c3f56732a932a66",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PHONE_RUBY_P1.webp": "545740ec9bbd65484374e4000fd0184fc4f5ad49ac6ba97641bc18c6b64d8c3a",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PHONE_SILVER_P1.webp": "39b055c01324f6fba6dfed673711fbe48bc930bb37f27569bf6288d67e6ee384",
+  "tools/clubhouse-themes/paintings/ENV_CLUB_PHONE_VIOLA_P1.webp": "79775a5370261a90b768db5318ef2ee28ab94b354266486d708a6211bcae7e68",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PLATE_AMETHYST_P1_2X.webp": "8f1c77613ee08d5881385b9bc894604b686844d19e934e3f1d838c5d3c66418b",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PLATE_BLACK_P1_2X.webp": "debc6ea7b25a9e9b304e56fdc61e50c79e140793af1b9fbfeffa9c82d1673a9b",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PLATE_EMERALD_P1_2X.webp": "ad75749564841147473d32e9f644cf7cc4fc1a1f6684b15ffaa78095b159080b",
@@ -2963,6 +3332,7 @@
   "tools/clubhouse-themes/paintings/ENV_CLUB_PLATE_ROSEQUARTZ_P1_2X.webp": "3609f63aa0c7baf58ac1bf85011719fc4d0f32f20836d41b73dab8e2a068176b",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PLATE_RUBY_P1_2X.webp": "32eb4ae1c79b03881709fa2c79b9878632e2b0e1a6cc3b69e31bdf42ffbdbaf3",
   "tools/clubhouse-themes/paintings/ENV_CLUB_PLATE_SILVER_P1_2X.webp": "9d05a97c8e6915039ffaf0398ae45aa65adc76a65151f188e05cfa4da6b6bbd5",
+  "tools/clubhouse-themes/paintings/ENV_CLUB_PLATE_VIOLA_P1_2X.webp": "2925b3dca525527225290f8cc3cd157be01ac8bd5b5116eefb60a58d03203495",
   "tools/clubhouse-themes/paintings/ENV_CLUB_SIDEWAYS_AMETHYST_P1.webp": "eb4eca6a30efe66e43271ce04bee9781bcc5d5f6bce0fb357fbcc3bfca6e781e",
   "tools/clubhouse-themes/paintings/ENV_CLUB_SIDEWAYS_BLACK_P1.webp": "4b08055a8e743252ed84d34ca42cd40d3c111f5369b58c12e4bf31564a6a18cc",
   "tools/clubhouse-themes/paintings/ENV_CLUB_SIDEWAYS_EMERALD_P1.webp": "b6bb333a058728cf89f99ed58b63074e279816aaf6fb179b4a14333086925e83",
@@ -2971,6 +3341,7 @@
   "tools/clubhouse-themes/paintings/ENV_CLUB_SIDEWAYS_ROSEQUARTZ_P1.webp": "7221566d4aa4af6907a4ce05ae0a13f0265fd18665c63cc289ac246de9180772",
   "tools/clubhouse-themes/paintings/ENV_CLUB_SIDEWAYS_RUBY_P1.webp": "affbe59811b23bae8fb25df5e5bb709eefd0d008d6634e270d3b6f90038fab6e",
   "tools/clubhouse-themes/paintings/ENV_CLUB_SIDEWAYS_SILVER_P1.webp": "71c9fe0aaa1ecc021af5a5af1c73a53bc5f98eb98811135cbbb165b130cef18d",
+  "tools/clubhouse-themes/paintings/ENV_CLUB_SIDEWAYS_VIOLA_P1.webp": "80b133767b2bbcfdd1c4ebb13b5f9da29f96fc69529467d2cfacd776593b84e2",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_AMETHYST_P1.webp": "f18fcba2d5fce57e267ff95564a111c6938b11348b4b17226b4db8c9898bbefe",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_BLACK_P1.webp": "bb5f93a99310202ae626109a46ddade1d06069f659da80e2f41475d2e87acdf5",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_EMERALD_P1.webp": "af6a75280b83ef55766b698734707ccb0de1644fef9c4e662d3c7d8173cd6a4a",
@@ -2979,6 +3350,7 @@
   "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_ROSEQUARTZ_P1.webp": "e1afa94b8f5ebf850835d470ac3d8bf003ca6d37c872d74e406dd2dfd7a9e5c4",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_RUBY_P1.webp": "97c0ff7ee0c37658f4954dce33ff0e8986f7fbe0cc7f139415d025f8354fa2f2",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_SILVER_P1.webp": "3d2e007bd835c91917d58ae997ff340378499d56e565676b76a0070e9de3d531",
+  "tools/clubhouse-themes/paintings/ENV_COACHES_PHONE_VIOLA_P1.webp": "703ef094b40521657839516f17282bf244443d1b354daf1279c128abda5e45a1",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_AMETHYST_P1_2X.webp": "c3853ab2fe9ee0cd253b083b9c2dc8be63b8acadb8727ae383056cc0faaa7109",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_BLACK_P1_2X.webp": "ecb1ed135681f427a5beb60125f88779616c8da53a125c918f8bc0dc91a2ec38",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_EMERALD_P1_2X.webp": "b6cebf99322fc74406aed2710bd23fd2005219c1879df465f5fee12e4512a755",
@@ -2987,6 +3359,7 @@
   "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_ROSEQUARTZ_P1_2X.webp": "f3eb08e3c2fa2e992de1ff5c2ec1124b92f5701e4154a59521667cda6407793a",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_RUBY_P1_2X.webp": "48ac5d4d1f58b3d0cc345644184b8be1d13062d4bc985b610862b9ad89dd2c6b",
   "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_SILVER_P1_2X.webp": "0dd7f8bc3a7133e9129849bcd0982ce715186d72f2fcdc527413f33f7f2935ab",
+  "tools/clubhouse-themes/paintings/ENV_COACHES_PLATE_VIOLA_P1_2X.webp": "b4b8a9c7bfaa15a1292896b6e374ca078f9500ed782a0c8871e4624803c0fc66",
   "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_AMETHYST_P1.webp": "0d4c93da295a7d29116dd6811d1f53cf9843112ba7565d1da6c6d2ffefe5f104",
   "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_BLACK_P1.webp": "5d93283b633775ee379cebbee87a6361c0f805033c070a87ab2d81bfeac637b8",
   "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_EMERALD_P1.webp": "8b8a0497b143aafd72a492cc93a7f7b280f7bc340bc2e853b81e1baeb890b350",
@@ -2995,6 +3368,7 @@
   "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_ROSEQUARTZ_P1.webp": "3058619accac3508166cb1c445973b99ce24ca3c8d2beae00291a6c7bc93e6d6",
   "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_RUBY_P1.webp": "ff90981e0b179af26290ed88033f211ba719cfc1847760b51ed8041b5e3c6ee9",
   "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_SILVER_P1.webp": "9b29af5585923d1ccbf2fdf770b6ce26f6ea97ecb1e573e2ff2a5721f00c1f8f",
+  "tools/clubhouse-themes/paintings/ENV_HALL_PHONE_VIOLA_P1.webp": "4b52826c47dd5c46b268cadcea51753e13d236ac66133eec08d76344e955b504",
   "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_AMETHYST_P1_2X.webp": "a4df91f865d2e95bf33bcf3a87e8993209ac72a8e2ad71c501b844365960b904",
   "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_BLACK_P1_2X.webp": "b9504e4523201279d92eba16b87c5700ca185a426fe1a7fe624e19f97805ed98",
   "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_EMERALD_P1_2X.webp": "2b9925a6e7ec494b13c0c0b6d5bc6072741e713fd7f8fedfb6d1ee5721fa6017",
@@ -3003,6 +3377,7 @@
   "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_ROSEQUARTZ_P1_2X.webp": "0583dc85308d3a965dff961a75e866f98816bd5318bdcfffa8b5d833b4058faa",
   "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_RUBY_P1_2X.webp": "b16d65f0a54d524ecd14a63187b1e71540d75303476bc029a6f80961e59f6a1f",
   "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_SILVER_P1_2X.webp": "eb4760175f16084eb04a907eeb30540b732b9b8b206cd2af44765bc3ec83bca4",
+  "tools/clubhouse-themes/paintings/ENV_HALL_PLATE_VIOLA_P1_2X.webp": "995953e56cd2877c61086eaa24de21ef82d41a748a76a8b95e5126f5527425e5",
   "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_AMETHYST_P1.webp": "afc8800e391844fc155a62794471287d5b7dee1f665b2145bf03d7b2355c2156",
   "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_BLACK_P1.webp": "55415c507c5011b783dd329e8e5243a9b8dc6b5915a237da87b69e125566c706",
   "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_EMERALD_P1.webp": "23630a40d1af4224b5b4d067783666ea17d17b2a2f967f93d2a06f900aed7c26",
@@ -3011,6 +3386,7 @@
   "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_ROSEQUARTZ_P1.webp": "0e8bc209dfcac4edfb96a627bb906b49591d55c0ec6a870661590b3f4697b2b7",
   "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_RUBY_P1.webp": "57403bfb0d4a7a36771a019303eb47d04415170a34f8796eb3e59d04d7633ae7",
   "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_SILVER_P1.webp": "6222f2219207914cb3747769f78ed5223ff10fe7d6290b6acb7a24a8853ad3db",
+  "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_VIOLA_P1.webp": "ca73d07e6a4b5f47924e057e538479a1aafb48ee93836d3d90b14730e098c4ee",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_AMETHYST_P1_2X.webp": "e2b902f8dbf3021cbe74cfe06dee3d7e996fbacebea065a2041eeeff4df24c72",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_BLACK_P1_2X.webp": "b942e3c8c951c04ed9df47d0ec89c228e360e36d571e3ffc63b6ff5c28a37f0c",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_EMERALD_P1_2X.webp": "d8e92b5cf45bfde4ad918ed1157dedb582f13f4615a50e680d03d529dfb3548f",
@@ -3019,6 +3395,7 @@
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_ROSEQUARTZ_P1_2X.webp": "26f4baf39afbe4f1e938e6f5a655ecbe1f815264b1cd549ac0a30e24dd965818",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_RUBY_P1_2X.webp": "d76f5963f1da92942ac3195ed2a0a9db67ebd26c06880a62d866180690d2100c",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_SILVER_P1_2X.webp": "cb2e94e4e517be2f131f35f6d52415643c23a4b3699a2e61fa0778ea7e93d36b",
+  "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_VIOLA_P1_2X.webp": "1b5c3213e12e7bb2b5089735b9c92c53fa76acbe5dd55d74e8c5d4a081739a9e",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PHONE_AMETHYST_P1.webp": "2e4f6e3878912d7733e0d858dccfc7394718dcfda7cf4adff167bb41fa7ebd72",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PHONE_BLACK_P1.webp": "7b6853d51be3ab2ccabd68def85c944a02d76be08efddd2e46aba5a7ae4c0627",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PHONE_EMERALD_P1.webp": "44a4ee8c4bd9cf17622cb6085f4c72928f87a3205b9f257d34a1b8bc6e26d3f0",
@@ -3027,6 +3404,7 @@
   "tools/clubhouse-themes/paintings/ENV_LOADING_PHONE_ROSEQUARTZ_P1.webp": "28f02cf04a57a40b8f3c12f6d738bb6acbbeaf40dcaa2ee5c7fd056403679e0f",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PHONE_RUBY_P1.webp": "41b1902953632de833fd6501610f5180585f1a09959722313dfe8701a26a02b0",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PHONE_SILVER_P1.webp": "7b8f781c916ec4edbb670dded0ea2762424c0dea2f5079baf5906174090e0f64",
+  "tools/clubhouse-themes/paintings/ENV_LOADING_PHONE_VIOLA_P1.webp": "791307b4e9e64cefd0e65e1ebe63970612d53fc5b9316f1c4bca02660f950635",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_AMETHYST_P1_2X.webp": "bf66cd6b491c03c3d7834d83515d1ef79ccb29744054c3975f673960e9a81a03",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_BLACK_P1_2X.webp": "eb043811fccedcaef5530291f9f0ea17c9da9c5cd37dd7a3cb42bdf7785f1291",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_EMERALD_P1_2X.webp": "68476069b0fdbf09db44906bcb47af1423559aa9fc36744e31cd1abbaf2b18ea",
@@ -3035,6 +3413,7 @@
   "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_ROSEQUARTZ_P1_2X.webp": "b1e2c7e1aba2c651791b490e1f942a0d9ebcd9770a778bdddabbdf1f7480ad75",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_RUBY_P1_2X.webp": "33d9c80d54a7239dda7275fca841849229a9c821ec91bfcc01e7129ccba2db79",
   "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_SILVER_P1_2X.webp": "b5c551597d4a8800e6af9147f34f6f9529d2d770dcc016d4f0c7d08ef52bac5c",
+  "tools/clubhouse-themes/paintings/ENV_LOADING_PLATE_VIOLA_P1_2X.webp": "19c0c91075d4d4b057f57208c1f94501407dfa3c15f3e84dfac5c8eb89d20372",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PHONE_AMETHYST_P1.webp": "a7720fbef1e80d6ee7f6ca247287df952d2567f98e858b78b8e73ce4e79c7f85",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PHONE_BLACK_P1.webp": "75a916cd59b829eaa23d610005f0617b31d1b27f7c128faebd44b1bd4801d425",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PHONE_EMERALD_P1.webp": "6ed4a7226e44aed0f213599027d57dfde567e65f19f2245d8df3e17c4f3a25fc",
@@ -3043,6 +3422,7 @@
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PHONE_ROSEQUARTZ_P1.webp": "31f0b035ccd2a312c830ce43544cabe3fcafd97e48fed8775af80fddf68bd833",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PHONE_RUBY_P1.webp": "fd61c3417952ad5d08a6512bdefafaaa9176ee4306c6033a12e323255f8ab0c3",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PHONE_SILVER_P1.webp": "e52a0e37b8d99840ff8ec6cceb2742b84e0f9198aac57371d510fb779cafa19b",
+  "tools/clubhouse-themes/paintings/ENV_OFFICE_PHONE_VIOLA_P1.webp": "eb357be7b9c9cab7580c22abca9aa5a12810a02c6c7770ba3e627820a6c05800",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_AMETHYST_P1_2X.webp": "02c5d85845cb2de3626eef83d10eca593c1f47d1ee8959ba9d178c7ce58fcd49",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_BLACK_P1_2X.webp": "a138a3c941063996178480f83abb8b3f28c7f6fc2b3dcbc9211b86ab90a4f900",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_EMERALD_P1_2X.webp": "0222e8a21dc4c22d1565956ae7bd5fe6bcf79b2aab7dd9c44a9e5a69b66cdd39",
@@ -3051,6 +3431,7 @@
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_ROSEQUARTZ_P1_2X.webp": "193674a770c46703f1e6922c6a8a9d33c7d862d540e3910b496d1991b15f543d",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_RUBY_P1_2X.webp": "5c3f4b4b4e861deeba712779298f7bfa057f1765038c5eace55be7d358ab20c3",
   "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_SILVER_P1_2X.webp": "2937bca660ea1f85af7fc062aa234bdb2a2b7c9ed4057096f7d205bb22c4d690",
+  "tools/clubhouse-themes/paintings/ENV_OFFICE_PLATE_VIOLA_P1_2X.webp": "554b638f80b543bf9f746ecfa51e64a7293c280d5824570b4b7ea0320e7510b2",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PHONE_AMETHYST_P1.webp": "7d31a91f040ff087d5f1982793df9540e0ffc0c6a967816b748ae580aee46a15",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PHONE_BLACK_P1.webp": "44c7e99d88b6cc5a3df27382d4e39cd836ce67d10875fb1c5a4b5c5c06556262",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PHONE_EMERALD_P1.webp": "e59e0dbd6b3ead5e025e2e96642e7cf36a47986bee071123a5ec5d5575e73c44",
@@ -3059,6 +3440,7 @@
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PHONE_ROSEQUARTZ_P1.webp": "e7af009fef8a4014c6d116bf91236c39321f77ef99d43838393dd26fae729a85",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PHONE_RUBY_P1.webp": "3c0d7c54d3c250dea7bc8515d3f03ae87caeefd26d0572a3455db5f9e9d3217c",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PHONE_SILVER_P1.webp": "2b794fe10a442fea7a3a2dddbfc54ce9ba352a9863e223162504fdccc580746e",
+  "tools/clubhouse-themes/paintings/ENV_SIGNIN_PHONE_VIOLA_P1.webp": "4bb8e8e6fbdd554d87cef52c78698375e5799c9aa461ce3e5e239af1ca4158b5",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_AMETHYST_P1_2X.webp": "defa33292a732679bdff286f416abeb67914c35b7cbaee0bdab6856c41a27568",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_BLACK_P1_2X.webp": "721939041c50c5b5e380df2c90629c6012b841e74654c282c40b45f682f09e50",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_EMERALD_P1_2X.webp": "ec00c71f767a7d9bc81a27c09a2c82e1f9f3bce9b81592296ff57367e6c1836e",
@@ -3067,6 +3449,7 @@
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_ROSEQUARTZ_P1_2X.webp": "2952e9ee3f5bff3d2675dd58791fb6028e835cf259ca442a91c9e57fe47820c5",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_RUBY_P1_2X.webp": "60b918a760d344cf14b61768de04aa5c150d861a62bb69dd6996b9d2c6db661c",
   "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_SILVER_P1_2X.webp": "40ed39114cdc08eb73c41c96067a8d9b8f2a7ebe4a290b07104a0721aad4ba88",
+  "tools/clubhouse-themes/paintings/ENV_SIGNIN_PLATE_VIOLA_P1_2X.webp": "168a2e896dbaca86d360ea0f733743affa79e829d00a209922c4a55d9a3c2e31",
   "tools/clubhouse-themes/paintings/ENV_SLAB_AMETHYST_P1_2X.webp": "7cd896573271dfda86a2efa2ecce8a03cbd885b17e96b2d093642e2e20c6ceae",
   "tools/clubhouse-themes/paintings/ENV_SLAB_BLACK_P1_2X.webp": "397c92201f76821e4c37fc1475f8638d195cc053a442a95c8cc1a8156547c647",
   "tools/clubhouse-themes/paintings/ENV_SLAB_EMERALD_P1_2X.webp": "7d42f087df3d1ab01a013d1e02fe18cf665175fe23419d1dbc7c21be154d1ead",
@@ -3075,6 +3458,7 @@
   "tools/clubhouse-themes/paintings/ENV_SLAB_ROSEQUARTZ_P1_2X.webp": "50104490106bd77cb26ef96fa13fcc324ded31e8c433bf4cf83bc8698163887c",
   "tools/clubhouse-themes/paintings/ENV_SLAB_RUBY_P1_2X.webp": "833f2e9ee0613db05f878835ece4e470be5dc2027b2aafbee9421e2f5cb268cb",
   "tools/clubhouse-themes/paintings/ENV_SLAB_SILVER_P1_2X.webp": "d0e3d11cea0565fc79dbbf0d39acc484e11e9431526628da7a8e3a19662d28a5",
+  "tools/clubhouse-themes/paintings/ENV_SLAB_VIOLA_P1_2X.webp": "d35039c3b590dce056742216ab5143a8aa7746161946ca87e13611aa35d5ac97",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PHONE_AMETHYST_P1.webp": "36b3a0258750a2dbf9dcbee6e07d9f66e7a904424bb244a546c0f3f899798d80",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PHONE_BLACK_P1.webp": "af6fe8ee6bd0a1c096820a9fdba9bb94dee7be75b51c9b9119aa7cab6594dd4d",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PHONE_EMERALD_P1.webp": "07e554d77fc7776fe4cf4fd8779d2225335e02c17d4d3810fe9f878e7ca93a58",
@@ -3083,6 +3467,7 @@
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PHONE_ROSEQUARTZ_P1.webp": "01d490fc852ffa032d100f522460b33a7186bf97df7aa8852dc3505c6892bd7c",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PHONE_RUBY_P1.webp": "09bc99fd3f6f868037e1908c67e735a0a56ade976d66670a12cfe859bd14692d",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PHONE_SILVER_P1.webp": "cbf442ea8ad2f6a6d1382ad3c01afafd80c2e6972a9d96902cf5645135b6694e",
+  "tools/clubhouse-themes/paintings/ENV_TUNNEL_PHONE_VIOLA_P1.webp": "3aee1c28b65c2f3cd5e066da4f091474628f51d8fa1e3f47586d43d3de30d8ea",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_AMETHYST_P1_2X.webp": "b46c52167532505fc140b8b93290243dc771713b3fda6a09e7641bb09a631c52",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_BLACK_P1_2X.webp": "a219796f2345a5cd5a210bb00344221f29441cb364330a037b1be3d13a269cfb",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_EMERALD_P1_2X.webp": "cf2a2249e87fe24efd30373d2b96db02c446f3c027f3fe3d0745b80b27b2a2c1",
@@ -3090,6 +3475,7 @@
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_MATTE_P1_2X.webp": "d4231ca113046afb5b0e705859bf8d0a0dc0288c5c64533ddfba0ece9d3b0537",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_ROSEQUARTZ_P1_2X.webp": "45e36d8dc07dbf7d52d27cc722cb366dcae4d4f6ff3ef66d00ccd08b401ca6d0",
   "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_RUBY_P1_2X.webp": "5192c2e12c0acd02a776318934f9c1437b31491488b7a383ca0b90196f825835",
-  "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_SILVER_P1_2X.webp": "8341ab95e8fda6eba12ccb19462fea6f49e44402b861ce1a73555023d93bce39"
+  "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_SILVER_P1_2X.webp": "8341ab95e8fda6eba12ccb19462fea6f49e44402b861ce1a73555023d93bce39",
+  "tools/clubhouse-themes/paintings/ENV_TUNNEL_PLATE_VIOLA_P1_2X.webp": "8e9c2bc894d81f62da7f09e17c709b18d86fa8b0fdbd07d84a1bf21d14e83d7e"
  }
 }
