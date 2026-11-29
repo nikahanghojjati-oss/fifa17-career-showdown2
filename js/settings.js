@@ -1082,7 +1082,7 @@ const SETTINGS_CLUBHOUSE_THEMES = [
     ["emerald", "Emerald Clubhouse", "Polished malachite, bottle-green leather and dark walnut, with satin brass."],
     ["lapis", "Lapis Clubhouse", "Honed lapis lazuli and hand-tooled blue leather, with ebony and satin gold."],
     ["rosequartz", "Rose Quartz Clubhouse", "Book-matched rose quartz slabs, plum-black fluted wood and brushed rose gold."],
-    ["amethyst", "Amethyst Clubhouse", "Matched amethyst slabs, woven carbon fibre and cool brushed platinum, with the crest carved in stone."]
+    ["amethyst", "Amethyst Clubhouse", "Amethyst slabs, woven carbon fibre and cool brushed platinum, crest in stone."]
 ];
 function settingsClubhouseHintText(value){
     const theme = SETTINGS_CLUBHOUSE_THEMES.find(([key]) => key === value) || SETTINGS_CLUBHOUSE_THEMES[0];

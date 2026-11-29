@@ -46,7 +46,7 @@ ok(`static: ${plain.length} rooms, ${rqLoading.size} tunnel sizes and the marble
   assert.match(step, /League Roulette always the 3D board, never the old wheel, in every clubhouse/, "the board's step keeps Nik's every-clubhouse rule");
   assert.match(scene, /const MARBLE_PATH="css\/r78-marble-tile\.webp";/, "the board asks for the plain marble, which the clubhouse switch rewrites");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.match(html, /t==="rosequartz"\?t:null/, "index.html's clubhouse switch accepts rosequartz");
+  assert.match(html, /t==="rosequartz"(?:\|\|t==="\w+")*\?t:null/, "index.html's clubhouse switch accepts rosequartz");
   assert.match(html, /M=\/r78-marble-tile\(\?:-\[a-z\]\+\)\?\\\.webp\/g/, "the switch rewrites every marble request");
   assert.match(html, /replace\(M,cur\?"r78-marble-tile-"\+cur\+"\.webp"/, "to the picked clubhouse's own tile");
   assert.match(fs.readFileSync(path.join(ROOT, "js/productionSharedShowdownPresentation.js"), "utf8"), /label:mine\?"DROP BALL"/, "the League screen's button is DROP BALL");
