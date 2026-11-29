@@ -2,6 +2,7 @@
  "note": "F-3 League Roulette hair proof (Duet P4, Nik 2026-11-26; lead N-3 2026-11-27: every clubhouse).",
  "max_mean": 20.0,
  "clubhouses": [
+  "amethyst",
   "black",
   "emerald",
   "lapis",
@@ -11,6 +12,24 @@
   "silver"
  ],
  "files": {
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "6d327951e2ddfcb59c0f0bcfe5928286c7ff3cb06e840071c22b170c4fec4018",
+   "band_px": 10283,
+   "band_mean": 7.05,
+   "band_p90": 16.0
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "b3587fef15405897382a3d9f5aefe91c7424a85c7b2cbc0af35490caec23cde4",
+   "band_px": 5852,
+   "band_mean": 7.43,
+   "band_p90": 18.0
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "ac3c2c164c9591a8c6cd714ea543ee7536f4f4de78d701a67b9b54ee68bffd6d",
+   "band_px": 26624,
+   "band_mean": 6.59,
+   "band_p90": 16.0
+  },
   "visual-assets/v10_1/plates-hc/black/ENV_BOX_PLATE_HC_V4_1920.webp": {
    "sha256": "b82e9fff2f76bffa2c37aef0c8d49fc7ac01b8ba56405dd2a4b2315275dbac99",
    "band_px": 10283,
