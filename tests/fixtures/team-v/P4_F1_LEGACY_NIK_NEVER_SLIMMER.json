@@ -1,5 +1,5 @@
 {
- "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis); rosequartz (Duet P3, N-29) measured against claude-duet/p3-rose-quartz-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_rosequartz)",
+ "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis); rosequartz (Duet P3, N-29) measured against claude-duet/p3-rose-quartz-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_rosequartz); amethyst (Duet P3, N-29) measured against claude-duet/p3-amethyst-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_amethyst)",
  "before": "5485f7f4132420542c1809a61501687335489d67",
  "side": "right",
  "files": {
@@ -482,10 +482,71 @@
    "outline_pts": 865,
    "short_pts": 0,
    "room_moved_px": 7
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
+   "sha256": "a8a53ca505e588e1a42975263f9f9589b53fe9c1ef6baf3ab8d7a687a640e165",
+   "before_sha256": "190d7b7b64178eab30b3937e7b31bd832aa1dca4479121c3e0d45d01d9b62b56",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 3195,
+   "short_pts": 0,
+   "room_moved_px": 1225
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
+   "sha256": "fe330d5c1bd59f5ee1d4b5f221b8aac8731b509246a737b8781654e7d9eafeb2",
+   "before_sha256": "e5b9b477aea9f1e7914714d4313d0f435d5eacef1b2cbe89a4277ad2988d0d2b",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1596,
+   "short_pts": 0,
+   "room_moved_px": 4254
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
+   "sha256": "c8c12831f12e47a0d2469cd3021f86529882ff1b171b7715d9f87764c2d94c81",
+   "before_sha256": "648abbbb40103cfde7d456bfa977524fc3e17ff71596ae233744863126642a56",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1997,
+   "short_pts": 0,
+   "room_moved_px": 1345
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PHONE_HC_V3.webp": {
+   "sha256": "9e26a946c0e9a3ca345addf656d3d3a1f974a0be3f207a52db77378f2cbf0606",
+   "before_sha256": "a55608985035761b6051753312b40ac56045feb770a2cbb67d581cb7781c47fa",
+   "size": [
+    1179,
+    2096
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 1732,
+   "short_pts": 0,
+   "room_moved_px": 37
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
+   "sha256": "dfe44e834acc7a491ecf5f4d974c598d2ef6ed6d4b68632ac88196381df837f0",
+   "before_sha256": "4bace6ab399f27641e2904aea164c6e21b3a42c288644b7cf7068a7f61ffa80d",
+   "size": [
+    590,
+    1049
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 865,
+   "short_pts": 0,
+   "room_moved_px": 22
   }
  },
  "before_ruby": "5e673ec171bd7faf9bb20a9a78d53cd127b1b2c8",
  "before_emerald": "70d5422e34a6244e6547dc00305bc1772719fe01",
  "before_lapis": "fe74c91d3dd3b3875735027c583c34099829f940",
- "before_rosequartz": "297d9a764b84eb1094ef763eb54a2c448e43d793"
+ "before_rosequartz": "297d9a764b84eb1094ef763eb54a2c448e43d793",
+ "before_amethyst": "1939826089e8e3bd8112c945dec6816e497d0538"
 }
