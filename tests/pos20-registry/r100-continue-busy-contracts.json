@@ -1,0 +1,11 @@
+{
+  "path": "tests/contracts/r100-continue-busy-contracts.cjs",
+  "patterns": [
+    "^js/onlinePlayerIdentity\\.js$",
+    "^js/menuExperience\\.js$",
+    "^js/v10Screens\\.js$",
+    "^tests/browser/fault-injection-journey\\.cjs$",
+    "^tests/contracts/r100\\-continue\\-busy\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-continue\\-busy\\-contracts\\.json$"
+  ]
+}
