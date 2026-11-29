@@ -228,7 +228,11 @@ LOOKS = {
                             # left shelves, the rest on the gold balls, crowns and cup, the floor lamp's warm wash and the books;
                             # the marble, velvet and floor carry none.
                             SIGNIN=dict(spread_min=60, detail_min=3.1, view=(0.43, 0.0, 1.0, 0.43), brown_max=0.11),
-                            SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46)))),
+                            # V-26 T2 (29 Nov): glint 10.6. The points sit on the recess's slim light lines (30-36% and 60-70% of
+                            # the width), the crisp white flute edges beside the dark ebony joints, the platinum tray and table rim
+                            # and the gold crown; the sign-in default of 3.9 was set by the dark Ruby, Emerald and Lapis lounges,
+                            # and pale Viola phones run 7-14 for the same reasons (Loading 12, Box 14).
+                            SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46), glint_max=11.0))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
