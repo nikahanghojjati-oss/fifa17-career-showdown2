@@ -1,5 +1,5 @@
 {
- "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis); rosequartz (Duet P3, N-29) measured against claude-duet/p3-rose-quartz-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_rosequartz)",
+ "note": "P4 F-1 Legacy Nik (E2): written by tools/hero-faces/never_slimmer.py; do not edit by hand; ruby (Duet P3, N-29) measured against claude-duet/p3-ruby before the re-paint (before_ruby); emerald (Duet P3, N-29/N-31) measured against claude-duet/p3-emerald before the re-paint (before_emerald); lapis (Duet P3, N-29) measured against claude-duet/p3-lapis before the re-paint (before_lapis); rosequartz (Duet P3, N-29) measured against claude-duet/p3-rose-quartz-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_rosequartz); turquoise (Duet P3, N-29) measured against claude-duet/p3-turquoise-f1-before, its Archive painted by paint.py at today's placement with the pre-F-1 Wooden men from tools/hero-faces/inputs/F-1/before (before_turquoise)",
  "before": "5485f7f4132420542c1809a61501687335489d67",
  "side": "right",
  "files": {
@@ -423,6 +423,66 @@
    "short_pts": 0,
    "room_moved_px": 3981
   },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
+   "sha256": "8e0e1065424c341dadeefcdb0464cbf91a1ae8519f6a09c6dd139466af7b455f",
+   "before_sha256": "8356857a7649ae0db177721ae9a75876f8e6fec565216e57f2117464401451a2",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 3195,
+   "short_pts": 0,
+   "room_moved_px": 580
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
+   "sha256": "f94784404d87f0d7992e23e6abf8ef719d60e03cda194562bd599e7737351dd0",
+   "before_sha256": "80a64d831d698bfcab7530a4332e9fcb047d261ed5729f4602fb668eaeb1c663",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1596,
+   "short_pts": 0,
+   "room_moved_px": 7117
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
+   "sha256": "be7312563a24c45515aea6bf17313326d5342171e99b5c18b63ae8853bed29f5",
+   "before_sha256": "db231e56cd85d092016269770bd21b4f8a93751df157b462fe2ad914ce697f0b",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1997,
+   "short_pts": 0,
+   "room_moved_px": 2678
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PHONE_HC_V3.webp": {
+   "sha256": "d7b24db7eb66d89d6f367bd3b888b1eaae8beb2256378a42ad8656ebfd31fd41",
+   "before_sha256": "ed31c8d3c8505825d8ee1e0f3f699f40ed68102ce7488c7c779e2421d7db82eb",
+   "size": [
+    1179,
+    2096
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 1732,
+   "short_pts": 0,
+   "room_moved_px": 7553
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
+   "sha256": "b65c8ac66248c9cf482f00dd372e4e14c61948bc600e1d77fa47f6c00bb72263",
+   "before_sha256": "8091fbf462c7502c0b9bde47b335c2e0cf750b02aff8ac453e20df92a3a3c0d5",
+   "size": [
+    590,
+    1049
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 865,
+   "short_pts": 0,
+   "room_moved_px": 1400
+  },
   "visual-assets/v10_1/plates-hc/rosequartz/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
    "sha256": "1c66b64f94b7c519b84497ae77165efed744dbc679fe2ca894f35de5e9772e88",
    "before_sha256": "b80bb379b10ddc2bf423f1ba02c9d1b56c075d7815e56bb0a4eeb7fa90fccc9d",
@@ -607,6 +667,7 @@
  "before_ruby": "5e673ec171bd7faf9bb20a9a78d53cd127b1b2c8",
  "before_emerald": "70d5422e34a6244e6547dc00305bc1772719fe01",
  "before_lapis": "fe74c91d3dd3b3875735027c583c34099829f940",
+ "before_turquoise": "88502d6130874aa2b45d8bf53a7f3ce697d28eb4",
  "before_rosequartz": "297d9a764b84eb1094ef763eb54a2c448e43d793",
  "before_amethyst": "1939826089e8e3bd8112c945dec6816e497d0538",
  "before_viola": "faa7ddf586d50f9f3b8803fad6e064cb26e956ee"

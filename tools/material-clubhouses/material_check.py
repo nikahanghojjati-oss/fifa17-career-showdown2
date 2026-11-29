@@ -249,8 +249,104 @@ LOOKS = {
                             # and the gold crown; the sign-in default of 3.9 was set by the dark Ruby, Emerald and Lapis lounges,
                             # and pale Viola phones run 7-14 for the same reasons (Loading 12, Box 14).
                             SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46), glint_max=11.0))),
+    # Turquoise (was Rhodochrosite; Nik's "Mix" pick and rename, 28 Nov 2026 09:19 UTC): book-matched Persian turquoise
+    # walls (#338EA0, lamp pool #86CFE0, deeper #226778), black volcanic stone (#141012) with deep red, burnt orange and
+    # old gold veins on pillars, strips, counter and floor, near-black reeded walnut, brushed platinum lines, deep teal
+    # velvet (#1F5C68), deep teal ceiling (#0E323E). Hue band 170-200: turquoise and teal; Emerald's green sits under 170
+    # (its band runs to 175, Turquoise must not drift there) and Lapis's ultramarine over 200.
+    # Calibrated on the pilot (Board TQ2_T2E2 locked 28 Nov, Home TQ3_T1 locked 28 Nov; reasons: turquoise/COLOUR_STUDY.md).
+    # col_luma_min 30: the volcanic stone (#141012) and the reeded walnut are near-black with a warm cast (89% of the Board's
+    # "brown" pixels sit under luma 40), so hue and brown count only pixels at luma 30 or more; the lit red, orange and gold
+    # veins still count as brown. Board: hue 0.77, brown 0.15. glint_max 27: every glint on both masters sits on the thin
+    # brushed platinum frame lines (Board 26.4, Home 15.6; overlays checked), none on stone; an eye check of the glint
+    # overlay is part of every Turquoise room's score.
+    "TURQUOISE": dict(name="Turquoise Clubhouse", hue=(170, 200), hue_min=0.50, brown_max=0.20, sat=(0.30, 0.85),
+                      luma=(14, 80), gold_max=0.04, pale_max=0.06, col_luma_min=30, glint_max=27.0,
+                      # Home TQ3_T1: hue 0.49, brown 0.32. The two lamp-lit volcanic pillars beside the window, the walnut
+                      # sideboard and table, the kept ball and the whisky are warm by identity.
+                      rooms=dict(HOME=dict(hue_min=0.45, brown_max=0.33),
+                                 # Office T1 (locked 28 Nov at 8.5): hue 0.18, brown 0.74, glint 20.7. The room's only wall is the
+                                 # far-left turquoise panel (hue 181); the desk filling the lower half is the volcanic stone by design,
+                                 # a flat top seen from above that catches the lamp (median luma 27, warm 62/44/32 in the lamp pool,
+                                 # the Board counter's face 15), so 80% of the "brown" is the lit desk stone and the rest the kept
+                                 # ball, papers, cup, lamp shade and olive tree. Glints: platinum lines, lamp metal, leaves, papers.
+                                 OFFICE=dict(hue_min=0.17, brown_max=0.75),
+                                 # Hall T1E1 (locked 28 Nov at 8): hue 0.43, brown 0.45, glint 21.2. The lit volcanic floor and stairs, the
+                                 # two lamp-lit volcanic columns, the reeded walnut door and side table, and the kept leather bag and
+                                 # gold-patterned runner rug are warm by design; every wall is turquoise (hue 174-185). Glints: the
+                                 # platinum lines, fanlight bars, balusters and door handles.
+                                 HALL=dict(hue_min=0.42, brown_max=0.46),
+                                 # Archive T1 (locked 28 Nov at 8.5): hue 0.43, brown 0.51, glint 5.3. The huge volcanic counter (its lit
+                                 # top falls step by step from luma 54 to 9), the volcanic arches and vault ribs and the reeded walnut
+                                 # shelves fill the centre; both side walls are turquoise. The kept ball and books are warm by identity.
+                                 ARCHIVE=dict(hue_min=0.42, brown_max=0.52),
+                                 # Directors' box T1 (locked 28 Nov at 8): hue 0.58, brown 0.34, glint 7.3. The big volcanic counter (lit top
+                                 # luma 56 falling to 7), the walnut window frames and cabinet, the amber decanter and the yellow scarf.
+                                 BOX=dict(brown_max=0.34),
+                                 # Coaches' room T1 (locked 28 Nov at 8.5): hue 0.31, brown 0.41, glint 21.2. Turquoise is only the two side
+                                 # walls; the reeded walnut window wall and cabinet, the volcanic counter (luma 44 falling to 5) and the kept
+                                 # leather balls, boots and paper bundle fill the rest. Glints: platinum lines, frames and the lamp.
+                                 COACHES=dict(hue_min=0.30, brown_max=0.42),
+                                 # Players' tunnel T1E1 (locked 28 Nov at 8): brown 0.33 after the left pillar was turned from wood into
+                                 # black stone. What reads as brown is the warm-black volcanic stone (#141012) on the pillars, frames and
+                                 # counter, the dark walnut handrails and the men's skin; no wood panel is left. Glints: lamp and rails.
+                                 TUNNEL=dict(brown_max=0.34),
+                                 # Club room T1 (locked 28 Nov at 8.5): hue 0.42, brown 0.47. The big honed black volcanic floor and the
+                                 # counter (warm black, #141012) fill nearly half the frame, with the reeded walnut shelves and the kept
+                                 # gold trophies, leather balls and dark banners; walls and chairs are clean turquoise and teal velvet.
+                                 CLUB=dict(hue_min=0.40, brown_max=0.48),
+                                 # Loading tunnel T1 (locked 28 Nov at 8.5): brown 0.28. Every wood panel became turquoise; the brown share
+                                 # is the warm-black volcanic stone (#141012) on the many square pillars, the counter and the walnut rails.
+                                 LOADING=dict(brown_max=0.30),
+                                 # Slab T1 (locked 28 Nov at 8.5): median #035861, luma 71.7, sat 0.97, detail 1.01. The locked rooms'
+                                 # own turquoise measures the same way (Board median #066466, sat 0.94; Loading sat 0.92), so the slab is
+                                 # that stone one step deeper. Detail is low because it is one calm honed field with a few long veins.
+                                 SLAB=dict(sat=(0.30, 1.0), detail_min=0.90),
+                                 # Home phone T1 (locked 28 Nov at 8.5): brown 0.25, sat 0.25. The black volcanic counter fills the lower
+                                 # half of the band by design (sat 0.19, luma 20); the turquoise wall above measures sat 0.96 like every
+                                 # locked room. The brown share is that warm-black stone, its lit veins and the volcanic lamp pillar.
+                                 HOME_PHONE=dict(sat=(0.20, 0.85), brown_max=0.27),
+                                 # Office phone T1E1 (locked 28 Nov at 8.5): hue 0.23, brown 0.74, like the desktop Office (0.18/0.74).
+                                 # The flat black volcanic desk top fills the lower 60% of the band by design, lit warm near the lamp;
+                                 # the walls above it are turquoise (left panel and the strip under the window).
+                                 OFFICE_PHONE=dict(hue_min=0.20, brown_max=0.75),
+                                 # Hall phone T1 (locked 28 Nov at 8): brown 0.36, like the desktop Hall (0.45). The reeded walnut double
+                                 # door, side table and stair rail, the kept dark floor tiles, the two volcanic columns and the counter.
+                                 HALL_PHONE=dict(brown_max=0.37),
+                                 # Archive phone T1E1 (locked 28 Nov at 8.5): brown 0.28. The black volcanic counter fills the lower half
+                                 # and the volcanic vault arches catch warm light; the kept ball and books in the niches are warm by identity.
+                                 ARCHIVE_PHONE=dict(brown_max=0.30),
+                                 # Box phone T1 (locked 28 Nov at 8.5): sat 0.28, brown 0.25. Like the Home phone, the black volcanic
+                                 # counter fills the lower 42% of the band (low sat, warm veins), so the band mean drops below 0.30.
+                                 BOX_PHONE=dict(sat=(0.20, 0.85), brown_max=0.27),
+                                 # Coaches phone T1 (locked 28 Nov at 8.5): brown 0.42. The reeded walnut door, the two kept leather
+                                 # balls, the cream lamp shade and the warm wash along the counter top all sit in the band.
+                                 COACHES_PHONE=dict(brown_max=0.43),
+                                 # Tunnel phone T1 (locked 28 Nov at 8.5): sat 0.30, brown 0.42. The black volcanic counter fills the
+                                 # lower half of the band with its warm top wash, and the dark ribbed floor and walnut rails add warmth.
+                                 TUNNEL_PHONE=dict(sat=(0.20, 0.85), brown_max=0.43),
+                                 # Loading phone T1 (locked 28 Nov at 8.5): hue 0.37, brown 0.53. No wood is left; the phone crop is
+                                 # mostly the black ribbed mat, the black volcanic floor and the many volcanic pillars, so the warm-black
+                                 # share is high and the turquoise share low. Master is the plain resize: align.py's 1.013 is a false
+                                 # fit on the repeating pillars (a 50/50 blend with Image 1 shows no ghosting).
+                                 LOADING_PHONE=dict(hue_min=0.35, brown_max=0.55),
+                                 # League Roulette phone T1 (locked 28 Nov at 8.5): brown 0.27, like the Box phone (0.25): the black
+                                 # volcanic counter fills the lower 42% and the side strips came back as near-black reeded walnut.
+                                 LR_PHONE=dict(brown_max=0.28),
+                                 # League Roulette desktop T1 (locked 29 Nov at 8.5): brown 0.32, like the desktop Box (0.34): the
+                                 # volcanic counter fills the lower 24%, plus the walnut cabinet, grey coat and striped scarf.
+                                 LR=dict(brown_max=0.34),
+                                 # Sign-in lounge (T-25, locked 29 Nov at 8.5): the same view boxes and floors as Emerald and
+                                 # Rose Quartz. The black volcanic floor with its fiery veins fills the lower 45%, with the black
+                                 # pillar, the gold trophies and crowns: hue 0.47 and brown 0.41 on T1 (Wooden 0.85), so hue_min 0.45, brown_max 0.42.
+                                 SIGNIN=dict(spread_min=60, detail_min=3.1, view=(0.43, 0.0, 1.0, 0.43),
+                                             hue_min=0.45, brown_max=0.42),
+                                 # Sign-in phone (T-26, locked 29 Nov at 8.5): the black volcanic floor fills the lower 40% and the
+                                 # pillar a sixth of the width; hue 0.43 and brown 0.39 on T1 (Wooden 0.85), so hue_min 0.40, brown_max 0.40.
+                                 SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46),
+                                                   hue_min=0.40, brown_max=0.40))),
 }
-ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
+ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
 
 PHONE_SIZE = (590, 1048)  # phone bands (ROOM_PHONE): 1179x2096 masters, checked at half size
@@ -388,7 +484,7 @@ def check(key, room, d, sib):
     L = luma(M)
     h, s, _ = hsv(M)
     surf = free & (L >= 6) & (L <= 140)
-    col = free & (s > 0.15) & (L >= 6)
+    col = free & (s > 0.15) & (L >= cfg.get("col_luma_min", 6))  # Turquoise: its near-black volcanic stone and walnut are left out
     if cfg.get("view"):  # the city lights are not a room surface: hue and brown leave them out too (E-25, 26 Nov)
         x0, y0, x1, y1 = cfg["view"]; H, Wd = col.shape
         col = col.copy(); col[int(y0 * H):int(y1 * H), int(x0 * Wd):int(x1 * Wd)] = False

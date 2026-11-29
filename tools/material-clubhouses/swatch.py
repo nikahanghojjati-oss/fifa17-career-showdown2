@@ -73,7 +73,12 @@ COMPOSE_LOOK = {"LAPIS": {"HOME": ((360, 575, 560, 905), (700, 1180, 900, 1400),
                             "TUNNEL": ((145, 322, 345, 500), (600, 1310, 800, 1488), 50)},
                 # V-12 (29 Nov): the Viola Home shared box is the unlit upper wall, a flat grey-mauve; the lit alcove marble
                 # left of the lamp-lit sideboard holds one soft wine vein and no objects
-                "VIOLA": {"HOME": ((380, 560, 580, 700), (700, 1180, 900, 1400), 50)}}
+                "VIOLA": {"HOME": ((380, 560, 580, 700), (700, 1180, 900, 1400), 50)},
+               # Turquoise (28 Nov): the shared Home box is the plain deep teal ceiling, and the shared Tunnel box is the black stone
+               # pillar the tunnel fix made (TQ-8 E1), so Image 2 showed no turquoise; Home uses the Rose Quartz box (the veined
+               # turquoise slab left of the window), Tunnel the veined turquoise slab under the right wall lamp.
+               "TURQUOISE": {"HOME": ((420, 590, 620, 870), (700, 1180, 900, 1400), 50),
+                             "TUNNEL": ((2740, 460, 2940, 638), (1180, 1310, 1380, 1488), 50)}}
 # Rooms whose Image 2 wall comes from another room's painting (look-specific), like STONE_FROM for the stone.
 WALL_FROM_LOOK = {"AMETHYST": {"OFFICE": "BOARD"}}
 # Look-specific materials-only boxes (room, box), replacing MAT_BOX for that look.

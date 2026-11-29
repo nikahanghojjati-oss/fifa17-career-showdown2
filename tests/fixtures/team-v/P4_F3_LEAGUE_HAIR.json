@@ -10,6 +10,7 @@
   "rosequartz",
   "ruby",
   "silver",
+  "turquoise",
   "viola"
  ],
  "files": {
@@ -156,6 +157,24 @@
    "band_px": 27417,
    "band_mean": 6.1,
    "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "5f9eea5a44058db18383899baec8caa4ff54dee21167bf1b255aba9e27ef3a1e",
+   "band_px": 10800,
+   "band_mean": 8.32,
+   "band_p90": 20.0
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "b9b9c118921c134f9a3741fd6465c5139d0ec7611b7aa98bcd3f0f006e013118",
+   "band_px": 6209,
+   "band_mean": 10.43,
+   "band_p90": 25.2
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "05e479d564354fe7e17c5b7dd9b7f54b9e4c7dfeb787123e530d3948bfa7ced4",
+   "band_px": 27417,
+   "band_mean": 8.37,
+   "band_p90": 21.0
   },
   "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V4_1920.webp": {
    "sha256": "7a7ab3f638d5be0a2bc179eb07f915192dea641d04d5198315b405b3eb94c859",
