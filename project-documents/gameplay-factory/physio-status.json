@@ -1,8 +1,18 @@
 {
   "schema": "physio/v1",
-  "at": "2026-11-29T12:54:11.389Z",
-  "state": "ALL_CLEAR",
-  "checks": [],
+  "at": "2026-11-29T13:24:11.906Z",
+  "state": "BARKING",
+  "checks": [
+    {
+      "workflow": "Showdown Gate",
+      "head_sha": "61c5b0e65d4c7e748f20f3974f54140b2e550d9d",
+      "pr": 1665,
+      "queued_minutes": 25.3,
+      "action": "none",
+      "attempt": 0,
+      "max_attempts": 2
+    }
+  ],
   "helpers_paused": [],
   "gate": null,
   "pos20": {
