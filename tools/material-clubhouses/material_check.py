@@ -187,7 +187,11 @@ LOOKS = {
                              # Office phone T1 (29 Nov): sat 0.174, pale 0.53, glint 3.02. The flat marble desk top fills the
                              # lower 60% of the frame, the same stone as the locked Home phone counter (median 147,124,138 vs
                              # 146,123,135), so the frame reads paler and less saturated by design.
-                             OFFICE_PHONE=dict(sat=(0.16, 0.50), pale_max=0.55, glint_max=3.5))),
+                             OFFICE_PHONE=dict(sat=(0.16, 0.50), pale_max=0.55, glint_max=3.5),
+                             # Hall phone T1 (29 Nov): glint 7.6, below Metallic Black's 7.9. The points sit on the platinum
+                             # diamond bands of the two columns, the fanlight's platinum bars and the counter rail across the
+                             # full width, none on the stone.
+                             HALL_PHONE=dict(glint_max=8.0))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
