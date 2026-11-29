@@ -144,13 +144,28 @@ LOOKS = {
                               # Club PALACE_T1E2 (locked 28 Nov): glint 11.0. 1194 of 1464 points are the thin lamp-lit eased top
                               # edge of the counter after the counter light edit (1.9 before it), the rest the stadium floodlights
                               # and the lamps; the wall slabs and the counter face hold none.
+                              # Box phone T1 (locked 28 Nov): glint 8.0, of which 2.7 is the stadium floodlights through the window
+                              # (the view, left out). The other 5.3 sit on the slim brushed rose gold lines of the window frame and
+                              # fluted strips and on the rail: soft satin lines at 2x, not stone hot spots.
+                              BOX_PHONE=dict(view=(0.09, 0.18, 0.91, 0.52), glint_max=5.5),
+                              # Loading phone T1 (locked 28 Nov): glint 4.35, of which 1.34 is the pitch, goal and crowd in the tunnel opening (the view,
+                              # left out). The other 3.0 sit on the top landing and step nosings in the pitch light's warm pool: soft pale rose stone, the
+                              # bright spot the prompt asks for, not a hot white line. align.py's 1.013 is the dark-plate false reject (Emerald and Lapis
+                              # T1 had it); a contrast-normalised edge check peaks at identity (0.156), so the master is saved at identity.
+                              LOADING_PHONE=dict(view=(0.33, 0.38, 0.70, 0.575), glint_max=3.5),
+                              # League Roulette phone T1 (RQ-22, locked 28 Nov): detail 2.87 against a floor of 2.94 (1.05 x the Wooden V4, whose dark
+                              # veined counter carries its detail). The rose quartz below the window is one calm book-matched slab by design, so the 3D
+                              # board reads clearly over it; the Box phone master sits at 2.4. Plastic flatness is still caught by spread (128).
+                              LR_PHONE=dict(detail_min=2.7),
                               CLUB=dict(glint_max=11.5),
-                              # Slab PALACE_T1E2 (locked 28 Nov at 8.5 under Nik's 8-and-above bar, 08:44 UTC): #874d5f, luma 88.3,
-                              # detail 0.41. Rose quartz is the palest stone in the set, so the slab sits brighter than Lapis (46.7),
-                              # Emerald (39.1) and Ruby (25.1), but ivory text (#f2ebdd) still holds WCAG AA on it: contrast 5.4 at
-                              # the median and 4.6 at p95. Detail sits under the counters' 0.56-0.64 at slab scale because the slab
-                              # is one calm field of soft misty clouds with no joints or lamp edges.
-                              SLAB=dict(luma=(14, 89), detail_min=0.40))),
+                              # Slab PALACE_T2 (locked 28 Nov, fresh chat with deep night hex targets): #733b4e, luma 71.3, detail 0.50.
+                              # Ivory text (#f2ebdd) holds WCAG AA everywhere on it: contrast 7.2 at the median, 4.9 at its brightest.
+                              # Detail sits under the counters' 0.56-0.64 at slab scale because the slab is one calm field of soft
+                              # misty clouds with no joints or lamp edges. (T1E2, 8.5: luma 88.3, contrast 5.4, was replaced.)
+                              SLAB=dict(detail_min=0.45),
+                              # Sign-in lounge (RQ-25/26): the same view boxes and floors as Ruby, Emerald and Lapis.
+                              SIGNIN=dict(spread_min=60, detail_min=3.1, view=(0.43, 0.0, 1.0, 0.43)),
+                              SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46)))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

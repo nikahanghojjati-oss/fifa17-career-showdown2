@@ -626,7 +626,7 @@ function createMotionPanel(){
         ),
         createMotionChoice(
             "REDUCE MOTION",
-            "Cut menu transitions, the wheel delay and club reveal effects.",
+            "Cut menu transitions, the long League Roulette ball drop and club reveal effects.",
             state.motionPreference === "reduce",
             "reduce"
         )
@@ -1071,7 +1071,8 @@ async function runSettingsEndShowdown(button){
 // Clubhouse (key "black") and Graphite Clubhouse (key "matte"); Ruby Clubhouse (key "ruby", Nik's name 2026-11-25) is its own painting
 // in red marble and oxblood leather; Emerald Clubhouse (key "emerald", 2026-11-26) is its own painting in malachite and
 // bottle-green leather; Lapis Clubhouse (key "lapis", 2026-11-26) is its own painting in lapis lazuli and hand-tooled lapis-blue
-// leather in the spirit of a Persian carpet. Each has one line on what the room is made of.
+// leather in the spirit of a Persian carpet; Rose Quartz Clubhouse (key "rosequartz", 2026-11-27) is its own painting in book-matched
+// rose quartz, plum velvet and plum-black fluted wood, with brushed rose gold. Each has one line on what the room is made of.
 const SETTINGS_CLUBHOUSE_THEMES = [
     ["current", "Wooden Clubhouse", "Walnut panels and marble under warm lamplight, as the rooms were painted."],
     ["silver", "Platinum Clubhouse", "Bright brushed platinum panels under cool night light."],
@@ -1079,7 +1080,8 @@ const SETTINGS_CLUBHOUSE_THEMES = [
     ["matte", "Graphite Clubhouse", "Velvet matte graphite with satin titanium, quiet and deep under warm lamps."],
     ["ruby", "Ruby Clubhouse", "Red Rosso Levanto marble, oxblood leather and antique gold."],
     ["emerald", "Emerald Clubhouse", "Polished malachite, bottle-green leather and dark walnut, with satin brass."],
-    ["lapis", "Lapis Clubhouse", "Honed lapis lazuli and hand-tooled blue leather, with ebony and satin gold."]
+    ["lapis", "Lapis Clubhouse", "Honed lapis lazuli and hand-tooled blue leather, with ebony and satin gold."],
+    ["rosequartz", "Rose Quartz Clubhouse", "Book-matched rose quartz slabs, plum-black fluted wood and brushed rose gold."]
 ];
 function settingsClubhouseHintText(value){
     const theme = SETTINGS_CLUBHOUSE_THEMES.find(([key]) => key === value) || SETTINGS_CLUBHOUSE_THEMES[0];
