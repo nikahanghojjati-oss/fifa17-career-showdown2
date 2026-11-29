@@ -179,7 +179,10 @@ LOOKS = {
                              SLAB=dict(detail_min=0.60),
                              # Home phone T1 (locked 29 Nov): sat 0.188. Half the band is the plain marble counter slab, the palest,
                              # least saturated surface in the set (the desktop slab reads 0.22), so phones may sit at 0.18.
-                             HOME_PHONE=dict(sat=(0.18, 0.50)))),
+                             HOME_PHONE=dict(sat=(0.18, 0.50)),
+                             # Board phone T1 (locked 29 Nov): glint 4.9; the points sit on the right pilaster's diamond band and the
+                             # platinum frieze line above it, the lamp arm, the door handle and the rail's left end, none on the stone.
+                             BOARD_PHONE=dict(glint_max=5.5))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
