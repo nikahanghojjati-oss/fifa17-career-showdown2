@@ -103,22 +103,22 @@
    "band_p90": 14.0
   },
   "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "4ff4311b388a8a94a0437876939e0fd1426e804b16194efaf48fd701c478eeca",
+   "sha256": "b1f956ef5a575eb42a8638650e990a7d158cd1480c9872c72749a1cde2f4a97c",
    "band_px": 10800,
-   "band_mean": 6.57,
-   "band_p90": 15.0
+   "band_mean": 5.43,
+   "band_p90": 12.0
   },
   "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "ccc9e79223e08e6774309653651ea9085bf2acb2a98ddb037dc4b0d9742a77fd",
+   "sha256": "194e60a79b58b40351dd18ff6ae7d48687586cf0473a0de084f91c64ba9dc8c1",
    "band_px": 6209,
-   "band_mean": 7.27,
-   "band_p90": 15.0
+   "band_mean": 6.37,
+   "band_p90": 14.0
   },
   "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "4ba026f393ee0faa84376d8da73b87cc47513d79e75e3cb60f0b10b57120f242",
+   "sha256": "7473f0a6f29d961e88259d64a7be20567638a8a8832c3fac00146e70df4d7d7a",
    "band_px": 27417,
-   "band_mean": 5.78,
-   "band_p90": 14.0
+   "band_mean": 4.74,
+   "band_p90": 11.0
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_BOX_PLATE_HC_V4_1920.webp": {
    "sha256": "82556856553915469c8b4c15c7bd73532b889b9315af396280cb15e2a0b427c5",

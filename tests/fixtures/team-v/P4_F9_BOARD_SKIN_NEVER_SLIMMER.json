@@ -4,7 +4,7 @@
  "side": "right",
  "files": {
   "visual-assets/v10_1/plates-hc/ENV_BOARD_PLATE_HC_V3_1920.webp": {
-   "sha256": "d95d216279bc729bed4fcfa41885472b2fa9184b027ef934a4ef1c56eeca389f",
+   "sha256": "1ba0645c41fc1f3a52f016283d264f9a0bf4fc47c674b44d5044eb891db1e615",
    "before_sha256": "6d4e034971a04c09a86c480f83634c33d51d58b3fc609463e2919fd2b77b0be1",
    "size": [
     1920,
@@ -13,10 +13,10 @@
    "mask": "ENV_BOARD_PLATE_HC_V3_1920",
    "outline_pts": 2110,
    "short_pts": 0,
-   "room_moved_px": 0
+   "room_moved_px": 31
   },
   "visual-assets/v10_1/plates-hc/ENV_BOARD_PLATE_HC_V3_1X.webp": {
-   "sha256": "45d922b62775176d83072d299786a04741f0c1bb9cab5a7fbee91dfc6d5e0f5b",
+   "sha256": "d0810aa4db6b05d1e501ef7cc9d442639c1a8a7e8e7696c59e2489fce5b8d1fa",
    "before_sha256": "cb9805325ead1f418e1fa734f3ca3e743dbabf5dd3a461836107f991f9079851",
    "size": [
     1536,
@@ -25,10 +25,10 @@
    "mask": "ENV_BOARD_PLATE_HC_V3_1920",
    "outline_pts": 1683,
    "short_pts": 0,
-   "room_moved_px": 2
+   "room_moved_px": 112
   },
   "visual-assets/v10_1/plates-hc/ENV_BOARD_PLATE_HC_V3_2X.webp": {
-   "sha256": "a9210f0aa985cd759c54db1da1987077f99b86c0f3ee1de959ceb0399c8791e3",
+   "sha256": "17ee745f97377284038c7cf643be3d17fa8153f80448325888980bd103494a05",
    "before_sha256": "cccaaad02cd5eafdd29f87456cc927c9909149c58124913fd8a3749fd505d300",
    "size": [
     3072,
@@ -37,10 +37,10 @@
    "mask": "ENV_BOARD_PLATE_HC_V3_1920",
    "outline_pts": 3376,
    "short_pts": 0,
-   "room_moved_px": 1
+   "room_moved_px": 7
   },
   "visual-assets/v10_1/plates-hc/ENV_BOARD_PHONE_HC_V3.webp": {
-   "sha256": "c714085daba74100b15a56a4acf82b9505a250a1db9869fe8c4db3db9f066715",
+   "sha256": "c0ecc05e75323bcc87532168f9b2f6dbcf1779448cdde825368948f09daaa293",
    "before_sha256": "246c1d772a60813e276dadba53fa9763b6c22cd8299f7363f5db1d8a091ae23d",
    "size": [
     1179,
@@ -49,7 +49,7 @@
    "mask": "ENV_BOARD_PHONE_HC_V3",
    "outline_pts": 1937,
    "short_pts": 0,
-   "room_moved_px": 0
+   "room_moved_px": 12
   }
  }
 }

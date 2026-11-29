@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""N3 for the Wooden Archive plates (lead A-43, 2026-11-27): the shipped files are exactly what F-1 builds.
+"""N3 for the Wooden Archive plates (lead A-43, 2026-11-27): the shipped files are exactly what F-1 and then F-11 build.
 
 The five Wooden ENV_ARCHIVE files (2X, 1X, 1920, phone and its 590W cut) are rebuilt from tools/hero-faces/inputs/F-1: the
 E2 picture Nik picked and the Wooden files as they were before F-1 (commit 5485f7f4). fit_e2.py fits E2 into the 2X plate,
-then build_legacy_nik.py lays the head into every size, into a temporary folder. Both pictures are decoded, and the WHOLE
+then build_legacy_nik.py lays the head into every size, into a temporary folder. F-11 Archive Daniel (2026-11-29) then
+runs on that output: fit_f11.py fits the picture in tools/hero-faces/inputs/F-11 into the F-1 2X plate, and
+build_archive_daniel.py lays Daniel's head into every size, with the F-1 output as his base and inputs/F-1/before as the base
+Nik's outline is measured against (the same bases the shipped files were built on). Both pictures are decoded, and the WHOLE
 picture must be identical to what ships: 0 pixels different. This is the same exact rebuild every themed Archive plate has
 (tools/clubhouse-themes/reproduce_archive.py, lead A-41); Wooden used to have only the looser 0.1% allowance.
 
@@ -22,6 +25,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 PLATES = os.path.join(ROOT, "visual-assets", "v10_1", "plates-hc")
 MASKS = os.path.join(ROOT, "tools", "clubhouse-themes", "masks")
 INPUTS = os.path.join(HERE, "inputs", "F-1")
+INPUTS_F11 = os.path.join(HERE, "inputs", "F-11")
 
 ENCODER = {"Pillow": "13.0.0", "libwebp": "1.6.0", "numpy": "2.5.3", "opencv": "4.14.0"}
 ENCODER_PIP = "Pillow==13.0.0 numpy==2.5.3 opencv-python-headless==4.14.0.94"
@@ -35,6 +39,8 @@ INPUT_SHA256 = {  # the inputs are part of the picture: a changed input is a FAI
     "before/ENV_ARCHIVE_PHONE_HC_V3.webp": "75726ad65752665ad0e3b0a06840a52f065a7ecbfd7958844de56a199ccf2a28",
     "before/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": "0cb46ce4a97cf074c0e42217d70e4f719186fb322a481c8d916afecba7ff4991",
 }
+F11_RAW = "ENV_ARCHIVE_DANIEL_F11_RAW.png"
+F11_SHA256 = {F11_RAW: "742fb610fe3a148e65bd75d937ddcc0dcafd615e6188a60354b17037fbae629f"}  # Nik's F-11 picture, 2026-11-29
 FILES = [n.split("/")[1] for n in INPUT_SHA256 if n.startswith("before/")]
 ROOM_MASK = {"ENV_ARCHIVE_PLATE_HC_V3_2X.webp": "ENV_ARCHIVE_PLATE_HC_V3_1920", "ENV_ARCHIVE_PLATE_HC_V3_1X.webp": "ENV_ARCHIVE_PLATE_HC_V3_1920",
              "ENV_ARCHIVE_PLATE_HC_V3_1920.webp": "ENV_ARCHIVE_PLATE_HC_V3_1920", "ENV_ARCHIVE_PHONE_HC_V3.webp": "ENV_ARCHIVE_PHONE_HC_V3",
@@ -59,6 +65,7 @@ if have != ENCODER:
     setup_error(f"this machine has {have}, the Wooden Archive files were built with {ENCODER}")
 sys.path.insert(0, HERE)
 import fit_e2
+import fit_f11
 
 
 def decode(path):
@@ -73,13 +80,15 @@ def room_of(name, shape):
 def inputs_ok():
     bad = [n for n, h in INPUT_SHA256.items()
            if hashlib.sha256(open(os.path.join(INPUTS, n), "rb").read()).hexdigest() != h]
+    bad += ["F-11/" + n for n, h in F11_SHA256.items()
+            if hashlib.sha256(open(os.path.join(INPUTS_F11, n), "rb").read()).hexdigest() != h]
     for n in bad:
         print(f"FAIL input {n}: its sha256 is not the one the shipped files were built from", flush=True)
     return not bad
 
 
 def build(tmp, before_encode=None):
-    """fit E2 and run build_legacy_nik.py on the before files, in tmp; returns the output folder."""
+    """fit E2 and run build_legacy_nik.py on the before files, then F-11 on its output, in tmp; returns the output folder."""
     tree = os.path.join(tmp, "repo")
     if not os.path.isdir(tree):
         os.makedirs(os.path.join(tree, "visual-assets", "v10_1", "plates-hc"))
@@ -99,7 +108,17 @@ def build(tmp, before_encode=None):
             runpy.run_path(os.path.join(HERE, "build_legacy_nik.py"), init_globals={"before_encode": before_encode}, run_name="__main__")
     finally:
         sys.argv = argv
-    return out
+    # F-11 Archive Daniel on top of F-1: Daniel's base is the F-1 output, Nik's is the before files
+    fit = os.path.join(out, "F11_FIT_2X.png")
+    fit_f11.fit(os.path.join(INPUTS_F11, F11_RAW), os.path.join(out, "ENV_ARCHIVE_PLATE_HC_V3_2X.webp"), fit)
+    out11 = tempfile.mkdtemp(dir=tmp)
+    sys.argv = ["build_archive_daniel.py", fit, tree, out11, out, os.path.join(INPUTS, "before")]
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            runpy.run_path(os.path.join(HERE, "build_archive_daniel.py"), run_name="__main__")
+    finally:
+        sys.argv = argv
+    return out11
 
 
 def check(out_json=None):
@@ -127,7 +146,7 @@ def check(out_json=None):
                   f" bytes {'identical' if same_bytes else 'differ'}", flush=True)
     if out_json:
         json.dump({"encoder": ENCODER, "files": rows}, open(out_json, "w"), indent=1)
-    print(f"{len(rows) - bad} of {len(FILES)} Wooden Archive files are exactly what F-1 builds")
+    print(f"{len(rows) - bad} of {len(FILES)} Wooden Archive files are exactly what F-1 and F-11 build")
     return 1 if bad or len(rows) != len(FILES) else 0
 
 
