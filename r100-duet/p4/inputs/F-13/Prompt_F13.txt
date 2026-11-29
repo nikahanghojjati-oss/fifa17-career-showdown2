@@ -1,0 +1,23 @@
+Image 1 is the picture to edit: a square close-up of a young man with dark curly hair, in a dark pinstripe suit jacket and an open white shirt, standing in front of a dark wood-panelled wall, resting his chin on his fist. Image 2 is the same man, photographed closer from the front.
+Change only his face so it is unmistakably the man in image 2. Everything else stays exactly as it is in image 1.
+
+Keep exactly as in image 1:
+- The framing: the same square picture, his head the same size and in the same place, the same pose, his fist under his chin, his jacket and shirt. Do not zoom in, do not crop, do not move the camera.
+- The room: the dark wood-panelled wall behind him, with the same warm brown wood and panel lines.
+- His hair: the same dark curly hair, the same shape, length and volume, with the same warm light on its outer curls as in image 1.
+- The turn and tilt of his head: turned very slightly to his left and tilted, as in image 1.
+
+Change his face to image 2's face, with a strict likeness lock on these:
+- Face shape: image 2's face width and full cheeks; his face a little wider than in image 1, never narrower.
+- Forehead and eyebrows: image 2's forehead and hairline, and his thick, dark, gently arched eyebrows.
+- Eyes: image 2's warm dark brown almond eyes, the same size and open lids as image 2, looking at the camera.
+- Nose: image 2's straight nose.
+- Lips: image 2's lips, the same width and fullness, closed in the same slight half smile.
+- Jaw and chin: image 2's jaw line and chin, resting on his fist exactly where his chin is in image 1.
+- Beard: image 2's short, even stubble beard and moustache.
+- Age and skin: a young man in his twenties as in image 2, with image 2's warm olive skin and real fine pores, even in tone, with no blotches, no orange or red patches and no shiny spots.
+The outer edge of his head, hair, beard and ears stays where it is in image 1 or reaches further out, never further in.
+
+Light: the same warm light as image 1, from the same side; his face no brighter and no darker than in image 1.
+Finish: a real photograph, real skin, real hair and real beard hairs, no glow, no halo or outline around him, no smoothing, no text.
+One picture, square, the same framing as image 1, the largest size available.
