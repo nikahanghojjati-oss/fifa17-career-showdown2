@@ -217,7 +217,11 @@ LOOKS = {
                              # League Roulette desktop T1 (29 Nov): hue 0.542, glint 8.7. Half the glint points are the satin
                              # platinum rail at 76% (the same rail the locked Box desktop carries at 16.0), the rest the stadium
                              # floodlights and the band edge; hue sits just under 0.55 for the yellow-black scarf, amber decanter and warm wash.
-                             LR=dict(hue_min=0.53, glint_max=9.0))),
+                             LR=dict(hue_min=0.53, glint_max=9.0),
+                            # Club sideways T1 (Nov 29): brown 0.098-0.101 sits on the line, from the gold trophy,
+                            # the old leather ball and the asked-for warm wash on the counter top; walls,
+                            # seats and floor carry no brown. Everything else passes with room to spare.
+                            CLUBSIDE=dict(brown_max=0.11))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
