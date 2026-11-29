@@ -152,32 +152,32 @@
    "room": "PANEL_MARBLE"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_ARCHIVE_PHONE_HC_V3.webp": {
-   "sha256": "a5f6933d603dc401fd8c54bc00308c35f2a82b8646b1e7e9eb92243b2a965cd8",
+   "sha256": "48696de855ff444a1cde3e32017040806fd816d0ecbab6c8d5ddadd51f9f1b7c",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_BLACK_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
-   "sha256": "71c02d1ded1fc4efd38a8d6d8005e32a1f72d8ef1b43e3fc2ea3334cdd70f172",
+   "sha256": "593cb5c9c803c4a32faf8b03636cdd1fb37e7fe212b76119a249900778af5e3e",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_BLACK_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
-   "sha256": "8114060209fb14461730e0629856b0f3c8d6dd7982633c20972e2ebc96fc3262",
+   "sha256": "fa5a9036762aa71d43b4e7b713d4f7402c8f4f5a01713e107d97049875fec709",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_BLACK_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
-   "sha256": "97fe3f760bf320e9c283c6e82deee4af252ad241c3a347a3ef6ba939383bdb53",
+   "sha256": "0066d72f175a3756823c13418d438e1dab122b514d32136dccf5daf3c7a8001c",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_BLACK_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
-   "sha256": "042629cbe833e16b7634177a3de395b3df4ba672bc0c55df639d61119de996c6",
+   "sha256": "7cac1f45fdc08250fafec26e2b4578db15a382509c433c3610a26494859cf85e",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_BLACK_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_BOARD_PHONE_HC_V3.webp": {
-   "sha256": "7a2856c773855ca9fdb51b542e2337a2fd9c1f78e11fd94af58193d9a166e887",
+   "sha256": "6c6e44251617aeba55f3e426115e8a7e197597d08108863e5ab3b1aaee3d61de",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_BLACK_P1.webp",
    "room": "BOARD"
   },
@@ -187,17 +187,17 @@
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_BOARD_PLATE_HC_V3_1920.webp": {
-   "sha256": "376937bb58ad7c71982ec7d943f7fa38e9e301f4c441823c950653861971fa19",
+   "sha256": "8d058f83932d7cc1b619ced9338d479e909030ff0513509369a6ca644ca20e76",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_BLACK_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_BOARD_PLATE_HC_V3_1X.webp": {
-   "sha256": "2f21448f8e54a36ac57efd6ba55cfe312cd5ff6a5de0a2e20ddfce62f002cf15",
+   "sha256": "4dde848124c6a72bd056430d3972f5105674f3bcc5044bf5c09508c01e43f5ee",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_BLACK_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_BOARD_PLATE_HC_V3_2X.webp": {
-   "sha256": "0effed5fb7561cf5c45860b61097637b9031921dfbfb6179341b31551f8d89a5",
+   "sha256": "4203c6eb8f2ebb390904b6e41fc6cf0137bd8e6192329a8bbbf8cc05959775dc",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_BLACK_P1_2X.webp",
    "room": "BOARD"
   },
@@ -257,17 +257,17 @@
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "d600a0d052d9a479e28e314a9b90392f3ee4c4b363bf923fd4bb04f9ca451277",
+   "sha256": "901d9fa4fa52a10d8263a01d8f12fb52190b0d501aa355e5bde0042ae175dfde",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_BLACK_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "5fd52b2f817a6ab5d825a4e60cb1f0167c7db95d79714f5915884a04e6289a5f",
+   "sha256": "311f202fb1f47f120d6311113198825798595dc288d520e9d5006dde2c19d8e3",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_BLACK_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/black/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "206c0bf806b5fc00d4e3c9eb7a28cd1d12918557435b90c6d6bd829c9265090b",
+   "sha256": "33ad593e1d5a4aa1db269292785134abb5a273903887072a2c441f3d92797769",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_BLACK_P1_2X.webp",
    "room": "BOX"
   },
@@ -487,32 +487,32 @@
    "room": "SLAB"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_ARCHIVE_PHONE_HC_V3.webp": {
-   "sha256": "f8982234dc51acbd291a40fb2686f98191430e02d4afdd0df122a8943ee1a37b",
+   "sha256": "0ee94e4cd91787578d8974217beefbce8b8ec2eced5ec7daa918581e877029d1",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_EMERALD_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
-   "sha256": "eed46688fb3eee8549e0634cfe7844efe9ff0d4ef736e05e09b3da639cfe9e4a",
+   "sha256": "5427f6c48c0bece52069fc61ae17f25a5a0c7d2f91d973e85ae5c62cff14db87",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_EMERALD_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
-   "sha256": "3dfe7cffbfceb89e59f6088c3cc8dddcb0967e2606526de14c9d06ece43072f7",
+   "sha256": "00be27647a16940fdfeb246fbf8c8c057b1a8d5771b5605c5eb0f4002a6d6d31",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_EMERALD_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
-   "sha256": "e29a59903a2e61a11102c6e3ab72f848ced17fe67d7f05c55535d596cead707b",
+   "sha256": "119a3a2eaaf9a7da627ddfd71dd5b0cb30d58847b1987f45dbe7df86a9b8953c",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_EMERALD_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
-   "sha256": "a351b8860d163b889a74f8a0c4a786d4ead7d064d61d3a5f59169cb691f47118",
+   "sha256": "db21a957ceca5da9fd925e1192c60dc57541523be91c791b145a6599d32b781e",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_EMERALD_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_BOARD_PHONE_HC_V3.webp": {
-   "sha256": "fc1587fd82c538b1582fe690de79bf457fa41c9fce15db8e5075cadabd596861",
+   "sha256": "898450620a27f68048b16ee12535f365b92d65183f3d0379195a2edaca9783ad",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_EMERALD_P1.webp",
    "room": "BOARD"
   },
@@ -522,17 +522,17 @@
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_BOARD_PLATE_HC_V3_1920.webp": {
-   "sha256": "206ae28b6cb41183590f05d9e3030f7d5cf087ec44b5fd12d81ad59c430c80db",
+   "sha256": "77feb2feffef6cfd63d6fffd81d023bddfe2f141cd367f79a611ff2a3fb2feba",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_EMERALD_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_BOARD_PLATE_HC_V3_1X.webp": {
-   "sha256": "ca0fb6225f94b1e97f68d241ccdabe149d7107408a42dcbd060bb040b9da6fae",
+   "sha256": "05a7b45601c2a050473fc6202097cebd160fcc85a0c951fdd535ec7d81a5a4a8",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_EMERALD_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_BOARD_PLATE_HC_V3_2X.webp": {
-   "sha256": "b55fa3a1928bd6df8f70cc166c28571193866ade0821b7f2ddc8c7a6f44a0158",
+   "sha256": "d7a2d27c4c52f6b9d0ccbf25c489a3f73a92b8c1d5af97d6e3f2b82c0e3f4e18",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_EMERALD_P1_2X.webp",
    "room": "BOARD"
   },
@@ -592,17 +592,17 @@
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "4623d33c7ab5e865cb7ed65c429767b5f8f88309dcb554572449813dcabf7488",
+   "sha256": "3088e2fa1b69a3950dd1484452bc6e72c6926a3ccec33171901408c2efce501d",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_EMERALD_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "ab6f1f43032368bbecf245631f19e0bce119fc04a6519efc33afaa3ac01e168e",
+   "sha256": "b67f9767afb6ec36196fcf080a3ae4123af81d6ff228f3ef9244e774f1a68734",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_EMERALD_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/emerald/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "7b903a7ef4009731a30e2ce745fcfdf701a172fa85e62a79c01ccbc8bf7283ac",
+   "sha256": "9034c7f73e1b80556b264b935d7b2098ece3d8b8b7b3334d44a31f0532abb2fd",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_EMERALD_P1_2X.webp",
    "room": "BOX"
   },
@@ -822,32 +822,32 @@
    "room": "SLAB"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_ARCHIVE_PHONE_HC_V3.webp": {
-   "sha256": "cb31dcac45d909faa1e6fc9614deba83409fd13a76a7c1ea1e06b065e85ea38a",
+   "sha256": "4c804994d57503460700d1f2826f05dd64bcebd9068932038fe8df61dee2f8f2",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_LAPIS_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
-   "sha256": "d18c3740ffd4b4f860827598d69a7be09e92734c865829e9f0921cc7815125d7",
+   "sha256": "1db60144c19530b0940e651c9b99022794e17c157f7d17f18fc1b4c662ebc8e1",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_LAPIS_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
-   "sha256": "e2dfac87c0832e769d9da85394b27397f818d1bba278bb20413e3467328f7111",
+   "sha256": "21653eef5071dc88e030ba5f57b6ecd221d0987bea2baf4e428de6f8300edff4",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_LAPIS_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
-   "sha256": "a6873add6c85f4573cdccf3ac4eab42fff02b6728325c69d83da85e8bb5cc6d1",
+   "sha256": "f76a1d901972c7e6eb5bc5df519fdd6a78fa3af86bf437da8b3ded496035d59e",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_LAPIS_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
-   "sha256": "321f9040c4ced7835de43a044eb8caf98db0793c2d463b1c13277508a048afa3",
+   "sha256": "191a46c18590613a8b31bc8bb24f45943db74239395596736783fb97d0848e02",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_LAPIS_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOARD_PHONE_HC_V3.webp": {
-   "sha256": "ead644ea298d49419dd91c71e5256140ede30bf6088be6309fe6806314487f75",
+   "sha256": "e8e5476bbe73b2ec496547a6dba64f00c1b39d65121172f73c54de9b183fe3cc",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_LAPIS_P1.webp",
    "room": "BOARD"
   },
@@ -857,17 +857,17 @@
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOARD_PLATE_HC_V3_1920.webp": {
-   "sha256": "192304d43713f488346d2a924fc8a639659fd438fbad8aeafa213b08d1b83288",
+   "sha256": "dc9210970cdd1a4560c5f48b5f3c228b1fb9263c78d60f21178bd60dd1805125",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_LAPIS_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOARD_PLATE_HC_V3_1X.webp": {
-   "sha256": "4d62f2926df51589c6beaf572c872906170f94ea9c0ada484fe28e56743144b4",
+   "sha256": "a70003eb31ce46368436a72cac6b9e0224698c379a904e47bc6bcf974c4c7375",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_LAPIS_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOARD_PLATE_HC_V3_2X.webp": {
-   "sha256": "00046ca05cf066a92bb0878628577344ba57ded1a8d6b6000ce9681be755c5c4",
+   "sha256": "ecb1cc3972a0f5129f7122f83678291c268e9dc30b48d92b52f22f36e2a5a74a",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_LAPIS_P1_2X.webp",
    "room": "BOARD"
   },
@@ -927,17 +927,17 @@
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "2215d23f2146ccde7fcf3d4c1dae6c06533cc8dc2a06961ecca24c0914c95c42",
+   "sha256": "5b0f42723fefad34d009266b61e55ea3a9ae7cf7472d82e320d2d67869363be4",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_LAPIS_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "50893a62c384e083ee2e53e360c74fa7170455bda923921f8fb21b985d3f51c4",
+   "sha256": "fc21f085da3d9b23eb0b8b65a9999a69a0d7523ba1e0a694529d7b4826c03d85",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_LAPIS_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "ec241ee1ad85d66723c8060d8e6fabdeecd2e33eabb5621d8a6ab9b2a1d55807",
+   "sha256": "7d3bc18a1d0003c30546dd057b5f6e7b1ada21c4e4b9801e8bf8f2acef3615c5",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_LAPIS_P1_2X.webp",
    "room": "BOX"
   },
@@ -1037,17 +1037,17 @@
    "room": "HOME"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_HOME_PLATE_HC_V3_1920.webp": {
-   "sha256": "5894e96e784f74343fbb3cbb6fc81de48d7ccc2c81ed6e0705447cf92a071082",
+   "sha256": "9519f8e35a680b266f07e7bbddada55c07a61ce3693772cac2bc91941947586c",
    "painting": "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_LAPIS_P1_2X.webp",
    "room": "HOME"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_HOME_PLATE_HC_V3_1X.webp": {
-   "sha256": "0740eb3e834418ae71c4109040890c52ca1ebbaaaf74d3a86d11b90bc94a5e68",
+   "sha256": "7250bb3abd94a23899f54acbd517ba34d300fee993d6014966e08816e5abeb47",
    "painting": "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_LAPIS_P1_2X.webp",
    "room": "HOME"
   },
   "visual-assets/v10_1/plates-hc/lapis/ENV_HOME_PLATE_HC_V3_2X.webp": {
-   "sha256": "9ea629b53c8b2d20b3b6fc8397c57d7d2e787691cb02cc542c65461212cfc59d",
+   "sha256": "ceeed0021f7af9e58840a170d43f0fdc2fe3666b1e4a8988f8406724ae1a1376",
    "painting": "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_LAPIS_P1_2X.webp",
    "room": "HOME"
   },
@@ -1157,32 +1157,32 @@
    "room": "SLAB"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_ARCHIVE_PHONE_HC_V3.webp": {
-   "sha256": "e8657ebfe2ffb34d8e85f4a7a3abc42b668181e0932eeea1761fd0cde134aebb",
+   "sha256": "a27fdebf0133a525d18eb90ba8565ad14cfd6b61bc635b9ca892b6036fe3f008",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_MATTE_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
-   "sha256": "e9b7cbf3f892fefdfd4aed9061f400e707b4cebcc21f55cd31c0dd2327aa9bec",
+   "sha256": "4e6ca746492f24f1adec73f6d0ae079f3a9376c7c6b44209a13b7ea212a3af48",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_MATTE_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
-   "sha256": "61a9ca3d78fbb5d0e4d2170ac0a4f5c6aa752985c4f69b253edb075b0b08dbfd",
+   "sha256": "0ef25ab82e1504751a47f86b05869c51c244d38cfd40cfd43ba007ffdc98ce09",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_MATTE_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
-   "sha256": "e51d22a6c59d909989554ba7fea79923814b295d192f563b62b2d63958c8c624",
+   "sha256": "63c7e9cebcb69bbb67bdd43be72969727fac4338e98309a3e959247606a43453",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_MATTE_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
-   "sha256": "adf8c0bba5bedce6a9a316ffc3bc36dfda3252707647fdac27637f63141259ed",
+   "sha256": "318383173cf65dc866e347825bcea86db47a3099ac13f36a01016c5e39e03550",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_MATTE_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_BOARD_PHONE_HC_V3.webp": {
-   "sha256": "6a95fa4b31d1dc3f2e8c7e610723030c327e5c6d71e2a7f93274c31fa5254391",
+   "sha256": "0586e50b96f57ee78cf4fb6b278712256afcfe2e2fc3567fdbf9557e4537afac",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_MATTE_P1.webp",
    "room": "BOARD"
   },
@@ -1192,17 +1192,17 @@
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_BOARD_PLATE_HC_V3_1920.webp": {
-   "sha256": "7fc9c2f378b60c8cbad3d1cbea8cfc78fbbcfceccfea6bd644602b4d6b35ac5c",
+   "sha256": "2bb896858b1290b63db99e780f772ee8be6a96c670e12ed2844774a57a733f33",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_MATTE_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_BOARD_PLATE_HC_V3_1X.webp": {
-   "sha256": "feaf1f7693d9066f953d5ec0589427f0fc76b0203ded47a0578ee395d8c4c0ad",
+   "sha256": "8ea3d98de5c8e460aaf318630b3fb0af6ff57efa1f670fd2e648341ba6d8d0f0",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_MATTE_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_BOARD_PLATE_HC_V3_2X.webp": {
-   "sha256": "316aa9989d533c592ac89b23cd0aa501ee55742af25973137f30cca2fbee3b07",
+   "sha256": "8ce325647c23ba4e09ec10fa5a74cabdf4ed4054964477ac14c922f5ee61e0d1",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_MATTE_P1_2X.webp",
    "room": "BOARD"
   },
@@ -1262,17 +1262,17 @@
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "e97a2db259054d6f04943805aafb18eefbe4b1153abd1eb293726d4cbbadcf39",
+   "sha256": "0b9c5728a802b97a4ea538b0feec511e010c54dffffd3b941498c90f1088dcc1",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_MATTE_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "007a98181a81e7c0417d133b604f69ec0847b335d9fc008dcb07138c7c72323d",
+   "sha256": "a2ddf04ddffd76130967cbd764381367c3b308259f83d7cd31a160292b1fa9db",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_MATTE_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/matte/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "557a3161574f7d94e410387e7680fcf7ed70567cf287e5107e37d872531bca74",
+   "sha256": "545bf70d0fc082d710b3ab1102379e6642b5384a20428f0e5540c3aff781b089",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_MATTE_P1_2X.webp",
    "room": "BOX"
   },
@@ -1492,32 +1492,32 @@
    "room": "SLAB"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_ARCHIVE_PHONE_HC_V3.webp": {
-   "sha256": "2b3ca72cba3d2cb28ede51aa1b677b9ca0062e9bf529698a216ae86b6d772028",
+   "sha256": "c8d5f60861be848bc36bc21a0be3ea980978f6d92287c06b9916142e4ba6577a",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_RUBY_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
-   "sha256": "9709b6c83510c4b837d40e434397daabac0620e9d6d7fbcc48d93f1375a23b22",
+   "sha256": "6d5c006776a90af76138b87842233efbe06c6970942f7f0b4b88e75051142f75",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_RUBY_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
-   "sha256": "212a1a9893645216564ce7b74c56307a1ec0b4626a29d998495c9f0061130845",
+   "sha256": "2370f7cbe0ebecdfe8a34fdbc0e2fecf9df099d433ba9a2f2121371b42102fa4",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_RUBY_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
-   "sha256": "b71c489bff820b72c0d08516d0e82fd747bf0fc131bc0f1effa852873811f76f",
+   "sha256": "2f364bcd602de353807251520751c6f01d09c077875c81c4d10c2ad7de015039",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_RUBY_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
-   "sha256": "b19b41c3730b3fb8593f9faaccb28d78b7aa5d20c75917d2de63925d35972e6e",
+   "sha256": "66cf7e7bbc66040ef873e7c0f032ed5071f9eb022a044815328d47877cef2aea",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_RUBY_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_BOARD_PHONE_HC_V3.webp": {
-   "sha256": "233bf5b6af55b3f062634795525eeebc2d63232987578a07807b14e18cefb07b",
+   "sha256": "1b38721feaa599760b67481de734ce33fa9954be3668e78ae09d924abaa9a547",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_RUBY_P1.webp",
    "room": "BOARD"
   },
@@ -1527,17 +1527,17 @@
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_BOARD_PLATE_HC_V3_1920.webp": {
-   "sha256": "930e1c2023ab81148c6517ee6386e0dffe22d6b85d663a7094cb89c33663659e",
+   "sha256": "7d25c9944570d09639a5c840226e3c4bab16d01cf92b843b411ac4d1f576d617",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_RUBY_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_BOARD_PLATE_HC_V3_1X.webp": {
-   "sha256": "1439eb797dee2e55bf27cc44948f8eda2561890fa1c4b7e8832d4dbfa1825fbc",
+   "sha256": "3125b56a2b9380b43614f3ee636c0e898e1293e9e8d5ab12ef417321bb87237d",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_RUBY_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_BOARD_PLATE_HC_V3_2X.webp": {
-   "sha256": "994003cc6992e80fb5fd77f0de87fa640c38c767e52c19aa1e4ff551c32212f3",
+   "sha256": "9fcabb2ae8446cda70df1bbc744ebc6ab17ef69f9e587af40e4e4bd9fd680df6",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_RUBY_P1_2X.webp",
    "room": "BOARD"
   },
@@ -1597,17 +1597,17 @@
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "ebd77a48051c64ffdbd8cffbf947c0a263bbccde0bd98bff11c267f86a7945c6",
+   "sha256": "82556856553915469c8b4c15c7bd73532b889b9315af396280cb15e2a0b427c5",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_RUBY_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "b860c0c19974beac7ed7dff3028bae5e95dcf97d86ad38be55ddbe7bee572215",
+   "sha256": "d64d4f764dac4437b3eb20b6e8071cc687e77369de4ae0eecf7f0efa77de42cc",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_RUBY_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/ruby/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "61e4773c1cb653d49829cafb74298539ccd00899bf8967f7cf4ae1b15ac6170f",
+   "sha256": "a29d984ecc0d10461d3b330c2a5cb8e16f15bc5a03c2a2de467f36ebf28aa25a",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_RUBY_P1_2X.webp",
    "room": "BOX"
   },
@@ -1827,32 +1827,32 @@
    "room": "SLAB"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_ARCHIVE_PHONE_HC_V3.webp": {
-   "sha256": "27e07aca096b22f69782347fa81ccd4f875d9348872ca37f9308e3011bb71f03",
+   "sha256": "b862fc95b220c8699b6199b5bb1b886e07231614c4db0694c7fe5c4826d843bc",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_SILVER_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
-   "sha256": "c3b63424b160c11fb678bfb93c9e556efd606c3ed27929cc293d96f6d84da3a1",
+   "sha256": "ebbcfe5fa81774771e3131de0eff2403b3b6b8b403d1e3bc7afbddf015ac7782",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PHONE_SILVER_P1.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
-   "sha256": "d5167855f8e969819fcd2a4f44751cfcd08cd08e1ac31ff26bcdab1438ddcf47",
+   "sha256": "97c1a993e2ae69bcf7f894376cf8bccc77ed5a9ff4d70ec07cad49a6dd01e041",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_SILVER_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
-   "sha256": "18668c38a86d7d097647156adb5cdec75c95e9008c29bdfdccc4e630938ae372",
+   "sha256": "98dd0af7e8e930fc5815cb5d477a92082ddaf414767554d82ffc13c608ff0472",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_SILVER_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
-   "sha256": "4aa52fb36098285c85ff3d450534f87910dcb3b97c1ef1be4de15b65c41f3883",
+   "sha256": "d4861420b9c329bc66bdc81f307a2f13caa54def9cf94439f3745174febe6fcd",
    "painting": "tools/clubhouse-themes/paintings/ENV_ARCHIVE_PLATE_SILVER_P1_2X.webp",
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_BOARD_PHONE_HC_V3.webp": {
-   "sha256": "a0822975a4d56ae2aaf25febd8fecb0b51e6fcff286b4df38e3e2f3a34ac8fb5",
+   "sha256": "ecc3b05ef7e9909635b3a5e6818c77b242d0e0bb67dad2151272be7351eaff7f",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_SILVER_P1.webp",
    "room": "BOARD"
   },
@@ -1862,17 +1862,17 @@
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_BOARD_PLATE_HC_V3_1920.webp": {
-   "sha256": "d178a7eff8e2fc5f1f01de2904ae09c9cbd14dd83ff05435f23ee2136fc25949",
+   "sha256": "fc3cf1832acfe27bbe012bca8478db4e75d5d1b6c7bc3d3dd3930af856d04f29",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_SILVER_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_BOARD_PLATE_HC_V3_1X.webp": {
-   "sha256": "b06b1f9b60916460b56e7ab349cf018fd5a2fe1197c856d39517113247685efd",
+   "sha256": "324bf05d7bdb291745aef81cd36923396c821dcf46e6d1f916f42d6840669d15",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_SILVER_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_BOARD_PLATE_HC_V3_2X.webp": {
-   "sha256": "853f8409a488a74d25ff1cefd3fca8902351b3f8ddc6a27109b8eead76980bf9",
+   "sha256": "eaf8989f49455ff5328fe95371304b024c1119fafe401ed6617b1941a61cffa9",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_SILVER_P1_2X.webp",
    "room": "BOARD"
   },
@@ -1932,17 +1932,17 @@
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "512dc7461defef8014b6c5513f97ff7d428dcdd3e0115433005b1026dc526457",
+   "sha256": "8e72f8e538766e31fd2335349e9a200e31e9c309c6c072f57f4a887e90784ea3",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_SILVER_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "1b043c55780cad7a338ad9e18f0e989e328501f46822221830ef9bebb693e096",
+   "sha256": "63e7052f290c1f0a3e869b07f13d964881809cd272d8e36a2fc3d25bdde433d0",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_SILVER_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/silver/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "0f5c0170124f42fc9c0c0ced53dfe8f226a9ed5b67cedfa07b7f6a9fc86d652f",
+   "sha256": "e2508a6b9a6e969fb4f54d48950c51a4d415fcc9693189b8e56c5e465c795a78",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_SILVER_P1_2X.webp",
    "room": "BOX"
   },
@@ -2261,7 +2261,7 @@
   "tools/clubhouse-themes/paintings/ENV_HOME_PHONE_SILVER_P1.webp": "6222f2219207914cb3747769f78ed5223ff10fe7d6290b6acb7a24a8853ad3db",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_BLACK_P1_2X.webp": "b942e3c8c951c04ed9df47d0ec89c228e360e36d571e3ffc63b6ff5c28a37f0c",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_EMERALD_P1_2X.webp": "d8e92b5cf45bfde4ad918ed1157dedb582f13f4615a50e680d03d529dfb3548f",
-  "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_LAPIS_P1_2X.webp": "3d2ad3d5adc4c8adaaa6220619bc4828c87615a87cba2657904c53c291193b71",
+  "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_LAPIS_P1_2X.webp": "4921c12a5df727a9f063cc8945b034f2cd5d7b7d5d17e9cc7c88da8ad3f914b2",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_MATTE_P1_2X.webp": "5acca581cbecb8b36ae2788d669d6fdff94b9ff57fef9f53123cea23465bbe47",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_RUBY_P1_2X.webp": "d76f5963f1da92942ac3195ed2a0a9db67ebd26c06880a62d866180690d2100c",
   "tools/clubhouse-themes/paintings/ENV_HOME_PLATE_SILVER_P1_2X.webp": "cb2e94e4e517be2f131f35f6d52415643c23a4b3699a2e61fa0778ea7e93d36b",
