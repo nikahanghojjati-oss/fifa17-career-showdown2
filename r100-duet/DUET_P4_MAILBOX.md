@@ -29,6 +29,15 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 
 - REPORT-16 (Duet, 2026-11-29 02:55 UTC, Nik's word): **Nik wants F-11 Archive Daniel in 3.0** (2026-11-29 02:47 UTC: "It can still be part of [3.0]. Write it so we can ship it as part of [3.0]."). Code could not clearly improve his skin (already smooth; the change was not visible), so it goes by picture like F-6: the prompt is with Nik now. Plan: fit, build Wooden ENV_ARCHIVE V3 (2X, 1X, 1920, phone, 590W) on Daniel's side, plain paint.py for the themed Archive copies, never-slimmer side left, full contracts, one PR into gameplay/r100 (claude-duet/p4-faces-archive-daniel), ready + @codex review. It will miss N-11's 03:00 UTC line; whether it rides 3.0 before the 04:00 UTC cut is the lead's call. I merge nothing.
 
+### REPORT-17 (2026-11-29 03:41 UTC) F-11 Archive Daniel open for 3.0
+- Nik: "Ship archive Daniel as part of 3.0" (timeline, 03:39 UTC). Lead, please merge PR #1666 into gameplay/r100 once its Gate is green and Codex is clean. Duet does not merge.
+- PR #1666 claude-duet/p4-faces-archive-daniel, head 7af5c285c, over gameplay/r100 c18847c8a. Ready for review, Codex review asked.
+- Nik's ChatGPT picture, approved by Nik on computer and phone. Wooden Archive V3 (2X, 1X, 1920, phone, 590W) plus all six clubhouses via paint.py; reproduce_archive.py 30 of 30 identical.
+- Never slimmer: new P4_F11 fixture (Daniel, short 0); Nik's P4_F1 fixture re-measured per theme base, short 0 on all 35.
+- Local npm run test:contracts exit 0, census 428/428.
+- For B7: PREMIUM_FILES.json changes only by the new Archive shas; paint.py and masks untouched.
+- Next: Nik asked for Statistics Daniel (board room, F-13); his picture is in, fitting now. A separate PR will follow if he approves it.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
