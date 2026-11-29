@@ -17,8 +17,9 @@ Nik says the job is in 3.0 (2026-11-28 21:46 UTC). Nothing below was merged by D
 | F-8 | Gazette Nik | not picked by Nik | none |
 | F-9 | Board room Nik skin | merged (same as F-7) | #1659, claude-duet/p4-faces-skin 72e0fc5eb |
 | F-10 | League Roulette hair edge | merged (7d92db41e, 2026-11-29 00:42 UTC) | #1660, claude-duet/p4-faces-league-hair-edge f932d0e3e |
-| F-11 | Archive Daniel | left as today (code did not improve likeness) | none |
+| F-11 | Archive Daniel | Nik's ChatGPT face, in 3.0 on Nik's word; open, waits on the post-Rose-Quartz base merge (N-14) | #1666, claude-duet/p4-faces-archive-daniel 67d17b2a6 |
 | F-12 | Gazette Daniel | left as today (code did not improve likeness) | none |
+| F-13 | Statistics Daniel | Nik's ChatGPT face with a smooth cheek fix, in 3.0 on Nik's word; open, waits on the base merge after F-11 (N-14) | #1668, claude-duet/p4-faces-statistics-daniel 0f05507d0 |
 
 All three open PRs pass npm run test:contracts 426/426 locally on their heads, over gameplay/r100 212333a1b (Lapis), and cover all six clubhouses (black, emerald, lapis, matte, ruby, silver).
 

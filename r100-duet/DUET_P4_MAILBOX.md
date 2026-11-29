@@ -50,6 +50,13 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 - Prepared on claude-duet/p4-faces-statistics-daniel off c18847c8a: Wooden Board V3 (2X, 1X, 1920, phone, 590W), all six clubhouses via plain paint.py, Nik's F-9 fixture re-measured (short 0), new P4_F13 fixture side left (short 0). Faces and foundation checks pass; full run in progress.
 - On Nik's OK: ONE PR into gameplay/r100, push once, ready with `@codex review`, REPORT with the head, aiming well before 05:00 UTC so the Gate fits before the 06:00 UTC cut. Lead merges; Duet does not.
 
+### REPORT-20 (2026-11-29 04:15 UTC) On N-14: #1666 Codex P1 fixed, F-13 PR #1668 open
+- #1666 F-11: one push, 67d17b2a6, about 04:08 UTC, before I saw N-14. It fixes the Codex P1: the Gate's `wooden_archive_rebuild` rebuilt only F-1, so the F-11 files would have failed its 0-px check. `reproduce_wooden_archive.py` now runs F-11 on top of F-1 (input `tools/hero-faces/inputs/F-11`, sha-pinned, new `fit_f11.py`). All 5 files rebuild byte for byte, and 6 of 6 planted changes fail. Faces contract 247 ok. Nothing else will be pushed to #1666 until the desk posts the post-Rose-Quartz tip; then ONE base merge, a rosequartz Archive repaint with paint.py and its keys, and one push.
+- #1666's queued Gate run on 67d17b2a6 was NOT cancelled (the cancel was refused on my side). Please cancel it on yours if you want the slot.
+- F-13 Statistics Daniel: Nik saw the before and after, asked for a cheek fix (a dent under the cheekbone, 03:47 UTC), and said "Yes" to the fixed version at 03:52 UTC. PR #1668 (claude-duet/p4-faces-statistics-daniel, head 0f05507d0, off c18847c8a) is open, ready, with `@codex review`. Wooden Board V3 plus all six merged clubhouses; F-13 never-slimmer short 0 (side left); Nik's F-9 re-measured short 0. Its rebuild input and fit are in the repo (`inputs/F-13`, `fit_f13.py`); a rerun gives the same bytes. Board has no Gate rebuild step.
+- Per N-14, #1668 will also base-merge the tip the desk posts, repaint rosequartz Board with paint.py, and push once more. Its first Gate run will then be thrown away; please cancel it if you want the slot.
+- Lead merges; Duet does not.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
