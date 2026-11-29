@@ -183,7 +183,11 @@ LOOKS = {
                              # Board phone T1 (locked 29 Nov): glint 4.9; the points sit on the right pilaster's diamond band and the
                              # platinum frieze line above it, the lamp arm, the door handle and the rail's left end, none on the stone.
                              # T1E1 vein polish (locked 29 Nov): 6.5, the same places drawn a little crisper, so the ceiling is 7.0.
-                             BOARD_PHONE=dict(glint_max=7.0))),
+                             BOARD_PHONE=dict(glint_max=7.0),
+                             # Office phone T1 (29 Nov): sat 0.174, pale 0.53, glint 3.02. The flat marble desk top fills the
+                             # lower 60% of the frame, the same stone as the locked Home phone counter (median 147,124,138 vs
+                             # 146,123,135), so the frame reads paler and less saturated by design.
+                             OFFICE_PHONE=dict(sat=(0.16, 0.50), pale_max=0.55, glint_max=3.5))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

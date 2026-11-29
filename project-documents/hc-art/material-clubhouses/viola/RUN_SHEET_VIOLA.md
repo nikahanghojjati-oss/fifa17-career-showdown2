@@ -46,6 +46,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Home phone | T1 E1 veins (fresh chat from lock) | 8.5 | LOCKED: veins one smooth band each; align 1.002, +1.2,+1.2 px, men 7.9; sat 0.183, glint 2.8 |
 | Board phone | T1 | 8 | LOCKED first try: align 1.002, +1.1,+1.2 px, men 6.3; lamp, door, fluted pilasters with diamond bands and the rail at 52% held; glint 4.9 on the diamond band, frieze line, handle (ceiling 5.5); veins cloudy and feathered, polish next |
 | Board phone | T1 E1 veins (fresh chat from lock) | 8.5 | LOCKED: veins one smooth band each; align 1.002, +1.4,+1.3 px, men 6.5; glint 6.5 on the same diamond band, frieze line, rail end and handle (ceiling 7.0) |
+| Office phone | T1 | 8 | LOCKED first try: align 1.003, +1.2,+5.8 px, men 5.6; window, floodlight, lamp, ball, blotters and the flat marble desk top held; bold veins one smooth band; 3 black rows at the top filled from row 3; sat 0.174 and pale 0.53 because the desk top fills 60% of the frame (same stone as the Home counter); faint grey hairlines in the stone, polish next |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -433,6 +434,16 @@ Tries:
 - Image 1: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_OFFICE_PHONE_HC_V3.png (1179x2096)
 - Image 2: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG2_REF_OFFICE_VIOLA_SWATCH.png
 - Saves as `ENV_OFFICE_PHONE_VIOLA_P1`
+- T1 (29 Nov 00:52 UTC): 8, LOCKED. Hairline polish from the locked raw next (V-14P).
+- V-14P (new chat): Image 1 `viola/ENV_OFFICE_PHONE_VIOLA_P1_T1_RAW.png`, Image 2 `src/IMG2_REF_PILOT_VIOLA.png`
+
+```
+Image 1 is the picture to edit. Keep image 1 exactly the same: the same camera, zoom, framing and layout, exactly the same size and shape as image 1, nothing zoomed, shifted, cropped or extended at any edge. Keep the two men exactly as they are, the paper in his hand, the window with the floodlight, the lamp, the ball, the fluted pilasters with their diamond bands, the two blotters, the desk top and its one straight joint, the bold wine-purple veins exactly where and as they are, and every colour, brightness and shadow exactly where and as they are.
+
+Change only one thing: the faint thin grey lines in the marble of the wall and the desk top. Remove every one of them, so that around the bold wine-purple veins the marble is one calm, even cool white field with a satin finish, exactly like the stone in image 2: no fine grey lines, no web of thin veins, no hairlines, no cracks and no specks anywhere in the marble. The bold wine-purple veins stay exactly as they are: the same place, direction, length, width and colour.
+
+Only the faint grey lines go; every brightness, every shadow and every other hue in the room stays exactly as it is now.
+```
 
 ```
 Image 1 is the picture to edit. Image 2 shows only the finished materials and light of this same room in this clubhouse; match its materials, colours and light exactly, and copy nothing else from it.
