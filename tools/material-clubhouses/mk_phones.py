@@ -72,6 +72,28 @@ X = {  # Ruby words that grew past batch 1's dictionary (R-6 to R-11 lessons)
   hall="clad in tall rose quartz slabs with fine straight joints",
   depth="Everything else keeps a calm dusty rose with a soft mauve lean, and the walls behind the men read as a clearly readable mid dusty rose, never near-black. Where the light is brightest the stone turns a paler, milkier rose (#E0B5D0), never peach, salmon or orange. The rose quartz everywhere is an even dusty rose with only a few soft, broad, misty milky clouds and no lines, streaks or veins of any kind."),
 
+ # Amethyst midnight lounge (28 Nov): batch 1 words as locked (AM-1 to AM-11). Same honed-stone, no-leather-walls rewrites as Rose Quartz;
+ # lessons: a plum-tinted reference turned the stone mauve (Hall), so every line names clear cool violet; lamp pools drift warm.
+ "AMETHYST": dict(
+  light_rule=M["AMETHYST"]["light_rule"],
+  stone="tall amethyst slabs with fine straight joints, a calm clear violet with only a few soft, broad, slightly paler violet crystal bands and no lines of any kind, edged with slim woven carbon fibre strips",
+  counter=M["AMETHYST"]["counter"].replace("exactly like the counter in image 2", "exactly like the stone in image 2"),
+  sample="tall amethyst slabs in matched pairs, woven carbon fibre strips, slim cool brushed platinum lines",
+  veins=("", ""),
+  slabname="honed amethyst", floorstone="honed deep violet-black stone", on="", trim="brushed platinum",
+  fall="away from the light the clear violet deepens gradually, step by step, to deep violet (#281C45) and violet near-black (#1A1230) only in the far corners and toward the top",
+  hall="clad in tall amethyst slabs with fine straight joints",
+  depth="Everything else keeps a calm clear cool violet (#4A368C), and the walls behind the men read as a clearly readable mid violet, never near-black. Where the light is brightest the stone turns a paler clear violet (#8F7ACC), never pink, plum, mauve or salmon. The amethyst everywhere is a calm clear violet with only a few soft, broad, slightly paler crystal bands and no lines, streaks or veins of any kind.",
+  sname="amethyst", paler="where the stone turns a paler clear violet",
+  finish="Finish: real materials as a stonemason and a carbon fibre maker would make them, brand new and immaculate, like a photograph of a real private members' lounge, never a render or an AI image,",
+  desk=("Desk top: one wide, flat, level surface of two big hand-cut amethyst slabs lying flat and meeting at one fine straight joint, "
+        "seen from above exactly as the dark stone desk top in image 1: its flat top runs from behind the blotters all the way down to the "
+        "bottom edge of the picture, with no front face, no step, no ledge and no upright blocks; each slab a calm clear violet with only a few "
+        "soft, broad, slightly paler crystal bands and no lines of any kind; the lamp throws a soft warm wash of light onto the desk near it and the stone "
+        "deepens gradually, step by step, away from it toward the bottom edge, never near-black; lamps show in it only as soft, blurred warm "
+        "patches of light and nothing is reflected in it."),
+  slabline="Everything below the counter edge is one plain, calm slab of the same honed amethyst as the counter."),
+
  # Turquoise (28 Nov): batch 1 words as locked (TQ-1 to TQ-11). Lessons: the tunnel's edge wood panel stayed brown wood (named in
  # the tunnel and loading tickets now), and the black stone's spotted veins come from the approved Board counter, so they pass.
  "TURQUOISE": dict(
@@ -88,6 +110,8 @@ X = {  # Ruby words that grew past batch 1's dictionary (R-6 to R-11 lessons)
 # palace looks: honed stone, no leather, nothing reflected (the Rose Quartz words, with each look's own stone)
 PAL = {"ROSEQUARTZ": dict(mat="rose quartz", paler="where the stone turns a paler, milkier rose", place="lobby",
                           band="a plain rose quartz band", wall="the panelled rose quartz wall"),
+       "AMETHYST": dict(mat="amethyst", paler="where the stone turns a paler clear violet", place="lounge",
+                        band="a plain amethyst band", wall="the panelled amethyst wall"),
        "TURQUOISE": dict(mat="turquoise", paler="where the turquoise turns a paler, clearer turquoise", place="lounge",
                          band="a plain turquoise band", wall="the panelled turquoise wall")}
 
@@ -248,7 +272,7 @@ def prompt(key, rm):
                      ("warm reflection on the polished front of the counter", "warm glow on the honed front of the counter")):
             light = light.replace(o, n)
         room = room.replace("stay smooth and polished", "stay smooth and honed")
-    if key in PAL:  # palace: honed stone, no leather, nothing reflected (RQ-1 to RQ-11, TQ-1 to TQ-11)
+    if key in PAL:  # palace: honed stone, no leather, nothing reflected (RQ-1 to RQ-11, AM-1 to AM-11, TQ-1 to TQ-11)
         W = PAL[key]
         for o, n in (("soft warm reflections on the polished front of the counter", "soft, blurred warm patches of light on the honed front of the counter"),
                      ("warm reflections on the polished front of the counter", "soft, blurred warm patches of light on the honed front of the counter"),
@@ -275,25 +299,30 @@ def prompt(key, rm):
     if key in PAL:  # "glow" paints glowing stone (playbook word map); the room has no leather
         W = PAL[key]
         for o, n in (("no leather or panel inside any window frame", "no stone or panel inside any window frame"),
-                     ("a plain leather band", W["band"]), (W["paler"] + " .", W["paler"] + "."),
+                     ("a plain leather band", W["band"]), (W["paler"] + " .", W["paler"] + "."), ("milkier rose .", "milkier rose."), ("paler clear violet .", "paler clear violet."),
                      ("the floodlight glow lights", "the floodlight lights"), ("The glow through the window lights", "The floodlight through the window lights"), ("the panelled leather wall", W["wall"]),
                      ("the two soft warm wash of light", "the soft warm wash of light"),
                      ("stadium glow", "stadium light"), ("overhead glow", "overhead light"), ("the pitch glow", "the pitch light"),
                      ("a clear warm glow", "a clear warm wash of light"), ("a soft warm glow onto", "a soft warm wash of light onto"),
                      ("a gentle warm glow", "a gentle warm wash of light"), ("niches glow clearly bright", "niches are lit clearly bright"),
-                     ("Finish: real materials as a set builder would make them, handcrafted,", "Finish: real materials as a stonemason and a cabinet maker would make them, brand new and immaculate, like a photograph of a real seven-star hotel " + W["place"] + ", never a render or an AI image,")):
+                     ("Finish: real materials as a set builder would make them, handcrafted,", Y.get("finish", "Finish: real materials as a stonemason and a cabinet maker would make them, brand new and immaculate, like a photograph of a real seven-star hotel " + W["place"] + ", never a render or an AI image,"))):
             out = out.replace(o, n)
-        if key == "ROSEQUARTZ" and rm == "OFFICE":  # Office palace T1 (desktop, 28 Nov): "a row of blocks like the counter" stood the flat desk top up as blocks
+        if key == "AMETHYST":  # A-14 T1 (28 Nov): Astra turned the Office's old brown leather ball dark grey
+            out = out.replace("Objects keep their identity and their own colours and are relit by the new room.",
+                              "Objects keep their identity and their own colours and are relit by the new room: any old leather ball stays warm brown leather, never grey, black or violet.")
+            out = out.replace("the old leather balls and the dark banners keep their identity and their own colours",
+                              "the old leather balls (warm brown leather, never grey, black or violet) and the dark banners keep their identity and their own colours")
+        if key in ("ROSEQUARTZ", "AMETHYST") and rm == "OFFICE":  # Office palace T1 (desktop, 28 Nov): "a row of blocks like the counter" stood the flat desk top up as blocks
             m0 = out.index("Counter: a row of large"); m1 = out.index("nothing is reflected in it.", m0) + len("nothing is reflected in it.")
-            out = out[:m0] + ("Desk top: one wide, flat, level surface of two big hand-cut rose quartz slabs lying flat and meeting at one fine straight joint, "
+            out = out[:m0] + Y.get("desk", ("Desk top: one wide, flat, level surface of two big hand-cut rose quartz slabs lying flat and meeting at one fine straight joint, "
                               "seen from above exactly as the dark stone desk top in image 1: its flat top runs from behind the blotters all the way down to the "
                               "bottom edge of the picture, with no front face, no step, no ledge and no upright blocks; each slab an even dusty rose with only a few "
                               "soft misty milky clouds and no lines of any kind; the lamp throws a soft warm wash of light onto the desk near it and the stone "
                               "deepens gradually, step by step, away from it toward the bottom edge, never near-black; lamps show in it only as soft, blurred warm "
-                              "patches of light and nothing is reflected in it.") + out[m1:]
+                              "patches of light and nothing is reflected in it.")) + out[m1:]
             for o, n in (("The counter edge stays exactly where it is, 40% of the way down the picture, with no extra panel rows above or below it.",
                           "The desk's far edge stays exactly where it is, 40% of the way down the picture, and the flat desk top fills everything below it."),
-                         ("Everything below the counter edge is one plain, calm slab of the same honed rose quartz as the counter.",
+                         (Y.get("slabline", "Everything below the counter edge is one plain, calm slab of the same honed rose quartz as the counter."),
                           "Everything below the desk's far edge is the flat top of the desk, seen from above exactly as in image 1, with the two blotters on it."),
                          ("soft, blurred warm patches of light on the honed front of the counter", "a soft, blurred warm patch of light on the honed desk top near it"),
                          ("the warm wash along the top of the counter is clearly bright", "the warm wash on the desk top near the lamp is clearly bright")):

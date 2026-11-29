@@ -1071,7 +1071,8 @@ async function runSettingsEndShowdown(button){
 // Clubhouse (key "black") and Graphite Clubhouse (key "matte"); Ruby Clubhouse (key "ruby", Nik's name 2026-11-25) is its own painting
 // in red marble and oxblood leather; Emerald Clubhouse (key "emerald", 2026-11-26) is its own painting in malachite and
 // bottle-green leather; Lapis Clubhouse (key "lapis", 2026-11-26) is its own painting in lapis lazuli and hand-tooled lapis-blue
-// leather in the spirit of a Persian carpet; Turquoise Clubhouse (key "turquoise", 2026-11-28) is its own painting in book-matched
+// leather in the spirit of a Persian carpet; Rose Quartz Clubhouse (key "rosequartz", 2026-11-27) is its own painting in book-matched
+// rose quartz, plum velvet and plum-black fluted wood, with brushed rose gold; Turquoise Clubhouse (key "turquoise", 2026-11-28) is its own painting in book-matched
 // Persian turquoise, black volcanic stone with fiery veins, near-black walnut and deep teal velvet, with brushed platinum. Each has one line on what the room is made of.
 const SETTINGS_CLUBHOUSE_THEMES = [
     ["current", "Wooden Clubhouse", "Walnut panels and marble under warm lamplight, as the rooms were painted."],
@@ -1081,6 +1082,9 @@ const SETTINGS_CLUBHOUSE_THEMES = [
     ["ruby", "Ruby Clubhouse", "Red Rosso Levanto marble, oxblood leather and antique gold."],
     ["emerald", "Emerald Clubhouse", "Polished malachite, bottle-green leather and dark walnut, with satin brass."],
     ["lapis", "Lapis Clubhouse", "Honed lapis lazuli and hand-tooled blue leather, with ebony and satin gold."],
+    ["rosequartz", "Rose Quartz Clubhouse", "Book-matched rose quartz slabs, plum-black fluted wood and brushed rose gold."],
+    ["amethyst", "Amethyst Clubhouse", "Amethyst slabs, woven carbon fibre and cool brushed platinum, crest in stone."],
+    ["viola", "Viola Clubhouse", "Calacatta Viola marble, carved bull columns and brushed platinum with diamonds."],
     ["turquoise", "Turquoise Clubhouse", "Book-matched Persian turquoise, black volcanic stone and brushed platinum."]
 ];
 function settingsClubhouseHintText(value){
