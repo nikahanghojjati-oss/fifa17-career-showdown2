@@ -1,4 +1,6 @@
-# P4 hero faces: handoff (Duet, 2026-11-28 22:15 UTC)
+# P4 hero faces: handoff (Duet, 2026-11-28 22:15 UTC; states updated 2026-11-29 02:40 UTC)
+
+**Status: done. Every picked fix is merged into gameplay/r100 for 3.0; no P4 PR is open.**
 
 Study board: https://claude.ai/artifact/3EnYcCsfvWzgCuuCPSdpid (Nik's private page; the crops behind it are in Nik's project folder under p4/).
 Nik says the job is in 3.0 (2026-11-28 21:46 UTC). Nothing below was merged by Duet; the lead merges.
@@ -9,12 +11,12 @@ Nik says the job is in 3.0 (2026-11-28 21:46 UTC). Nothing below was merged by D
 | F-2 | Transfer Nik | dropped by Nik (no try beat today's) | #1646 closed, claude-duet/p4-faces-transfer-nik e9ac5197d |
 | F-3 | League Roulette hair cut-off | merged (lead, 9424133f) | #1634, claude-duet/p4-faces-league-hair 4e5b00f91 |
 | F-4 | Transfer Daniel | left as today (code did not improve likeness) | none |
-| F-5 | Squad Nik, eyes and skin | PR ready, Codex asked | #1661, claude-duet/p4-faces-squad 03315f8c4 |
-| F-6 | Squad Daniel face | PR ready (same as F-5) | #1661, claude-duet/p4-faces-squad 03315f8c4 |
-| F-7 | Golden bust cracked skin | PR ready, Codex clean | #1659, claude-duet/p4-faces-skin 72e0fc5eb |
+| F-5 | Squad Nik, eyes and skin | merged (c18847c8a, 2026-11-29 01:54 UTC) | #1661, claude-duet/p4-faces-squad 03315f8c4 |
+| F-6 | Squad Daniel face | merged (same as F-5) | #1661, claude-duet/p4-faces-squad 03315f8c4 |
+| F-7 | Golden bust cracked skin | merged (ab5ad2123, 2026-11-29 00:06 UTC) | #1659, claude-duet/p4-faces-skin 72e0fc5eb |
 | F-8 | Gazette Nik | not picked by Nik | none |
-| F-9 | Board room Nik skin | PR ready, Codex clean (same as F-7) | #1659, claude-duet/p4-faces-skin 72e0fc5eb |
-| F-10 | League Roulette hair edge | PR ready, Codex clean | #1660, claude-duet/p4-faces-league-hair-edge f932d0e3e |
+| F-9 | Board room Nik skin | merged (same as F-7) | #1659, claude-duet/p4-faces-skin 72e0fc5eb |
+| F-10 | League Roulette hair edge | merged (7d92db41e, 2026-11-29 00:42 UTC) | #1660, claude-duet/p4-faces-league-hair-edge f932d0e3e |
 | F-11 | Archive Daniel | left as today (code did not improve likeness) | none |
 | F-12 | Gazette Daniel | left as today (code did not improve likeness) | none |
 

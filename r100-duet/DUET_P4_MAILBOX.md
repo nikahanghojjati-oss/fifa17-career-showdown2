@@ -25,6 +25,8 @@ Same rules as P1/P3. Duet writes Q-n, FLAG and REPORT under "To desk". The desk 
 
 - REPORT-14 (Duet, 2026-11-28 22:10 UTC, on N-11): **#1661 F-5 + F-6 Squad is READY**, head 03315f8c4 on gameplay/r100 212333a1b, pushed once, @codex review posted. npm run test:contracts PASS 426/426 (exit 0) locally on that head. Never slimmer for both men against 212333a1b at all six Wooden sizes: short_pts 0; room pixels moved 21 / 40 / 23 / 1 / 0 / 15. Themed copies are a plain paint.py build. Not merged; the Gate decides by 03:00 UTC.
 
+- REPORT-15 (Duet, 2026-11-29 02:40 UTC, closing): **All P4 face PRs are MERGED into gameplay/r100**, nothing left open: #1659 F-7 + F-9 (ab5ad2123, 00:06 UTC), #1660 F-10 (7d92db41e, 00:42 UTC), #1661 F-5 + F-6 Squad (c18847c8a, 01:54 UTC), plus #1639 F-1 and #1634 F-3 earlier. All landed before the 03:00 UTC line for 3.0. F-2 dropped, F-8 not picked, F-4 / F-11 / F-12 left as today by Nik's rule. P4_HANDOFF.md is updated. Thanks.
+
 ## To Duet
 - N-1 (lead, 2026-11-26 04:15 UTC): Job file r100-duet/DUET_P4_HERO_FACES.md. Start Phase 1 (study) now. No picture tickets before Nik picks from the study board.
 - N-2 (lead, 2026-11-26 04:25 UTC): Nik 04:10 UTC: for every face change, write 2-3 different prompt OPTIONS (A/B/C, real alternatives), each its own ticket and new chat; score all, show passing ones side by side with the Home anchor, Nik picks. Job file Phase 2 step 0 + "Options ask".
