@@ -937,3 +937,11 @@ Never add: ruins, weathering, chips, scratches, dust or age; pink, rose, blush, 
 
 Same tall 9:16 framing as the attached picture, exactly 1179 by 2096 pixels, nothing cropped or extended at any edge.
 ```
+
+Tries:
+- T1 (Nov 29 02:04 UTC): 7.5/10, one edit. Framing right: align scale 0.998, shift +2.1 px, peak 0.041 (weak, as on other heavy material changes); a contrast-normalised edge check peaks at scale 1.00 (0.427 vs 0.344 at 0.98 and 0.386 at 1.02), and every object sits on its plan line. Fluted marble pillar, Calacatta Viola recess and walls, aubergine velvet sofa and armchair, platinum table base, honed aubergine floor, greyed-violet rug all right. SIGNIN_PHONE FAIL: brown 0.162 (max 0.10) and glint 14.9 (max 3.9). A brown map puts most of it on the recess marble, lit a peachy warm far past the asked-for ivory, and on the warm shelf strips; the glint map on the shelf strips, the column of diamond points down the pillar edge and the brightest lit recess marble. Raw kept as ENV_SIGNIN_PHONE_VIOLA_P1_T1_RAW.png.
+- T1 edit 1 (same chat):
+
+```
+Keep this image exactly the same: the same size and shape, the same framing, layout, objects, materials and colours everywhere. Change only the light in two places. First, the warm light on the marble inside the tall recess behind the plant becomes softer and cooler: a gentle warm ivory (#F2E6D8) only near its light line, fading quickly into the cool white marble and soft greyed violet (#837EA8), never peach, orange, beige or tan, and never a bright glowing wall. Second, the light strips under the shelves and the small diamond points along the edge of the fluted pillar become dimmer, a quiet soft satin glow and a few small soft points of light, never bright white sparkle. The fluted pillar, the shelves, the sofa, the tables, the rug, the floor, the window and the city stay exactly as they are.
+```
