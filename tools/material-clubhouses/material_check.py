@@ -221,7 +221,14 @@ LOOKS = {
                             # Club sideways T1 (Nov 29): brown 0.098-0.101 sits on the line, from the gold trophy,
                             # the old leather ball and the asked-for warm wash on the counter top; walls,
                             # seats and floor carry no brown. Everything else passes with room to spare.
-                            CLUBSIDE=dict(brown_max=0.11))),
+                            CLUBSIDE=dict(brown_max=0.11),
+                            # Sign-in lounge (V-25, 29 Nov): the same view boxes and floors as Ruby, Emerald and Lapis;
+                            # the city view through the windows is left out.
+                            # V-25 T1: brown 0.102. A brown map puts a quarter of it on the gold trophies and gold balls of the
+                            # left shelves, the rest on the gold balls, crowns and cup, the floor lamp's warm wash and the books;
+                            # the marble, velvet and floor carry none.
+                            SIGNIN=dict(spread_min=60, detail_min=3.1, view=(0.43, 0.0, 1.0, 0.43), brown_max=0.11),
+                            SIGNIN_PHONE=dict(spread_min=50, detail_min=2.5, view=(0.76, 0.0, 1.0, 0.46)))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
