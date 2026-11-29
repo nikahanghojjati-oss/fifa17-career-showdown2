@@ -412,3 +412,12 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   **After you push:** if the Gate goes red or Codex finds something real, fix it in ONE push and post a REPORT. If the tip moves again before your PR merges and GitHub shows a conflict, do ONE more base merge. Never merge just to stay up to date.
   **Merging into gameplay/r100 stays with the LEAD** (Gate 32/32 plus a clean Codex on the exact head). The lead watches the queue and merges each PR as it goes green, so nobody needs Nik in between. Duet never presses merge, and never touches main, the version line, Rules, Firestore or leads/relay.
   **Times (N-45/N-46):** the 3.0 cut is 1 AM Boston (06:00 UTC) for the face PRs. All 11 clubhouses must be merged by Sun 2 PM Boston. The freeze is Sun 3 PM if they all make it, and it slides by any delay.
+- **N-49 COVERAGE RULE (2026-11-29 04:32 UTC, NIK's ask at 11:19 PM Boston: "make sure all the hero face fixes are in all the clubhouses ... no clubhouse misses a hero face fix or any other fix"). This applies to EVERY PR in the N-48 queue, clubhouse and face alike.**
+  **The face fixes every clubhouse must carry**, measured against the Wooden plates on the gameplay/r100 tip you merged:
+  - F-1 (Legacy Nik) and F-11 (Archive Daniel): ENV_ARCHIVE V3 (2X, 1X, 1920, PHONE, 590W)
+  - F-7/F-9 (skin) and F-13 (Statistics Daniel): ENV_BOARD V3 (2X, 1X, 1920, PHONE, 590W)
+  - F-3/F-10 (League Roulette hair): ENV_BOX V4 (2X, 1X, 1920, phone files), hair_over_empty
+  - F-5/F-6 (Squad): ENV_COACHES V3 (2X, 1X, 1920, PHONE, 590W, TALL)
+  **The clubhouses:** wooden, silver, black, matte, ruby, emerald, lapis, rosequartz, amethyst, viola and turquoise. The rule covers every folder in plates-hc that exists on your branch after your base merge.
+  **Every REPORT in the queue must include a COVERAGE TABLE**, with one row per clubhouse folder and one column per room (Archive, Board, Box V4, Coaches). Each cell is "same", meaning paint.py re-run from the CURRENT Wooden plates gives byte-identical files to what you're pushing, or "N/A" with the reason. For any cell that isn't "same", don't push: fix it first. Build the table this way: re-run paint.py for ALL clubhouses into a temp folder, then compare its hash with the committed file's hash, cell by cell. Say so in the REPORT.
+  **The last PR in the queue (#1665 Turquoise)** also runs the table across all 11 clubhouses on the final tip and posts it, as the final proof that nothing was missed.
