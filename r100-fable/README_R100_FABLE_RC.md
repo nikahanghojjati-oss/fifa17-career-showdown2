@@ -21,3 +21,8 @@ Nik 2026-11-24 18:59 UTC: one Fable round, run when the release is ready, about 
 | FR8 | Start-up and updates | service worker, Reus Gate, clubhouse plates and flash, the phoenix rise never blocking a step |
 
 Report IDs FR1-NN and so on. Format as in `r100-sol/_HOUSE_RULES_R100.md`.
+
+## Builder (r100 lead thread, 2026-11-29)
+- `r100-fable/build_fr.py` + `r100-fable/fr_jobs.py` (areas, why, questions, Known, files) + `r100-fable/excerpt.py` (cuts each file to the named functions with real line numbers, so the same spec re-cuts at any SHA; a renamed function stops the build).
+- Pinned build at the RC SHA: `git -C <checkout> checkout <RC SHA> && python3 r100-fable/build_fr.py <checkout> r100-fable <RC SHA>` writes `r100-fable/FR1_*.md` ... `FR8_*.md` (each ~100-155 KB, like FS1).
+- Nik runs each packet in the Playground on Fable 5.2, MAX effort, pasting the whole file as the user message. Reports go to the lead thread; Opus high verifies.
