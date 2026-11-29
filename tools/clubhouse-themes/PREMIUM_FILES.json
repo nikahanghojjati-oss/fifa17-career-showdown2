@@ -227,7 +227,7 @@
    "room": "ARCHIVE"
   },
   "visual-assets/v10_1/plates-hc/amethyst/ENV_BOARD_PHONE_HC_V3.webp": {
-   "sha256": "72899df9194f19808906f6b88fe6a47f341f99dd33b7676d63ba51b15e469c1b",
+   "sha256": "59daa207ee3c4102f4ea6e5706592fe9e4967c1b78e91c4f649f423e0a08d6ec",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PHONE_AMETHYST_P1.webp",
    "room": "BOARD"
   },
@@ -237,17 +237,17 @@
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/amethyst/ENV_BOARD_PLATE_HC_V3_1920.webp": {
-   "sha256": "c57d1a71c7a9f67eb210a848ddfdb38e354aa4a771c2ecc0b437fc42a1264b4b",
+   "sha256": "2f6f118d90c1833155ff8491fc5301a7d35ce172d6146a6d547a23133478bb2b",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_AMETHYST_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/amethyst/ENV_BOARD_PLATE_HC_V3_1X.webp": {
-   "sha256": "c7c172373874302be03dd165b79f34ad35f7a62c9b3c176b5b3e00985462e725",
+   "sha256": "1e244cee80ddec05b3c710f84981cf50d53b7bcd100203f6ebddd1097dc5677b",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_AMETHYST_P1_2X.webp",
    "room": "BOARD"
   },
   "visual-assets/v10_1/plates-hc/amethyst/ENV_BOARD_PLATE_HC_V3_2X.webp": {
-   "sha256": "ecbbc13c1615df8711382ddf2070c29d1761299868f4c7a0cf2c18e1043ecda8",
+   "sha256": "e7215b0f39a15a8ac733d50be8a1207685123d6e1b7d8021c04c7558e37242f1",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOARD_PLATE_AMETHYST_P1_2X.webp",
    "room": "BOARD"
   },
@@ -307,17 +307,17 @@
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_1920.webp": {
-   "sha256": "6d327951e2ddfcb59c0f0bcfe5928286c7ff3cb06e840071c22b170c4fec4018",
+   "sha256": "d09ee08027c5c37b13d94d964136fb6bc9f74fc0c89477c781e3c80f62cb8d1f",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_AMETHYST_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_1X.webp": {
-   "sha256": "b3587fef15405897382a3d9f5aefe91c7424a85c7b2cbc0af35490caec23cde4",
+   "sha256": "505d28ee58631ff6bf559145bce39db38763c2253d4d3442afdd6fa0f3ae043b",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_AMETHYST_P1_2X.webp",
    "room": "BOX"
   },
   "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_2X.webp": {
-   "sha256": "ac3c2c164c9591a8c6cd714ea543ee7536f4f4de78d701a67b9b54ee68bffd6d",
+   "sha256": "3583a77228bf81e84bd3009bc309501307e33c731a31e0bb6ca07bf8a7d0c5e4",
    "painting": "tools/clubhouse-themes/paintings/ENV_BOX_PLATE_EMPTY_AMETHYST_P1_2X.webp",
    "room": "BOX"
   },
