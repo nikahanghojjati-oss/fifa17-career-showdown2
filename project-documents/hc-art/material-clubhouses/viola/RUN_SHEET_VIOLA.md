@@ -56,7 +56,9 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Tunnel phone | T1 | 8 | LOCKED first try: align 1.002, -0.1,+1.0 px, men 4.2; dark top band, square fluted pilasters with diamond bands, ebony handrails, ribbed aubergine mat, pitch opening, steps and the rail at 50% held; veins smooth; step nosings lit brighter than asked; glint 12.1 on the step nosings and diamond bands (ceiling 12.5) |
 | Club phone | T1 | 7.5 | NOT LOCKED (raw kept): align 1.002, +0.0,+2.2 px; lamps, pennants, three-pane window with the blurred stadium, trophies, balls and shelf held; marble wall with fluted pilasters and two smooth veins reads well; but the lamp arms, back plates and pennant end caps are brass, against the platinum rule. Metal-only edit next (V-20P). hue 0.505, pale 0.551 (empty all-wall room) |
 | Club phone | T1E1 (V-20P) | 8 | LOCKED: align 1.002, +0.2,+2.4 px; only the lamp arms, plates, cups and pennant caps changed, now brushed platinum; wall, window, trophies and balls held (mean diff 3.8, wall +1 luma). hue 0.487, pale 0.563, glint 8.2 within the CLUB_PHONE limits |
-| Loading phone | T1 | 7 | REJECTED (raw kept): align scale 1.047, +13.7,-3.4 px, framing changed (zoomed in about 5%, steps and pitch opening moved up and closer). The look is right: fluted marble pillars with diamond bands, ebony handrails, aubergine ribbed mat, pitch held. glint 28.6 (diamond bands, lit pillar edges). Same-chat redo |
+| Loading phone | T1 | 8 | FRAMING OK, picked: align.py's scale 1.047 (weak peak 0.08) is the same false reject Lapis and Emerald got on this dark Image 1; a contrast-normalised edge check and an overlay on the live plate put beams, pitch opening, steps, rails and mat edges in place. Fluted pillars with diamond bands, warm pitch light on the steps, aubergine mat. glint 28.6: half the points are the mat's edge strips and the floor strip near the bottom, now hot white lines. Metal-dim edit next (V-21P) |
+| Loading phone | T2 (redo) | 7.5 | framing OK (edge check peaks at 1.000); pillars carry rows of sparkle points (reads as glitter), weaker than T1. glint 32 |
+| Loading phone | T3 | 6.5 | framing OK; marble leans pink, plain pillars with no flutes or diamond bands, steel-grey beams and mat |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -706,7 +708,15 @@ Tries:
 - Image 1: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_LOADING_PHONE_HC.png (1179x2096)
 - Image 2: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG2_REF_LOADING_MAT_VIOLA_SWATCH.png
 - Saves as `ENV_LOADING_PHONE_VIOLA_P1`
-- T1 (29 Nov 01:27 UTC): 7, framing zoomed 4.7%. Redo in the same chat.
+- T1 (29 Nov 01:27 UTC): 8, picked; first read as zoomed was align.py's false reject (see table). T2 and T3 weaker. V-21P (new chat): Image 1 `viola/ENV_LOADING_PHONE_VIOLA_P1_T1_RAW.png`, no Image 2.
+
+```
+Image 1 is the picture to edit. Keep image 1 exactly the same: the same camera, zoom, framing and layout, exactly the same size and shape as image 1, nothing zoomed, shifted, cropped or extended at any edge. Keep the fluted marble pillars with their veins and diamond bands, the ceiling and its beams, the side walls, the handrails, the ribbed floor mat, the three steps, the pitch and the goal exactly as they are, with every colour, brightness and shadow exactly where and as they are.
+
+Change only one thing: the thin brushed platinum edge strips around the floor mat and across the floor near the bottom edge, and the front edges of the three steps, become a soft, dim brushed platinum, a quiet satin line with no bright shine, a little lighter than the marble beside it at most, never a bright white line. They keep exactly their present shape, width and place.
+
+Only those lines change; every other pixel, brightness, shadow and hue in the picture stays exactly as it is now.
+```
 
 ```
 Image 1 is the picture to edit. Image 2 is only a small sample of the finished materials and light of this clubhouse (a cool white Calacatta Viola marble slab with one bold wine-purple vein, a fluted marble pilaster, slim brushed platinum lines); match its materials, colours and light, and copy nothing else from it: not its camera angle, not its layout, not its objects, not its framing. The picture keeps the head-on tunnel view of image 1.
