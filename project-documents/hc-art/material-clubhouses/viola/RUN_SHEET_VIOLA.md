@@ -54,6 +54,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Coaches phone | T1a | 8 | not picked: align 1.001, -1.2,-1.3 px, men 8.2; fluted lamp pillar and slab joint follow the plate closely; sat 0.191, glint 13.1; grey hairline web in the stone |
 | Coaches phone | T1b | 8 | LOCKED (picked over T1a): align 1.001, +1.0,-0.0 px, men 4.8; both balls on the shelf, lamp, narrow windows, wide window, door and pitch held; fluted pilasters with diamond bands (the premium touch T1a lacks); two bold veins on the counter; grey hairline web in the stone; sat 0.170 (counter fills 61%), glint 9.1 on bands, frame lines, handle (ceiling 9.5) |
 | Tunnel phone | T1 | 8 | LOCKED first try: align 1.002, -0.1,+1.0 px, men 4.2; dark top band, square fluted pilasters with diamond bands, ebony handrails, ribbed aubergine mat, pitch opening, steps and the rail at 50% held; veins smooth; step nosings lit brighter than asked; glint 12.1 on the step nosings and diamond bands (ceiling 12.5) |
+| Club phone | T1 | 7.5 | NOT LOCKED (raw kept): align 1.002, +0.0,+2.2 px; lamps, pennants, three-pane window with the blurred stadium, trophies, balls and shelf held; marble wall with fluted pilasters and two smooth veins reads well; but the lamp arms, back plates and pennant end caps are brass, against the platinum rule. Metal-only edit next (V-20P). hue 0.505, pale 0.551 (empty all-wall room) |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -661,6 +662,15 @@ Tries:
 - Image 1: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_CLUB_PHONE_HC_V4.png (1179x2096)
 - Image 2: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG2_REF_CLUB_MAT_VIOLA_SWATCH.png
 - Saves as `ENV_CLUB_PHONE_VIOLA_P1`
+- T1 (29 Nov 01:18 UTC): 7.5, brass lamp metal. V-20P (new chat): Image 1 `viola/ENV_CLUB_PHONE_VIOLA_P1_T1_RAW.png`, no Image 2.
+
+```
+Image 1 is the picture to edit. Keep image 1 exactly the same: the same camera, zoom, framing and layout, exactly the same size and shape as image 1, nothing zoomed, shifted, cropped or extended at any edge. Keep the marble wall and its veins, the fluted pilasters, the window and the stadium in it, the two lampshades and their warm light, the two dark pennants, the trophies, the old leather balls and the shelf exactly as they are, with every colour, brightness and shadow exactly where and as they are.
+
+Change only one thing: the metal of the two wall lamps (the arm, the back plate and the candle cup under each shade) and the small metal end caps of the two pennant rods become brushed platinum, a cool white metal like polished silver, with soft broad highlights and a faint warm tint only where the lampshade's light falls on it. They keep exactly their present shape, size and place. Never gold, brass, bronze or copper.
+
+Only that metal changes; the trophies stay gold, and every other pixel, brightness, shadow and hue in the picture stays exactly as it is now.
+```
 
 ```
 Image 1 is the picture to edit. Image 2 is only a small sample of the finished materials and light of this clubhouse (a cool white Calacatta Viola marble slab with one bold wine-purple vein, a fluted marble pilaster, slim brushed platinum lines); match its materials, colours and light, and copy nothing else from it: not its camera angle, not its layout, not its objects, not its framing. The picture keeps the layout of image 1.
