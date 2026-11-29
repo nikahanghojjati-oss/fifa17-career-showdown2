@@ -2,8 +2,8 @@
 """r100 B7 premium clubhouses: build a clubhouse's room plates from Team V's repainted masters (paintings/).
 
 Each painting is Team V's same-composition repaint of a Wooden plate for one clubhouse:
-  desktop  ENV_<ROOM>_PLATE_<SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS>_P1_2X.webp   (HO-098 onwards; replaces ENV_<ROOM>_PLATE_HC_V3_{1920,1X,2X})
-  phone    ENV_<ROOM>_PHONE_<SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS>_P1.webp      (r100 Duet P1; aligned to the Wooden 9:16 phone plate, 1179x2096)
+  desktop  ENV_<ROOM>_PLATE_<SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS|ROSEQUARTZ|AMETHYST>_P1_2X.webp   (HO-098 onwards; replaces ENV_<ROOM>_PLATE_HC_V3_{1920,1X,2X})
+  phone    ENV_<ROOM>_PHONE_<SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS|ROSEQUARTZ|AMETHYST>_P1.webp      (r100 Duet P1; aligned to the Wooden 9:16 phone plate, 1179x2096)
 For every size the game uses, this lays the ORIGINAL Daniel and Nik pixels of the Wooden plate at that size back on top of
 the painting, through the existing hero mask pulled in a few px (so the faces stay pixel-identical to Wooden and the edge is
 the painting's own relit edge), and writes plates-hc/<theme>/<name>.webp. Painted plates replace the recoloured copies from
@@ -28,7 +28,8 @@ B7 builds the desktop files from the same deliveries (desk_out, paint_desk):
   ENV_SLAB_<LOOK>_P1_2X           -> ENV_SLAB_HC_V1_{1920,1X,2X} and TILE_SLAB_HC_V1_512 (the Wooden tile is the 2X slab's
                                      1024 px square at SLAB_TILE_BOX, halved; made seamless across its edges, tile_from)
   ENV_BOX_PLATE_EMPTY_<LOOK>_P1_2X -> ENV_BOX_PLATE_HC_V4_{1920,1X,2X}: the Wooden V4 men (placed apart, HO-097 part 2) laid
-                                     on the painted empty room through masks/ENV_BOX_PLATE_HC_V4_1920.png
+                                     on the painted empty room through masks/ENV_BOX_PLATE_HC_V4_1920.png, with the hair
+                                     outside that cut kept too (hair_over_empty: Duet P4 F-3)
 Each desktop file gets the same checks as a phone file: alignment, 0 face pixels changed before encoding, face drift after
 WebP, file size against Wooden.
 
@@ -41,19 +42,27 @@ quality steps down from 90 until it is within PHONE_SIZE_SLACK of Wooden).
   python3 tools/clubhouse-themes/paint.py [--crops DIR]    # then: python3 tools/clubhouse-themes/pin.py (DIR: 4x face crops)
   python3 tools/clubhouse-themes/paint.py --stand-in DIR   # prove the phone path on today's recoloured plates, into DIR
   python3 tools/clubhouse-themes/paint.py --check-tall     # how well the TALL row map fits the Wooden TALL plates
+
+The encoder is part of the picture: the same painting gives the same bytes only with the same Pillow/libwebp (and numpy for
+the blend). ENCODER records the versions every committed plate was built with; tools/clubhouse-themes/reproduce_archive.py
+rebuilds the themed Archive plates with exactly these and requires them to match what ships (lead A-41, 2026-11-27).
 """
 import io, json, os, re, sys
 import numpy as np
 from PIL import Image, ImageFilter
+
+ENCODER = {"Pillow": "13.0.0", "libwebp": "1.6.0", "numpy": "2.5.3"}
+ENCODER_PIP = "Pillow==13.0.0 numpy==2.5.3"  # what installs ENCODER (the Pillow wheel carries libwebp 1.6.0)
+before_encode = None  # (theme, name, out) -> out; set only by reproduce_archive.py --prove-plants, never by a build
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(ROOT, "visual-assets", "v10_1", "plates-hc")
 LOADING = os.path.join(ROOT, "assets", "loading")
 MASKS = os.path.join(os.path.dirname(__file__), "masks")
 PAINTINGS = os.path.join(os.path.dirname(__file__), "paintings")
-THEME = {"SILVER": "silver", "BLACK": "black", "MATTE": "matte", "RUBY": "ruby", "EMERALD": "emerald", "LAPIS": "lapis"}
-NAME = re.compile(r"^ENV_([A-Z]+)_PLATE_(SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS)_P1_2X\.webp$")
-PHONE = re.compile(r"^ENV_([A-Z]+)_PHONE_(SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS)_P1\.webp$")
+THEME = {"SILVER": "silver", "BLACK": "black", "MATTE": "matte", "RUBY": "ruby", "EMERALD": "emerald", "LAPIS": "lapis", "ROSEQUARTZ": "rosequartz", "AMETHYST": "amethyst"}
+NAME = re.compile(r"^ENV_([A-Z]+)_PLATE_(SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS|ROSEQUARTZ|AMETHYST)_P1_2X\.webp$")
+PHONE = re.compile(r"^ENV_([A-Z]+)_PHONE_(SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS|ROSEQUARTZ|AMETHYST)_P1\.webp$")
 PULL_IN = 3      # px at 1920 wide: the hero mask is pulled in this much, so no old wooden edge survives around the men
 FEATHER = 0.8    # px at 1920 wide
 PHONE_W = 1179   # the phone masters' width: phone pull-in and feather are the same px at this width
@@ -72,7 +81,7 @@ PHONE_ROOMS = ("HOME", "BOARD", "OFFICE", "HALL", "ARCHIVE", "BOX", "COACHES", "
 # The first TALL row that is not the 9:16 band's own row: the top of the counter's front face (Duet P1, 2026-11-24: measured
 # on the Wooden V3/TALL pairs by a monotone row match; above it the two Wooden plates differ by 0-1.4 levels, i.e. only WebP).
 TALL_KNEE = {"BOX": 1227, "COACHES": 827, "HALL": 1421}
-LOOKS = "(SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS)"
+LOOKS = "(SILVER|BLACK|MATTE|RUBY|EMERALD|LAPIS|ROSEQUARTZ|AMETHYST)"
 # kind: (room, Team V's file name, master size). Men-free phone pictures (Duet P1 lead answers 2026-11-24 19:15/19:35 UTC).
 OTHER_MASTERS = {
     "lr_phone": ("BOX", re.compile(rf"^ENV_BOX_PHONE_V4_{LOOKS}_P1\.webp$"), (1179, 2096)),
@@ -285,6 +294,7 @@ def paint_phone(theme, name, path, room, folder, mask, framing, dest_root=None, 
     core = m[..., 0] >= 1.0
     changed = int(np.any(out[core] != w8[core], axis=-1).sum()) if core.any() else 0
     assert changed == 0, f"{theme}/{name}: {changed} face pixels changed before encoding"
+    if before_encode: out = before_encode(theme, name, out)  # proof seam only (reproduce_archive.py --prove-plants)
     wood_bytes = os.path.getsize(os.path.join(folder, name + ".webp"))
     fixed_q = (PHONE_SIZE_EXCEPTIONS.get((theme, room)) or FIXED_Q_ROOMS.get(room)) if kind == "phone" else None
     if fixed_q:
@@ -304,6 +314,45 @@ def paint_phone(theme, name, path, room, folder, mask, framing, dest_root=None, 
             "core_px": int(core.sum()), "core_changed_pre_encode": changed,
             "core_decoded_mean_diff": drift, "face_crops": crop}
 
+# Duet P4 F-3 (Nik 2026-11-26: League Roulette hair cut off outside the Wooden clubhouse). The V4 Box painting is an EMPTY
+# room, so unlike the other rooms nothing painted sits under the men's edge: the pulled-in hero mask trimmed the outer curls
+# and the top of the hair to the painted wall. Team V's Wooden empty room (HO-097 ENV_BOX_PLATE_EMPTY_HC_V4_2X, the same
+# pixels as the Wooden V4 plate without the men) gives each edge pixel's own matte: within HAIR_GROW px of the cut, a pixel
+# that differs from the Wooden empty room by more than HAIR_T0 levels is hair, fully so at HAIR_T1; it is laid over the
+# painting as W + (1 - a) * (painting - Wooden empty), which keeps the hair and swaps only the room seen through it.
+# Pixels where a is 0 are the painting, unchanged (asserted).
+WOOD_EMPTY_V4 = os.path.join(PAINTINGS, "ENV_BOX_PLATE_EMPTY_HC_V4_2X.webp")
+WOOD_EMPTY_V4_SHA = "232dca44d403c1440eb1562a56036df699f409cf7fbfb3f98010e6e54195e4ce"
+HAIR_MASK = "ENV_BOX_PLATE_HC_V4_1920"
+HAIR_GROW = 12    # px at 1920 wide: how far outside the hero cut hair is looked for
+HAIR_RAMP = 4     # px at 1920 wide: the outer edge of that band fades to the painting
+HAIR_T0, HAIR_T1 = 6.0, 36.0  # levels (max over R, G, B) against the Wooden empty room: not hair below T0, all hair at T1
+
+def hair_over_empty(wood, paint_img, size):
+    """The Wooden men with their whole hair on the painted empty room at this size (float arrays out, plus the hair matte)."""
+    import hashlib
+    import cv2
+    assert hashlib.sha256(open(WOOD_EMPTY_V4, "rb").read()).hexdigest() == WOOD_EMPTY_V4_SHA, "Wooden empty V4 room changed"
+    bw_img = Image.open(WOOD_EMPTY_V4).convert("RGB")
+    if bw_img.size != size: bw_img = bw_img.resize(size, Image.LANCZOS)
+    dx, dy = shift_of(bw_img, wood)
+    assert abs(dx) <= 1 and abs(dy) <= 1, f"Wooden empty room is {dx},{dy} px off the Wooden V4 plate"
+    if dx or dy: bw_img = shifted(bw_img, dx, dy)
+    s = size[0] / 1920
+    w = np.asarray(wood, np.float32); bw = np.asarray(bw_img, np.float32); bt = np.asarray(paint_img, np.float32)
+    raw = np.asarray(Image.open(os.path.join(MASKS, HAIR_MASK + ".png")).convert("L").resize(size, Image.LANCZOS), np.float32) / 255
+    dist = cv2.distanceTransform((raw < 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+    grow = HAIR_GROW * s
+    ramp = np.clip((grow - dist) / (HAIR_RAMP * s), 0, 1)
+    ad = np.clip((np.abs(w - bw).max(-1) - HAIR_T0) / (HAIR_T1 - HAIR_T0), 0, 1)
+    ad = cv2.GaussianBlur(ad, (0, 0), 0.6 * s)
+    a = np.where(dist < grow, ad, 0)
+    a = np.where(raw >= 0.5, np.maximum(a, raw), a)
+    a = np.maximum(a, hero_mask("BOX", size, HAIR_MASK)[..., 0])
+    comp = w + (1 - a[..., None]) * (bt - bw)
+    out = np.where((a > 0)[..., None], bt + ramp[..., None] * (comp - bt), bt)
+    return out, a
+
 def tile_from(master):
     """TILE_SLAB_HC_V1_512 from a 2X slab painting: the same square as the Wooden tile, halved, then made seamless: a copy
     rolled by half a tile (its own edges meet in the middle, so it repeats) takes over in a TILE_SEAM band at each edge."""
@@ -315,7 +364,7 @@ def tile_from(master):
     w = (w1[:, None] * w1[None, :])[..., None]
     return Image.fromarray(np.clip(a * w + r * (1 - w) + .5, 0, 255).astype(np.uint8))
 
-def paint_desk(theme, name, path, room, folder, mask, framing, crops_root=None):
+def paint_desk(theme, name, path, room, folder, mask, framing, crops_root=None, dest_root=None):
     """One desktop file: the painting aligned to the Wooden plate at this size, the Wooden men laid back through the hero
     mask (if the room has them), the same checks as paint_phone, written to <folder>/<theme>/<name>.webp."""
     wood = Image.open(os.path.join(folder, name + ".webp")).convert("RGB")
@@ -331,10 +380,18 @@ def paint_desk(theme, name, path, room, folder, mask, framing, crops_root=None):
             if dx or dy: src = shifted(src, dx, dy)
     m = hero_mask(None if mask is None else room, wood.size, mask)
     w8 = np.asarray(wood); w = w8.astype(np.float32)
-    out = np.clip(np.asarray(src, np.float32) * (1 - m) + w * m + .5, 0, 255).astype(np.uint8)
+    if mask == HAIR_MASK:  # the V4 Box room is painted empty: keep the men's whole hair (hair_over_empty)
+        laid, hair = hair_over_empty(wood, src, wood.size)
+        out = np.clip(laid + .5, 0, 255).astype(np.uint8)
+        room_px = hair <= 0
+        kept = int(np.any(out[room_px] != np.asarray(src)[room_px], axis=-1).sum())
+        assert kept == 0, f"{theme}/{name}: {kept} room pixels outside the men changed"
+    else:
+        out = np.clip(np.asarray(src, np.float32) * (1 - m) + w * m + .5, 0, 255).astype(np.uint8)
     core = m[..., 0] >= 1.0
     changed = int(np.any(out[core] != w8[core], axis=-1).sum()) if core.any() else 0
     assert changed == 0, f"{theme}/{name}: {changed} face pixels changed before encoding"
+    if before_encode: out = before_encode(theme, name, out)  # proof seam only (reproduce_archive.py --prove-plants)
     wood_bytes = os.path.getsize(os.path.join(folder, name + ".webp"))
     if room in FIXED_Q_ROOMS:
         q = FIXED_Q_ROOMS[room]; buf = io.BytesIO(); Image.fromarray(out).save(buf, "WEBP", quality=q, method=6); data = buf.getvalue()
@@ -344,10 +401,10 @@ def paint_desk(theme, name, path, room, folder, mask, framing, crops_root=None):
     drift = round(float(np.abs(dec[core] - w[core]).mean()), 3) if core.any() else None
     assert drift is None or drift <= FACE_DRIFT_MAX, f"{theme}/{name}: faces drift {drift} levels after WebP (max {FACE_DRIFT_MAX})"
     crop = face_crops(wood, Image.fromarray(dec.astype(np.uint8)), m, os.path.join(crops_root, theme, name + ".jpg")) if crops_root else None
-    os.makedirs(os.path.join(folder, theme), exist_ok=True)
-    dest = os.path.join(folder, theme, name + ".webp")
+    os.makedirs(os.path.join(dest_root or folder, theme), exist_ok=True)
+    dest = os.path.join(dest_root or folder, theme, name + ".webp")
     with open(dest, "wb") as fh: fh.write(data)
-    return {"file": os.path.relpath(dest, ROOT), "shift": [dx, dy], "quality": q, "bytes": len(data),
+    return {"file": dest if dest_root else os.path.relpath(dest, ROOT), "shift": [dx, dy], "quality": q, "bytes": len(data),
             "wooden_bytes": wood_bytes, "size_vs_wooden": round(len(data) / wood_bytes - 1, 3), "core_px": int(core.sum()),
             "core_changed_pre_encode": changed, "core_decoded_mean_diff": drift, "face_crops": crop}
 

@@ -134,7 +134,7 @@ await check("HB3 the busy tile costs nothing: no read, no timer, never disabled 
   assert.doesNotMatch(helper,/disabled|opacity|filter|dim/i,"no dimming: the tile is never disabled or greyed");
   assert.match(identitySource,/if\(gameplay\.id==="newShowdown"&&!gameplay\.disabled\)\{e\.preventDefault\(\);e\.stopImmediatePropagation\(\);void openHomeStart\(\);return;\}/,"the Home tile tap goes through the busy wrapper");
   const surface=identitySource.slice(identitySource.indexOf("function configureOnlineProductSurface"),identitySource.indexOf("function ensureOnlineIdentityOverlay"));
-  assert.match(surface,/applyHomeStartChecking\(\);\n\}\s*$/,"every redraw of the tile keeps (or clears) the busy state");
+  assert.match(surface,/applyHomeStartChecking\(\);applyHomeContinueChecking\(\);\n\}\s*$/,"every redraw of the tile keeps (or clears) the busy state");
   assert.match(read("js/v10Screens.js"),/if\(tile\.getAttribute\("aria-busy"\)==="true"\|\|homeGone/,"js/v10Screens.js ignores a tap on an aria-busy Home tile");
 });
 

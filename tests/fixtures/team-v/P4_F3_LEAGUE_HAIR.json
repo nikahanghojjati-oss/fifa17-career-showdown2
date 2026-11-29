@@ -1,0 +1,160 @@
+{
+ "note": "F-3 League Roulette hair proof (Duet P4, Nik 2026-11-26; lead N-3 2026-11-27: every clubhouse).",
+ "max_mean": 20.0,
+ "clubhouses": [
+  "amethyst",
+  "black",
+  "emerald",
+  "lapis",
+  "matte",
+  "rosequartz",
+  "ruby",
+  "silver"
+ ],
+ "files": {
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "d09ee08027c5c37b13d94d964136fb6bc9f74fc0c89477c781e3c80f62cb8d1f",
+   "band_px": 10800,
+   "band_mean": 6.53,
+   "band_p90": 14.0
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "505d28ee58631ff6bf559145bce39db38763c2253d4d3442afdd6fa0f3ae043b",
+   "band_px": 6209,
+   "band_mean": 7.68,
+   "band_p90": 16.0
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "3583a77228bf81e84bd3009bc309501307e33c731a31e0bb6ca07bf8a7d0c5e4",
+   "band_px": 27417,
+   "band_mean": 6.68,
+   "band_p90": 16.0
+  },
+  "visual-assets/v10_1/plates-hc/black/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "901d9fa4fa52a10d8263a01d8f12fb52190b0d501aa355e5bde0042ae175dfde",
+   "band_px": 10800,
+   "band_mean": 6.25,
+   "band_p90": 12.0
+  },
+  "visual-assets/v10_1/plates-hc/black/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "311f202fb1f47f120d6311113198825798595dc288d520e9d5006dde2c19d8e3",
+   "band_px": 6209,
+   "band_mean": 7.14,
+   "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/black/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "33ad593e1d5a4aa1db269292785134abb5a273903887072a2c441f3d92797769",
+   "band_px": 27417,
+   "band_mean": 5.69,
+   "band_p90": 12.0
+  },
+  "visual-assets/v10_1/plates-hc/emerald/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "3088e2fa1b69a3950dd1484452bc6e72c6926a3ccec33171901408c2efce501d",
+   "band_px": 10800,
+   "band_mean": 7.07,
+   "band_p90": 14.0
+  },
+  "visual-assets/v10_1/plates-hc/emerald/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "b67f9767afb6ec36196fcf080a3ae4123af81d6ff228f3ef9244e774f1a68734",
+   "band_px": 6209,
+   "band_mean": 7.11,
+   "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/emerald/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "9034c7f73e1b80556b264b935d7b2098ece3d8b8b7b3334d44a31f0532abb2fd",
+   "band_px": 27417,
+   "band_mean": 7.14,
+   "band_p90": 17.0
+  },
+  "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "5b0f42723fefad34d009266b61e55ea3a9ae7cf7472d82e320d2d67869363be4",
+   "band_px": 10800,
+   "band_mean": 10.54,
+   "band_p90": 21.0
+  },
+  "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "fc21f085da3d9b23eb0b8b65a9999a69a0d7523ba1e0a694529d7b4826c03d85",
+   "band_px": 6209,
+   "band_mean": 11.98,
+   "band_p90": 26.0
+  },
+  "visual-assets/v10_1/plates-hc/lapis/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "7d3bc18a1d0003c30546dd057b5f6e7b1ada21c4e4b9801e8bf8f2acef3615c5",
+   "band_px": 27417,
+   "band_mean": 9.42,
+   "band_p90": 20.0
+  },
+  "visual-assets/v10_1/plates-hc/matte/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "0b9c5728a802b97a4ea538b0feec511e010c54dffffd3b941498c90f1088dcc1",
+   "band_px": 10800,
+   "band_mean": 7.57,
+   "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/matte/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "a2ddf04ddffd76130967cbd764381367c3b308259f83d7cd31a160292b1fa9db",
+   "band_px": 6209,
+   "band_mean": 8.67,
+   "band_p90": 17.0
+  },
+  "visual-assets/v10_1/plates-hc/matte/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "545bf70d0fc082d710b3ab1102379e6642b5384a20428f0e5540c3aff781b089",
+   "band_px": 27417,
+   "band_mean": 6.85,
+   "band_p90": 14.0
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "4ff4311b388a8a94a0437876939e0fd1426e804b16194efaf48fd701c478eeca",
+   "band_px": 10800,
+   "band_mean": 6.57,
+   "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "ccc9e79223e08e6774309653651ea9085bf2acb2a98ddb037dc4b0d9742a77fd",
+   "band_px": 6209,
+   "band_mean": 7.27,
+   "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/rosequartz/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "4ba026f393ee0faa84376d8da73b87cc47513d79e75e3cb60f0b10b57120f242",
+   "band_px": 27417,
+   "band_mean": 5.78,
+   "band_p90": 14.0
+  },
+  "visual-assets/v10_1/plates-hc/ruby/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "82556856553915469c8b4c15c7bd73532b889b9315af396280cb15e2a0b427c5",
+   "band_px": 10800,
+   "band_mean": 5.78,
+   "band_p90": 11.0
+  },
+  "visual-assets/v10_1/plates-hc/ruby/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "d64d4f764dac4437b3eb20b6e8071cc687e77369de4ae0eecf7f0efa77de42cc",
+   "band_px": 6209,
+   "band_mean": 6.76,
+   "band_p90": 14.0
+  },
+  "visual-assets/v10_1/plates-hc/ruby/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "a29d984ecc0d10461d3b330c2a5cb8e16f15bc5a03c2a2de467f36ebf28aa25a",
+   "band_px": 27417,
+   "band_mean": 6.02,
+   "band_p90": 13.0
+  },
+  "visual-assets/v10_1/plates-hc/silver/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "8e72f8e538766e31fd2335349e9a200e31e9c309c6c072f57f4a887e90784ea3",
+   "band_px": 10800,
+   "band_mean": 6.78,
+   "band_p90": 14.0
+  },
+  "visual-assets/v10_1/plates-hc/silver/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "63e7052f290c1f0a3e869b07f13d964881809cd272d8e36a2fc3d25bdde433d0",
+   "band_px": 6209,
+   "band_mean": 6.92,
+   "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/silver/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "e2508a6b9a6e969fb4f54d48950c51a4d415fcc9693189b8e56c5e465c795a78",
+   "band_px": 27417,
+   "band_mean": 6.1,
+   "band_p90": 15.0
+  }
+ }
+}
