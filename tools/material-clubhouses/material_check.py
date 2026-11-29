@@ -202,7 +202,11 @@ LOOKS = {
                              COACHES_PHONE=dict(sat=(0.16, 0.50), glint_max=9.5),
                              # Tunnel phone T1 (29 Nov): glint 12.1. Most points are the lit nosings of the steps up to the
                              # pitch (as on the desktop Tunnel, 42.7) and the pilasters' diamond bands, none on the stone.
-                             TUNNEL_PHONE=dict(glint_max=12.5))),
+                             TUNNEL_PHONE=dict(glint_max=12.5),
+                             # Club phone T1+V-20P (29 Nov): hue 0.487, pale 0.563, glint 8.2. The room is one pale marble wall
+                             # that fills 75% of the frame (the plan's own layout, no counter); the gold trophies, leather balls
+                             # and warm lamp light pull hue out of band. Glints are the new platinum lamp arms and pennant caps.
+                             CLUB_PHONE=dict(hue_min=0.47, pale_max=0.58, glint_max=9.0))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
