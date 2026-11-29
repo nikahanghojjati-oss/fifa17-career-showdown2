@@ -209,7 +209,11 @@ LOOKS = {
                              CLUB_PHONE=dict(hue_min=0.47, pale_max=0.58, glint_max=9.0),
                              # Loading phone T1E1 (29 Nov): glint 11.7. After the strip-dim edit no point is left on the floor
                              # strips; most sit on the pillars' diamond bands (40-50% height) and the lit step edges, as on the Tunnel phone.
-                             LOADING_PHONE=dict(glint_max=12.0))),
+                             LOADING_PHONE=dict(glint_max=12.0),
+                             # League Roulette phone T1 (29 Nov): brown 0.112, glint 9.3. About 40% of the brown pixels are the
+                             # untouched stadium (warm crowd, floodlights) and 45% the asked-for warm ivory wash just under the rail;
+                             # glints: rail 30%, window frame and pilaster diamond bands, the floodlights. None on the stone.
+                             LR_PHONE=dict(brown_max=0.12, glint_max=10.0))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 

@@ -784,3 +784,7 @@ Never add: ruins, weathering, chips, scratches, dust or age; pink, rose, blush, 
 
 Same tall 9:16 framing as image 1, nothing cropped or extended at any edge, largest size available.
 ```
+
+Tries:
+
+- T1 (29 Nov 01:44 UTC): **8, LOCKED.** align 1.001, +0.4,+1.0 px, peak 0.161 OK; no people; window 18-52% with its one bar and the stadium untouched; fluted pilasters each side with a platinum diamond band; slim platinum window frame; rail at 58% with a warm ivory wash under it; one calm marble slab below with one bold vein; middle clear for the board. hue 0.673, sat 0.239, pale 0.226; brown 0.112 and glint 9.3 within the LR_PHONE limits (stadium and the wash; rail, frame, bands). Master `viola/ENV_BOX_PHONE_V4_VIOLA_P1.webp`.
