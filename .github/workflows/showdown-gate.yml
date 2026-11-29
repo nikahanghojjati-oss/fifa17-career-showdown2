@@ -115,6 +115,9 @@ jobs:
       - name: 'TEST: Wooden Archive plates are exactly what F-1 builds'
         id: wooden_archive_rebuild
         run: '"$RUNNER_TEMP/paint-env/bin/python" tools/hero-faces/reproduce_wooden_archive.py'
+      - name: 'TEST: Every themed hero room in every clubhouse is exactly what paint.py builds from today''s Wooden men'
+        id: hero_rooms_rebuild
+        run: '"$RUNNER_TEMP/paint-env/bin/python" tools/clubhouse-themes/reproduce_heroes.py'
       - name: Record lane result
         if: always()
         shell: bash
