@@ -2,15 +2,36 @@
  "note": "F-3 League Roulette hair proof (Duet P4, Nik 2026-11-26; lead N-3 2026-11-27: every clubhouse).",
  "max_mean": 20.0,
  "clubhouses": [
+  "amethyst",
   "black",
   "emerald",
   "lapis",
   "matte",
   "rosequartz",
   "ruby",
-  "silver"
+  "silver",
+  "turquoise",
+  "viola"
  ],
  "files": {
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "d09ee08027c5c37b13d94d964136fb6bc9f74fc0c89477c781e3c80f62cb8d1f",
+   "band_px": 10800,
+   "band_mean": 6.53,
+   "band_p90": 14.0
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "505d28ee58631ff6bf559145bce39db38763c2253d4d3442afdd6fa0f3ae043b",
+   "band_px": 6209,
+   "band_mean": 7.68,
+   "band_p90": 16.0
+  },
+  "visual-assets/v10_1/plates-hc/amethyst/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "3583a77228bf81e84bd3009bc309501307e33c731a31e0bb6ca07bf8a7d0c5e4",
+   "band_px": 27417,
+   "band_mean": 6.68,
+   "band_p90": 16.0
+  },
   "visual-assets/v10_1/plates-hc/black/ENV_BOX_PLATE_HC_V4_1920.webp": {
    "sha256": "901d9fa4fa52a10d8263a01d8f12fb52190b0d501aa355e5bde0042ae175dfde",
    "band_px": 10800,
@@ -136,6 +157,42 @@
    "band_px": 27417,
    "band_mean": 6.1,
    "band_p90": 15.0
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "5f9eea5a44058db18383899baec8caa4ff54dee21167bf1b255aba9e27ef3a1e",
+   "band_px": 10800,
+   "band_mean": 8.32,
+   "band_p90": 20.0
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "b9b9c118921c134f9a3741fd6465c5139d0ec7611b7aa98bcd3f0f006e013118",
+   "band_px": 6209,
+   "band_mean": 10.43,
+   "band_p90": 25.2
+  },
+  "visual-assets/v10_1/plates-hc/turquoise/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "05e479d564354fe7e17c5b7dd9b7f54b9e4c7dfeb787123e530d3948bfa7ced4",
+   "band_px": 27417,
+   "band_mean": 8.37,
+   "band_p90": 21.0
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "7a7ab3f638d5be0a2bc179eb07f915192dea641d04d5198315b405b3eb94c859",
+   "band_px": 10800,
+   "band_mean": 7.34,
+   "band_p90": 18.0
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "30c0e7970c7ddf18693f05c1572c2831d63b044eccfd070fd020b7f9d7d383ce",
+   "band_px": 6209,
+   "band_mean": 7.97,
+   "band_p90": 17.0
+  },
+  "visual-assets/v10_1/plates-hc/viola/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "c7baae650496ea8f285f497cd0223727b9ab5bb498a154ff5eccef28a34f0a4f",
+   "band_px": 27417,
+   "band_mean": 7.69,
+   "band_p90": 22.0
   }
  }
 }

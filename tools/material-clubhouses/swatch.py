@@ -63,7 +63,29 @@ STONE_FROM = {"TUNNEL": "COACHES", "HOME": "OFFICE"}
 COMPOSE_LOOK = {"LAPIS": {"HOME": ((360, 575, 560, 905), (700, 1180, 900, 1400), 50)},
                # Rose Quartz (28 Nov): the shared box is the plain plum ceiling and moulding, so Image 2 showed no wall stone;
                # the lamp-lit rose quartz wall slab left of the window, over the Office desk stone.
-               "ROSEQUARTZ": {"HOME": ((420, 590, 620, 870), (700, 1180, 900, 1400), 50)}}
+               "ROSEQUARTZ": {"HOME": ((420, 590, 620, 870), (700, 1180, 900, 1400), 50)},
+               # Amethyst (28 Nov): the carved crests sit in the shared boxes (Board wall, Office left panel, Coaches counter front),
+               # and Astra copies a badge from Image 2; plain lower wall panel of the Board between the men, calm counter left of the
+               # Coaches crest.
+               "AMETHYST": {"BOARD": ((1300, 1090, 1500, 1275), (1300, 1340, 1500, 1528), 52),
+                            "OFFICE": ((1300, 1090, 1500, 1275), (700, 1180, 900, 1400), 40),
+                            "COACHES": ((420, 470, 620, 609), (600, 1310, 800, 1527), 39),
+                            "TUNNEL": ((145, 322, 345, 500), (600, 1310, 800, 1488), 50)},
+                # V-12 (29 Nov): the Viola Home shared box is the unlit upper wall, a flat grey-mauve; the lit alcove marble
+                # left of the lamp-lit sideboard holds one soft wine vein and no objects
+                "VIOLA": {"HOME": ((380, 560, 580, 700), (700, 1180, 900, 1400), 50)},
+               # Turquoise (28 Nov): the shared Home box is the plain deep teal ceiling, and the shared Tunnel box is the black stone
+               # pillar the tunnel fix made (TQ-8 E1), so Image 2 showed no turquoise; Home uses the Rose Quartz box (the veined
+               # turquoise slab left of the window), Tunnel the veined turquoise slab under the right wall lamp.
+               "TURQUOISE": {"HOME": ((420, 590, 620, 870), (700, 1180, 900, 1400), 50),
+                             "TUNNEL": ((2740, 460, 2940, 638), (1180, 1310, 1380, 1488), 50)}}
+# Rooms whose Image 2 wall comes from another room's painting (look-specific), like STONE_FROM for the stone.
+WALL_FROM_LOOK = {"AMETHYST": {"OFFICE": "BOARD"}}
+# Look-specific materials-only boxes (room, box), replacing MAT_BOX for that look.
+MAT_BOX_LOOK = {"AMETHYST": {"CLUB_MAT": ("LOADING", (3300, 620, 3550, 1064))}}
+# Per-look Loading materials box (V-21, 29 Nov): the shared box in the Viola Loading painting is mostly a dark fluted
+# ebony door panel, which Astra would spread over the phone walls; this is the marble pillar face beside it, one vein, no rail.
+LOADING_MAT_LOOK = {"VIOLA": (440, 560, 720, 1058)}
 # R-20 (26 Nov): the Club materials strip held a window band, a floor with a vein and an armchair edge, none of which the Club phone
 # has; IMG2_REF_CLUB_MAT_<LOOK>_SWATCH.png is now one stitched leather wall panel cut from the accepted desktop painting at this box (9:16).
 MAT_BOX = {"CLUB_MAT": ("CLUB", (600, 578, 850, 1022))}  # room whose accepted desktop painting gives the stone patch
@@ -93,7 +115,10 @@ def fit916(im, name=None):
 # E-13 (26 Nov): the desktop paintings' counter stone reads as soft smoke at swatch scale, and Astra copied it (Board phone
 # try 1 came back with a smoky counter although the prompt asked for crisp growth lines). Where a look has an accepted phone
 # counter with crisp growth lines, Image 2's stone below the rail is replaced by a patch of it (box in that phone master).
-CRISP_STONE = {"EMERALD": ("ENV_HOME_PHONE_EMERALD_P1.webp", (0, 1330, 1179, 1900))}
+CRISP_STONE = {"EMERALD": ("ENV_HOME_PHONE_EMERALD_P1.webp", (0, 1330, 1179, 1900)),
+               # V-12/V-13 (29 Nov): both Viola phone first tries copied the desktop swatch's feathered veins and needed a vein
+               # polish; the Home phone's polished counter (T1E1, one smooth band) now gives Image 2's stone below the rail.
+               "VIOLA": ("ENV_HOME_PHONE_VIOLA_P1.webp", (0, 1090, 1179, 1740))}
 RAIL_PC = {"BOARD": ANCHOR["BOARD"][1], **{k: v[2] for k, v in COMPOSE.items()}}
 
 
@@ -124,7 +149,9 @@ def paste_stone(im, y, look, out):
 def main():
     key = sys.argv[1].lower(); LOOK = key.upper()
     out, src = f"{HC}{key}/", f"{HC}src/"
-    COMPOSE.update(COMPOSE_LOOK.get(LOOK, {}))
+    COMPOSE.update(COMPOSE_LOOK.get(LOOK, {})); MAT_BOX.update(MAT_BOX_LOOK.get(LOOK, {}))
+    if "BOARD" in COMPOSE: ANCHOR.pop("BOARD", None)
+    WALL_FROM = WALL_FROM_LOOK.get(LOOK, {})
     cuts = {}
     for room in ROOMS:
         p = Image.open(f"{out}ENV_{room}_PLATE_{LOOK}_P1_2X.webp").convert("RGB")
@@ -132,12 +159,12 @@ def main():
             cuts["CLUB"] = p.crop((0, 0, 1104, 1728)); cuts["CLUB_MAT"] = p.crop((560, 0, 1050, 1728))
         elif room == "LOADING":
             cuts["LOADING"] = p.crop((2624, 0, 3840, 2160)).resize((973, 1728), Image.LANCZOS)
-            cuts["LOADING_MAT"] = p.crop((60, 700, 680, 1430))
+            cuts["LOADING_MAT"] = p.crop(LOADING_MAT_LOOK.get(LOOK, (60, 700, 680, 1430)))
         else:
             a, b = run(room); cuts[room] = p.crop((a, 0, b, 1728))
     for name, im in cuts.items():
         im.save(f"{out}REF_{name}_{LOOK}_SWATCH.webp", quality=90)
-        im2 = compose(Image.open(f"{out}ENV_{name}_PLATE_{LOOK}_P1_2X.webp").convert("RGB"), name, Image.open(f"{out}ENV_{STONE_FROM[name]}_PLATE_{LOOK}_P1_2X.webp").convert("RGB") if name in STONE_FROM else None) if name in COMPOSE else (Image.open(f"{out}ENV_{MAT_BOX[name][0]}_PLATE_{LOOK}_P1_2X.webp").convert("RGB").crop(MAT_BOX[name][1]) if name in MAT_BOX else fit916(im, name)); im2 = crisp(im2, name, LOOK, out); im2.save(f"{src}IMG2_REF_{name}_{LOOK}_SWATCH.png")
+        im2 = compose(Image.open(f"{out}ENV_{WALL_FROM.get(name, name)}_PLATE_{LOOK}_P1_2X.webp").convert("RGB"), name, Image.open(f"{out}ENV_{STONE_FROM.get(name, name)}_PLATE_{LOOK}_P1_2X.webp").convert("RGB") if name in STONE_FROM or name in WALL_FROM else None) if name in COMPOSE else (Image.open(f"{out}ENV_{MAT_BOX[name][0]}_PLATE_{LOOK}_P1_2X.webp").convert("RGB").crop(MAT_BOX[name][1]) if name in MAT_BOX else fit916(im, name)); im2 = crisp(im2, name, LOOK, out); im2.save(f"{src}IMG2_REF_{name}_{LOOK}_SWATCH.png")
         print("swatch", name, im.size, "image 2", im2.size)
     for room in ROOMS:
         f = PHONE[room]; n = "IMG1_" + os.path.basename(f).replace(".webp", ".png")
