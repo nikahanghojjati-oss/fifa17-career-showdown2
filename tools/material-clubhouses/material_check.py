@@ -237,7 +237,10 @@ LOOKS = {
                                  LOADING_PHONE=dict(hue_min=0.35, brown_max=0.55),
                                  # League Roulette phone T1 (locked 28 Nov at 8.5): brown 0.27, like the Box phone (0.25): the black
                                  # volcanic counter fills the lower 42% and the side strips came back as near-black reeded walnut.
-                                 LR_PHONE=dict(brown_max=0.28))),
+                                 LR_PHONE=dict(brown_max=0.28),
+                                 # League Roulette desktop T1 (locked 29 Nov at 8.5): brown 0.32, like the desktop Box (0.34): the
+                                 # volcanic counter fills the lower 24%, plus the walnut cabinet, grey coat and striped scarf.
+                                 LR=dict(brown_max=0.34))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "TURQUOISE", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
