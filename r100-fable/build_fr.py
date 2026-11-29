@@ -32,6 +32,7 @@ No FAIR, NORMAL-PLAY sequence may break a Showdown. Any phone can reload, be kil
 
 ## Code
 - Repo nikahanghojjati-oss/fifa17-career-showdown2, commit {PIN} (gameplay/r100, the 3.0.0 release candidate; live is still 2.12.0 on main).
+- Later commits on gameplay/r100 before release change tests and CI only.
 - Each block below is an exact excerpt of the file at that commit. Every line is prefixed with its real line number in that file.
 - Large files are cut to the functions that decide these paths. Where a block starts or stops, the rest of the file is not shown. Rules files are Firestore security-rules fragments composed into the deployed Rules (at most 1,000 expressions evaluated per written document).
 {SCOPE_NOTE}
