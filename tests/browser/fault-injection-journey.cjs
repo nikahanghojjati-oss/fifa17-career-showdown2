@@ -353,6 +353,9 @@ async function pathForward(m,page=m.page){
     const start=page.locator("#newShowdown");
     const startLabel=norm(await start.locator(".menuTileLabel").textContent().catch(()=>""));
     if(/^JOIN$|CONTINUE SHOWDOWN|JOIN DANIEL/.test(startLabel)){if(/JOIN/.test(startLabel)){if(Date.now()-(page.__fijJoinTap||0)<8000)return "partner-wait";page.__fijJoinTap=Date.now();}await start.click({timeout:5000}).catch(()=>{});return `home:${startLabel}`;}
+    // CONTINUE CAREER busy (aria-busy, "Checking…"): its continue is running, so the player waits. A wait, never a dead tap; the
+    // drive's STUCK_MS still fails a tile that stays busy.
+    if(await page.locator("#mainMenu #continueCareer[aria-busy=\"true\"]:visible").count().catch(()=>0))return "home-checking";
     const tile=page.locator("#mainMenu button:visible,#mainMenu .menuTile:visible").filter({hasText:/Daniel vs Nik · Season \d+ of/}).first();
     if(await tile.count()){const label=norm(await tile.textContent().catch(()=>""));await tile.click({timeout:5000}).catch(()=>{});return `home:${label.slice(0,40)}`;}
     return "";
@@ -412,12 +415,12 @@ async function drive(m,goal,{page=null,stepTaps=null,firstTaps=null,timeout=1800
     if(!did&&stepTaps)did=await stepTaps(p()).catch(()=>"")||"";
     if(!did)did=await retryTap(m,p()).catch(()=>"");
     // A tap that changes nothing (a dead button) is not progress: after five in a row a player gives up on it and goes Home.
-    if(did&&did===lastDid&&!["loading","roulette-wait","prime-wait","squad-wait","partner-wait","chamber-wait"].includes(did)){repeats+=1;if(repeats>=5){const home=p().locator("button:visible").filter({hasText:/^\s*(BACK TO HOME|BACK TO SHOWDOWN HOME|HOME)\s*$/}).first();if(await clickIf(p(),home)){deadTaps.push(`${pointNow}: ${m.user} ${did} x${repeats}`);{const note=`${pointNow}: ${m.user} tapped ${did} ${repeats} times with nothing happening (dead button), then went Home`;if(!report.notes.includes(note))report.notes.push(note);}log(`  ${m.user} ${label}: ${did} did nothing ${repeats} times -> BACK TO HOME`);did="home-after-dead-tap";}repeats=0;}}else repeats=0;
+    if(did&&did===lastDid&&!["loading","home-checking","roulette-wait","prime-wait","squad-wait","partner-wait","chamber-wait"].includes(did)){repeats+=1;if(repeats>=5){const home=p().locator("button:visible").filter({hasText:/^\s*(BACK TO HOME|BACK TO SHOWDOWN HOME|HOME)\s*$/}).first();if(await clickIf(p(),home)){deadTaps.push(`${pointNow}: ${m.user} ${did} x${repeats}`);{const note=`${pointNow}: ${m.user} tapped ${did} ${repeats} times with nothing happening (dead button), then went Home`;if(!report.notes.includes(note))report.notes.push(note);}log(`  ${m.user} ${label}: ${did} did nothing ${repeats} times -> BACK TO HOME`);did="home-after-dead-tap";}repeats=0;}}else repeats=0;
     lastDid=did;
     // A running Prime Pack round is progress (its stages run out in about 95 s, longer than STUCK_MS); a round that never ends
     // still fails on the drive's own timeout.
     if(did==="prime-wait"||did==="squad-wait"||did==="partner-wait"||did==="chamber-wait")idleSince=Date.now();
-    if(did&&did!=="loading"&&did!=="roulette-wait"&&did!=="prime-wait"&&did!=="squad-wait"&&did!=="partner-wait"&&did!=="chamber-wait"){idleSince=Date.now();log(`  ${m.user} ${label}: ${did}`);if(DEBUG){const d=await describe(m,p());if(d!==lastDesc){lastDesc=d;log(`    ${d.slice(0,600)}`);}}}
+    if(did&&did!=="loading"&&did!=="home-checking"&&did!=="roulette-wait"&&did!=="prime-wait"&&did!=="squad-wait"&&did!=="partner-wait"&&did!=="chamber-wait"){idleSince=Date.now();log(`  ${m.user} ${label}: ${did}`);if(DEBUG){const d=await describe(m,p());if(d!==lastDesc){lastDesc=d;log(`    ${d.slice(0,600)}`);}}}
     const now=Date.now();
     if(now-idleSince>STUCK_MS||now>until){
       lastDesc=await describe(m,p());
