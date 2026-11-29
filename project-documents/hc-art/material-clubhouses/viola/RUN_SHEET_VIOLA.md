@@ -59,6 +59,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Loading phone | T1 | 8 | FRAMING OK, picked: align.py's scale 1.047 (weak peak 0.08) is the same false reject Lapis and Emerald got on this dark Image 1; a contrast-normalised edge check and an overlay on the live plate put beams, pitch opening, steps, rails and mat edges in place. Fluted pillars with diamond bands, warm pitch light on the steps, aubergine mat. glint 28.6: half the points are the mat's edge strips and the floor strip near the bottom, now hot white lines. Metal-dim edit next (V-21P) |
 | Loading phone | T2 (redo) | 7.5 | framing OK (edge check peaks at 1.000); pillars carry rows of sparkle points (reads as glitter), weaker than T1. glint 32 |
 | Loading phone | T3 | 6.5 | framing OK; marble leans pink, plain pillars with no flutes or diamond bands, steel-grey beams and mat |
+| Loading phone | T4 | 7.5 | top of the room in place (edge check peaks at 1.01), dim satin strips, but the mat runs further down and the near floor strip sits lower than the live plate, so the bottom tenth moved. T1 kept |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
