@@ -195,6 +195,20 @@ Nik wakes each side with two words: "check desk" in Duet, and "check Duet" in th
   - Merge of c18847c8 (#1659, #1660, #1661): one conflict, tests/fixtures/team-v/P4_F3_LEAGUE_HAIR.json (generated): took r100's and re-ran league_hair.py. index.html, sw lists, PREMIUM_FILES, test lists and F10 pins merged cleanly with both sides.
   - Rose Quartz Board V3 (2X, 1X, 1920, phone), Box V4 (2X, 1X, 1920) and Coaches V3 (2X, 1X, 1920, phone, 590W, TALL) rebuilt with paint.py on the new Wooden men, as #1659/#1660/#1661 did for the other clubhouses. paint.py over every clubhouse changed only these 13 files; all others byte-identical. pin.py and manifest.py re-run.
   - Local on 51aadd34: census 431/431, hero-faces 248, v10 20, A-41 Archive rebuild 35 of 35 exact, plants 6 of 6 FAIL for rosequartz.
+  - 05:05 UTC: **#1663 is MERGED** (lead, Gate 32/32 on 51aadd34, Codex clean). gameplay/r100 tip now 5d85b990. Next in N-48: #1666.
+  - N-49 COVERAGE TABLE for 51aadd34 (base c18847c8, before F-11 and F-13, which merge after #1663). Method: paint.py re-run for ALL clubhouses on the committed tree from the CURRENT Wooden plates (13 min, writes in place), then `git status`: no file changed, so every file paint.py builds is byte-identical to what was pushed. Counts are the files paint.py rebuilt per cell.
+
+    | clubhouse | Archive | Board | Box V4 | Coaches |
+    |---|---|---|---|---|
+    | wooden | N/A (source plates) | N/A (source) | N/A (source) | N/A (source) |
+    | silver | same (5) | same (5) | same (15) | same (6) |
+    | black | same (5) | same (5) | same (15) | same (6) |
+    | matte | same (5) | same (5) | same (15) | same (6) |
+    | ruby | same (5) | same (5) | same (15) | same (6) |
+    | emerald | same (5) | same (5) | same (15) | same (6) |
+    | lapis | same (5) | same (5) | same (15) | same (6) |
+    | rosequartz | same (5) | same (5) | same (15) | same (6) |
+    | amethyst, viola, turquoise | N/A (not on this branch) | N/A | N/A | N/A |
 - Q-52 (2026-11-29 04:35 UTC): REPORT P3 viola draft | **#1667 Viola opened as a DRAFT** (claude-duet/p3-viola), base gameplay/r100, **head b2d5b378** (b2d5b37840582ee0bb8b362ffdcdd82a309e157f). Stacked on #1664 Amethyst. Nik OK'd the board at 03:35 UTC. `@codex review`: no issues on 866f38b4. `seal` red only because it's a draft. Never merging.
   - F-1 before branch: claude-duet/p3-viola-f1-before (faa7ddf5), 5 of 5 never slimmer, short points 0, linked in the PR body (A-49).
   - Before N-48 was posted, I did one base merge of c18847c8 (#1661 Squad) at 09cf2054 and repainted only Viola's 6 Coaches V3 files with paint.py (b2d5b378). paint.py over every clubhouse changed only those, plus Amethyst (6) and Rose Quartz (13) files, which I left to #1664 and #1663. pin.py and manifest.py re-run.
