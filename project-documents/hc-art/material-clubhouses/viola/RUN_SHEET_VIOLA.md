@@ -42,6 +42,7 @@ Lock bar: 8/10 with resolution, size, framing, exact pixels, object fit and colo
 | Loading | T1 E1 veins | 8.5 | LOCKED: veins smooth bands, framing as T1 (align 0.999, -0.9,-5.0 px); straight resize master |
 | Slab | T1 | 8 | LOCKED first try: deep from the night target (field #5d4b62, luma 77), ivory text contrast 6.8 median, 4.9 at its brightest; veins cloudy and feathered with one branch, polish next |
 | Slab | T1 E1 veins | 8.5 | LOCKED: veins one smooth band each, matching the rooms; luma 82, ivory text contrast 6.4 median, 4.7 at its brightest; two veins touch at the lower right |
+| Home phone | T1 | 8 | LOCKED first try: 941x1672 (9:16), align 1.003, +0.8,+1.2 px, men 7.8; window, lamp, fluted pillars and the counter rail at 50% held; sat 0.188 (phone floor 0.18 set); veins feathered at the edges, polish next |
 
 Notes:
 - Astra warms the white toward pink; over-steer to cool lavender-grey and ban pink/blush/rose/mauve.
@@ -356,6 +357,7 @@ Built from the Rose Quartz phone tickets (same Wooden phone plates, same framing
 - Image 1: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG1_ENV_HOME_PHONE_HC_V3.png (1179x2096)
 - Image 2: https://raw.githubusercontent.com/nikahanghojjati-oss/fifa17-career-showdown2/claude-duet/p3-viola/project-documents/hc-art/material-clubhouses/src/IMG2_REF_HOME_VIOLA_SWATCH.png
 - Saves as `ENV_HOME_PHONE_VIOLA_P1`
+- T1 (29 Nov 00:12 UTC): 8, LOCKED. Vein polish from the locked raw next (V-12P).
 
 ```
 Image 1 is the picture to edit. Image 2 shows only the finished materials and light of this same room in this clubhouse; match its materials, colours and light exactly, and copy nothing else from it.

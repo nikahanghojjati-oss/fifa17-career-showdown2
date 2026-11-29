@@ -176,7 +176,10 @@ LOOKS = {
                              LOADING=dict(glint_max=26.5),   # 25.9: 53% on the counter's lit top edge
                              # Slab T1E1 (locked 28 Nov): luma 79-82, sat 0.22, detail 0.64 (one calm field, no joints).
                              # Ivory text (#F2E6D8) holds WCAG AA: contrast 6.4 at the median, 4.7 at its brightest.
-                             SLAB=dict(detail_min=0.60))),
+                             SLAB=dict(detail_min=0.60),
+                             # Home phone T1 (locked 29 Nov): sat 0.188. Half the band is the plain marble counter slab, the palest,
+                             # least saturated surface in the set (the desktop slab reads 0.22), so phones may sit at 0.18.
+                             HOME_PHONE=dict(sat=(0.18, 0.50)))),
 }
 ORDER = ["RUBY", "EMERALD", "LAPIS", "ROSEQUARTZ", "AMETHYST", "RHODOCHROSITE", "VIOLA"]
 
