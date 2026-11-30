@@ -484,7 +484,11 @@
     pending.set(id,{host,since:Date.now(),timer:vsPendingTimer(id)});
     // (Verify on #1633) a slow screen whose frame will hold (Select League while its board is built) is covered from its first
     // frame: drawing it waits for Team V's file, and the grace before the cover was the gap a busy page stretched to a second.
-    vsGateHold((registry.get(id)?.slowHold===true&&vsHeld(id))||vsSlowDeferred(id));
+    // r100 L10 on #1676 (Nik's JOIN at 390x844): Select League can open before the shared entry or the board says it will hold
+    // (the pair is not active yet), and until its look mounts (data-v10-setup) the page under it is the flat dark base with no
+    // room. A slow screen is therefore covered from its first frame whatever its frame will say; one that turns out not to hold
+    // is revealed as soon as it is drawn, as any screen is.
+    vsGateHold(registry.get(id)?.slowHold===true||vsSlowDeferred(id));
     vsSyncStyles();
     return true;
   }

@@ -242,7 +242,7 @@ async function g5(){
     g.hold();g.run();assert.ok(g.L.log.some(([k,...t])=>k==="add"&&t.includes("is-exiting")),"other screens still fade in after the grace");}
   const Vs=read("js/v10Screens.js");
   assert.ok(Vs.includes("vsGateHold(def.slowHold);vsSyncStyles();}\n        else if(def.slowHold)vsGateHold(true);"),"a HOLD from a slow screen raises it at once");
-  assert.ok(Vs.includes("vsGateHold((registry.get(id)?.slowHold===true&&vsHeld(id))||vsSlowDeferred(id));"),"a slow screen whose frame will hold (or Select League before its file has registered) is covered from its first frame (expect), others keep the grace");
+  assert.ok(Vs.includes("vsGateHold(registry.get(id)?.slowHold===true||vsSlowDeferred(id));"),"a slow screen (whatever its frame will say: Nik's JOIN opens Select League before anything holds it), or Select League before its file has registered, is covered from its first frame (expect), others keep the grace");
   assert.ok(Vs.includes("holdNow:vsHoldNow,"));
   ok("G5","a slow hold brings the loading screen up at once and whole, takes it over from the startup splash once that has gone, never covers a drawn screen; other screens unchanged");
 }
