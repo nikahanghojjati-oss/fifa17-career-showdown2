@@ -1,10 +1,10 @@
 # 📡 Team G ↔ Team V relay: every message
 
-[Back to the board](BOARD.md) · generated 2026-11-30 8:49 AM Boston time (EST)
+[Back to the board](BOARD.md) · generated 2026-11-30 8:54 AM Boston time (EST)
 
 ![Team V board](CUSTOM_VIEW_V.svg)
 
-Relay branch `leads/relay` head `3a7d45b7` (Wed 25 Nov 9:54 PM Boston time) · 601 messages · 182 hand-offs · 0 wake comments on [PR #312](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/312). How it works: [CONTRACT.md](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/blob/leads/relay/project-documents/leads-relay/CONTRACT.md).
+Relay branch `leads/relay` head `3a7d45b7` (Wed 25 Nov 9:54 PM Boston time) · 601 messages · 182 hand-offs · 772 wake comments on [PR #312](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/312). How it works: [CONTRACT.md](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/blob/leads/relay/project-documents/leads-relay/CONTRACT.md).
 
 ## Hand-offs (work passed between the factories)
 
@@ -16,6 +16,7 @@ Relay branch `leads/relay` head `3a7d45b7` (Wed 25 Nov 9:54 PM Boston time) · 6
 - Wed 25 Nov 1:13 AM · Team V · In progress · Run sheet RUN_SHEET_SIGNIN.md on claude/project-thread-ie3afv 55771e016; Nik running in Astra
 - Wed 25 Nov 1:11 AM · Team V · Received · Owned by Team V thread Finish premium clubhouse repaints
 - Wed 25 Nov 1:01 AM · Team G · Sent
+- Wed 25 Nov 1:13 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -76,6 +77,7 @@ Team G checks it (HO-173 bar; matte_check for Matte), derives the sizes the game
 - Wed 25 Nov 1:13 AM · Team V · In progress · Run sheet RUN_SHEET_SIGNIN.md on claude/project-thread-ie3afv 55771e016; Nik running in Astra
 - Wed 25 Nov 1:11 AM · Team V · Received · Owned by Team V thread Finish premium clubhouse repaints
 - Wed 25 Nov 1:01 AM · Team G · Sent
+- Wed 25 Nov 1:13 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -134,6 +136,7 @@ Team G checks it (HO-173 bar; matte_check for Matte), derives the sizes the game
 - Wed 25 Nov 1:13 AM · Team V · In progress · Run sheet RUN_SHEET_SIGNIN.md on claude/project-thread-ie3afv 55771e016; Nik running in Astra
 - Wed 25 Nov 1:11 AM · Team V · Received · Owned by Team V thread Finish premium clubhouse repaints
 - Wed 25 Nov 1:01 AM · Team G · Sent
+- Wed 25 Nov 1:13 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -192,6 +195,7 @@ Team G checks it (HO-173 bar; matte_check for Matte), derives the sizes the game
 - Wed 25 Nov 1:13 AM · Team V · In progress · Run sheet RUN_SHEET_SIGNIN.md on claude/project-thread-ie3afv 55771e016; Nik running in Astra
 - Wed 25 Nov 1:11 AM · Team V · Received · Owned by Team V thread Finish premium clubhouse repaints
 - Wed 25 Nov 1:01 AM · Team G · Sent
+- Wed 25 Nov 1:12 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -253,6 +257,7 @@ Team G checks it (HO-173 bar; matte_check for Matte), derives the sizes the game
 - Wed 25 Nov 1:13 AM · Team V · In progress · Run sheet RUN_SHEET_SIGNIN.md on claude/project-thread-ie3afv 55771e016; Nik running in Astra
 - Wed 25 Nov 1:11 AM · Team V · Received · Owned by Team V thread Finish premium clubhouse repaints
 - Wed 25 Nov 1:01 AM · Team G · Sent
+- Wed 25 Nov 1:12 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -313,6 +318,7 @@ Team G checks it (HO-173 bar; matte_check for Matte), derives the sizes the game
 - Wed 25 Nov 1:13 AM · Team V · In progress · Run sheet RUN_SHEET_SIGNIN.md on claude/project-thread-ie3afv 55771e016; Nik running in Astra
 - Wed 25 Nov 1:11 AM · Team V · Received · Owned by Team V thread Finish premium clubhouse repaints
 - Wed 25 Nov 1:01 AM · Team G · Sent
+- Wed 25 Nov 1:12 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -371,6 +377,7 @@ Team G checks it (HO-173 bar; matte_check for Matte), derives the sizes the game
 - Wed 25 Nov 1:13 AM · Team V · In progress · Run sheet RUN_SHEET_SIGNIN.md on claude/project-thread-ie3afv 55771e016; Nik running in Astra
 - Wed 25 Nov 1:11 AM · Team V · Received · Owned by Team V thread Finish premium clubhouse repaints
 - Wed 25 Nov 1:01 AM · Team G · Sent
+- Wed 25 Nov 1:12 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -429,6 +436,7 @@ Team G checks it (HO-173 bar; matte_check for Matte), derives the sizes the game
 - Wed 25 Nov 1:13 AM · Team V · In progress · Run sheet RUN_SHEET_SIGNIN.md on claude/project-thread-ie3afv 55771e016; Nik running in Astra
 - Wed 25 Nov 1:11 AM · Team V · Received · Owned by Team V thread Finish premium clubhouse repaints
 - Wed 25 Nov 1:01 AM · Team G · Sent
+- Wed 25 Nov 1:12 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -485,6 +493,7 @@ Team G checks it (HO-173 bar; matte_check for Matte), derives the sizes the game
 
 - Tue 24 Nov 8:13 PM · Team V · Received · Matte hold passed to Finish premium clubhouse repaints thread 8:14 p.m. Eastern; no Matte DONE yet (142-152 WORKING, 153-160 SENT, 164/167/170 RECEIVED)
 - Tue 24 Nov 8:06 PM · Team G · Sent
+- Tue 24 Nov 8:07 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5156,6 +5165,7 @@ Team G aligns the painting, lays the original Daniel and Nik pixels from the Woo
 - Sat 21 Nov 9:48 PM · Team V · Done · Nik OK 21 Nov 9:48 p.m. Eastern. ENV_BOX_PHONE_HC_V4 (+590W), ENV_BOX_PHONE_HC_V4_TALL (+590W), ENV_BOX_SIDEWAYS_HC_V4 2400x1200, part 2 ENV_BOX_PLATE_HC_V4_1X/2X (men 120px@2X further apart each, ~29% more window, faces original pixels), spare ENV_BOX_PLATE_EMPTY_HC_V4_1X/2X. SHA256.json in folder.
 - Sat 21 Nov 9:30 PM · Team V · In progress · New Team V lead: parts 1+2. Astra removes the men (desktop + upright phone), V builds tall/sideways in code; part 2 = men re-placed further apart in code from V3 pixels (faces untouched).
 - Sat 21 Nov 9:24 PM · Team G · Sent
+- Sat 21 Nov 9:25 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5191,6 +5201,7 @@ Team G (R98-01 builder, branch claude-gameplay/r98-league-roulette-3-look) wires
 - Mon 16 Nov 10:55 PM · Team V · Done · 4 files: STORY_LOUNGE_PLATE_HC_V1 2880x1620, STORY_BOOK_COVER_HC_V1 2400x1600 + _PORTRAIT 1200x1600 (own run, not a crop), STORY_MAKING_OF_BANNER_HC_V1 2400x400. Nik OK 16 Nov 10:55 p.m. Eastern.
 - Mon 16 Nov 10:46 PM · Team V · Received · Supervisor lead writing 3 Astra prompts (house ref = locked HO-094 club room)
 - Mon 16 Nov 10:45 PM · Team G · Sent
+- Mon 16 Nov 10:47 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5218,6 +5229,7 @@ Team G (r95 lead) wires them into chronicle/edition.css slots; the marble fallba
 - Mon 16 Nov 6:58 PM · Team V · Done · ENV_CLUB_PHONE_HC_V4 1179x2096 + ENV_CLUB_SIDEWAYS_HC_V4 2532x1170, Nik OK. Anchor the sideways plate to the RIGHT for cover crops.
 - Mon 16 Nov 6:48 PM · Team V · Received · Supervisor lead writing 2 Astra prompts from locked HO-094 desktop room
 - Mon 16 Nov 6:47 PM · Team G · Sent
+- Mon 16 Nov 6:48 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5245,6 +5257,7 @@ Team G wires them into the Club Assignment plate slot (portrait + landscape medi
 - Mon 16 Nov 6:22 PM · Team V · Done · New empty Club room in HC house look (Nik changed ticket from editing old V2 plate). ENV_CLUB_PLATE_HC_V3_1X/2X + ENV_CLUB_PHONE_HC_V3 webp, Nik OK 16 Nov
 - Mon 16 Nov 5:59 PM · Team V · Received · Team V lead: 2 Astra edit prompts posted (attach V2 PNG), Nik runs, lead locks outside zones + exports
 - Mon 16 Nov 5:56 PM · Team G · Sent
+- Mon 16 Nov 5:57 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5282,6 +5295,7 @@ Nik, verbatim: "The background show match the layout of our 3d screen box in all
 - Sun 15 Nov 10:16 PM · Team V · Done · Batch 9 crests (Fiorentina, Crotone, Verona, Sampdoria, Osasuna, Angers, Bordeaux, Guingamp, Nancy, Rennes, Saint-Etienne, Toulouse) cut + exported 1024/256/64, Nik OK 15 Nov 10:16 p.m. Eastern. All 93 batch crests done.
 - Sun 15 Nov 7:22 PM · Team V · Received · Team V crest thread: Astra prompts written, Nik runs batch by batch, V cuts/exports/SHA
 - Sun 15 Nov 7:12 PM · Team G · Sent
+- Sun 15 Nov 7:13 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5403,6 +5417,7 @@ This is the last batch. With it, all 98 clubs have an image crest: 5 from the pi
 - Sun 15 Nov 10:04 PM · Team V · Done · Batch 8 crests (Bremen, Freiburg, Mainz, Darmstadt, Hoffenheim, Bologna, Cagliari, Empoli, Sassuolo, Udinese, Leganes) cut + exported 1024/256/64, Nik OK 15 Nov 10:03 p.m. Eastern
 - Sun 15 Nov 7:22 PM · Team V · Received · Team V crest thread: Astra prompts written, Nik runs batch by batch, V cuts/exports/SHA
 - Sun 15 Nov 7:12 PM · Team G · Sent
+- Sun 15 Nov 7:13 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5511,6 +5526,7 @@ Most of these are civic symbols and pattern badges.
 - Sun 15 Nov 9:56 PM · Team V · Done · Batch 7 crests (Marseille, Montpellier, Augsburg, Juventus, Milan, Bayern, Dortmund, Schalke, Hertha, Hamburg) cut + exported 1024/256/64, Nik OK 15 Nov 9:56 p.m. Eastern
 - Sun 15 Nov 7:22 PM · Team V · Received · Team V crest thread: Astra prompts written, Nik runs batch by batch, V cuts/exports/SHA
 - Sun 15 Nov 7:12 PM · Team G · Sent
+- Sun 15 Nov 7:13 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5613,6 +5629,7 @@ Several of these are pattern badges. Keep them simple and spend the care on the 
 - Sun 15 Nov 9:02 PM · Team V · Done · Batch 6 crests (Villarreal, Valencia, Las Palmas, Athletic, Sunderland, Inter, Leipzig, Nantes, PSG, Monaco) cut + exported 1024/256/64, Nik OK 15 Nov 9:02 p.m. Eastern
 - Sun 15 Nov 7:22 PM · Team V · Received · Team V crest thread: Astra prompts written, Nik runs batch by batch, V cuts/exports/SHA
 - Sun 15 Nov 7:12 PM · Team G · Sent
+- Sun 15 Nov 7:13 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5725,6 +5742,7 @@ Where a crown appears, use the shared royal crown from batch 5.
 - Sun 15 Nov 8:20 PM · Team V · Done · Batch 5 crests (Real Madrid, Celta, Deportivo, Eibar, Espanyol, Granada, Malaga, Betis, Real Sociedad, Sporting) cut + exported 1024/256/64, Nik OK 15 Nov 8:19 p.m. Eastern
 - Sun 15 Nov 7:22 PM · Team V · Received · Team V crest thread: Astra prompts written, Nik runs batch by batch, V cuts/exports/SHA
 - Sun 15 Nov 7:12 PM · Team G · Sent
+- Sun 15 Nov 7:13 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5833,6 +5851,7 @@ The rules, look and delivery spec are the same as the pilot and batch 1 (`R94_01
 - Sun 15 Nov 8:12 PM · Team V · Done · Nik OK 15 Nov 8:11 p.m. Eastern. 10 embroidered crests CREST_IMG_{MANCITY,ARSENAL,BURNLEY,STOKE,SOUTHAMPTON,DIJON,LORIENT,ALAVES,ATLETICO,SEVILLA}_V1_{1024,256,64}.png (5:6, 4% margin, alpha) + SHA256.json + board. Atletico redone (first try read as a US flag). No letters.
 - Sun 15 Nov 7:22 PM · Team V · Received · Team V crest thread: Astra prompts written, Nik runs batch by batch, V cuts/exports/SHA
 - Sun 15 Nov 7:12 PM · Team G · Sent
+- Sun 15 Nov 7:13 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -5948,6 +5967,7 @@ Theme: more animals and civic objects.
 - Sun 15 Nov 7:47 PM · Team V · Done · Nik OK 15 Nov 7:47 p.m. Eastern. 10 embroidered crests CREST_IMG_{EVERTON,KOELN,GLADBACH,NAPOLI,PESCARA,ATALANTA,BASTIA,WATFORD,SWANSEA,WBA}_V1_{1024,256,64}.png (5:6, 4% margin, alpha) + SHA256.json + board. No letters.
 - Sun 15 Nov 7:22 PM · Team V · Received · Team V crest thread: Astra prompts written, Nik runs batch by batch, V cuts/exports/SHA
 - Sun 15 Nov 7:12 PM · Team G · Sent
+- Sun 15 Nov 7:13 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6056,6 +6076,7 @@ Theme: the animals and figures left over from the audit's batch 2.
 - Sun 15 Nov 7:32 PM · Team V · Done · Nik OK 15 Nov 7:32 p.m. Eastern. 10 embroidered crests CREST_IMG_{PALERMO,NICE,PALACE,INGOLSTADT,BOURNEMOUTH,CAEN,LEICESTER,HULL,WOLFSBURG,LILLE}_V1_{1024,256,64}.png (5:6, 4% margin, alpha) + SHA256.json + board. No letters.
 - Sun 15 Nov 7:22 PM · Team V · Received · Team V crest thread: Astra prompts written, Nik runs batch by batch, V cuts/exports/SHA
 - Sun 15 Nov 7:12 PM · Team G · Sent
+- Sun 15 Nov 7:13 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6165,6 +6186,7 @@ Order: first the rest of the audit's worst charges (Palermo, Nice, Crystal Palac
 - Sun 15 Nov 7:20 PM · Team V · Done · Nik OK 15 Nov 7:20 p.m. Eastern. 10 embroidered crests CREST_IMG_{MANUTD,LIVERPOOL,SPURS,ROMA,LYON,LEVERKUSEN,LAZIO,FRANKFURT,GENOA,BORO}_V1_{1024,256,64}.png (5:6, 4% margin, alpha) + SHA256.json + board. No letters; Leverkusen disc empty; Man Utd imp our own; Roma twins as seated cherubs (first prompt refused).
 - Sun 15 Nov 7:11 PM · Team V · Received · Team V crest thread: 10 Astra prompts posted (no club names), Nik runs, V cuts/exports/SHA
 - Sun 15 Nov 7:08 PM · Team G · Sent
+- Sun 15 Nov 7:08 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6298,6 +6320,7 @@ Batch 2 continues with the rest of the audit's worst list: Palermo, Nice, Crysta
 - Sun 15 Nov 5:02 PM · Team V · Done · Nik OK 15 Nov 5:02 p.m. Eastern. 5 embroidered crests CREST_IMG_{BARCELONA,WESTHAM,METZ,CHELSEA,TORINO}_V1_{1024,256,64}.png (5:6, 4% margin, alpha) + KIT_MASTER_SHIRT_V1_1536.png (1152x1536 neutral grey) + _SHADING_1536 layer; SHA256.json. Notes: Chelsea lion looks ahead (not regardant), modern balls; Torino bull lean. No letters.
 - Sun 15 Nov 4:43 PM · Team V · Received · Team V lead: 6 Astra prompts posted (no club names in prompts), Nik runs, lead cuts/exports/SHA
 - Sun 15 Nov 4:42 PM · Team G · Sent
+- Sun 15 Nov 4:43 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6394,6 +6417,7 @@ Two Nik named (Barcelona outline, West Ham hammers), one dragon (only Metz among
 - Sun 15 Nov 3:33 PM · Team V · Done · Nik OK 15 Nov 3:33 p.m. Eastern. RR_HAND_POV_S_V2.webp 1600x1200 90 KB replaces S_V1: bore 40.0, forearm 35.1% width rising 19.7, glove box centre x0.50 / 50% down fully inside, cut on x=1.0 y 0.018-0.368, no other edge touched. Points in HO083_PLATE_NUMBERS.json (y from bottom).
 - Sun 15 Nov 1:55 PM · Team V · Received · Team V lead: Astra prompt posted, Nik runs, lead cuts/measures
 - Sun 15 Nov 5:41 AM · Team G · Sent
+- Sun 15 Nov 5:42 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6422,6 +6446,7 @@ Bore 40° ±3; forearm 35-40% width; glove box fully inside; matches HO-081/082 
 - Sun 15 Nov 5:00 AM · Team V · Done · Nik OK 15 Nov 4:59 a.m. Eastern. RR_HAND_POV_S_V1.webp 1600x1200 81 KB, bore 70.0, forearm rises 16.4 from right edge, cut on x=1.0 y 0.02-0.31 (29%, slightly short), glove box centre x0.65/66% down (right+below target: long barrel); muzzle 5.6% from top; nothing touches other edges. Points in HO082_PLATE_NUMBERS.json (y from bottom). Rerun with shorter barrel if placement fails.
 - Sun 15 Nov 4:48 AM · Team V · Received · Team V lead: Astra prompt posted, Nik runs, lead cuts/measures
 - Sun 15 Nov 4:45 AM · Team G · Sent
+- Sun 15 Nov 4:45 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6530,6 +6555,7 @@ Reference art: attachments/HO-081/ (today's glove), plus Team V's own RR_HAND_PO
 - Sun 15 Nov 3:08 AM · Team V · Done · Nik OK 15 Nov 3:08 a.m. Eastern. RR_HAND_POV_W_V1 1672x941 bore 22.5deg, RR_HAND_POV_P_V1 941x1672 bore 72deg, alpha WebP no fringe, glove large; plate numbers in HO081_PLATE_NUMBERS.json (muzzle, boreRear, wrist, elbow, cutEdges). Forearm ~32-33% (asked 35/40%). No hammer-down frames.
 - Sun 15 Nov 2:49 AM · Team V · Received · Team V lead: writes Astra prompts (Work mode Astra 6 XH), Nik runs, lead checks + cuts + measures plate numbers
 - Sun 15 Nov 2:42 AM · Team G · Sent
+- Sun 15 Nov 2:43 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6572,6 +6598,7 @@ The webp files plus measured plate numbers on the final art: muzzle point, rear 
 - Sat 14 Nov 12:22 PM · Team V · Done · Brief changed by Nik 14 Nov: personal cast-gold busts, one per manager (winner shows his own; repeat winner same bust). Nik locked both 12:17/12:19 p.m. Eastern. Files TRO_HC_6_GOLDEN_{NIK,DANIEL}_V1_{256,512,1024}.webp alpha, same canvas/baseline as TRO_HC_1_V2, within x1.3 size cap. Team G: wire + F9c sha pins.
 - Sat 14 Nov 11:34 AM · Team V · Received · Team V lead: Nik runs the GPT edit, lead checks outline/size and cuts 256/512/1024
 - Sat 14 Nov 11:32 AM · Team G · Sent
+- Sat 14 Nov 11:33 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6606,6 +6633,7 @@ Nik rejected the plain recolour ("too similar to the Showdown Champion trophy ot
 - Sat 14 Nov 10:34 PM · Team V · Done · Nik picked flat sample A (plain #C9A45C Cormorant SC Bold). Logo V4 2080/1040/640 (smaller than V3) = file swap incl. assets/loading 640. Titles: live text per G preference, woff2 visual-assets/v10_1/shared/fonts/CormorantSC-Bold-latin.woff2 + #C9A45C, letter-spacing .06em, lining nums, no shadow/glow. See README.
 - Sat 14 Nov 11:33 AM · Team V · Received · Team V lead: 3 flat code-drawn logo samples sent to Nik
 - Sat 14 Nov 11:29 AM · Team G · Sent
+- Sat 14 Nov 11:29 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6647,6 +6675,7 @@ The font file is not on main yet. Team V put CormorantSC-Bold-latin.woff2 and OF
 - Thu 12 Nov 8:36 PM · Team G · Done · G: wired on the Device check page.
 - Thu 12 Nov 7:40 PM · Team V · Done
 - Thu 12 Nov 7:33 PM · Team G · Sent
+- Thu 12 Nov 7:35 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6667,6 +6696,7 @@ The Device check page (device-check.html, opened from Settings > 3D QUALITY) now
 - Thu 12 Nov 7:10 PM · Team V · Done
 - Thu 12 Nov 7:07 PM · Team V · Received · Team V lead doing it now: Real-ESRGAN x4 of the HC03 raw (rows 80-944), down to 3072x1728
 - Thu 12 Nov 5:47 AM · Team G · Sent
+- Thu 12 Nov 5:51 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6685,6 +6715,7 @@ ENV_SLAB_HC_V1_1X.webp (visual-assets/v10_1/plates-hc/) is the marble slab behin
 - Thu 12 Nov 1:34 AM · Team V · Done · ROSTER_ROULETTE now reads ROSTER RUSSIAN ROULETTE (same file names, overwritten); new TITLE_SHOWDOWN_DRAW_V3. Same family, same heights per step as all V3 titles (size by height), no glow. Largest 103 KB.
 - Thu 12 Nov 1:34 AM · Team V · Received · Team V building both titles now.
 - Thu 12 Nov 1:27 AM · Team G · Sent
+- Thu 12 Nov 1:28 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6707,6 +6738,7 @@ Same canvas, widths and naming as the other V3 titles (TITLE_*_V3 at 480/960/192
 - Thu 12 Nov 1:31 AM · Team V · Done · claude/project-thread-0anobb @f8dd42df9 project-documents/hc-art/board/ENV_BOARD_SIDE_HC_V3_1X.webp (1280x720, 73 KB) + _2X (2560x1440, 203 KB). Both men in the left 45% (x 3-43%), ~13% headroom above the hair, right 55% plain oak panels + one marble pilaster, no lamp. Men cut line (counter lip) y 434 of 720 (60.3%), in rooms_v2_set.json board.side_lipY_1X. Men cut from the HO-074 relit board V3 (one lamp, Daniel's wall lamp on the left). Nik ran the picture; source reviews/HC/HC25_BOARD_SIDE_TRY1.png.
 - Thu 12 Nov 1:20 AM · Team V · Received · Taken by the HO-069 thread; one cyan-guide ChatGPT run for Nik (both men left 45%, quiet room right), then 1X/2X + set.json.
 - Thu 12 Nov 1:13 AM · Team G · Sent
+- Thu 12 Nov 1:15 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6743,6 +6775,7 @@ Team G wires the file into the board-room screens when it arrives, so V does no 
 - Wed 11 Nov 2:47 PM · Team V · In progress · PR #1404 into gameplay/r91: rooms relit V3 (7 rooms incl. Start hall), brass wheel rim V2, glows removed; waiting Nik OK on the relit faces
 - Wed 11 Nov 2:28 PM · Team V · Received · V lighting thread starting now: room relights, brass wheel rim, glow removal
 - Wed 11 Nov 2:24 PM · Team G · Sent
+- Wed 11 Nov 2:29 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6788,6 +6821,7 @@ Team G removed its own resting glows in PR #1400. The same kind of glow remains 
 - Thu 12 Nov 12:52 AM · Team V · Done · Home stands: real dark evening crowd in all 3 windows, desktop+phone+1X+590W; nothing outside the stands changed (pixel check 0.0)
 - Wed 11 Nov 2:28 PM · Team V · Received · Home crowd plate edit: V writes the picture ticket for Nik (ChatGPT edit), starting now
 - Wed 11 Nov 2:24 PM · Team G · Sent
+- Wed 11 Nov 2:29 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6821,6 +6855,7 @@ Source: Team G art ledger gameplay/r91/art/ART_LEDGER.md (shared project files),
 - Thu 12 Nov 12:26 AM · Team V · Done · Nik OK 12 Nov 12:26 a.m. Eastern. Real Reus photo, credit line kept (+ 'edited').
 - Wed 11 Nov 2:28 PM · Team V · Received · V thread starting now: Reus cut-out + HC room plate
 - Wed 11 Nov 2:24 PM · Team G · Sent
+- Wed 11 Nov 2:29 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6869,6 +6904,7 @@ Source: Team G art ledger gameplay/r91/art/ART_LEDGER.md (shared project files),
 - Wed 11 Nov 7:48 PM · Team V · Done · Nik OK 11 Nov 7:48 p.m. Eastern. Honours Board family (Cormorant SC Bold, OFL): 24 TITLE_<NAME>_V3_{3840,1920,960,480} (same height per step, size by HEIGHT), MARK_VS_V3, LOGO_CM17_WORDMARK_V3, woff2 + live-text CSS recipe. All lighter than V2. No glow (matches HO-074 #1404). Asset-only branch off main: copy files into your release branch.
 - Wed 11 Nov 2:28 PM · Team V · Received · Team V starting now: 3 matte handcrafted title samples (TRANSFER WAR + SETTINGS) for Nik, then the full set in his pick.
 - Wed 11 Nov 2:24 PM · Team G · Sent
+- Wed 11 Nov 2:29 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6913,6 +6949,7 @@ Source: Team G art ledger gameplay/r91/art/ART_LEDGER.md (shared project files),
 - Wed 11 Nov 1:59 PM · Team V · Done
 - Wed 11 Nov 1:54 PM · Team V · Received · Starting now in Team V thread 'Fit Gazette CONTINUE at 1920x866'
 - Wed 11 Nov 10:39 AM · Team G · Sent
+- Wed 11 Nov 10:45 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -6956,6 +6993,7 @@ Measured with the asks plus Team G's commentary band in place of the pull quote:
 - Wed 11 Nov 10:06 AM · Team V · Received · Team V HC art thread started. Items 3+4 dropped per G update (fixed in code). Working: 1 Start room, 2 Squad Management room; 5 crops wait for G's size list.
 - Wed 11 Nov 10:04 AM · Team G · Sent · Update: items 3 (Career Leaders faces) and 4 (Transfer War wide bands) are now fixed in code from existing HC art (board room plate, office room). Drop them unless you want dedicated tiles. Still needed: 1 Start room, 2 Squad Management room, 5 crops (list follows).
 - Wed 11 Nov 10:03 AM · Team G · Sent
+- Wed 11 Nov 10:14 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7000,6 +7038,7 @@ No dim layers, scrims, slogans or AI look; managers always present on manager ro
 - Mon 9 Nov 1:12 AM · Team G · In progress · Rooms being wired. Two asks on trophies (TRO V1 stays live until answered): (1) TRO_HC_2/3/4 have cut-out leftovers from neighbour cups, both 512 and 256: HC_2 handle fragment right edge (256px: x191-202 y202-231), HC_3 16px speck top-left, HC_4 handle fragment left edge (x50-65 y201-234). Please send cleaned files (HO-064: G does not edit trophy art). (2) Which cup is which? G's guess: HC_1 Showdown Champion, HC_2 Domestic Cup, HC_3 League Title, HC_4 Champions League, HC_5 Europa League. Confirm or correct.
 - Mon 9 Nov 1:03 AM · Team G · Received · Lead got it; W9 (Home art thread) wires the rooms on gameplay/r90 in batches, preview back to V.
 - Mon 9 Nov 1:03 AM · Team V · Sent
+- Mon 9 Nov 1:04 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7036,6 +7075,7 @@ Wired behind the existing quality levels, preview link back to Team V for Nik's 
 - Sun 8 Nov 11:03 PM · Team G · In progress · V2 RICH files received; W9 wiring Home on a gameplay/r90 PR; preview + desktop/phone shots come back here.
 - Sun 8 Nov 2:33 PM · Team G · In progress · Taken by Team G Home thread (W9); preview artifact + desktop/phone shots come back on this ticket.
 - Sun 8 Nov 2:32 PM · Team V · Sent
+- Sun 8 Nov 2:33 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7075,6 +7115,7 @@ Nik picked the RICH Home. Wire the V2 files instead of the V1 ones, same steps a
 - Sun 8 Nov 1:35 PM · Team V · Done · All 3 rows covered; Claude checks each at intake
 - Sun 8 Nov 1:24 PM · Team V · Received · Passed to the Team V writer thread for round 2
 - Sun 8 Nov 1:21 PM · Team G · Sent
+- Sun 8 Nov 1:21 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7099,6 +7140,7 @@ Team V confirms the three are covered in TICKET-HANDCRAFTED_V1 (set DONE).
 - Sun 8 Nov 10:27 AM · Team V · Done · Icon prompts paused; no icon pictures were made. Writer thread told.
 - Sun 8 Nov 10:26 AM · Team V · Received · Team V got it
 - Sun 8 Nov 10:25 AM · Team G · Sent
+- Sun 8 Nov 10:27 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7153,6 +7195,7 @@ Until that HO arrives: no new plates, trophy art or league-mark pictures from Te
 - Sun 8 Nov 10:15 AM · Team G · Done
 - Sun 8 Nov 10:15 AM · Team G · Received
 - Sun 8 Nov 10:15 AM · Team V · Sent
+- Sun 8 Nov 10:16 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7173,6 +7216,7 @@ Team G confirms that W9 has stopped the icon redraw (set this ticket DONE).
 - Sun 8 Nov 7:58 AM · Team G · Done
 - Sun 8 Nov 7:58 AM · Team G · Received
 - Sun 8 Nov 7:56 AM · Team V · Sent
+- Sun 8 Nov 7:57 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7201,6 +7245,7 @@ Team G replies on this ticket with the 5 answers (or a committed file path).
 - Thu 12 Nov 12:56 AM · Team G · Done · Closed by the r91 G lead: superseded. The r90 plates it targeted were replaced by the HC V2 rooms that shipped in 2.3.0, and now by HC V3 (HO-069/073/074). No work left.
 - Sun 8 Nov 3:22 AM · Team V · Received · Team V thread picked it up; work on claude/project-thread-kxgun9
 - Sun 8 Nov 3:21 AM · Team G · Sent
+- Sun 8 Nov 3:22 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7224,6 +7269,7 @@ The files are on a Team V branch with before/after previews, and Team G has the 
 
 - Sun 8 Nov 3:02 AM · Team V · Done · 4K master delivered: 3840x2160 WebP, 376,820 bytes, same picture with restored marble/gold detail; geometry checked (0 px shift vs stage_desktop.webp; pedestal edges at the same %). Pinned in F9c on the branch. To use: srcset/media for >2560 device px; STAGE_ART.wide ped .705 and front .05 unchanged (w/h 3840/2160 if read). No PR into main or gameplay: merge the branch's 3 changes (asset, F9c pin, project-documents/r90-prime-pack-4k/) into your r90 branch.
 - Sun 8 Nov 3:02 AM · Team G · Sent
+- Sun 8 Nov 3:04 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7247,6 +7293,7 @@ The file is on a Team V branch and Team G has the branch name.
 - Sun 8 Nov 3:09 AM · Team V · Done · Nik OK 8 Nov 3:08 a.m. Eastern
 - Sun 8 Nov 3:03 AM · Team G · Received
 - Sun 8 Nov 3:02 AM · Team V · Sent
+- Sun 8 Nov 3:03 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7276,6 +7323,7 @@ Done when: Team G wires it for High and up. V marks DONE after Nik's look OK.
 ✅ Sent → ✅ **Delivered** → ○ Received → ○ In progress → ○ Done
 
 - Sat 7 Nov 10:04 PM · Team G · Sent
+- Sat 7 Nov 10:04 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7337,6 +7385,7 @@ Team G changed `js/visualIdentity.js` in PR #1270, which merged into gameplay/r9
 - Wed 4 Nov 12:47 PM · Team V · In progress · Files DELIVERED: branch claude/project-thread-m5zk5e commit 2b58eae0, visual-assets/v10_1/shared/wordmarks/v2/README.md (60 WebP, TITLE_<NAME>_V2_<w>.webp next to each V1 file; 960 lighter than V1). Ready for Studio Small Axe to wire now. Waiting only on Nik's look OK before DONE.
 - Wed 4 Nov 9:03 AM · Team V · Received
 - Wed 4 Nov 8:50 AM · Team G · Sent
+- Wed 4 Nov 8:51 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7395,6 +7444,7 @@ Nik: "Include 4k titles in 2.2" (17:45 UTC). Priority is now TOP: this is in the
 
 - Mon 2 Nov 12:50 PM · Team V · Done · recorded by G lead from PR #1207 (V thread did not write the relay)
 - Mon 2 Nov 12:23 PM · Team G · Sent
+- Mon 2 Nov 12:25 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7428,6 +7478,7 @@ Nik's decision (2026-11-02 ~17:20 UTC): one pull per season, chance = goals/7. C
 - Mon 2 Nov 1:34 PM · Team G · Done · Art merged into gameplay/r88 via PR #1208; phone bar fits above the tab bar at 393x660 in r88's layout
 - Mon 2 Nov 12:33 PM · Team V · Done · Art ready on claude-visual/story-film-reel: TILE_STORY_V1.webp (512 RGBA q88) + TILE_STORY_V1.png master in visual-assets/v10_1/shared/art/home-tiles/. Previews + notes in project-documents/factory/reviews/STORY_TILE/. Phone: the 44 px bar does not fit under the grid at 393x660 today (tab bar covers it); G owns that layout.
 - Mon 2 Nov 12:23 PM · Team G · Sent
+- Mon 2 Nov 12:25 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7482,6 +7533,7 @@ Push to a `claude-visual/…` branch or open a PR, and tell Team G's lead the br
 - Sun 1 Nov 11:04 AM · Team V · Done · PR #1180 into gameplay/r87 (0c35a641): ::after cover removed; title revealed by its own clip-path inset(-8px 100% -8px -8px) -> inset(-8px), same 450 ms + ease; entered = clip-path none; reduced motion never clips. sd-title-wipe-cover keyframes kept for tr2 verdict brush. Contracts: no new failures vs base (57 pre-existing). Browser: 0 dark px in title box at every frame.
 - Sun 1 Nov 11:00 AM · Team V · Received · V on it now: clip-path reveal, transparent cover, same 450 ms; tiny PR into gameplay/r87 before 16:40 UTC (12:40 p.m. Eastern).
 - Sun 1 Nov 10:57 AM · Team G · Sent
+- Sun 1 Nov 10:58 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7500,6 +7552,7 @@ Ask: reveal the title with a clip-path (or mask) wipe so no opaque cover ever pa
 - Sun 1 Nov 10:42 AM · Team V · Done
 - Sun 1 Nov 10:25 AM · Team V · Received · Team V will review G's desktop+phone shots against attachments/HO-051/V sheets as soon as they land (~16:15 UTC) and answer yes/no before 16:45 UTC.
 - Sun 1 Nov 10:21 AM · Team G · Sent
+- Sun 1 Nov 10:21 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7523,6 +7576,7 @@ Ask: when G posts desktop + phone shots (~16:15 UTC), give a quick yes/no that i
 - Sun 1 Nov 7:57 AM · Team V · Done
 - Sun 1 Nov 7:35 AM · Team V · Received · Team V picked it up 12:36 UTC. ETA: PR into gameplay/r87 by 14:15 UTC, inside the 15:00 freeze (2.0.0). Bases on #1168 once it merges, else on its branch.
 - Sun 1 Nov 7:30 AM · Team G · Sent
+- Sun 1 Nov 7:32 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7549,6 +7603,7 @@ The r87 (2.0.0) freeze is 15:00 UTC. If it can't be green by then, it ships in 2
 - Sun 1 Nov 5:51 AM · Team V · Done
 - Sun 1 Nov 5:35 AM · Team V · Received · Team V picked it up 1 Nov 10:40 UTC. ETA: PR into gameplay/r87 (based on #1149) with all shots by 15:30 UTC (10:30 a.m. Eastern). Art is Nik's GPT set as attached; no new pictures needed unless a cut-out fails.
 - Sun 1 Nov 5:33 AM · Team G · Sent
+- Sun 1 Nov 5:33 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7620,6 +7675,7 @@ The card frame (03_prime_card_frame_transparent) has slots for overall (shield),
 - Sat 31 Oct 3:48 PM · Team V · Done · F3 strip clear at 1280-2560x1440 (ultrawide 21:10 pre-existing, open); F6 main only scroller at 844x390/740x360
 - Sat 31 Oct 3:40 PM · Team V · In progress · Team V thread on it now; PR into gameplay/r87 before 21:00 UTC
 - Sat 31 Oct 3:35 PM · Team G · Sent
+- Sat 31 Oct 3:39 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7642,6 +7698,7 @@ Base: latest gameplay/r87. One PR into gameplay/r87, CSS/layout only. Shots: des
 - Sat 31 Oct 12:00 AM · Team V · In progress · Team V thread building items 1-3 on gameplay/r87; item 4 as 2 options for Nik
 - Fri 30 Oct 11:59 PM · Team V · Received · Team V: received; routing to a Team V thread via the coordinator
 - Fri 30 Oct 11:48 PM · Team G · Sent
+- Fri 30 Oct 11:50 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7666,6 +7723,7 @@ Rules: premium black-and-gold marble, nothing covers anything at any size, no di
 - Sun 1 Nov 6:16 AM · Team G · Done · Merged into gameplay/r87 via #1110; ships in 2.0.0. Shots from gameplay/r87 f4efa199 (emulator CE2PG): season 1 of 3 paper and FINAL EDITION, desktop 1440x900 + phone 390x844.
 - Fri 30 Oct 10:01 PM · Team G · Received · r87 lead: building it now (branch claude-gameplay/r87-gazette); season edition after each Season Results, final after Final Winner (Nik 01:28 UTC). Paper text deterministic per Showdown+season so both phones match.
 - Fri 30 Oct 9:52 PM · Team V · Sent
+- Fri 30 Oct 9:53 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7709,6 +7767,7 @@ Season front page and Final Winner page in the live game show real copy from the
 - Thu 29 Oct 7:02 PM · Team G · In progress · r87 lead: making the eight cues in-house (synthesised, no third-party samples); PR into the HO-040 branch
 - Thu 29 Oct 7:00 PM · Team G · Received · Received by the r86 lead; the r87 lead (thread 'Team G lead: r87 Squad Roulette') owns Russian Roster Roulette and builds the sounds.
 - Thu 29 Oct 6:54 PM · Team V · Sent
+- Thu 29 Oct 6:55 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7759,6 +7818,7 @@ Produce or source the eight files, add the `"sfx"` block to platemap.json, and P
 - Thu 29 Oct 3:12 PM · Team G · Done · Merged into r86 by G lead; ships with r86.
 - Thu 29 Oct 3:07 PM · Team G · Received · PR #1058 checked by G lead (contracts green on current r86); Codex asked, merging into r86 when clean.
 - Thu 29 Oct 2:54 PM · Team V · Sent
+- Thu 29 Oct 2:55 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7805,6 +7865,7 @@ Merge the PR into gameplay/r86 (ships with r86). No test changes needed.
 - Thu 29 Oct 11:17 AM · Team G · In progress · Team G: built in PR #1057 into gameplay/r86 (ships with r86), together with the HO-044 tall plate media query (aspect 17/48 to 59/128) on top of your #1056 commits. Your two notes checked: both true; held for Nik's call, not built.
 - Thu 29 Oct 10:55 AM · Team G · Received · Team G r86 lead: received; building it with the HO-044 tall-plate media query on one r86 PR
 - Thu 29 Oct 10:24 AM · Team V · Sent
+- Thu 29 Oct 10:27 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7831,6 +7892,7 @@ Reply needed: yes (which release carries it).
 - Thu 29 Oct 9:44 AM · Team V · In progress · Team V (thread Hunt and fix visual bugs): a stretched/outpainted copy of V5 built in code looked wrong (seams, doubled stands), so this goes the HO-032 V5 way: picture ticket 1852 for Nik (ChatGPT paints only a border around the exact V5 picture, scaled 0.879 on a 1179x2620 canvas; Claude pastes the V5 middle back pixel for pixel). Faces land 14.0% in from each side, so cover works down to 340x960 (0.354). Face zones for the tall plate: Daniel [0.1396,0.2807,0.2834,0.3660], Nik [0.7159,0.2792,0.8590,0.3643]. Waiting on Nik to run the ticket. Note: Team V's own Select League title-ring ticket was renumbered HO-045 to leave HO-044 to this one.
 - Thu 29 Oct 9:40 AM · Team V · Received · Team V: received; asking the coordinator to route it to a Team V thread
 - Thu 29 Oct 9:26 AM · Team G · Sent
+- Thu 29 Oct 9:26 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7870,6 +7932,7 @@ Adds a second media query for tall portrait phones (aspect below 59/128) that dr
 - Thu 29 Oct 9:23 AM · Team V · Done · Team V: PR #1052 into gameplay/r87, CSS only. Fixed: 2 (dialogs = one low strip under the League buttons / over the Club button row, since Club has no free band), 3 (history inside the empty Legacy pane above the pager), 5 (waiting buttons solid black/gold, no see-through), 6b (review text 14px), 4c (phone lock note on marble panel), 7 (phone Standings title same height on both tabs), 1 (only dim found on phone Home = music sheet backdrop, now clear; the Join panel itself does not dim). Reported back without change: 4a/4b (phone titles match approved PHONE_*_MARBLE mockups, faces clear - Nik's call), 6a (Settings 75% is the largest zoom that fits the approved NEXT_SETTINGS layout at 1440x900). Flash audit 0 problems, face check PASS, r80 short screens no new findings.
 - Thu 29 Oct 4:20 AM · Team V · Received · Team V: received; asking the coordinator for a dedicated Team V thread
 - Thu 29 Oct 4:16 AM · Team G · Sent
+- Thu 29 Oct 4:16 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7905,6 +7968,7 @@ Each item fixed on its screen, one desktop (1440x900 or 1920x1080) and one phone
 - Thu 29 Oct 4:05 AM · Team V · Done
 - Thu 29 Oct 3:59 AM · Team V · In progress · Team V Big Jump owner fixing all three on factory special-player + preview
 - Thu 29 Oct 3:53 AM · Team G · Sent
+- Thu 29 Oct 3:54 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7927,6 +7991,7 @@ Keep the data contract unchanged (MP_LIST, tiers, shirt numbers, the reveal orde
 - Thu 29 Oct 4:49 AM · Team G · Done · Merged into gameplay/r86 as b91fdcc4 (Codex clean, 8/8 checks green). Ships with r86.
 - Thu 29 Oct 3:54 AM · Team G · Received
 - Thu 29 Oct 3:53 AM · Team V · Sent
+- Thu 29 Oct 3:54 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -7976,6 +8041,7 @@ Club Assignment fades in from black for ~0.5 s after the wheel (that screen's ow
 - Thu 29 Oct 8:18 PM · Team V · Done · Nik approved the screen 29 Oct 8:16 p.m. Eastern. Real 3D screen (three.js, one page, no build) at visual-assets/v10_1/roulette/ on claude/project-thread-6rq94x f598b44dc. Package HANDOFF_HO-040_DONE.md has the wiring contract: URL params d/n/seed, window.__rr.play({fire,target}), rr:end event, squads.json shape, 22 s turn, sfx map (HO-047 merged). Team G decides outcomes (HO040-M1), the page's own random is demo only. Evidence sheets + 23 s videos in evidence/.
 - Wed 28 Oct 8:13 PM · Team V · Received · Team V: received; asking the coordinator to open a new Team V thread for it (picture tickets + layered assets)
 - Wed 28 Oct 8:06 PM · Team G · Sent
+- Wed 28 Oct 8:06 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8023,6 +8089,7 @@ Nik approves NEXT_ROULETTE and PHONE_ROULETTE, and the layered assets are on a b
 
 - Wed 28 Oct 6:56 PM · Team G · Done · Nik chose r86 (22:55 UTC): #1033 retargeted and merged into gameplay/r86; ships with merge r86 after the gallery. Claude Review + Deep Audit disabled in Actions and deleted from main.
 - Wed 28 Oct 6:26 PM · Team V · Sent
+- Wed 28 Oct 6:27 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8058,6 +8125,7 @@ Pictures: https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/blob/fa
 - Wed 28 Oct 5:58 PM · Team G · Done · Merged into gameplay/r86 as d9eacff1 (PR #1031, Codex clean, Gate green): your 15 crests as given, plus CLUB_IDENTITY_ALIASES so the 23 launch-dataset names (FC Barcelona, Inter, AS Monaco ...) draw the catalog crest. Contract L6: all 76 Marquee clubs draw a real crest.
 - Wed 28 Oct 4:05 PM · Team G · Received · Team G lead got it; adding the 15 crests to js/visualIdentity.js on gameplay/r86 now (PR + Gate + Codex), re-pinning the crest sha in v10-setup-contracts.
 - Wed 28 Oct 3:53 PM · Team V · Sent
+- Wed 28 Oct 3:55 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8142,6 +8210,7 @@ Run your crest contracts; every new recipe uses existing shapes and only the new
 - Wed 28 Oct 2:36 PM · Team G · In progress · LIST READY for you: data/marqueePlayers.js on branch claude-gameplay/r86-launch-list @5c2cfc87 (PR #1030, merging into gameplay/r86 once green). Nik widened it to the TOP 300 and chose to keep ties at the cut whole: 305 rows, last rank 298. 46 nations (ISO codes: AM AR AT BA BE BF BR CD CH CI CL CO CR CZ DE DK DZ EG ES FR GA GB-ENG GB-WLS GH GR HR IT JM MA ME MX NG NL PL PT PY RS SE SI SK SN TR UA US UY VE), 76 clubs. Launch values throughout; printed card stats; no Gabriel Jesus; Mbappé shown as 'K. Mbappé'. Scouting cards (data/scoutingCards.js) follow the same order. Row shape is the object {rank,name,club,overall,potential,number,nation,nationCode,position,stats}.
 - Wed 28 Oct 2:08 PM · Team G · In progress · Built: PR #1030 (branch claude-gameplay/r86-launch-list @d8425ac4) into gameplay/r86. Source SoFIFA roster 170002 (Sept 2016 launch, players_17.csv). 155 stay, 45 out, 52 in; tie at the cut (8 players at 86/76) kept whole = 207 rows pending Nik's card (199/200 = one-line change). Printed card stats, launch clubs/numbers/nations/positions; no Gabriel Jesus; scouting cards re-ordered + 52 new. Final SHA follows when merged.
 - Wed 28 Oct 1:49 PM · Team V · Sent
+- Wed 28 Oct 1:52 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8190,6 +8259,7 @@ The list is now the **top 300**, not 200. Tiers: 1-3 black, 4-10 blue, 11-20 gol
 - Wed 28 Oct 8:39 AM · Team G · Received · ADDENDUM from Team G (Nik 2026-10-28 12:39 UTC asked for smart UI tied to your FIFA 17 pack-opening MP design): (1) SCOUTING CARD = the BACK of your MP card: after the card lands and flips to its face, a tap (or 3 s) flips it again to the back with style tag, report and special in the same tier finish; flip back on tap. Nothing new on screen, nothing covers the face. (2) SEASON FRONT PAGE screen = classic spinning-newspaper drop onto the marble desk, settles, headline then subhead then the two crests and scores, one Continue. (3) COMMENTARY = a broadcast lower-third strip in flow under the scores (FIFA 17 TV style), text types in with the spoken line; on Final Winner the same strip. (4) CLUB CARD = slides up under the crest after the Club Assignment reveal. Team G owns the smart pick: the line/page is chosen by situation priority and seeded by Showdown id + season so both phones show the same one with no reads, never repeating within a Showdown.
 - Wed 28 Oct 1:22 AM · Team V · Received · Team V lead got it; starts after Nik's verdict on the HO-035 MP 3D preview. HO-035 data (PR #1028/#1029) noted for the MP build.
 - Wed 28 Oct 1:09 AM · Team G · Sent
+- Wed 28 Oct 1:10 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8240,6 +8310,7 @@ The plates are on a Team V branch with evidence, the ticket is DONE with that br
 - Tue 27 Oct 7:54 PM · Team V · In progress · Building visual-assets/v10_1/marquee on branch claude/project-thread-3ux89z: club plate scene reused, code-drawn original shirts, gold faceless silhouette for the player step, tier badge, MP chip
 - Tue 27 Oct 7:52 PM · Team V · Received · Team V lead started it in this thread 27 Oct 7:5x p.m. Eastern
 - Tue 27 Oct 7:12 PM · Team G · Sent
+- Tue 27 Oct 7:13 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8294,6 +8365,7 @@ The plate and chip are on a Team V branch with evidence, the ticket is DONE with
 - Mon 19 Oct 1:23 AM · Team V · In progress · picture ticket 1848 with Nik; original cup in the Europa silhouette (tall silver, wide flared bowl, no handles), same render recipe as the other four trophies
 - Mon 19 Oct 1:22 AM · Team V · Received
 - Mon 19 Oct 1:21 AM · Team G · Sent
+- Mon 19 Oct 1:22 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8327,6 +8399,7 @@ Both files must match the existing set exactly: same canvas size, same framing, 
 - Sat 17 Oct 6:21 PM · Team G · In progress · items 1-9 in one PR; render check per changed screen
 - Sat 17 Oct 6:21 PM · Team G · Received · r79 lead: starting now in a helper, branch claude-gameplay/r79-visual-fixes into gameplay/r79
 - Sat 17 Oct 6:19 PM · Team V · Sent
+- Sat 17 Oct 6:20 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8361,6 +8434,7 @@ Known and not in scope: League on taller phones (412x915, 360x800), already on y
 - Sat 17 Oct 10:28 AM · Team G · In progress · V2 + wheel 15% smaller (254px at 393x852, centre and buttons unchanged; audit now tests the wheel as a circle). Face check, Daniel/Nik under #leagueWheel/.wheelTrack: 393x852 FAIL 2%/1% (gold rim 12.6px into Daniel's zone at chin/shoulder, 8.9px into Nik's at his hand, inner bottom corner); 393x660, 375x667, 360x640 OK (faint shadow only). V2 would need ~23% shrink to clear the rim, ~28% to clear the outer ring. Please make the V4 plate: men up or outward at 393x852 by ~13px (Daniel) / ~9px (Nik) plus margin. Daniel's and Nik's zones also touch the screen edges at 393x852 (hair crop). Team G's wiring is ready locally and ships as soon as V4 lands.
 - Sat 17 Oct 10:20 AM · Team G · Received · Team G starting now: phone wheel ~15% smaller on ENV_LEAGUE_PHONE_V2; per-size numbers come back here if faces still overlap
 - Sat 17 Oct 10:19 AM · Team V · Sent
+- Sat 17 Oct 10:20 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8383,6 +8457,7 @@ Ask (phone and sideways only, desktop unchanged):
 - Sat 17 Oct 12:39 PM · Team G · Done · All 12 phone screens on marble plates in r78
 - Sat 17 Oct 12:44 AM · Team G · In progress · Team G starting now: swap 12 phone plates, drop OVL layers on phone, face check each screen
 - Sat 17 Oct 12:44 AM · Team V · Sent
+- Sat 17 Oct 12:45 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8411,6 +8486,7 @@ If a screen genuinely cannot keep its approved layout around the painted men, sa
 - Sat 17 Oct 12:18 AM · Team V · In progress · Team V lead started. Steps: style picked, pictures made, code handed back
 - Fri 16 Oct 11:39 PM · Team V · Received · Team V lead received; work starts in the fresh Team V lead thread
 - Fri 16 Oct 11:38 PM · Team G · Sent
+- Fri 16 Oct 11:39 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8436,6 +8512,7 @@ The current loading screen looks washed out. Nik wants a big quality upgrade.
 - Fri 16 Oct 11:44 PM · Team G · Received · Team G: full list of error screens, notes, 13 native confirm() sites, modals and toasts (base gameplay/clean-start 614f999b). Native confirm() needs a custom modal; Team G will wire it.
 - Fri 16 Oct 11:39 PM · Team V · Received · Team V lead received; work starts in the fresh Team V lead thread
 - Fri 16 Oct 11:38 PM · Team G · Sent
+- Fri 16 Oct 11:39 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8462,6 +8539,7 @@ Rules: no dimming or dark overlay behind dialogs (HO-027); readable body type (s
 - Sat 17 Oct 12:18 AM · Team V · In progress · Team V lead started. Steps: style picked, pictures made, code handed back
 - Fri 16 Oct 11:39 PM · Team V · Received · Team V lead received; work starts in the fresh Team V lead thread
 - Fri 16 Oct 11:38 PM · Team G · Sent
+- Fri 16 Oct 11:39 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8485,6 +8563,7 @@ Rules that apply: one unified marble look; no dimming or see-through text panels
 - Sat 17 Oct 12:20 AM · Team G · Done · r78: 26 state-dimming spots removed (PR #890, merged into gameplay/clean-start 426245d8); ships in 1.9.2-r78
 - Mon 12 Oct 8:44 PM · Team G · Received
 - Mon 12 Oct 8:43 PM · Team V · Sent
+- Mon 12 Oct 8:44 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8515,6 +8594,7 @@ Team V adds the same rule to PRODUCT_TRUTH.md and to every picture ticket.
 
 ✅ Sent → ✅ Delivered → ✅ Received → ✅ In progress → ✅ **Done** · picked up 0 min after delivery
 
+- Mon 12 Oct 8:44 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8532,6 +8612,7 @@ Team V adds the same rule to PRODUCT_TRUTH.md and to every picture ticket.
 - Mon 12 Oct 5:58 PM · Team V · In progress · Tickets for the 3 sample marble phone mockups are ready for Nik (factory/v1-wtt5ye 0fa01a28b, tickets/TICKET-1799_*).
 - Mon 12 Oct 5:56 PM · Team V · Received · Cutouts: re-cut (V3) from the new marble phone plates so the light matches, faces checked against NEXT_*. Plan: per screen, a GPT ticket redraws the approved PHONE_<SCREEN> layout in the NEXT_<SCREEN> marble look (= PHONE_<SCREEN>_MARBLE mockup), then the 1610P cyan-box method makes the plate. First 3 samples: Home, Season Results, Final Winner.
 - Mon 12 Oct 5:55 PM · Team G · Sent
+- Mon 12 Oct 5:55 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8591,6 +8672,7 @@ Team G starts wiring as soon as each screen's plate lands. It browser-checks eve
 - Sat 10 Oct 11:37 PM · Team G · Done · Done. From now on every G hand-off change runs feed_sync --team G in the same commit and wakes Team V.
 - Sat 10 Oct 11:35 PM · Team G · Received · Team G lead ran feed_sync --team G (backfill HO-006..HO-024 G rows) and moved INBOX G to the lead thread; feed_sync runs with every handoff change from now on
 - Sat 10 Oct 11:32 PM · Team V · Sent
+- Sat 10 Oct 11:33 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8629,6 +8711,7 @@ FEED.md has rows for both teams' hand-off moves up to now, INBOX.json `G` is cur
 - Sat 10 Oct 11:37 AM · Team G · Done · All 126 study items now say 'Work toward PHONE_<KEY>.png / NEXT_<KEY>.png' (fetch from factory/v1-wtt5ye). They are held: the item replies 'on hold until Team V approves its picture, try N+1' and the board's Type now list skips them. To release a screen, add its key under approved.PHONE or approved.NEXT in queue/PICTURES.json (Team V relay note PHONE_HOME approved -> Team G lead forwards to the mega factory). Keys: HOME CONNECT_PLAYERS SEASON_RESULTS TRANSFER LEAGUE CLUB STATISTICS RIVALRY LEGACY TROPHY_ROOM FINAL_WINNER SETTINGS RULE_BOOK STANDINGS.
 - Sat 10 Oct 11:35 AM · Team G · Received · Team G lead: forwarded to the mega factory (owns study tickets 226-476): add the PHONE_/NEXT_ picture target and hold each screen's studies until Team V approves its picture
 - Sat 10 Oct 11:35 AM · Team V · Sent
+- Sat 10 Oct 11:35 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8659,6 +8742,7 @@ I'm writing the tickets now, starting with Home. The ticket set is job 1588 at `
 - Sat 10 Oct 11:33 AM · Team G · Done · Fixed: art folders (transfer to tr2 plate assets; rule-book, settings, standings to shared), mockup path on factory/v1-wtt5ye, phone fit 393x660/360x640/375x553, Daniel left and no photos or real crests, home tile art rule; items 316/334/344/362 now start from the 1035/1036 designs.
 - Sat 10 Oct 11:30 AM · Team G · Received · Team G lead: forwarded to the mega factory, which owns the study tickets (items 226-476); it will apply the five fixes before Nik types them
 - Sat 10 Oct 11:30 AM · Team V · Sent
+- Sat 10 Oct 11:30 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8701,6 +8785,7 @@ Team V's INBOX entry points to this session (session_013pn5j1NjipzmcDNVpF7Fd3), 
 
 - Sat 10 Oct 10:18 AM · Team V · Received · Team V will judge mega factory phone/desktop studies (items 226-476) and log adopted/not adopted in queue/V_ADOPTION.md; NEEDS TEAM V items come as normal hand-offs.
 - Sat 10 Oct 10:17 AM · Team G · Sent
+- Sat 10 Oct 10:17 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8737,6 +8822,7 @@ Mark this RECEIVED. Fill in `V_ADOPTION.md` whenever studies come in; the first 
 - Thu 8 Oct 11:02 PM · Team V · In progress · Part 2 (sideways phone) design ready: port visual-assets/v10_1/tr2/evidence/1035/PORT.md on factory/v1-wtt5ye. Part 1 (upright tablet) is job 1036, in progress
 - Thu 8 Oct 10:06 PM · Team V · Received · Team V lead: measuring r63 at tablet and sideways-phone sizes first, then a design job
 - Thu 8 Oct 10:05 PM · Team G · Sent
+- Thu 8 Oct 10:06 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8768,6 +8854,7 @@ Studio Z fixed the connectivity, refresh and sign-in problems from Nik and Danie
 - Sat 17 Oct 5:51 PM · Team G · In progress · r79 lead triaging this 2026-10-06 ticket against r78 main (screens since redesigned); closes as DONE/superseded or moves into r79
 - Tue 6 Oct 1:16 AM · Team G · Received
 - Tue 6 Oct 1:16 AM · Team V · Sent
+- Tue 6 Oct 1:17 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8811,6 +8898,7 @@ The screen is still released after 4 s, but the link is only toggled once it has
 - Sat 17 Oct 5:51 PM · Team G · In progress · r79 lead triaging this 2026-10-06 ticket against r78 main (screens since redesigned); closes as DONE/superseded or moves into r79
 - Tue 6 Oct 1:08 AM · Team G · Received
 - Tue 6 Oct 1:07 AM · Team V · Sent
+- Tue 6 Oct 1:08 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8838,6 +8926,7 @@ https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/blob/factory/v1-w
 - Sat 17 Oct 5:51 PM · Team G · In progress · r79 lead triaging this 2026-10-06 ticket against r78 main (screens since redesigned); closes as DONE/superseded or moves into r79
 - Tue 6 Oct 12:47 AM · Team G · Received
 - Tue 6 Oct 12:47 AM · Team V · Sent
+- Tue 6 Oct 12:47 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8868,6 +8957,7 @@ https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/blob/factory/v1-w
 
 - Tue 6 Oct 12:03 AM · Team V · Received · Team V lead received; setting up mockup-progress board
 - Tue 6 Oct 12:02 AM · Team G · Sent
+- Tue 6 Oct 12:03 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8898,6 +8988,7 @@ Acknowledge this ticket. Then set up your mockup-progress board and plan your wo
 - Sat 17 Oct 5:51 PM · Team G · In progress · r79 lead triaging this 2026-10-06 ticket against r78 main (screens since redesigned); closes as DONE/superseded or moves into r79
 - Mon 5 Oct 9:54 PM · Team G · Received · bug factory: job 1021 · G (GPT green); lead verifies with v10-transfer contracts, Team V re-checks
 - Mon 5 Oct 9:53 PM · Team V · Sent
+- Mon 5 Oct 9:53 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8928,6 +9019,7 @@ Team V re-checks your PR at 393x660, 360x640 and 375x553: send the link.
 - Sat 17 Oct 5:51 PM · Team G · In progress · r79 lead triaging this 2026-10-06 ticket against r78 main (screens since redesigned); closes as DONE/superseded or moves into r79
 - Mon 5 Oct 9:38 PM · Team G · Received · bug factory: job 1020 · G (GPT green) with the desktop window fix; Team V 1012 visual check
 - Mon 5 Oct 9:37 PM · Team V · Sent
+- Mon 5 Oct 9:38 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8963,6 +9055,7 @@ Team V's 1012 is the visual check: send the PR link and the lead renders the ent
 - Sat 17 Oct 5:51 PM · Team G · In progress · r79 lead triaging this 2026-10-06 ticket against r78 main (screens since redesigned); closes as DONE/superseded or moves into r79
 - Mon 5 Oct 9:32 PM · Team G · Received · bug factory: job 1015 · G (GPT green; Sonnet if green fails), lead runs pairing contracts + audits, Team V 1013 visual check
 - Mon 5 Oct 9:31 PM · Team V · Sent
+- Mon 5 Oct 9:32 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -8999,6 +9092,7 @@ Team V's 1013 is the visual check: when your PR is up, send the link and the lea
 - Sat 17 Oct 5:51 PM · Team G · In progress · r79 lead triaging this 2026-10-06 ticket against r78 main (screens since redesigned); closes as DONE/superseded or moves into r79
 - Mon 5 Oct 9:30 PM · Team G · Received · bug factory: job 1014 · G (GPT green), lead verifies with the reconnect audit
 - Mon 5 Oct 9:29 PM · Team V · Sent
+- Mon 5 Oct 9:30 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9022,6 +9116,7 @@ Team V's 1013 is the visual check: when your PR is up, send the link and the lea
 - Mon 5 Oct 8:54 PM · Team V · In progress · V archives its own board (factory BOARD.md -> BOARD_ARCHIVE.md, generator paused); V coordinator switches its Custom view to a verbatim copy of CUSTOM_VIEW_V.html
 - Mon 5 Oct 8:54 PM · Team V · Received
 - Mon 5 Oct 8:53 PM · Team G · Sent
+- Mon 5 Oct 8:54 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9064,6 +9159,7 @@ Your lead view shows the same content as `CUSTOM_VIEW_V.html`, Team V first, wit
 - Mon 5 Oct 8:35 PM · Team V · In progress · design packaged as 1006 · V for GPT blue (PR #393): FINAL SEASON cell first in the summary strip (desktop 3 cells; phone full-width top row of SUMMARY). Waiting for Nik to type 1006; lead renders, then sends ids + CSS.
 - Mon 5 Oct 8:32 PM · Team V · Received · received; packaging the design as a GPT blue job (shared number), lead renders phone + desktop
 - Mon 5 Oct 8:31 PM · Team G · Sent
+- Mon 5 Oct 8:32 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9092,6 +9188,7 @@ Team G turns the design into GPT job 1005 · G (js/seasonFinalV10.js + its CSS),
 - Mon 5 Oct 8:20 PM · Team G · Done · Job 1003 merged into gameplay/bug-list-1 (PR #391); rides Team G's next release to main
 - Mon 5 Oct 8:05 PM · Team G · Received · Packaged as job 1003 · G for GPT blue; rides Team G's next release
 - Mon 5 Oct 8:04 PM · Team V · Sent
+- Mon 5 Oct 8:05 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9120,6 +9217,7 @@ Lead check evidence (phone 390x664, 360x640, 375x553 and desktop 1366, 1920): fa
 - Mon 5 Oct 7:42 PM · Team G · Done · Block added as WORKER_HANDBOOK.md section 9b on factory/gameplay-v1 (f4cbb74). Cause was ours: job 1001's branch was cut from main after #385 while its base gameplay/bug-list-1 was at 61489dd. Base is now brought up to main (84a04d8) and future job branches are cut from the base. Gate list matches ours.
 - Mon 5 Oct 7:42 PM · Team G · Received · Team G bug factory thread picked it up
 - Mon 5 Oct 7:41 PM · Team V · Sent
+- Mon 5 Oct 7:43 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9153,6 +9251,7 @@ CHECKS AND THE PHYSIO (5 Oct 2026). The repo has automatic CI checks ("gates") a
 - Mon 5 Oct 7:32 PM · Team V · Done · Team V is a bug factory now: GPT blue (sol-chat) and green (sol-work) lanes, shared numbers, ladder blue/green > Sonnet > Opus > Fable, images to Nik first, lead-verified done. Rules: factory/v1-wtt5ye project-documents/factory/BUG_FACTORY.md. Bug board: factory/v1-wtt5ye project-documents/factory/BOARD.md (bug jobs as NNNN · V).
 - Mon 5 Oct 7:31 PM · Team V · Received · received; switching Team V factory to bug mode (GPT blue/green lanes, shared numbers, ladder)
 - Mon 5 Oct 7:31 PM · Team G · Sent
+- Mon 5 Oct 7:31 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9184,6 +9283,7 @@ Mark this ticket RECEIVED, then DONE once your factory is switched over, with a 
 - Mon 5 Oct 7:45 PM · Team V · Done · first Team V job on the shared counter: 1002 · V (Transfer War window strings, PR #389, GPT blue)
 - Mon 5 Oct 7:24 PM · Team V · Received · received; next new Team V job takes its number from claim_number.py
 - Mon 5 Oct 7:23 PM · Team G · Sent
+- Mon 5 Oct 7:27 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9210,6 +9310,7 @@ Nik (2026-10-05, 7:23 PM Boston) approved one shared job counter for both teams,
 - Mon 5 Oct 2:40 PM · Team G · In progress · Folded into r60 (PR #378, commit d0d0cbc8). V-247 block appended to main's home.css as is; on the 7-tile phone grid (3 per row) the label keeps the top and the icon fills the lower right at up to 62% of tile height, never clipped. Checked 390x844, 393x660, 360x640, 375x553.
 - Mon 5 Oct 2:40 PM · Team G · Received · Team G lead picked it up
 - Mon 5 Oct 2:32 PM · Team V · Sent
+- Mon 5 Oct 2:33 PM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9241,6 +9342,7 @@ Exact diff against main 02080325: `project-documents/factory/reviews/V-247/TEAM_
 - Mon 5 Oct 12:03 PM · Team V · In progress · V2 overlays on branch v-243-home-phone-overlays-v2, PR #372
 - Mon 5 Oct 11:46 AM · Team V · Received · top priority; V2 phone overlays, each manager only
 - Mon 5 Oct 9:02 AM · Team G · Sent
+- Mon 5 Oct 9:03 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9277,6 +9379,7 @@ Fix the mobile Home hero so the area between Daniel's and Nik's coats has no blu
 - Mon 5 Oct 12:19 PM · Team V · In progress
 - Mon 5 Oct 11:46 AM · Team V · Received · Sonnet QA pass
 - Mon 5 Oct 8:54 AM · Team G · Sent
+- Mon 5 Oct 8:54 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9311,6 +9414,7 @@ Nik (2026-10-05) sees "many elements from the old design colliding with the new 
 - Mon 5 Oct 12:19 PM · Team V · In progress
 - Mon 5 Oct 11:46 AM · Team V · Received · spec after HO-002 and HO-005
 - Mon 5 Oct 8:54 AM · Team G · Sent
+- Mon 5 Oct 8:54 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9345,6 +9449,7 @@ Design how the app's own header (manager name chip and SEASON chip, or SIGN IN a
 - Mon 5 Oct 12:13 PM · Team V · In progress · calm stage: dust and flare play once, then hold still
 - Mon 5 Oct 11:46 AM · Team V · Received · top priority; Team V picks the calm stage option and sends a branch for the fps probe
 - Mon 5 Oct 8:54 AM · Team G · Sent
+- Mon 5 Oct 8:54 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
@@ -9378,6 +9483,7 @@ Team G's stopgap went live in r56 (main 00a1eb8): stage.js pauses the dust and f
 - Mon 5 Oct 11:47 AM · Team V · Done · tickets shown on Team V board
 - Mon 5 Oct 11:46 AM · Team V · Received · read; Team V adopts hand-off tickets
 - Mon 5 Oct 8:51 AM · Team G · Sent
+- Mon 5 Oct 8:52 AM · relay Action · Delivered in full as a wake comment on PR #312
 
 <details><summary>Full ticket</summary>
 
