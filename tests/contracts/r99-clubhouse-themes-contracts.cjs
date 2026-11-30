@@ -402,27 +402,30 @@ check("the League Roulette rooms keep the men's whole hair in every clubhouse (p
     assert.ok(`visual-assets/v10_1/plates-hc/${theme}/ENV_BOX_PLATE_HC_V4_${size}.webp` in man, `${theme} ${size} League Roulette room is a listed premium file`);
 });
 
-// r100 (gallery find, Platinum Settings title): Settings has no room behind its title, so the SETTINGS wordmark sits straight on the bright
-// Platinum marble, where the white room-title ink was unreadable. Platinum (key silver) alone takes a near-black ink for that one title: at least
-// WCAG AA 4.5:1 against the DARKEST marble vein measured behind it (relative luminance 0.20 at 1920x866, 1920x1035, 1366x768 and 393x852; the median is 0.54),
-// no box, border or outline around it, and no other clubhouse gets the rule (Wooden keeps its gold, the dark clubhouses their own inks).
-check("Platinum Settings title is dark ink on the bright marble, AA 4.5:1, no box, Platinum only", () => {
+// r100 (gallery find, Platinum Settings title; sweep of every Platinum screen on 2026-11-30): Settings and Rule Book have no room behind their text, so the
+// Settings title, the Rule Book title and the Rule Book one-line summary sit straight on the bright Platinum marble, where the white room-title ink was
+// unreadable (1.5:1). Platinum (key silver) alone takes a near-black ink for exactly those three: at least WCAG AA 4.5:1 against the DARKEST marble
+// vein measured behind them (relative luminance 0.20 at 1920x866, 1920x1035, 1366x768, 1024x768, 820x1180, 844x390, 393x852, 360x640 and 430x932; the
+// median is 0.54), no box, border or outline, and no other clubhouse gets the rule (Wooden keeps its gold, the dark clubhouses their own inks).
+check("Platinum Settings and Rule Book text on the bare marble is dark ink, AA 4.5:1, no box, Platinum only", () => {
   const css = require("../support/strip-comments.cjs").stripCss(read("css/r78-marble-surfaces.css"));
-  const rules = [...css.matchAll(/(html\[data-clubhouse="([a-z]+)"\][^{]*?\.settingsWordmark[^{]*)\{([^}]*)\}/g)];
-  assert.equal(rules.length, 1, "exactly one clubhouse rule targets the Settings wordmark");
-  const [, , key, body] = rules[0];
+  const rules = [...css.matchAll(/(html\[data-clubhouse="([a-z]+)"\][^{]*?\.(?:settingsWordmark|ruleBookWordmark|ruleBookSummary)[^{]*)\{([^}]*)\}/g)];
+  assert.equal(rules.length, 1, "exactly one clubhouse rule targets the marble text");
+  const [, selector, key, body] = rules[0];
   assert.equal(key, "silver", "only Platinum (internal key silver) takes it");
+  for(const want of [".settingsWordmark.hc-live-title > span", ".ruleBookWordmark.hc-live-title > span", ".ruleBookSummary"])
+    assert.ok(selector.includes(want), `the rule covers ${want}`);
   const hex = (body.match(/(?<![-\w])color:\s*#([0-9a-f]{6})\s*!important/i) || [])[1];
-  assert.ok(hex, "the rule sets the title colour");
+  assert.ok(hex, "the rule sets the text colour");
   assert.ok(new RegExp(`-webkit-text-fill-color:\\s*#${hex}\\s*!important`, "i").test(body), "text-fill follows the colour");
   const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   const lum = h => 0.2126 * lin(parseInt(h.slice(0, 2), 16)) + 0.7152 * lin(parseInt(h.slice(2, 4), 16)) + 0.0722 * lin(parseInt(h.slice(4, 6), 16));
   const DARKEST_VEIN = 0.20;
   const ratio = (DARKEST_VEIN + 0.05) / (lum(hex) + 0.05);
   assert.ok(ratio >= 4.5, `#${hex} on the darkest marble vein is ${ratio.toFixed(2)}:1, AA needs 4.5:1`);
-  assert.doesNotMatch(body, /\b(border|outline|background|box-shadow)\b/i, "no box, border, outline or plate around the title");
-  assert.doesNotMatch(css, /html\[data-clubhouse="(?!silver)[a-z]+"\][^{]*\.settingsWordmark/, "no other clubhouse restyles the Settings title");
-  assert.match(read("tools/clubhouse-themes/finish.py"), new RegExp(`settingstitle="color: #${hex} !important`), "finish.py (the generator) carries the same ink");
+  assert.doesNotMatch(body, /\b(border|outline|background|box-shadow)\b/i, "no box, border, outline or plate around the text");
+  assert.doesNotMatch(css, /html\[data-clubhouse="(?!silver)[a-z]+"\][^{]*\.(?:settingsWordmark|ruleBookWordmark|ruleBookSummary)/, "no other clubhouse restyles that text");
+  assert.match(read("tools/clubhouse-themes/finish.py"), new RegExp(`marbletext="color: #${hex} !important`), "finish.py (the generator) carries the same ink");
 });
 
 console.log(`PASS R99-01 clubhouse themes: ${passed} checks.`);
