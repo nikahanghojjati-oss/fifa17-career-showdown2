@@ -117,8 +117,20 @@ async function boundedFailures(){
   assert.equal(s.reads(),3);
   console.log("PASS repeated failures stay partial, back off and wait for Final Winner return");
 }
+// r100 FX4-01 (Fable FX4, not a bug, guarded): the detail read is retried only by `online` and the page coming back (its only
+// callers); a failed read never arms a retry by itself, so a dead line costs one read per such event, past the sixth too, and
+// nothing in between: no loop.
+async function noLoopPastTheCap(){
+  const f=fixture(),s=await phone(f,"playerOne","unavailable");s.close();await s.advance();
+  assert.equal(s.reads(),1);await s.advance(40000);assert.equal(s.reads(),1,"no event: no retry");
+  for(let i=0;i<8;i++){s.emit("online");await s.advance(31000);assert.equal(s.reads(),2+i,"each reconnect is one read, past the sixth too");}
+  await s.advance(120000);assert.equal(s.reads(),9,"nothing reads between events");
+  s.healthy();s.env.document.visibilityState="hidden";s.emit("visibilitychange");s.env.document.visibilityState="visible";s.emit("visibilitychange");
+  await s.advance(31000);ready(s.frame(),f);assert.equal(s.reads(),10);
+  console.log("PASS FX4-01: past six failures each reconnect is one read, nothing in between, no loop");
+}
 (async()=>{
   for(const role of ["playerOne","playerTwo"])for(const failure of ["unavailable","rejected","services"])for(const trigger of ["online","visible"])await recovery(role,failure,trigger);
   await hiddenRecovery();
-  await recoveryDuringRead();await boundedFailures();
+  await recoveryDuringRead();await boundedFailures();await noLoopPastTheCap();
 })().catch(error=>{console.error(error);process.exitCode=1;});
