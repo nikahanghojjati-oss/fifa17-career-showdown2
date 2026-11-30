@@ -171,6 +171,19 @@
   const endedNoticeShown=new Set();
   function ptcEndedNotice(rivalryId){const id=String(rivalryId||"");if(endedNoticeShown.has(id))return;endedNoticeShown.add(id);root.showAppNotice?.("This Showdown was ended for both players. Legacy keeps it as Ended early.","info",8000);}
   function ptcLeaveEnded(rivalryId){const held=ptcCurrentState();if(!held||held.phase!=="DELETED"||!rivalryId||held.rivalryId!==rivalryId)return false;ptcLeaveEndedShowdown(rivalryId,true);return true;}
+  // Phoenix r100 FR4-02 (Fable FR4): the other phone's END SHOWDOWN can land while this phone has that Showdown's Career Start
+  // open. Leaving for Home used to leave the panel itself open: hidden inside the Club screen (the next Showdown's Ball Game on
+  // this page then showed the ended Showdown's Career Start) or, when the Club visuals had failed, still over Home on its
+  // marble plate. It is closed here, with no read and no write, only while it belongs to this Showdown (the confirmed Setup's
+  // rivalry, or none held any more). true when a Career Start was open.
+  function ptcCloseCareerStart(rivalryId){
+    try{
+      const overlay=root.document?.getElementById("productionSharedCareerStartOverlay");if(!overlay||overlay.classList.contains("hidden"))return false;
+      const setupRivalry=String(root.CareerModeProductionSharedShowdownSetup?.getState?.()?.rivalryId||"");if(setupRivalry&&rivalryId&&setupRivalry!==rivalryId)return false;
+      const career=root.CareerModeProductionSharedCareerStart;if(typeof career?.closePanel==="function")career.closePanel();else overlay.classList.add("hidden");
+      return true;
+    }catch(_error){return false;}
+  }
   function ptcLeaveEndedShowdown(rivalryId,fromEntry=false){
     // #1449 the Squad stage; E1 (2.4.0, Fable re-check 2) the Chamber Men stage, the roulette's panel and stage and the Prime
     // Pack takeover: each run on screen for this Showdown ends at once (no write after it) and its stage goes, so the notice
@@ -178,7 +191,8 @@
     for(const step of ["CareerModeSquadSheetStep","CareerModeChamberMenStep","CareerModeRosterRouletteStep","CareerModeIconGuessStep"])try{root[step]?.end?.(rivalryId);}catch(_error){}
     try{
       const home=root.document?.getElementById("mainMenu");
-      if(home&&!home.classList.contains("hidden")&&!fromEntry)return;
+      const careerStartClosed=ptcCloseCareerStart(rivalryId);
+      if(home&&!home.classList.contains("hidden")&&!fromEntry){if(careerStartClosed)ptcEndedNotice(rivalryId);return;}
       root.stopTransferTimerLoop?.();root.resetTransientSelectionOperations?.();root.resetNavigationState?.();
       if(typeof root.showScreen==="function")root.showScreen("mainMenu",false);else void root.navigateTo?.("mainMenu",{addToHistory:false});
       root.refreshMainMenuExperience?.();
@@ -207,6 +221,11 @@
   function ptcNoteEnded(rivalryId){const id=String(rivalryId||"").trim().toLowerCase();if(/^pair_[0-9a-f]{64}$/.test(id))endedRivalryIds.add(id);}
   function ptcWatchPair(){try{const pair=root.CareerModePersistentNikDanielPair;if(!pair)return;if(!unsubscribePair&&typeof pair.subscribe==="function")unsubscribePair=pair.subscribe(next=>ptcNoteEnded(next?.closedRivalryId));ptcNoteEnded(pair.getState?.()?.closedRivalryId);}catch(_error){}}
   function ptcShellHasNoRivalry(request){try{ptcWatchPair();const s=ptcRivalryApi()?.getState?.(),b=s?.binding;return request.fromSetup===true&&endedRivalryIds.has(request.rivalryId)&&s?.connected===true&&s.attached!==true&&!s.rivalryId&&b?.saveId===request.saveId;}catch(_error){return false;}}
+  // Phoenix r100 FR4-04 (Fable FR4): ptcRefresh is not serialised with a close (ptcReportUnlessClosed calls it directly while
+  // ptcClose or ptcRetry runs). A refresh whose terminal read was answered before that close landed could then publish
+  // BLOCKED, READY or nothing over the verified CLOSED (or DELETED) the close had just published, for a moment, until the next
+  // wake read it again. After each await the refresh first keeps an end this page already holds for the same rivalry.
+  function ptcEndedHeld(request){const held=ptcCurrentState();return held&&held.rivalryId===request.rivalryId&&(held.phase==="DELETED"||(held.phase==="CLOSED"&&held.terminal===true))?held:null;}
   async function ptcRefreshNow(){
     const request=ptcRequest();if(!request)return ptcClear();
     // r79: a Showdown ended by the other manager (END SHOWDOWN) stays ended (a closed rivalry never reopens): no further read for it.
@@ -218,8 +237,10 @@
     // (the save or rivalry change) refreshes the new one. A held RECOVERY_PENDING close keeps its witness.
     let context;try{context=await ptcResolveContext(request);}catch(error){if(error?.code==="TERMINAL_CLOSE_RIVALRY_REQUIRED"&&(ptcOnOtherRivalry(request)||ptcShellHasNoRivalry(request))){const held=ptcCurrentState();return held?.phase==="RECOVERY_PENDING"?held:ptcClear();}throw error;}
     if(ptcRequest()?.key!==request.key)return null;
+    const endedBeforeRead=ptcEndedHeld(request);if(endedBeforeRead)return endedBeforeRead;
     const terminalRead=await provider.read({user:context.user,firestore:context.services.firestore,firebaseSdk:context.services.firestoreSdk,rivalryId:request.rivalryId,deviceId:context.deviceId,cryptoImpl:root.crypto});
     if(ptcRequest()?.key!==request.key)return null;
+    const endedDuringRead=ptcEndedHeld(request);if(endedDuringRead)return endedDuringRead;
     // H1017-1: an unresolved close holds its exact witness. A verified closed read of the same final facts resolves it here;
     // an open, mismatched or failed read keeps RECOVERY_PENDING so TRY CLOSING AGAIN stays bound to that witness.
     const held=ptcCurrentState();
@@ -240,6 +261,7 @@
     if(!terminalRead||terminalRead.ok!==true)ptcFail(terminalRead?.code||"TERMINAL_CLOSE_READ_FAILED",terminalRead?.message||"The Showdown's closed status could not be checked.");
     let final=finalApi.getState();if(!final||final.phase!=="FINAL_SEASON_RECONCILED"||final.rivalryId!==request.rivalryId)final=await finalApi.refresh();
     if(ptcRequest()?.key!==request.key)return null;
+    const endedDuringFinal=ptcEndedHeld(request);if(endedDuringFinal)return endedDuringFinal;
     if(!final||final.phase!=="FINAL_SEASON_RECONCILED"||final.finalSeasonReconciled!==true||final.rivalryId!==request.rivalryId)return ptcClear();
     const remote=ptcRemoteActive(context);
     if(!remote)return ptcPublish(request,{phase:"BLOCKED",rivalryId:request.rivalryId,terminal:false,finalReconciliation:ptcClone(final),message:"Final results are safe. Reconnect both players to close the Showdown.",canonicalStorageMutation:false,listPermissionRequired:false,billingRequired:false});

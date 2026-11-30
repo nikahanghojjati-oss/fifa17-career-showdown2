@@ -246,7 +246,12 @@
         if(!state||state.phase!=="CLOSED")state=await close.refresh();
         if(state&&state.phase==="READY")result=await close.close();
         else if(state&&state.phase==="RECOVERY_PENDING"&&typeof close.retry==="function")result=await close.retry();
-        if(close.getState?.()?.phase!=="CLOSED"&&result?.ok!==true){
+        // Phoenix r100 FR4-03 (Fable FR4): the close was pending (BLOCKED, or a failed save) and a manager ended the Showdown
+        // early (END SHOWDOWN) before this START: the read above finds it DELETED. It has ended for both players and is closed
+        // for good, exactly what ptcClosedByRival answers as {ok:true,status:"deleted"} when the same END lands during the
+        // close, so START goes on to the seasons screen instead of saying it could not be closed.
+        const endedPhase=close.getState?.()?.phase;
+        if(endedPhase!=="CLOSED"&&endedPhase!=="DELETED"&&result?.ok!==true){
           throw new Error(state&&state.phase==="BLOCKED"
             ?"This Showdown has ended. It closes when Daniel and Nik are both connected; nothing new was started."
             :(result&&result.message)||"This Showdown has ended but could not be closed. Nothing new was started.");
