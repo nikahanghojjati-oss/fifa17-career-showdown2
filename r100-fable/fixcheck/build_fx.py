@@ -54,6 +54,10 @@ PACKETS = [
   extra={(1685, "js/chamberMenStep.js"): ["L10-31", "cmsNow", "cmsSendOnce", "cmsSendPlain", "cmsRunNow"],
          (1685, "firestore.season-results-production.fragment.rules"): ["ssjrChamberShape", "ssjrChamberUpdateValid"],
          (1685, "js/productionSharedTransferChallenge.js"): ["pstcAuthoritativeNow", "pstcEnsureServerClock", "L714-716"]}),
+ # FZ2 (2026-11-30 23:20 UTC, Nik has $3 left): only the FZ1 fixes on #1685 since dcbde15e. Set ids once the ledger has the FZ1 rows.
+ dict(code="FZ2", slug="CHAMBER_MEN_FZ1_FIXES", prs=[1685], since="dcbde15e9b12663db21176979ff7e4dec1766d66", ids=["FZ1-01", "FZ1-02", "FZ1-03", "FZ1-04", "FY2-01", "FY2-02", "FY2-03"], compact_diff=True, minus_only=True, max_fn=60, pad=3, lead_cap=2, ledger_sections=["## FZ1 "],
+  title="Chamber Men: one locked letter per kick and one page-level time check (cmsTimeCheck) close FZ1-01..04; FY2-01..03 must stay closed",
+  near="turn order, one letter per kick, the 14.6 s miss deadline and the Rules' 16.6 s late '-', the W8 bridge reads, the visibility resync, LOCK IN taps, BACK"),
 ]
 
 HOUSE = """You are an independent red-team reviewer checking a FIX. Read only the code in this file. Change nothing, and write no patch longer than 5 lines.
@@ -109,7 +113,17 @@ def changed_new_lines(patch):
     return sorted(set(out))
 
 
-def enclosing(text, lines, extra=()):
+def changed_added_lines(patch):
+    out, new = [], 0
+    for line in patch.split('\n'):
+        m = re.match(r'@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@', line)
+        if m: new = int(m.group(1)); continue
+        if line.startswith('+'): out.append(new); new += 1
+        elif not line.startswith('-'): new += 1
+    return out
+
+
+def enclosing(text, lines, extra=(), max_fn=260, pad=12):
     names = sorted(set(re.findall(r'function\s+([A-Za-z_$][\w$]*)\s*\(', text)))
     spans = []
     for nm in names:
@@ -121,8 +135,8 @@ def enclosing(text, lines, extra=()):
         best = None
         for a, b in spans:
             if a <= L <= b and (best is None or b - a < best[1] - best[0]): best = (a, b)
-        if best is None or best[1] - best[0] > 260:
-            best = (max(1, L - 12), min(n, L + 12))
+        if best is None or best[1] - best[0] > max_fn:
+            best = (max(1, L - pad), min(n, L + pad))
         items.append(best)
     return excerpt.ranges(text, items + list(extra))
 
@@ -142,16 +156,21 @@ def build(pk):
     heads, body_prs, body_files = [], "", ""
     for n in pk['prs']:
         pr, files = pr_info(n)
+        if pk.get('since'):  # only what changed on the PR since an earlier checked head
+            files = json.loads(sh('gh', 'api', f"repos/{GH}/compare/{pk['since']}...{pr['head']['sha']}"))['files']
         sha = pr['head']['sha']; heads.append((n, sha))
         subprocess.run(['git', '-C', REPO_DIR, 'fetch', '-q', '--depth', '1', 'origin', sha], check=True)
         body_prs += f"- PR #{n} \"{pr['title']}\", head `{sha}`, into `{pr['base']['ref']}`.\n"
+        if pk.get('since'): body_prs += f"- Only the change from `{pk['since']}` (the head checked last time) to `{sha}` is shown: that diff, and the changed functions in full at the new head. Everything else was checked last round.\n"
         prod = [f for f in files if PRODUCT.match(f['filename'])]
         tests = [f['filename'] for f in files if not PRODUCT.match(f['filename'])]
         if tests: body_prs += f"  (Also changes tests only, not shown: {', '.join(tests)}.)\n"
         for f in prod:
             patch = f.get('patch', '(no patch)')
             if pk.get('compact_diff'): patch = "\n".join(l for l in patch.split("\n") if not l.startswith(' '))
+            if pk.get('minus_only'): patch = "\n".join(l for l in patch.split("\n") if (l.startswith('-') and not l[1:].lstrip().startswith('//')) or l.startswith('@@'))
             note = " (changed lines only; the full new code is in the excerpts below)" if pk.get('compact_diff') else ""
+            if pk.get('minus_only'): note = " (REMOVED lines only, with each hunk header; every added line is marked `+` in the excerpts below)"
             body_files += f"\n## PR #{n} DIFF: {f['filename']} (+{f['additions']} -{f['deletions']}){note}\n```diff\n{patch}\n```\n"
         names = [f['filename'] for f in prod]
         ctx = [p for (pn, p) in pk.get('extra', {}) if pn == n and p not in names]
@@ -159,18 +178,25 @@ def build(pk):
             f = next((x for x in prod if x['filename'] == path), {})
             text = show(sha, path); L = text.split('\n')
             if L and L[-1] == '': L = L[:-1]
-            try: rs = enclosing(text, changed_new_lines(f.get('patch', '')), pk.get('extra', {}).get((n, path), []))
+            excerpt.LEAD_CAP = pk.get('lead_cap', 30)
+            try: rs = enclosing(text, changed_new_lines(f.get('patch', '')), pk.get('extra', {}).get((n, path), []), pk.get('max_fn', 260), pk.get('pad', 12))
             except Exception as e: sys.exit(f"{path}: {e!r}")
             what = "the functions around each change and their callers" if f else "context (not changed by the PR)"
             body_files += f"\n## PR #{n} FILE AT HEAD {sha[:8]}: {path} ({len(L)} lines in total), {what}\n"
+            added = set(changed_added_lines(f.get('patch', ''))) if pk.get('minus_only') else set()
             for a, b in rs:
                 b = min(b, len(L))
-                body_files += f"### lines {a}-{b}\n```{lang(path)}\n" + "\n".join(f"{i}: {L[i-1]}" for i in range(a, b + 1)) + "\n```\n"
+                body_files += f"### lines {a}-{b}\n```{lang(path)}\n" + "\n".join(f"{i}:{'+' if i in added else ' '} {L[i-1]}" if added else f"{i}: {L[i-1]}" for i in range(a, b + 1)) + "\n```\n"
     code = pk['code']
     out = f"# Fable 5.2 fix check {code}: {pk['title']}\n\n" + HOUSE.replace('{JOB}', code).replace('{NEAR}', pk['near'])
     out += "\n## Code\n- Repo nikahanghojjati-oss/fifa17-career-showdown2. Base: gameplay/r100 (the 3.0.0 release branch).\n" + body_prs
-    out += "- Diffs are the PR's own diff against its base. Excerpts are exact lines of the file at the PR head, each prefixed with its real line number.\n"
+    if not pk.get('since'): out += "- Diffs are the PR's own diff against its base. Excerpts are exact lines of the file at the PR head, each prefixed with its real line number.\n"
+    else: out += "- Excerpts are exact lines of the file at the new head, each prefixed with its real line number.\n"
     out += f"\n## The original finding(s), as confirmed\n{ledger_rows(pk['ids'])}\n"
+    for head in pk.get('ledger_sections', []):
+        led = open(LEDGER, encoding='utf-8').read(); i = led.index(head); j = led.find('\n## ', i + 1)
+        sec = led[i:j if j > 0 else len(led)].strip().split('\n', 1)
+        out += f"\n### From the ledger: {sec[0][3:]}\n(This is the fix author's own account and tests; check it, do not trust it.)\n{sec[1] if len(sec) > 1 else ''}\n"
     out += "\n## Known (do not report)\n- Any ledger row above whose verdict is NOT A BUG (it is pinned by a test).\n- Old saves, older builds and mixed versions (pre-launch).\n" + "".join(f"- {k}\n" for k in pk.get('known', []))
     out += body_files + f"\n(End of packet {code}. Answer with the report only.)\n"
     name = f"{code}_{pk['slug']}.md"

@@ -114,6 +114,9 @@ def find(text, name, pos=0):
             return _line_of(text, s), _line_of(text, _scan_to_close(text, j-1 if text[j-1]=='{' else j))
     raise KeyError(name)
 
+LEAD_CAP = 30  # leading // comment lines kept above an anchor (a packet may lower it)
+
+
 def _lead_comments(text, a, cap=30):
     L = text.split('\n'); i = a-1; k = 0
     while i-1 >= 0 and k < cap:
@@ -139,7 +142,7 @@ def ranges(text, items, pad=0, merge_gap=3):
             a, b = map(int, it[1:].split('-'))
         else:
             a, b = find(text, it)
-        a = _lead_comments(text, a)
+        a = _lead_comments(text, a, LEAD_CAP)
         out.append((max(1, a-pad), min(lines, b+pad)))
     out.sort()
     merged = []
