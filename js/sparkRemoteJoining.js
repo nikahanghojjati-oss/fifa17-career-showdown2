@@ -268,8 +268,10 @@
       const context=await srjResolveContext();
       if(generation!==srjWaitGeneration||!srjPendingContextMatches(context)||!srjHostWaitingForJoin(sessionId))return;
       const result=await context.protocol.readSession(srjOperationOptions(context,sessionId));
-      settled=Boolean(result&&result.ok===true);
-      if(generation===srjWaitGeneration&&srjHostWaitingForJoin(sessionId)&&!srjState.busy&&result&&result.ok===true&&result.state!=="open")srjAcceptResult(result,context,"host",result.state==="active"?"The other manager joined. Private session is active with exactly the two paired rivalry accounts.":`Private session refreshed at revision ${result.revision}.`);
+      /* FR3-03 (Fable FR3): a join it read but could not take now (busy) is not settled: the next 4 s check reads again */
+      const read=Boolean(result&&result.ok===true),take=read&&result.state!=="open"&&generation===srjWaitGeneration&&srjHostWaitingForJoin(sessionId)&&!srjState.busy;
+      settled=read&&(result.state==="open"||take);
+      if(take)srjAcceptResult(result,context,"host",result.state==="active"?"The other manager joined. Private session is active with exactly the two paired rivalry accounts.":`Private session refreshed at revision ${result.revision}.`);
     }catch(_error){}
     finally{srjJoinCheckedAt=settled?Date.now():0;}
   }
@@ -416,6 +418,8 @@
   function srjOfferWaitPath(generation){return srjOfferWaitRivalryId&&generation===srjWaitGeneration&&srjState.auto==="waiting"&&!srjState.waitRetry&&!srjHasNonterminalSession()&&root.document?.visibilityState!=="hidden"?`rivalries/${srjOfferWaitRivalryId}/sessionOffers/current`:null;}
   function srjWatchOfferWait(generation){const budget=srjBudget();if(!budget)return null;let path=null;try{path=srjOfferWaitPath(generation);}catch(_error){path=null;}try{budget.watchWaitPoint("remote-join-offer",path,()=>srjOfferWake(generation));}catch(_error){}return path;}
   function srjOfferWake(generation){
+    /* FR3-03: a wake while busy cannot check now; it lets no timed check stand down, so the next 3 s check reads */
+    if(generation===srjWaitGeneration&&srjState.busy)srjOfferCheckedAt=0;
     if(generation!==srjWaitGeneration||srjState.busy||srjState.auto!=="waiting"||srjState.waitRetry||srjHasNonterminalSession())return;
     srjOfferWaking=generation;
     void srjCheckForOffer(generation).finally(()=>{if(srjOfferWaking===generation)srjOfferWaking=null;if(generation===srjWaitGeneration)srjWatchOfferWait(generation);});
@@ -423,6 +427,7 @@
   function srjJoinWaitPath(sessionId){return srjHostWaitingForJoin(sessionId)&&!srjState.waitRetry&&srjState.rivalryId&&root.document?.visibilityState!=="hidden"?`rivalries/${srjState.rivalryId}/sessions/${sessionId}`:null;}
   function srjWatchJoinWait(sessionId,generation){const budget=srjBudget();if(!budget)return null;let path=null;try{path=generation===srjWaitGeneration?srjJoinWaitPath(sessionId):null;}catch(_error){path=null;}try{budget.watchWaitPoint("remote-join-session",path,()=>srjJoinWake(sessionId,generation));}catch(_error){}return path;}
   function srjJoinWake(sessionId,generation){
+    if(generation===srjWaitGeneration&&srjState.busy)srjJoinCheckedAt=0;
     if(generation!==srjWaitGeneration||srjState.busy||srjState.waitRetry||!srjHostWaitingForJoin(sessionId))return;
     srjJoinWaking=generation;
     void srjCheckForJoin(sessionId,generation).finally(()=>{if(srjJoinWaking===generation)srjJoinWaking=null;if(generation===srjWaitGeneration)srjWatchJoinWait(sessionId,generation);});
@@ -515,10 +520,12 @@
     let settled=false;
     try{
       const context=await srjResolveContext(),offer=await srjReadOffer(context);
-      if(generation===srjWaitGeneration&&offer&&offer.hostAccountId!==context.accountId&&offer.expiresAtEpochMs>srjClockNow()+SRJ_OFFER_MIN_LIFE_MS&&srjState.auto==="waiting"&&!srjState.waitRetry&&!srjState.busy&&!srjHasNonterminalSession()){
+      /* FR3-03 (Fable FR3): only "no offer to join" settles; an offer this wait could not take now (busy) is checked again */
+      const joinable=Boolean(offer&&offer.hostAccountId!==context.accountId&&offer.expiresAtEpochMs>srjClockNow()+SRJ_OFFER_MIN_LIFE_MS);
+      if(generation===srjWaitGeneration&&joinable&&srjState.auto==="waiting"&&!srjState.waitRetry&&!srjState.busy&&!srjHasNonterminalSession()){
         const adopted=await srjAdopt(context,offer.sessionId,"peer",true,generation);
         if(adopted){settled=true;srjSetState({auto:null,waitRetry:false});return;}
-      }else settled=true;
+      }else settled=!joinable;
     }catch(_error){}
     finally{srjOfferCheckedAt=settled?Date.now():0;}
   }

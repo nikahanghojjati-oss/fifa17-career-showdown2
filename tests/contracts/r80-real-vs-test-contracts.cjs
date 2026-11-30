@@ -13,7 +13,8 @@ check("RVT1 Home CONTINUE CAREER: Daniel with nothing live asks the START questi
   const body=fn(read("js/onlinePlayerIdentity.js"),"openCanonicalCareerContinue");
   assert.match(body,/connectionState==="active"&&next\.rivalryId\)return pair\.continuePair\(\);/,"a live game still continues");
   // r87 Fable F4-07: Nik too (his not-live CONTINUE joins Daniel's note or waits, as from Home), never a bare paste box.
-  assert.match(body,/\*\/return openCanonicalStart\(\);/,"both managers go through openCanonicalStart (whichShowdownIsLive + needsCareerStart)");
+  // FR3-02 (Fable FR3): a CONTINUE of a Showdown this page held as live is a LIVE tap (Phoenix B2's stay-on-Home guard).
+  assert.match(body,/\*\/return openCanonicalStart\(\{liveTap:wasLive\}\);/,"both managers go through openCanonicalStart (whichShowdownIsLive + needsCareerStart)");
   assert.doesNotMatch(body,/await openCanonicalShowdownJoin\(\);/);
 });
 check("RVT2 a markerless account cannot create a non-real code",()=>{
