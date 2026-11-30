@@ -106,12 +106,13 @@
   // stale copy (the rival's letter on its way, a second tab) is refused and the send goes on through the transaction below,
   // on the record as it is now. Kick 1 of the first manager creates the record and always takes the transaction.
   // r100 FX2-03: a failure while the plain update is still queued (offline: it may yet land when the line comes back) is marked
-  // plainPending, so the screen holds that letter for the kick instead of letting another side race it.
+  // plainPending, so the screen holds that letter for the kick instead of letting another side race it. r100 FY2-02: plainDone
+  // settles once that queued update is answered (landed or refused); the hold then ends, since nothing can race it any more.
   async function cmsSend(io,ctx,letter,kick,confirmed){
-    let settled=true;
+    let settled=true,attempt=null;
     if(confirmed){
       let plain=null;settled=false;
-      const attempt=cmsSendPlain(io,ctx,letter,kick,confirmed);attempt.then(()=>{settled=true;},()=>{settled=true;});
+      attempt=cmsSendPlain(io,ctx,letter,kick,confirmed);attempt.then(()=>{settled=true;},()=>{settled=true;});
       try{plain=await Promise.race([attempt,cmsWait(PLAIN_WAIT_MS).then(()=>null)]);}
       catch(error){if(!/permission/i.test(String(error&&error.code||"")))throw error;}
       if(plain)return plain;
@@ -123,7 +124,7 @@
         return await cmsSendOnce(io,ctx,letter,kick);
       }
     }catch(error){
-      if(!settled&&error&&typeof error==="object")try{error.plainPending=true;}catch(_error){}
+      if(!settled&&attempt&&error&&typeof error==="object")try{error.plainPending=true;error.plainDone=attempt.then(()=>{},()=>{});}catch(_error){}
       throw error;
     }
   }
@@ -458,6 +459,9 @@
       actions.append(retry,back);shell.append(actions);stage.append(shell);doc.body.append(stage);retry.focus();
     });
   }
+  // r100 FY2-03: the held letter (FX2-03) is kept for this page, not one screen session: the queued plain update lives in the
+  // SDK, so BACK TO SHOWDOWN HOME and Chamber Men opened again still hold it ({rivalryId, season, role, kick, letter}).
+  let cmsHeld=null;
   // One screen session: "continue", "back", or an error object.
   function cmsPlay(ctx,io){
     return new Promise(resolve=>{
@@ -467,8 +471,9 @@
       // record: the latest from the server. shown: how many kicks are shown (drawn or replayed) on screen. clock: {kick,
       // deadline} in server ms. sel: this manager's choice for the kick on now. revealUntil: the server time the kick on
       // screen stops being shown.
-      let record=null,confirmed=null,lastWriteMs=null,shown=0,clock=null,selKick=0,sel=null,revealUntil=0,revealing=null,sending=false,lastSendFail=-Infinity,notice=null,finished=false,stop=null,first=true,resultShown=false,kickToken=0,resyncing=false,resyncSeq=0,held=null;
+      let record=null,confirmed=null,lastWriteMs=null,shown=0,clock=null,selKick=0,sel=null,revealUntil=0,revealing=null,sending=false,lastSendFail=-Infinity,notice=null,finished=false,stop=null,first=true,resultShown=false,kickToken=0,resyncing=false,resyncSeq=0;
       const now=()=>{try{return io.now();}catch(_error){return Date.now();}};
+      const holding=()=>cmsHeld&&cmsHeld.rivalryId===ctx.rivalryId&&cmsHeld.season===ctx.season&&cmsHeld.role===me?cmsHeld:null;
       // r100 FR7-04: the retry hold-off and the notice run on the page's steady clock, never the phone's wall clock (a clock
       // set back would hold LOCK IN and the timeout for as long as it went back).
       const steady=()=>{const v=Number(root.performance&&typeof root.performance.now==="function"?root.performance.now():Number.NaN);return Number.isFinite(v)?v:Date.now();};
@@ -546,9 +551,9 @@
       const showRow=kind=>{for(const k of ["shot","dive"])ui.rows[k].row.hidden=k!==kind;};
       const setChoices=(enabled,picked)=>{
         for(const kind of ["shot","dive"])for(const [side,b] of Object.entries(ui.rows[kind].buttons)){
-          b.setAttribute("aria-pressed",picked===side?"true":"false");b.disabled=!enabled||Boolean(held);
+          b.setAttribute("aria-pressed",picked===side?"true":"false");b.disabled=!enabled||Boolean(holding());
         }
-        ui.lock.disabled=!enabled||!(sel||held);
+        ui.lock.disabled=!enabled||!(sel||holding());
       };
       const showResult=()=>{
         if(resultShown)return;resultShown=true;
@@ -591,8 +596,9 @@
         }
         // A new kick clears the choice. The clock starts once the rival has locked in for this kick (and the last kick has
         // been shown on this phone); a screen opened mid-kick starts its clock now.
-        if(held&&held.kick!==n)held=null;
+        const held=holding();if(held&&held.kick!==n)cmsHeld=null;
         if(selKick!==n){selKick=n;sel=null;clock=null;}
+        if(held&&held.kick===n&&!sel&&held.letter!==engine.timeout)sel=held.letter;
         // Codex #1232: the clock runs from the rival's lock-in on the server (the record's updatedAt: while he is one kick ahead,
         // the last write is his), so leaving and reopening the screen never restarts it. The last kick's reveal on this phone
         // still gets its time, never more than KICK_MS on top of the shared deadline.
@@ -617,7 +623,7 @@
         const kick=engine.progress(record).done+1;
         if(engine.nextKick(record,me)!==kick)return;
         // r100 FX2-03: a letter whose plain update may still land is the one sent again for this kick (LOCK IN or the clock).
-        const keep=held&&held.kick===kick?held.letter:null;
+        const held=holding(),keep=held&&held.kick===kick?held.letter:null;
         if(!timedOut&&!sel&&!keep)return;
         const letter=keep||engine.pick(timedOut?null:sel);
         sending=true;setChoices(false,sel);
@@ -628,7 +634,8 @@
           render();
         },error=>{
           sending=false;lastSendFail=steady();root.CareerModeFirestoreBudget?.noteError?.(error);
-          if(error&&error.plainPending){held={kick,letter};if(letter!==engine.timeout)sel=letter;}
+          if(error&&error.plainPending&&error.plainDone){const hold={rivalryId:ctx.rivalryId,season:ctx.season,role:me,kick,letter};cmsHeld=hold;if(letter!==engine.timeout)sel=letter;
+            Promise.resolve(error.plainDone).then(()=>{if(cmsHeld!==hold)return;cmsHeld=null;if(!finished)render();});}
           // A refused write means the record moved (the listener brings it); anything else is shown and retried by the clock.
           if(!/permission|aborted|failed-precondition/i.test(String(error&&error.code||"")))notice={text:"The pick did not go through. Tap LOCK IN again.",until:steady()+NOTICE_MS};
           render();
@@ -656,7 +663,9 @@
       // built on the stale time), so the corrected time never sends an instant '-'. A newer return to the page takes over.
       const onVisibility=()=>{if(finished||cmsDoc().visibilityState==="hidden")return;const seq=++resyncSeq;resyncing=true;let checked=false;
         const check=Promise.resolve().then(()=>io.resync?.()).catch(()=>{}).then(()=>{checked=true;});
-        const rebuild=()=>{if(seq!==resyncSeq)return;resyncing=false;if(finished)return;clock=null;render();};
+        // r100 FY2-01: any check that lands drops the clock (an older return's check can correct the time after a newer return's
+        // cap set the clock on the stale one); only the newest return ends the hold, so while it still checks no clock is set.
+        const rebuild=()=>{if(seq===resyncSeq)resyncing=false;if(finished)return;clock=null;render();};
         Promise.race([check,cmsWait(RESYNC_WAIT_MS)]).then(()=>{const late=!checked;rebuild();if(late)check.then(rebuild);});};
       // ---- input ----
       for(const kind of ["shot","dive"])for(const b of Object.values(ui.rows[kind].buttons))b.addEventListener("click",()=>{if(b.disabled||ui.rows[kind].row.hidden)return;sel=b.dataset.side;setChoices(true,sel);});
