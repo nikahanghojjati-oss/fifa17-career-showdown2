@@ -47,6 +47,13 @@ PACKETS = [
   title="Pair wait: the last look's 30 minutes count from when it came due; a skipped wake lets the next check read (FX4-02a, FX4-03)",
   near="the FR3-01..03 fixes (#1678) these sit on, Daniel's code wait, Nik's JOIN, the hidden no-read checks, the 30 s backstop",
   extra={(1684, "js/persistentNikDanielPair.js"): ["L84-110", "pairSetState", "pairWaitingKey", "pairWaitLastLookDue"]}),
+ # FZ (2026-11-30 22:12 UTC): fix of the FY2 findings.
+ dict(code="FZ1", slug="CHAMBER_MEN_SENDS_3", prs=[1685], ids=["FY2-01", "FY2-02", "FY2-03"], compact_diff=True,
+  title="Chamber Men: the clock after two returns, the held letter let go once answered and kept across BACK (FY2-01..03)",
+  near="the FR7 / FX2 fixes (#1673, #1683) these sit on, turn order, one letter per kick and the Rules' late '-' rule, the 14.6 s miss deadline, the W8 bridge reads, LOCK IN taps, BACK and running the step again",
+  extra={(1685, "js/chamberMenStep.js"): ["L10-31", "cmsNow", "cmsSendOnce", "cmsSendPlain", "cmsRunNow"],
+         (1685, "firestore.season-results-production.fragment.rules"): ["ssjrChamberShape", "ssjrChamberUpdateValid"],
+         (1685, "js/productionSharedTransferChallenge.js"): ["pstcAuthoritativeNow", "pstcEnsureServerClock", "L714-716"]}),
 ]
 
 HOUSE = """You are an independent red-team reviewer checking a FIX. Read only the code in this file. Change nothing, and write no patch longer than 5 lines.
@@ -142,7 +149,10 @@ def build(pk):
         tests = [f['filename'] for f in files if not PRODUCT.match(f['filename'])]
         if tests: body_prs += f"  (Also changes tests only, not shown: {', '.join(tests)}.)\n"
         for f in prod:
-            body_files += f"\n## PR #{n} DIFF: {f['filename']} (+{f['additions']} -{f['deletions']})\n```diff\n{f.get('patch','(no patch)')}\n```\n"
+            patch = f.get('patch', '(no patch)')
+            if pk.get('compact_diff'): patch = "\n".join(l for l in patch.split("\n") if not l.startswith(' '))
+            note = " (changed lines only; the full new code is in the excerpts below)" if pk.get('compact_diff') else ""
+            body_files += f"\n## PR #{n} DIFF: {f['filename']} (+{f['additions']} -{f['deletions']}){note}\n```diff\n{patch}\n```\n"
         names = [f['filename'] for f in prod]
         ctx = [p for (pn, p) in pk.get('extra', {}) if pn == n and p not in names]
         for path in names + ctx:
@@ -175,4 +185,4 @@ for pk in PACKETS:
     name, heads, size = build(pk)
     summary.append((pk['code'], name, heads, size))
     print(pk['code'], size // 1024, 'KB', name, ' '.join(f'#{n}@{s[:8]}' for n, s in heads))
-json.dump(summary, open(os.path.join(OUT, 'heads_FY.json' if any(c.startswith('FY') for c in ONLY) else 'heads.json'), 'w'), indent=1)
+json.dump(summary, open(os.path.join(OUT, ('heads_%s.json' % sorted(ONLY)[0][:2]) if ONLY else 'heads.json'), 'w'), indent=1)
