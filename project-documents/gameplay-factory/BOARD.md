@@ -6,13 +6,11 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Sun 29 Nov, 11:36 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
-
-> ⚠ **Not fully current:** The Physio's own report is missing or older than 15 minutes; the check line comes straight from GitHub.
+Updated Sun 29 Nov, 11:43 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 2.12.0-r99** (main `7dc0d48`, Tue 24 Nov 8:12 AM)
 
-🩺 **All clear (from GitHub).** · POS20 #304 7/7
+🐕 **Barking: Showdown Gate on #1672 has waited 168 min for a machine; Showdown Gate on #1674 has waited 151 min for a machine; Showdown Gate on #1675 has waited 138 min for a machine; Showdown Gate on #1676 has waited 97 min for a machine; Showdown Gate on #1677 has waited 22 min for a machine.** · POS20 #304 6/16
 
 ## Jobs
 
@@ -52,7 +50,7 @@ Updated Sun 29 Nov, 11:36 PM Boston time. Bug hunting only, no new features unti
 
 **#9 · 1816** `G` Integration branch of all r76 PRs, plus full checks  
 `████░░░░░░` **40.0000 %**  
-⚪ Team white · model not set · worker working, draft PR #854 · CI 7 of 8 passed · last move 1095 h ago
+⚪ Team white · model not set · worker working, draft PR #854 · CI 7 of 8 passed · last move 1096 h ago
 
 **#10 · 1819** `G` r76 gallery: every screen rendered from the integration branch, desktop and phone  
 `████░░░░░░` **40.0000 %**  
