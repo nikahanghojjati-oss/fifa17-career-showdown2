@@ -49,6 +49,11 @@ function harness(file,watch,wait){
     // A healthy listener: server copies are delivered, no read is made.
     h.state.snap(h.snap(false,{kicks:1}));await h.tick();assert.deepEqual(got,[{kicks:1}]);assert.equal(h.reads.n,0);assert.equal(h.timers.length,0);
     h.state.snap(h.snap(false,{kicks:2},true));await h.tick();assert.equal(got.length,1,"own pending write still skipped");
+    // r100 FX2-02 (Chamber Men): a copy carrying its own unanswered write is not live, so the bridge waits; an answer inside the
+    // first 2.5 s wait (a healthy line) is delivered and no read is made.
+    if(file==="chamberMenStep.js"){assert.equal(h.timers.length,1,"FX2-02: an unanswered own write starts the bridge wait");
+      h.state.snap(h.snap(false,{kicks:2}));await h.tick();assert.deepEqual(got.at(-1),{kicks:2},"the answered write is delivered");
+      await h.fire();assert.equal(h.reads.n,0,"FX2-02: answered inside the first wait, no read");assert.equal(h.timers.length,0);got.length=1;}
     // The stream dies: the SDK marks the copy fromCache. That copy is not shown; the record is read every 2.5 s instead.
     h.state.snap(h.snap(true,{kicks:1}));await h.tick();assert.equal(got.length,1,"a cached copy is never shown");
     h.state.server={kicks:3};await h.fire();assert.equal(h.reads.n,1);assert.deepEqual(h.reads.asks,["rivalries/r/x/season_1"],"the bridge read asked for the server first (Codex #1588)");assert.deepEqual(got.at(-1),{kicks:3},"the rival's kick arrives by the read");

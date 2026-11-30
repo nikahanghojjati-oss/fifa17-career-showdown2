@@ -27,7 +27,7 @@ const PROOF={
 
 const CENSUS={
   "js/chamberMenStep.js":{listeners:1,fromCache:1,sites:[{name:"Chamber Men round record (cmsWatch)",kind:"bridged",proof:"steps",
-    pins:[/if\(snap\.metadata\?\.fromCache\)\{live=false;void bridge\(\);return;\}live=true;/,/const BRIDGE_FAST_MS=2500,BRIDGE_FAST_FOR_MS=Infinity,BRIDGE_SLOW_MS=2500,BRIDGE_FAILED_MS=5000;/,/if\(!stopped&&!live\)onData\(data\)/]}]},
+    pins:[/if\(snap\.metadata\?\.fromCache\)\{live=false;void bridge\(\);return;\}served=true;if\(snap\.metadata\?\.hasPendingWrites\)\{live=false;void bridge\(\);return;\}live=true;/,/const BRIDGE_FAST_MS=2500,BRIDGE_FAST_FOR_MS=Infinity,BRIDGE_SLOW_MS=2500,BRIDGE_FAILED_MS=5000;/,/if\(!stopped&&!live\)onData\(data\)/]}]},
   "js/iconGuessStep.js":{listeners:1,fromCache:1,sites:[{name:"Prime Pack round record (igsWatch)",kind:"bridged",proof:"steps",
     pins:[/if\(snap\.metadata\?\.fromCache\)\{live=false;void bridge\(\);return;\}live=true;/,/BRIDGE_FAST_MS=2500,BRIDGE_FAST_FOR_MS=60000,BRIDGE_SLOW_MS=8000,BRIDGE_FAILED_MS=30000/,/if\(revision<seenRevision\)return;seenRevision=revision;/]}]},
   "js/squadSheetStep.js":{listeners:1,fromCache:1,sites:[{name:"Squad Management rival lock (sqsWatch)",kind:"bridged",proof:"steps",
