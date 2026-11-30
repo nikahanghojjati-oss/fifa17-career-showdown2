@@ -705,7 +705,7 @@ function rebuildsSame(club,special,season,stage,events,locked,label){
   const saved=await Step.history({...base,verdicts:async()=>({ok:true,verdicts:{playerOne:[],playerTwo:[]},hits:{playerOne:shot,playerTwo:{fired:false}}}),replayHits:async()=>{throw new Error('not asked');}});
   assert.equal(saved.ok,true,'saved outcomes need no replay');
   const pstc=fs.readFileSync(path.join(__dirname,'../../js/productionSharedTransferChallenge.js'),'utf8');
-  assert.equal((pstc.match(/ctx\.replayHits=k=>pstcSquadReplayHits\(request,ctx,io,steps,confirmedAtMs,k\);/g)||[]).length,2,'both squad screens can replay a lost shot');
+  assert.equal((pstc.match(/ctx\.replayHits=k=>pstcSquadReplayHits\(request,ctx,io,steps,confirmedAtMs,k\);/g)||[]).length,3,'pstcSquadFirst, pstcSquadAfterTransfers and the LOCK load (pstcReplayMissingHits, FR6-03) can each replay a lost shot');
   assert.match(pstc,/engine\.forSeason\(ctx\.rivalryId,ctx\.clubs,k,\{special:ctx\.special,history:\[null\],hits:\{\},chamberMen:true,chambers:\{\[k\]:chambers\},sheets:boards\.sheets\}\)/);
   assert.match(pstc,/squadError=PSTC_ROULETTE_TEXT\.squadLoad;pstcSetError\(squadError\);/,'a failed load is said on the Transfer War screen');
   assert.match(fs.readFileSync(path.join(__dirname,'../../js/productionSharedSeasonResultsRoute.js'),'utf8'),/const squad=routeTransfer\(\)\?\.squadError\?\.\(\)\|\|"";routeSetText\(status,squad\|\|label\);/,'and on the dashboard');
