@@ -6,9 +6,9 @@ Previous known-good runtime: `2.12.0-r99`
 
 r100 is 3.0.0, "Phoenix". Nik named it on 24 November (02:54 UTC): a Showdown that can't break, under any fair circumstance of
 normal play, proven by aggressive, fair red teams. 2.12.0 went live on 24 November at 13:26 UTC (8:26 AM Boston, main
-7dc0d48e). This file is the release record. The list below is every pull request merged into gameplay/r100 since then (99 of
-them, from #1574 to #1678), the last Fable fix (#1679) and the Platinum Settings title (#1680), both open when this record was written and
-merging into gameplay/r100 before the release, and this release's version bump (the PR that adds this file). 3.0 is the final release of this run: everything Nik
+7dc0d48e). This file is the release record. The list below is every pull request merged into gameplay/r100 since then (101 of
+them, from #1574 to #1680, including the last Fable fix #1679 and the Platinum Settings title #1680, both merged on 30 November),
+and this release's version bump (the PR that adds this file). 3.0 is the final release of this run: everything Nik
 asked for in it lands in it.
 
 ## Release day: both footers first
@@ -57,7 +57,7 @@ in-progress games. The one finished Showdown in History (Arsenal v Burnley) stay
 - **#1591** (ae8e2302): a JOIN tap the network cut keeps Home and lands once when the network is back.
 - **#1598** (ac696099): Daniel's wait takes one last look when Nik joins during a reload.
 - **#1620** (4b4afef9): JOIN wakes from the wait listener: the measured join went from 7.9 s to 2.0 s, with the same reads.
-- **#1679** (open, last Fable fix): Select League opened on Nik's JOIN is covered by the loading screen from its first frame.
+- **#1679** (merged 30 Nov, 5af3cb6b, last Fable fix): Select League opened on Nik's JOIN is covered by the loading screen from its first frame.
 
 ### History, Standings and statistics
 
@@ -100,7 +100,7 @@ to Firebase.
   (c62b429f): the seven new clubhouses, each with its rooms, phone rooms, League Roulette and sign-in lounge.
 - **#1647** (d77c2251): the Wooden Archive rebuilt to the exact check.
 - **#1652** (b9a16258): the Champion and Golden rooms fill wide windows; League Roulette wording.
-- **#1680** (open when this record was written): on Platinum, the Settings title takes dark ink on the bright marble.
+- **#1680** (merged 30 Nov, 18062450): on Platinum, the Settings title takes dark ink on the bright marble.
 - **#1677** (f70976fc): the service worker never keeps an old room from the browser's HTTP cache or a CDN edge (see "Update
   safety": a phone coming from 2.12.0 gets none of the 220 re-cut pictures in its old version).
 
