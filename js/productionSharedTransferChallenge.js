@@ -461,6 +461,9 @@
     ctx.special=await pstcSquadSpecial(steps,request,confirmedAtMs,ctx.clubs);if(ctx.special===undefined)fail();
     const provided=await pstcProviderOptions(request,true);if(!provided?.options)fail();
     const options=provided.options,io={firestore:options.firestore,sdk:options.firebaseSdk,rivalryId:options.rivalryId,sessionId:options.sessionId,deviceId:options.deviceId};
+    // Codex P2 on #1676: a replay reads season k's boards, which replay earlier seasons' lost shots (either manager's) through
+    // ctx.replayHits on a board-cache miss, exactly as pstcSquadFirst and pstcSquadAfterTransfers wire it.
+    ctx.replayHits=k=>pstcSquadReplayHits(request,ctx,io,steps,confirmedAtMs,k);
     for(const k of missing){
       let replayed=null;try{replayed=await pstcSquadReplayHits(request,ctx,io,steps,confirmedAtMs,k);}catch(_error){replayed=null;}
       if(!replayed||!replayed[role])fail();

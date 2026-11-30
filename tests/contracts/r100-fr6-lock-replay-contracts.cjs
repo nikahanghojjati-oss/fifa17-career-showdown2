@@ -7,7 +7,8 @@
 //   FR2 a bare mark in an earlier season: replayed for that season only, barred too
 //   FR3 a replay that cannot run (no squad step, no special draw, no provider, no answer, a throw): LOCK refuses with the
 //       TRY AGAIN words, never a lock accepted unchecked
-//   FR4 the wiring: pstcLoadBlocked asks pstcReplayMissingHits after the hits load, and the replay is the squad step's own
+//   FR4 the wiring: pstcLoadBlocked asks pstcReplayMissingHits after the hits load, the replay is the squad step's own, and
+//       its own board read can replay earlier lost shots (ctx.replayHits, as pstcSquadFirst wires it; Codex P2 on #1676)
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -28,7 +29,7 @@ assert.equal(source.split(marker).length,2,"one injection point");
 // The module's own code in a sandbox; the squad-step seams are stubbed (the replay itself is the squad step's, covered by
 // tests/contracts/r91-squad-sheet-contracts.cjs), so this pins that LOCK asks it and uses its answer.
 function sandbox({hits,replay,steps=true,special={playerOne:null,playerTwo:null},provided=true,seasonNumber=3}){
-  const store=new Map(),asked=[];
+  const store=new Map(),asked=[],wired=[];
   const provider={gets:0,rouletteEligible:Real.rouletteEligible,outcomeValid:v=>Boolean(v&&typeof v.fired==="boolean"&&typeof v.version==="string"),
     async readRouletteSeason(o){provider.gets+=o.verdicts===false?1:3;return o.verdicts===false?{ok:true,hits:hits[o.seasonNumber]}:{ok:true,verdicts:V[o.seasonNumber],hits:hits[o.seasonNumber]};},
     read(){},startWindow(){},requestEndWindow(){},advanceExpiredWindow(){},lockGuesses(){},lockSignings(){}};
@@ -39,17 +40,17 @@ function sandbox({hits,replay,steps=true,special={playerOne:null,playerTwo:null}
     CareerModeProductionSharedShowdownSetup:{refresh(){},getState:()=>({rivalryId:ID,setupUpdatedAtMs:Date.parse("2026-11-29T10:00:00Z"),managerRole:"playerOne"})},
     CareerModeProductionSharedCareerStart:{refresh(){},getState:()=>null},CareerModeSharedTransferChallenge:{},CareerModeSparkSharedTransferChallenge:provider,
     CareerModeProductionFirebaseRuntime:{ensureAccountServices:async()=>({ok:true,auth:{currentUser:{uid:"u"}},firestore:{},firestoreSdk:{getDoc(){}}})},
-    __stub:{asked,replay,steps,special,provided}};
+    __stub:{asked,wired,replay,steps,special,provided}};
   ctx.globalThis=ctx;ctx.window=ctx;vm.createContext(ctx);
   const inject=`  pstcSquadSteps=async()=>__stub.steps?{step:{applies:()=>true},rr:{}}:null;
   pstcSquadSpecial=async()=>__stub.special==="none"?undefined:__stub.special;
   pstcProviderOptions=async()=>__stub.provided?{options:{firestore:{},firebaseSdk:{},rivalryId:"${ID}",sessionId:"s",deviceId:"d"}}:null;
-  pstcSquadReplayHits=async(request,ctx,io,steps,at,k)=>{__stub.asked.push(k);return __stub.replay(k);};
+  pstcSquadReplayHits=async(request,ctx,io,steps,at,k)=>{__stub.asked.push(k);__stub.wired.push(typeof ctx.replayHits==="function"&&ctx.replayHits.length===1);return __stub.replay(k);};
   globalThis.__lr={load:pstcLoadBlocked,use:(p,v)=>{provider=p;view=v;}};
 `;
   vm.runInContext(source.replace(marker,inject+marker),ctx,{filename:"productionSharedTransferChallenge.js"});
   ctx.__lr.use(provider,{managerRole:"playerOne",rivalryId:ID,seasonNumber});
-  return {lr:ctx.__lr,provider,asked,request:{key:`${ID}|${seasonNumber}|k`,rivalryId:ID,seasonNumber}};
+  return {lr:ctx.__lr,provider,asked,wired,request:{key:`${ID}|${seasonNumber}|k`,rivalryId:ID,seasonNumber}};
 }
 const refusesTryAgain=e=>e&&e.code==="TRANSFER_ROULETTE_CHECK_FAILED"&&/tap LOCK again/.test(e.message);
 
@@ -57,9 +58,10 @@ const refusesTryAgain=e=>e&&e.code==="TRANSFER_ROULETTE_CHECK_FAILED"&&/tap LOCK
   {
     // This season's mark is bare for Daniel: the replay names the man it shot (a club player) and LOCK bars him.
     const hits={1:{playerOne:safe,playerTwo:safe},2:{playerOne:safe,playerTwo:safe},3:{playerOne:null,playerTwo:safe}};
-    const {lr,asked,request}=sandbox({hits,replay:k=>({playerOne:shot("T. Walcott",7),playerTwo:safe})});
+    const {lr,asked,wired,request}=sandbox({hits,replay:k=>({playerOne:shot("T. Walcott",7),playerTwo:safe})});
     const blocked=await lr.load(request,"playerOne");
     assert.deepEqual(asked,[3],"replayed for that season only");
+    assert.deepEqual(wired,[true],"the replay's own board read can replay earlier lost shots (ctx.replayHits, Codex P2 on #1676)");
     assert.equal(blocked.get("t. walcott")?.reason,"shot","the replayed shot is barred, as the squad step keeps him out");
     assert.equal(blocked.get("t. walcott")?.season,3);
     // A whole outcome everywhere: no replay asked, nothing more read than before.
@@ -99,6 +101,11 @@ const refusesTryAgain=e=>e&&e.code==="TRANSFER_ROULETTE_CHECK_FAILED"&&/tap LOCK
     const fn=source.slice(source.indexOf("async function pstcLoadBlocked("),source.indexOf("function pstcBlockedNow("));
     assert.match(fn,/hits\[request\.seasonNumber\]=await pstcCurrentHits\(request,role\);\n\s*await pstcReplayMissingHits\(request,role,hits\);\n\s*return pstcRouletteBlocked\(earlier,hits,request\.seasonNumber,role\);/);
     assert.match(fn,/replayed=await pstcSquadReplayHits\(request,ctx,io,steps,confirmedAtMs,k\)/,"the squad step's own replay");
+    assert.match(fn,/ctx\.replayHits=k=>pstcSquadReplayHits\(request,ctx,io,steps,confirmedAtMs,k\);/,"wired as pstcSquadFirst wires it");
+    assert.equal((source.match(/ctx\.replayHits=k=>pstcSquadReplayHits\(request,ctx,io,steps,confirmedAtMs,k\);/g)||[]).length,3,"the same wiring in all three callers");
+    // Why the wiring: season k's boards run the earlier seasons' history, which replays a lost shot through ctx.replayHits.
+    assert.match(fs.readFileSync(path.join(ROOT,"js/squadSheetStep.js"),"utf8"),/const pre=\{\.\.\.ctx,stage:"pre"\},history=await sqsHistory\(pre,io\);/);
+    assert.match(fs.readFileSync(path.join(ROOT,"js/squadSheetStep.js"),"utf8"),/replayed=typeof ctx\.replayHits==="function"\?await ctx\.replayHits\(k\):null;/);
     // The squad step replays the same seasons the same way (its "spin mark lost its outcome" path).
     assert.match(fs.readFileSync(path.join(ROOT,"js/squadSheetStep.js"),"utf8"),/const missing=ROLES\.filter\(role=>!result\.hits\|\|!result\.hits\[role\]\);/);
     // The provider still reads a bare mark as null (what this answers).
