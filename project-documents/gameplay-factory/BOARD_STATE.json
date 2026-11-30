@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30 12:54 AM Boston time (EST)",
+ "generated": "2026-11-30 1:06 AM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5470,7 +5470,7 @@
   },
   "physio": {
    "state": "barking",
-   "line": "Barking: Showdown Gate on #1676 has waited 161 min for a machine; Showdown Gate on #1677 has waited 87 min for a machine.",
+   "line": "Barking: Showdown Gate on #1676 has waited 178 min for a machine; Showdown Gate on #1677 has waited 103 min for a machine; Showdown Gate on #1674 has waited 1 min for a machine.",
    "gate": "POS20 #304 6/16",
    "source": "physio"
   },
@@ -6257,7 +6257,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 31850
+    "waiting_min": 31861
    },
    {
     "id": "HO-059",
