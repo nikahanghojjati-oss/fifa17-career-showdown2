@@ -23,6 +23,19 @@
 //      that check; no instant '-' once it corrects the time (fails on dcbde15e).
 //   Z4 (FZ1-04) BACK and Chamber Men opened again while LOCK IN's first send is still on its way: the side is already locked on
 //      that letter and LOCK IN sends it, never another side (fails on dcbde15e).
+//   Z5 (FZ2, the could-not-check P1) a locked letter the phone itself sees as late (LOCK IN 'L' failed offline; the clock tries
+//      again past the rival's lock-in + 16.6 s): the send writes '-' (cmsSendOnce's own late switch), never stuck at 0:00. A pin:
+//      it holds on fedc326d too.
+//   Z6 (FZ2-02) a letter the server took, then the Showdown is left before the screen moves on, and a new Showdown in the same
+//      page reaches the same season and kick: its sides are open, nothing pre-pressed (fails on fedc326d).
+//   Z7 (FZ2-02) as Z6, with the letter still failing (offline): the new Showdown's key differs, so its sides are open (fails on
+//      fedc326d).
+//   Z8 (FZ2-01) two returns (the first check slow and the one that corrects the time, the second fails at once), then BACK and
+//      Chamber Men again: the new screen follows the older check too; no instant '-' (fails on fedc326d).
+//   Z9 (FZ2-03) the phone sleeps and wakes on Showdown Home (no screen up): the next Chamber Men screen checks the time before
+//      its clock (fails on fedc326d: no check, the clock runs on the stale time).
+//   Z10 (FZ2-04) a check that never answers is let go after 15 s: a screen opened later sets its clock at once (fails on
+//      fedc326d: a 3 s hold on every screen opened later).
 //   X4 (reads) a healthy line: the plain update is answered in 0.3 s; its copies carry it until then and no read is made
 //      (the bridge's first wait is 2.5 s), as before this fix.
 const assert=require('node:assert/strict');
@@ -61,7 +74,9 @@ async function scenario(name){
   if(name==='healthy')sdk.updateDoc=(_r,d)=>{H.updateCalls+=1;const letters=d['kicks.playerOne'];setTimeout(()=>H.cb(snap(false,{...H.doc,kicks:{...H.doc.kicks,playerOne:letters}},true)),30);
     return new Promise(r=>setTimeout(()=>{H.doc=mk(letters,H.doc.kicks.playerTwo);H.cb(snap(false,H.doc));r();},300));};
   // Y2/Y3: the plain update stays queued until the test answers it (Y2: refused, the record having moved on the server).
-  if(name==='reopen'||name==='inflight'||name==='stalled')sdk.updateDoc=()=>{H.updateCalls+=1;return new Promise(()=>{});};
+  if(['reopen','inflight','stalled','late-locked','showdown-failing'].includes(name))sdk.updateDoc=()=>{H.updateCalls+=1;return new Promise(()=>{});};
+  // Z6: the server takes the plain update in 0.8 s; no copy reaches the listener before the screen is left.
+  if(name==='showdown-ok')sdk.updateDoc=(_r,d)=>{H.updateCalls+=1;const letters=d['kicks.playerOne'];return new Promise(r=>setTimeout(()=>{H.writes.push(letters);r();},800));};
   // Z1: the first plain update stays queued until the test refuses it (the rival's letter crossed it); later ones land.
   if(name==='crossed')sdk.updateDoc=(_r,d)=>{H.updateCalls+=1;if(H.updateCalls===1)return new Promise((_ok,no)=>{H.refusePlain=()=>no(Object.assign(new Error('denied'),{code:'permission-denied'}));});
     const letters=d['kicks.playerOne'];H.writes.push(letters);H.doc=mk(letters,H.doc.kicks.playerTwo);setTimeout(()=>H.cb(snap(false,H.doc)),30);return Promise.resolve();};
@@ -70,7 +85,7 @@ async function scenario(name){
     const letters=d['kicks.playerOne'],at=H.doc.updatedAt.seconds*1000;if(letters.slice(-1)!=='-'&&realNow()>at+16600){H.refused+=1;return Promise.reject(Object.assign(new Error('denied'),{code:'permission-denied'}));}
     H.writes.push(letters);return Promise.resolve();};
   const io={firestore:{},sdk,rivalryId:rid,sessionId:'s',deviceId:'d',now:()=>realNow()-H.skew,resync:()=>H.resync()};
-  H.doc=['resync-late','two-returns','crossed','reopen-check'].includes(name)?mk('LRMMRL','RLLMRR'):name==='late-held'?mk('LRMMRL','RLLMRRM',realNow()-12000):name==='stalled'?mk('LRMMRL','RLLMRRM',realNow()-20000):mk('LRMMRL','RLLMRRM');
+  H.doc=['resync-late','two-returns','crossed','reopen-check','three-checks','wake-home','dead-check'].includes(name)?mk('LRMMRL','RLLMRR'):name==='late-locked'?mk('LRMMRL','RLLMRRM',realNow()-12000):['resync-late','two-returns','crossed','reopen-check'].includes(name)?mk('LRMMRL','RLLMRR'):name==='late-held'?mk('LRMMRL','RLLMRRM',realNow()-12000):name==='stalled'?mk('LRMMRL','RLLMRRM',realNow()-20000):mk('LRMMRL','RLLMRRM');
   // Z2: the phone's time is a minute behind (a failed check) before the screen opens.
   if(name==='stalled')H.skew=60000;
   void step.run({rivalryId:rid,managerRole:'playerOne',season:2,confirmedAtMs:Date.parse('2026-11-05T00:00:00Z')},io);
@@ -126,9 +141,9 @@ async function scenario(name){
     side2('R').click();q2('.cmLock').click();await wait(5500);
   }
   // BACK TO SHOWDOWN HOME, then Chamber Men opened again: the new screen.
-  const reopen=async()=>{
-    q('.cmBack').click();await wait(300);
-    void step.run({rivalryId:rid,managerRole:'playerOne',season:2,confirmedAtMs:Date.parse('2026-11-05T00:00:00Z')},io);
+  const reopen=async(confirmedAtMs=Date.parse('2026-11-05T00:00:00Z'),back=true)=>{
+    if(back){q('.cmBack').click();await wait(300);}
+    void step.run({rivalryId:rid,managerRole:'playerOne',season:2,confirmedAtMs},io);
     return new Promise((resolve,reject)=>{const t1=realNow();const tick=()=>{const s=document.getElementById('cmStage');if(s&&s!==stage&&s.style.visibility!=='hidden')return resolve(s);if(realNow()-t1>8000)return reject(new Error('stage did not show again'));setTimeout(tick,50);};tick();});
   };
   if(name==='crossed'){
@@ -159,6 +174,49 @@ async function scenario(name){
     out.after={L:side2('L').disabled,M:side2('M').disabled,R:side2('R').disabled,lock:q2('.cmLock').disabled,pressed:[...again.querySelectorAll('.cmChoice[data-kind="shot"][aria-pressed="true"]')].map(b=>b.dataset.side)};
     side2('R').click();q2('.cmLock').click();await wait(6500);
   }
+  const sides=root=>{const g=s=>root.querySelector(`.cmChoice[data-kind="shot"][data-side="${s}"]`);return {L:g('L').disabled,M:g('M').disabled,R:g('R').disabled,lock:root.querySelector('.cmLock').disabled,pressed:[...root.querySelectorAll('.cmChoice[data-kind="shot"][aria-pressed="true"]')].map(b=>b.dataset.side)};};
+  if(name==='late-locked'){
+    // Nik locked in 12 s ago. LOCK IN on a dead line: the plain update hangs, the transaction fails 4 s later (16 s). The clock
+    // is past 0:00; its next try, with the line back, is past 16.6 s.
+    H.lateRule=true;H.failNext=1;side('L').click();q('.cmLock').click();await wait(11000);Object.assign(out,view());
+  }
+  if(name==='showdown-ok'||name==='showdown-failing'){
+    // LOCK IN, then BACK before the screen moves on (Z6: the server takes the letter at 0.8 s; Z7: the plain hangs and the
+    // transaction fails, offline). The Showdown is ended; a new one (a later confirmation) reaches season 2, kick 7 again.
+    if(name==='showdown-failing')H.failNext=1;
+    side('L').click();q('.cmLock').click();await wait(200);q('.cmBack').click();await wait(name==='showdown-ok'?1500:5000);
+    H.doc=mk('LRMMRL','RLLMRRM');
+    const again=await reopen(Date.parse('2026-11-30T00:00:00Z'),false);await wait(400);out.after=sides(again);
+  }
+  if(name==='three-checks'){
+    // The phone slept (30 s behind). Return 1's check takes 6 s and corrects the time; return 2's check fails at once (offline).
+    // BACK and Chamber Men again; Nik locks in on the new screen.
+    let calls=0;H.skew=30000;H.resync=()=>{calls+=1;return calls===1?new Promise(r=>setTimeout(()=>{H.skew=0;r();},6000)):Promise.reject(Object.assign(new Error('offline'),{code:'unavailable'}));};
+    const t0=realNow();document.dispatchEvent(new Event('visibilitychange'));await wait(300);document.dispatchEvent(new Event('visibilitychange'));await wait(300);
+    const again=await reopen();await wait(200);
+    H.doc=mk('LRMMRL','RLLMRRM');H.cb(snap(false,H.doc));await wait(7500-(realNow()-t0));
+    out.status=again.querySelector('.cmStatus').textContent;out.clock=again.querySelector('.cmClock').textContent;
+  }
+  if(name==='wake-home'){
+    // BACK to Showdown Home; the phone sleeps there (30 s behind) and wakes. Nik locked in 20 s ago: the Rules take only '-'.
+    // Chamber Men again: its server time check (0.3 s) comes first, then the clock from the corrected time.
+    q('.cmBack').click();await wait(300);
+    let vis='visible';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>vis});
+    vis='hidden';document.dispatchEvent(new Event('visibilitychange'));H.skew=30000;await wait(200);
+    vis='visible';document.dispatchEvent(new Event('visibilitychange'));
+    let calls=0;H.resync=()=>{calls+=1;return new Promise(r=>setTimeout(()=>{H.skew=0;r();},300));};
+    H.doc=mk('LRMMRL','RLLMRRM',realNow()-20000);
+    const again=await reopen(undefined,false);await wait(2000);
+    out.checks=calls;out.status=again.querySelector('.cmStatus').textContent;
+  }
+  if(name==='dead-check'){
+    // A return whose check never answers; BACK; Chamber Men again 16 s later and Nik locks in: the clock is set at once.
+    H.resync=()=>new Promise(()=>{});document.dispatchEvent(new Event('visibilitychange'));await wait(300);
+    q('.cmBack').click();await wait(16000);
+    const again=await reopen(undefined,false);await wait(300);
+    H.doc=mk('LRMMRL','RLLMRRM');H.cb(snap(false,H.doc));await wait(600);
+    out.clock=again.querySelector('.cmClock').textContent;
+  }
   if(name==='healthy'){side('L').click();q('.cmLock').click();await wait(4000);Object.assign(out,view());}
   out.writes=H.writes;out.updateCalls=H.updateCalls;out.txReads=H.txReads;out.refused=H.refused;
   return out;
@@ -183,7 +241,7 @@ async function scenario(name){
       await page.waitForFunction(()=>typeof window.loadRuntimeScript==='function',null,{timeout:20000});
       try{return await page.evaluate(scenario,name);}finally{await context.close();}
     };
-    const results=await Promise.all(['resync-late','pending','held','healthy','two-returns','late-held','reopen','crossed','stalled','reopen-check','inflight'].map(run));
+    const results=await Promise.all(['resync-late','pending','held','healthy','two-returns','late-held','reopen','crossed','stalled','reopen-check','inflight','late-locked','showdown-ok','showdown-failing','three-checks','wake-home','dead-check'].map(run));
     const by=Object.fromEntries(results.map(r=>[r.name,r]));
     console.log(JSON.stringify(results));
     {const r=by['resync-late'];assert.match(r.before.status,/No clock until Nik locks in/);assert.deepEqual(r.writes,[],'no instant "-" once the late check corrects the time');
@@ -220,6 +278,22 @@ async function scenario(name){
     {const r=by.inflight;assert.deepEqual(r.after,{L:true,M:true,R:true,lock:false,pressed:['L']},'opened again mid-send, the side is already locked');
       assert.deepEqual(r.writes,['LRMMRLL'],'LOCK IN sends the locked letter, never another side');}
     ok('Z4','FZ1-04: a screen opened again while the first send is on its way keeps that letter locked');
+    {const r=by['late-locked'];assert.deepEqual(r.writes,['LRMMRL-'],'the locked letter, late by the phone\'s own time, goes as "-"');assert.equal(r.refused,0,'never refused, never stuck');
+      assert.match(r.status,/ran out of time/);}
+    ok('Z5','FZ2 P1 question: a locked letter the phone sees as late is sent as "-" (no stuck 0:00)');
+    {const r=by['showdown-ok'];assert.deepEqual(r.writes,['LRMMRLL'],'the first Showdown\'s letter went in');
+      assert.deepEqual(r.after,{L:false,M:false,R:false,lock:true,pressed:[]},'the new Showdown\'s kick is open');}
+    ok('Z6','FZ2-02: the lock ends when the server takes the letter; a new Showdown never inherits it');
+    {const r=by['showdown-failing'];assert.deepEqual(r.after,{L:false,M:false,R:false,lock:true,pressed:[]},'a new Showdown is another key');}
+    ok('Z7','FZ2-02: a lock still failing belongs to its Showdown only');
+    {const r=by['three-checks'];assert.deepEqual(r.writes,[],'no instant "-" when the older return\'s check corrects the time');
+      const left=Number(/^0:(\d\d)$/.exec(r.clock)?.[1]);assert.ok(left>=6&&left<=10,`the clock comes from the corrected time (${r.clock})`);}
+    ok('Z8','FZ2-01: a screen opened again follows every check still on its way, not only the newest');
+    {const r=by['wake-home'];assert.equal(r.checks,1,'the screen checks the time once, before its clock');
+      assert.deepEqual(r.writes,['LRMMRL-'],'on the corrected time the kick is already past the Rules\' limit: "-" goes, no clock on the stale time');}
+    ok('Z9','FZ2-03: a wake with no screen up: the next screen checks the time first');
+    {const r=by['dead-check'];assert.match(r.clock,/^0:\d\d$/,`the clock is set at once (${r.clock})`);}
+    ok('Z10','FZ2-04: a check that never answers is let go; later screens do not wait on it');
   }finally{
     if(browser)await browser.close();
     server.kill();
