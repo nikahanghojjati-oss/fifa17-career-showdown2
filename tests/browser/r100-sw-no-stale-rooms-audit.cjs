@@ -8,7 +8,11 @@
 // release B (every runtime revision string bumped, as the version bump does) with NEW bytes under the same name; the phone
 // takes the update and reloads. Release B must show the NEW bytes, keep them in its own image cache, and still open Home
 // offline from that cache. It also counts the conditional requests (304) release B's first boot costs.
-// Usage: node tests/browser/r100-sw-no-stale-rooms-audit.cjs   (CMS_CHROMIUM_PATH; R100_SW_ROOM=<path> picks the room)
+// R100_SW_STAGE=edge (Verify, 2026-11-30): a CDN edge still holds the OLD bytes for the plain URL after the deploy, and only a
+// URL it has not seen (this release's ?v=) reaches the NEW file. "no-cache" alone revalidates against that edge and gets the
+// old room back; the worker must ask for this release's own URL.
+// Usage: node tests/browser/r100-sw-no-stale-rooms-audit.cjs   (CMS_CHROMIUM_PATH; R100_SW_ROOM=<path> picks the room;
+// R100_SW_STAGE=browser|edge, default browser)
 "use strict";
 process.env.CMS_CHROMIUM_MULTI_CONTEXT = process.env.CMS_CHROMIUM_MULTI_CONTEXT || "1";
 const assert = require("node:assert/strict");
@@ -32,13 +36,18 @@ const ROOM_HINT = process.env.R100_SW_ROOM || "";
 // R100_SW_VIEW=393x660 runs it as an upright phone (default: a 1366x768 laptop).
 const [VIEW_W, VIEW_H] = (process.env.R100_SW_VIEW || "1366x768").split("x").map(Number), PHONE = VIEW_W < 700;
 const VIEW = { viewport: { width: VIEW_W, height: VIEW_H }, isMobile: PHONE, hasTouch: PHONE };
+const STAGE = process.env.R100_SW_STAGE === "edge" ? "edge" : "browser";
 const state = { release: "A", room: "", old: null, fresh: null, log: [] };
-function body(rel){
+function body(rel, versioned){
     const file = path.join(ROOT, rel);
     if(!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return null;
     let buf = fs.readFileSync(file);
     const ext = path.extname(rel).toLowerCase();
-    if(rel === state.room) return state.release === "A" ? state.old : state.fresh;
+    if(rel === state.room){
+        if(state.release === "A") return state.old;
+        // The edge stage: the plain URL still answers with the previous release's bytes (and their ETag); ?v= reaches the new file.
+        return STAGE === "edge" && !versioned ? state.old : state.fresh;
+    }
     if(state.release === "B" && TEXT.has(ext)){
         // The version bump: this release's revision everywhere, the old one as the previous.
         let text = buf.toString("utf8");
@@ -51,14 +60,14 @@ function body(rel){
 }
 const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://x"), rel = decodeURIComponent(url.pathname.replace(/^\/+/, "")) || "index.html";
-    const buf = body(rel.endsWith("/") ? rel + "index.html" : rel);
+    const versioned = url.searchParams.has("v"), buf = body(rel.endsWith("/") ? rel + "index.html" : rel, versioned);
     if(!buf){ res.writeHead(404); res.end(); state.log.push({ release: state.release, rel, status: 404 }); return; }
     const etag = `"${sha(buf)}"`, ext = path.extname(rel).toLowerCase();
     // As GitHub Pages: every file max-age=600 with an ETag. The worker script itself is fetched with updateViaCache "imports"
     // by default (the browser revalidates it), as on Pages.
     const headers = { "Content-Type": TYPES[ext] || "application/octet-stream", "Cache-Control": "max-age=600", "ETag": etag, "Last-Modified": "Mon, 30 Nov 2026 00:00:00 GMT" };
-    if(req.headers["if-none-match"] === etag){ res.writeHead(304, headers); res.end(); state.log.push({ release: state.release, rel, status: 304 }); return; }
-    res.writeHead(200, { ...headers, "Content-Length": buf.length }); res.end(buf); state.log.push({ release: state.release, rel, status: 200, conditional: Boolean(req.headers["if-none-match"]) });
+    if(req.headers["if-none-match"] === etag){ res.writeHead(304, headers); res.end(); state.log.push({ release: state.release, rel, versioned, status: 304, bytes: 0 }); return; }
+    res.writeHead(200, { ...headers, "Content-Length": buf.length }); res.end(buf); state.log.push({ release: state.release, rel, versioned, status: 200, bytes: buf.length, conditional: Boolean(req.headers["if-none-match"]) });
 });
 
 // The app's own update path may reload the page under a step (its auto-update on Home): a step that lost its page is run again.
@@ -131,15 +140,15 @@ async function shownRoom(page){
         await page.waitForTimeout(2500);
         const bootLog = state.log.slice();
         const shown = await steady(page, () => shownRoom(page)), kept = await steady(page, () => cachedRoom(page, REV_B));
-        console.log(JSON.stringify({ room: state.room, old: sha(state.old), fresh: sha(state.fresh), shown, kept }));
+        console.log(JSON.stringify({ stage: STAGE, room: state.room, old: sha(state.old), fresh: sha(state.fresh), shown, kept }));
         if(shown !== sha(state.fresh)) failures.push(`after the update the page shows the ${shown === sha(state.old) ? "OLD" : "unknown"} room (${shown})`);
         if(kept !== sha(state.fresh)) failures.push(`release B's image cache holds the ${kept === sha(state.old) ? "OLD" : kept ? "unknown" : "no"} room (${kept})`);
         // The cost of release B's first boot: conditional requests for pictures the browser already had.
         const images = bootLog.filter(e => /\.(webp|png|jpe?g|avif|svg|ogg|wav|glb)$/.test(e.rel));
-        const cost = { requests: bootLog.length, imageRequests: images.length, image304: images.filter(e => e.status === 304).length, image200: images.filter(e => e.status === 200).length, image200Conditional: images.filter(e => e.status === 200 && e.conditional).length, all304: bootLog.filter(e => e.status === 304).length };
-        console.log(JSON.stringify({ view: `${VIEW_W}x${VIEW_H}`, firstBootOfNewRelease: cost }));
-        if(process.env.R100_SW_LOG) for(const e of images) console.log(`  ${e.status}${e.conditional ? " (conditional)" : ""} ${e.rel}`);
-        if(!images.some(e => e.rel === state.room && e.status === 200 && e.conditional)) failures.push("the re-cut room was never asked of the server (If-None-Match) on release B's first boot");
+        const cost = { requests: bootLog.length, imageRequests: images.length, image304: images.filter(e => e.status === 304).length, image200: images.filter(e => e.status === 200).length, image200Conditional: images.filter(e => e.status === 200 && e.conditional).length, imageVersioned: images.filter(e => e.versioned).length, imageBytes: images.reduce((n, e) => n + (e.bytes || 0), 0), all304: bootLog.filter(e => e.status === 304).length };
+        console.log(JSON.stringify({ stage: STAGE, view: `${VIEW_W}x${VIEW_H}`, firstBootOfNewRelease: cost }));
+        if(process.env.R100_SW_LOG) for(const e of images) console.log(`  ${e.status}${e.conditional ? " (conditional)" : ""}${e.versioned ? " ?v=" : ""} ${e.bytes || 0} B ${e.rel}`);
+        if(!images.some(e => e.rel === state.room && e.status === 200)) failures.push("the re-cut room's new bytes never came from the server on release B's first boot");
         // Offline with the cache warm: Home opens from release B's caches and the room is still the new one.
         await context.setOffline(true);
         await page.reload({ waitUntil: "domcontentloaded" });await steady(page, () => homeUp(page));
@@ -149,5 +158,5 @@ async function shownRoom(page){
         await context.close();
     }finally{ await browser.close(); server.close(); }
     if(failures.length){ console.error("FAIL " + failures.join("\n")); process.exitCode = 1; }
-    else console.log("PASS r100 no stale rooms: after an update the new release shows and keeps the re-cut room (never the HTTP-cached old one), and still opens Home offline from its cache.");
+    else console.log(`PASS r100 no stale rooms (${STAGE} stage): after an update the new release shows and keeps the re-cut room (never the HTTP-cached old one), and still opens Home offline from its cache.`);
 })().catch(error => { console.error(error); process.exitCode = 1; try{ server.close(); }catch(_e){} });
