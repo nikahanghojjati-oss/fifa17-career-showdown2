@@ -48,6 +48,7 @@ BEVELS = ["#mainMenu.v10Home .fifaMenuGrid > .menuTile:not(#continueCareer)::aft
 CHROME = [".sd-nav-badge", ".sd-nav-capsule", "#cmsMusicDockTop > button", "#cmsMusicDockTop > .cmsMusicDockDisc",
           ".transferTimer .timer-clock", ".chip"]
 TITLES = [".hc-live-title > span"]
+SETTINGS_TITLE = [".settingsWordmark.hc-live-title > span"]       # the one title that sits on bright Platinum marble (no room, no slab)
 WALLTEXT = ["#finalWinnerHeading", ".finalWinnerManager > small"]      # small words straight on a Silver wall
 LABELS = [".seasonReviewScoreHeading", ".summaryTotal", ".seasonReviewStatus > span", ".settingsPanelEyebrow", ".overallScoreBox > span",
           ".finalWinnerHonoursManager", ".finalWinnerMetaCell", ".finalWinnerMetaCell strong", ".finalWinnerMetaCell b", ".stat-n",
@@ -84,6 +85,9 @@ LOOK = {
   tilelight="border-color: rgba(255, 255, 255, .28) !important; border-bottom-color: rgba(150, 156, 162, .2) !important; "
             "background: linear-gradient(180deg, rgba(255, 255, 255, .16) 0, rgba(255, 255, 255, .05) 24%, transparent 46%) !important;",
   title="color: #f1f2f3 !important; -webkit-text-fill-color: #f1f2f3 !important; text-shadow: 0 0 1px rgba(12, 13, 15, .95), 0 1px 1px rgba(12, 13, 15, .9), 0 1px 3px rgba(12, 13, 15, .45) !important;",
+  # Settings has no room: its title sits straight on the bright Platinum marble (darkest vein 0.20 relative luminance), where the
+  # white room-title ink fails. Platinum's own near-black (#0e0f11, ~4.6:1 on the darkest vein, 10:1+ on the marble) with a faint light halo; no box.
+  settingstitle="color: #0e0f11 !important; -webkit-text-fill-color: #0e0f11 !important; text-shadow: 0 1px 1px rgba(255, 255, 255, .35) !important;",
   navon="color: #ffffff !important;",
   wall="color: #e9ebed !important; -webkit-text-fill-color: #e9ebed !important; text-shadow: 0 0 1px rgba(12, 13, 15, .95), 0 1px 1px rgba(12, 13, 15, .9), 0 1px 3px rgba(12, 13, 15, .45) !important;",
   gold=True),
@@ -353,6 +357,7 @@ def block():
             out.append(rule(t, act, f"filter: {f.group(1)} brightness(.88);"))
         if L["title"]: out.append(rule(t, TITLES, L["title"]))
         for sels, body in L.get("titleshadow", []): out.append(rule(t, sels, body))
+        if L.get("settingstitle"): out.append(rule(t, SETTINGS_TITLE, L["settingstitle"]))
         if L["label"]: out.append(rule(t, LABELS, L["label"]))
         if L.get("wall"): out.append(rule(t, WALLTEXT, L["wall"]))
         if L.get("navon"): out.append(rule(t, [".sd-nav-tab.isActive", ".sd-nav-tab.isActive > span", ".sd-nav-tab[aria-current=\"page\"]"], L["navon"]))
