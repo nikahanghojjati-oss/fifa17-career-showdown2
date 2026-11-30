@@ -5,8 +5,9 @@
 // the line in js/v10Screens.js vsExpect and runs the real-browser proof (tests/browser/r100-join-league-cover-audit.cjs: the real
 // game at Home, Select League opened with nothing holding it; covered whole at once, never a frame with no room, the cover down
 // once it is drawn). Both fail on gameplay/r100 97ebbf98. r100 L10 on #1678: the board armed after the screen was drawn (about
-// 120 ms after it opened) keeps the cover until it draws; a build that throws or never ends gives the plain wheel (the hang
-// case at the 15 s cap); the board, throw and hang cases fail on acaedfe0.
+// 120 ms after it opened) keeps the cover until it draws; a build that throws gives the plain wheel; one that never ends lets the
+// cover down at the 15 s cap and gives the plain wheel at its 45 s build cap (r100-join-league-hang-contracts runs that case,
+// apart, for the census's per-file limit); the board and throw cases fail on acaedfe0.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -24,20 +25,17 @@ assert.match(Vs,/function vsHoldNow\(id\)\{\n    if\(!vsIsShown\(id\)\|\|\(mount
 assert.match(Vs,/function vsHeld\(id\)\{try\{return \(!mounted\.has\(id\)\|\|\(pending\.has\(id\)&&slowNow\.has\(id\)\)\)&&registry\.get\(id\)\?\.frame\?\.\(\)===HOLD;/,'a drawn screen its module held stays held while its frame answers HOLD');
 assert.match(Vs,/\}finally\{if\(!held&&!decoding\.has\(id\)&&!vsHeld\(id\)\)vsSettleDrawn\(id,revealed\);\}/,'the reveal waits while the hold stands');
 assert.match(Vs,/function vsSettleDrawn\(id,reveal\)\{[\s\S]*?slowHold===true&&gate\.raisedAt\?GATE_MIN_MS-\(vsNow\(\)-gate\.raisedAt\):0;/,'a slow screen stays covered until its cover\'s minimum, on the steady clock');
-assert.match(Vs,/vsNow\(\)-entry\.since<LOAD_HOLD_MAX_MS\)\{entry\.timer=root\.setTimeout\(\(\)=>vsPendingTimeout\(id\),250\);return;\}\n[\s\S]{0,300}?if\(vsIsShown\(id\)&&vsNow\(\)-entry\.since>=LOAD_HOLD_MAX_MS&&vsHeld\(id\)\)try\{registry\.get\(id\)\?\.holdCap\?\.\(\);\}catch\(_error\)\{\}\n    vsSettle\(id\);/,'at the cap the module gives up its hold before the cover lowers');
-assert.match(Vs,/holdCap:typeof definition\.holdCap==="function"\?definition\.holdCap:null,/);
-assert.match(Se,/holdCap:id==="leagueWheelScreen"\?v26LeagueCap:undefined,/,'Select League gives up its board at the cap');
-assert.match(Se,/function v26LeagueCap\(\)\{try\{const step=root\.CareerModeLeagueRouletteStep;if\(step&&typeof step\.abandon==="function"\)step\.abandon\(\);\}catch\(_error\)\{\}\}/);
-assert.match(St,/function lrsAbandon\(\)\{if\(!armed\|\|failed\|\|lrsAlive\(\)\)return false;lrsTeardown\(\);failed=true;lrsSetOn\(false\);lrsRelease\(\);lrsEmit\("failed"\);return true;\}/,'the board given up is the plain wheel, shown');
-assert.match(St,/abandon:lrsAbandon,/);
-console.log('ok 2 a board armed after Select League was drawn holds it until it draws; never a revealed screen; given up at the cap');
+assert.doesNotMatch(Vs+Se,/holdCap/,'the loading screen\'s 15 s cap lowers the cover as before; the board is not given up there');
+assert.match(St,/const BUILD_CAP_MS=45000;/,'a board build is given up only 45 s after it started (a slow board stays 3D)');
+assert.match(St,/const capTimer=root\.setTimeout\(\(\)=>\{\n      if\(gen!==generation\|\|mountPromise!==run\|\|lrsAlive\(\)\|\|failed\|\|!armed\)return;\n      lrsTeardown\(\);failed=true;lrsSetOn\(false\);lrsRelease\(\);lrsEmit\("failed",\{reason:"build-cap"\}\);\n    \},BUILD_CAP_MS\);\n    run\.finally\(\(\)=>\{root\.clearTimeout\(capTimer\);/,'a hung build gives the plain wheel at its own cap');
+console.log('ok 2 a board armed after Select League was drawn holds it until it draws; never a revealed screen; the cover capped at 15 s as before, a hung build given up at 45 s');
 (async()=>{
-  const run=spawn(process.execPath,[path.join(ROOT,'tests/browser/r100-join-league-cover-audit.cjs')],{cwd:ROOT,stdio:['ignore','pipe','pipe'],env:{...process.env}});
+  const run=spawn(process.execPath,[path.join(ROOT,'tests/browser/r100-join-league-cover-audit.cjs')],{cwd:ROOT,stdio:['ignore','pipe','pipe'],env:{...process.env,R100_JL_CASES:process.env.R100_JL_CASES||'join,board,throw'}});
   let out='';run.stdout.on('data',d=>{out+=d;});run.stderr.on('data',d=>{out+=d;});
   const code=await new Promise(resolve=>run.on('close',resolve));
   const lines=out.split('\n').filter(l=>!/\[err\]/.test(l));
   assert.equal(code,0,`the real-browser proof failed:\n${lines.slice(-20).join('\n')}`);
   assert.ok(lines.some(l=>l.startsWith('PASS r100 JOIN league cover')),'the proof reached its end');
-  console.log('ok 3 real browser (join, board, throw, hang): covered whole from the first frame, the cover kept until the board draws, the plain wheel after a failed or endless build');
+  console.log(`ok 3 real browser (${process.env.R100_JL_CASES||'join,board,throw'}): covered whole from the first frame, the cover kept until the board draws, the plain wheel after a failed build`);
   console.log('PASS r100 JOIN league cover contracts');
 })().catch(error=>{console.error(error);process.exit(1);});

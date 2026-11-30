@@ -301,7 +301,6 @@
       prepare:typeof definition.prepare==="function"?definition.prepare:null,
       frame:definition.frame,mount:definition.mount,
       unmount:typeof definition.unmount==="function"?definition.unmount:null,
-      holdCap:typeof definition.holdCap==="function"?definition.holdCap:null,
       overlay:definition.overlay===true,
       slowHold:definition.slowHold===true,
       auto:definition.auto!==false,
@@ -427,9 +426,6 @@
     const entry=pending.get(id);
     if(!entry)return;
     if((loadingNow.has(id)||lateLoading.has(id)||vsHeld(id))&&vsIsShown(id)&&vsNow()-entry.since<LOAD_HOLD_MAX_MS){entry.timer=root.setTimeout(()=>vsPendingTimeout(id),250);return;}
-    // At the cap (only then: not when the screen was left) a shown screen still held by its own module (Select League's board,
-    // never drawn) is given up by that module (the plain wheel in its place) before the cover lowers onto it.
-    if(vsIsShown(id)&&vsNow()-entry.since>=LOAD_HOLD_MAX_MS&&vsHeld(id))try{registry.get(id)?.holdCap?.();}catch(_error){}
     vsSettle(id);
   }
   // Held: a screen whose frame answers HOLD and that is not drawn yet, or (r100 L10 on #1678) one drawn but not yet revealed that

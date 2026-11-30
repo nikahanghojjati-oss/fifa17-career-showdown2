@@ -14,9 +14,10 @@ process.env.CMS_CHROMIUM_MULTI_CONTEXT = process.env.CMS_CHROMIUM_MULTI_CONTEXT 
 //   join   nothing ever holds: covered whole at the first frame, the cover down once drawn, with its room;
 //   board  the board is armed 120 ms after the screen opens and draws 2.5 s later: the cover stays until the board's canvas is in;
 //   throw  the board is armed at 120 ms and its build throws 1 s later: the cover lowers onto the plain wheel, never an empty board;
-//   hang   the board is armed at 120 ms and never draws: at the hold's cap (LOAD_HOLD_MAX_MS, 15 s) the plain wheel takes its place
-//          and the cover lowers onto it.
-// No case may show a frame of Select League uncovered with no room, or with lr3d-on and no canvas.
+//   hang   the board is armed at 120 ms and never draws: the cover lowers at the hold's cap (LOAD_HOLD_MAX_MS, 15 s) as on
+//          gameplay/r100 while the board goes on building (a slow board stays 3D), and at the board's own build cap (45 s after
+//          its build started) the plain wheel takes its place, so a Showdown never stalls on a board that will not draw.
+// No case may show a frame of Select League uncovered with no room, or with lr3d-on and no canvas (hang: before its cap).
 // Usage: node tests/browser/r100-join-league-cover-audit.cjs   (CMS_CHROMIUM_PATH; R100_JL_VIEW=390x844 default;
 // R100_JL_CASES=join,board,throw,hang default all)
 const assert = require("node:assert/strict");
@@ -68,14 +69,15 @@ const CASES = (process.env.R100_JL_CASES || "join,board,throw,hang").split(",").
                 const t0 = performance.now(), bad = [];let frames = 0, coverDownAt = 0, drawnAt = 0, canvasAt = 0, armedAt = 0;
                 const held = () => { const entry = window.CareerModeProductionSharedJourneyEntry, s = window.CareerModeLeagueRouletteStep; return { pending: entry?.isPending?.() === true, starting: entry?.isStarting?.() === true, boardHolding: s?.holding?.() === true }; };
                 const before = held();
-                const LIMIT = name === "hang" ? 19000 : 5000;
+                const LIMIT = name === "hang" ? 47500 : 5000;let wheelAt = 0;
                 const tick = () => {
                     frames++;
                     const league = shown($("leagueWheelScreen")), loading = shown($("loadingScreen")), now = Math.round(performance.now() - t0);
                     if(league && !loading && bg() === "none") bad.push(`${now} no-room`);
-                    if(league && !loading && lr3d() && !canvas()) bad.push(`${now} empty-board`);
+                    if(league && !loading && lr3d() && !canvas() && !(name === "hang" && now >= 15000)) bad.push(`${now} empty-board`);
                     if(league && !loading && !coverDownAt) coverDownAt = now;
                     if(canvas() && !canvasAt) canvasAt = now;
+                    if(step && step.failed() && !lr3d() && !wheelAt) wheelAt = now;
                     if(document.documentElement.dataset.v10Setup === "league" && !drawnAt) drawnAt = now;
                     if(performance.now() - t0 < LIMIT) requestAnimationFrame(tick);
                 };
@@ -87,7 +89,7 @@ const CASES = (process.env.R100_JL_CASES || "join,board,throw,hang").split(",").
                 // The pair goes active 120 ms later: the shared presentation arms the board and asks for it.
                 if(step) setTimeout(() => { armedAt = Math.round(performance.now() - t0); step.arm(true); step.sync({ seed: "", winner: null, drops: 0 }); void step.ensure(); }, 120);
                 await new Promise(ok => setTimeout(ok, LIMIT + 100));
-                return { name, before, first, frames, bad: bad.slice(0, 5), badCount: bad.length, armedAt, coverDownAt, drawnAt, canvasAt, failed: step ? step.failed() : null, lr3dEnd: lr3d(), endBackground: bg().slice(0, 40), endLoading: shown($("loadingScreen")) };
+                return { name, before, first, frames, bad: bad.slice(0, 5), badCount: bad.length, armedAt, wheelAt, coverDownAt, drawnAt, canvasAt, failed: step ? step.failed() : null, lr3dEnd: lr3d(), endBackground: bg().slice(0, 40), endLoading: shown($("loadingScreen")) };
             }, name);
             console.log(JSON.stringify({ view: `${W}x${H}`, ...out }));
             const fail = text => failures.push(`[${name}] ${text}`);
@@ -104,15 +106,19 @@ const CASES = (process.env.R100_JL_CASES || "join,board,throw,hang").split(",").
                 else if(out.coverDownAt < out.canvasAt) fail(`the cover came down at ${out.coverDownAt} ms, before the board's canvas at ${out.canvasAt} ms`);
                 if(!out.lr3dEnd) fail("the board is not on at the end");
             }
-            if(name === "throw" || name === "hang"){
-                if(out.lr3dEnd || out.failed !== true) fail(`the plain wheel did not take the board's place (lr3d-on ${out.lr3dEnd}, failed ${out.failed})`);
-                if(name === "throw" && out.coverDownAt > 4000) fail(`the cover stayed ${out.coverDownAt} ms after a build that failed at about 1.1 s`);
-                if(name === "hang" && (out.coverDownAt < 15000 || out.coverDownAt > 17500)) fail(`the cover came down at ${out.coverDownAt} ms, not at the 15 s cap`);
+            if(name === "throw"){
+                if(out.lr3dEnd || out.failed !== true) fail(`the plain wheel did not take the failed board's place (lr3d-on ${out.lr3dEnd}, failed ${out.failed})`);
+                if(out.coverDownAt > 4000) fail(`the cover stayed ${out.coverDownAt} ms after a build that failed at about 1.1 s`);
+            }
+            if(name === "hang"){
+                if(out.coverDownAt < 15000 || out.coverDownAt > 17500) fail(`the cover came down at ${out.coverDownAt} ms, not at the 15 s cap`);
+                if(out.wheelAt && out.wheelAt < 44000) fail(`the board was given up at ${out.wheelAt} ms, before its 45 s build cap (a slow board must stay 3D)`);
+                if(!out.wheelAt || out.wheelAt > 47000 || out.lr3dEnd || out.failed !== true) fail(`the plain wheel did not take the hung board's place at its 45 s build cap (at ${out.wheelAt} ms, failed ${out.failed}, lr3d-on ${out.lr3dEnd})`);
             }
             if(errors.length) fail(`page errors: ${errors.slice(0, 3).join(" | ")}`);
             await context.close();
         }
     }finally{ await browser.close(); server.kill(); }
     if(failures.length){ console.error("FAIL " + failures.join("\n")); process.exitCode = 1; }
-    else console.log(`PASS r100 JOIN league cover (${CASES.join(", ")}): Select League opened before anything holds it is under the loading screen, whole, from its first frame; a board armed after it opened keeps the cover until it draws; a build that fails or never ends gives the plain wheel and the cover comes down onto it.`);
+    else console.log(`PASS r100 JOIN league cover (${CASES.join(", ")}): Select League opened before anything holds it is under the loading screen, whole, from its first frame; a board armed after it opened keeps the cover until it draws; a build that fails gives the plain wheel, and one that never ends never keeps the cover past the 15 s cap and gives the plain wheel at its 45 s build cap.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
