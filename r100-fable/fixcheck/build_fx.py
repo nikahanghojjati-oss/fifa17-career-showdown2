@@ -58,6 +58,12 @@ PACKETS = [
  dict(code="FZ2", slug="CHAMBER_MEN_FZ1_FIXES", prs=[1685], since="dcbde15e9b12663db21176979ff7e4dec1766d66", ids=["FZ1-01", "FZ1-02", "FZ1-03", "FZ1-04", "FY2-01", "FY2-02", "FY2-03"], compact_diff=True, minus_only=True, max_fn=60, pad=3, lead_cap=2, ledger_sections=["## FZ1 "],
   title="Chamber Men: one locked letter per kick and one page-level time check (cmsTimeCheck) close FZ1-01..04; FY2-01..03 must stay closed",
   near="turn order, one letter per kick, the 14.6 s miss deadline and the Rules' 16.6 s late '-', the W8 bridge reads, the visibility resync, LOCK IN taps, BACK"),
+ # FZ3 (2026-11-30 23:56 UTC, last and shortest): #1685 fedc326d..aca42f30, the FZ2 fixes.
+ dict(code="FZ3", slug="CHAMBER_MEN_FZ2_FIXES", prs=[1685], since="fedc326dc60b591500f5a813deba6814d23a8a9a", ids=[], extra_only=True, numbered_diff=True, ledger_sections=["## FZ2 "], ledger_cut_after=True,
+  title="Chamber Men: page-level time checks, one visibility listener, the lock released on the server's yes (FZ2-01..04)",
+  near="the FZ1 / FY2 fixes this delta sits on, LOCK IN taps, BACK and TRY AGAIN, END SHOWDOWN and a new Showdown",
+  known=["Ask only: are FZ2-01..04 closed, and does this delta break anything nearby.", "Listed for after 3.0: a check let go after CHECK_KEEP_MS that lands later is not followed by a screen opened after the drop (OR-5); sel stays null when the clock locks '-' (OR-1)."],
+  extra={(1685, "js/chamberMenStep.js"): []}),
 ]
 
 HOUSE = """You are an independent red-team reviewer checking a FIX. Read only the code in this file. Change nothing, and write no patch longer than 5 lines.
@@ -161,7 +167,8 @@ def build(pk):
         sha = pr['head']['sha']; heads.append((n, sha))
         subprocess.run(['git', '-C', REPO_DIR, 'fetch', '-q', '--depth', '1', 'origin', sha], check=True)
         body_prs += f"- PR #{n} \"{pr['title']}\", head `{sha}`, into `{pr['base']['ref']}`.\n"
-        if pk.get('since'): body_prs += f"- Only the change from `{pk['since']}` (the head checked last time) to `{sha}` is shown: that diff, and the changed functions in full at the new head. Everything else was checked last round.\n"
+        if pk.get('since') and pk.get('numbered_diff'): body_prs += f"- Only the change since `{pk['since'][:8]}` (checked last round) is shown: its diff with 3 lines of context, numbered as in the file at the new head.\n"
+        elif pk.get('since'): body_prs += f"- Only the change from `{pk['since']}` (the head checked last time) to `{sha}` is shown: that diff, and the changed functions in full at the new head. Everything else was checked last round.\n"
         prod = [f for f in files if PRODUCT.match(f['filename'])]
         tests = [f['filename'] for f in files if not PRODUCT.match(f['filename'])]
         if tests: body_prs += f"  (Also changes tests only, not shown: {', '.join(tests)}.)\n"
@@ -170,16 +177,29 @@ def build(pk):
             if pk.get('compact_diff'): patch = "\n".join(l for l in patch.split("\n") if not l.startswith(' '))
             if pk.get('minus_only'): patch = "\n".join(l for l in patch.split("\n") if (l.startswith('-') and not l[1:].lstrip().startswith('//')) or l.startswith('@@'))
             note = " (changed lines only; the full new code is in the excerpts below)" if pk.get('compact_diff') else ""
+            if pk.get('numbered_diff'):
+                rows, new = [], 0
+                for l in patch.split("\n"):
+                    m = re.match(r'@@ -\d+(?:,\d+)? \+(\d+)', l)
+                    if m: new = int(m.group(1)); rows.append(l); continue
+                    is_comment = l[1:].lstrip().startswith('//')
+                    if l.startswith('-'):
+                        if not is_comment: rows.append(f"     -{l[1:]}")
+                        continue
+                    if not (l.startswith(' ') and is_comment): rows.append(f"{new:>4}{l[:1]}{l[1:]}")
+                    new += 1
+                patch = "\n".join(rows)
+                note = " (each kept or added line carries its real line number at the head; `+` added, `-` removed; removed comments and unchanged comment lines left out)"
             if pk.get('minus_only'): note = " (REMOVED lines only, with each hunk header; every added line is marked `+` in the excerpts below)"
             body_files += f"\n## PR #{n} DIFF: {f['filename']} (+{f['additions']} -{f['deletions']}){note}\n```diff\n{patch}\n```\n"
         names = [f['filename'] for f in prod]
         ctx = [p for (pn, p) in pk.get('extra', {}) if pn == n and p not in names]
-        for path in names + ctx:
+        for path in ([] if pk.get("numbered_diff") else names + ctx):
             f = next((x for x in prod if x['filename'] == path), {})
             text = show(sha, path); L = text.split('\n')
             if L and L[-1] == '': L = L[:-1]
             excerpt.LEAD_CAP = pk.get('lead_cap', 30)
-            try: rs = enclosing(text, changed_new_lines(f.get('patch', '')), pk.get('extra', {}).get((n, path), []), pk.get('max_fn', 260), pk.get('pad', 12))
+            try: rs = enclosing(text, [] if pk.get('extra_only') else changed_new_lines(f.get('patch', '')), pk.get('extra', {}).get((n, path), []), pk.get('max_fn', 260), pk.get('pad', 12))
             except Exception as e: sys.exit(f"{path}: {e!r}")
             what = "the functions around each change and their callers" if f else "context (not changed by the PR)"
             body_files += f"\n## PR #{n} FILE AT HEAD {sha[:8]}: {path} ({len(L)} lines in total), {what}\n"
@@ -191,11 +211,11 @@ def build(pk):
     out = f"# Fable 5.2 fix check {code}: {pk['title']}\n\n" + HOUSE.replace('{JOB}', code).replace('{NEAR}', pk['near'])
     out += "\n## Code\n- Repo nikahanghojjati-oss/fifa17-career-showdown2. Base: gameplay/r100 (the 3.0.0 release branch).\n" + body_prs
     if not pk.get('since'): out += "- Diffs are the PR's own diff against its base. Excerpts are exact lines of the file at the PR head, each prefixed with its real line number.\n"
-    else: out += "- Excerpts are exact lines of the file at the new head, each prefixed with its real line number.\n"
-    out += f"\n## The original finding(s), as confirmed\n{ledger_rows(pk['ids'])}\n"
+    elif not pk.get('numbered_diff'): out += "- Excerpts are exact lines of the file at the new head, each prefixed with its real line number.\n"
+    out += f"\n## The original finding(s), as confirmed\n" + (f"{ledger_rows(pk['ids'])}\n" if pk['ids'] else "")
     for head in pk.get('ledger_sections', []):
         led = open(LEDGER, encoding='utf-8').read(); i = led.index(head); j = led.find('\n## ', i + 1)
-        sec = led[i:j if j > 0 else len(led)].strip().split('\n', 1)
+        sec = led[i:j if j > 0 else len(led)]; k = sec.find('\n### After 3.0'); sec = (sec[:k] if pk.get('ledger_cut_after') and k > 0 else sec).strip().split('\n', 1)
         out += f"\n### From the ledger: {sec[0][3:]}\n(This is the fix author's own account and tests; check it, do not trust it.)\n{sec[1] if len(sec) > 1 else ''}\n"
     out += "\n## Known (do not report)\n- Any ledger row above whose verdict is NOT A BUG (it is pinned by a test).\n- Old saves, older builds and mixed versions (pre-launch).\n" + "".join(f"- {k}\n" for k in pk.get('known', []))
     out += body_files + f"\n(End of packet {code}. Answer with the report only.)\n"
