@@ -1,0 +1,10 @@
+{
+  "path": "tests/contracts/r100-sw-no-stale-rooms-contracts.cjs",
+  "patterns": [
+    "^service-worker\\.js$",
+    "^js/offlineApp\\.js$",
+    "^tests/browser/r100-sw-no-stale-rooms-audit\\.cjs$",
+    "^tests/contracts/r100\\-sw\\-no\\-stale\\-rooms\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-sw\\-no\\-stale\\-rooms\\-contracts\\.json$"
+  ]
+}
