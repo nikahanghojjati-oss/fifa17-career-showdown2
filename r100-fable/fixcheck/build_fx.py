@@ -1,6 +1,6 @@
-"""Build the r100 Fable FIX-CHECK packets FX1-FX4 (3.0.0 Phoenix), one per fix PR set.
+"""Build the r100 Fable FIX-CHECK packets FX1-FX4 and the final round FY1-FY3 (3.0.0 Phoenix), one per fix PR set.
 
-Usage: python3 r100-fable/fixcheck/build_fx.py <gameplay checkout (any SHA; heads are fetched)> <out dir>
+Usage: python3 r100-fable/fixcheck/build_fx.py <gameplay checkout (any SHA; heads are fetched)> <out dir> [FX1 FY2 ...]
 
 Each packet: house text, the Fable finding as confirmed in the ledger, the PR diff of the
 product files, and the whole functions around every changed line at the PR head (real
@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import excerpt
 
 REPO_DIR, OUT = sys.argv[1], sys.argv[2]
+ONLY = set(sys.argv[3:])  # e.g. FY1 FY2 FY3
 GH = "nikahanghojjati-oss/fifa17-career-showdown2"
 LEDGER = "/mnt/project-files/gameplay/r100/fable/FINDINGS_LEDGER.md"
 PRODUCT = re.compile(r'^(js/|service-worker\.js$|index\.html$|firestore[^/]*\.rules$|css/)')
@@ -32,6 +33,20 @@ PACKETS = [
  dict(code="FX4", slug="END_OF_SHOWDOWN_AND_PAIRING_WAITS", prs=[1674, 1678], ids=["FR4-01", "FR4-02", "FR4-03", "FR4-04", "FR3-01", "FR3-02", "FR3-03", "FR3-04"],
   title="End of Showdown and pairing-wait fixes (FR4-01..04, FR3-01..03)",
   near="Terminal Close once and its published state, START after an early end, Final Winner, Daniel's code wait, Nik's JOIN, Remote Joining's join/offer waits, CONTINUE CAREER"),
+ # Final round (2026-11-30): fixes of the FX findings.
+ dict(code="FY1", slug="CLOSED_SHOWDOWN_FAILED_READ", prs=[1682], ids=["FX1-02"],
+  title="A Showdown closed under a failed season read opens its Champion screen, not GET READY (FX1-02)",
+  near="the FR2-01 fix it sits on (a failed read in season 2+ still never opens Career Start), `leaveIfEnded`, `enterAfterResume`, an ended-early Showdown going Home",
+  extra={(1682, "js/productionSharedJourneyEntry.js"): ["resumeAcceptedSeason", "showdownClosedNow", "openClosedShowdown", "leaveIfEnded", "enterAfterResume", "enterFailed", "openSharedExperience"]}),
+ dict(code="FY2", slug="CHAMBER_MEN_SENDS_2", prs=[1683], ids=["FX2-01", "FX2-02", "FX2-03"],
+  title="Chamber Men sends: the late resync rebuilds the clock, the bridge runs under a pending write, one letter per kick (FX2-01..03)",
+  near="the FR7-01..04 fixes (#1673) these sit on, turn order, the 14.6 s miss deadline, the W8 bridge reads, LOCK IN taps",
+  extra={(1683, "js/chamberMenStep.js"): ["cmsNow", "cmsSendOnce", "cmsSendPlain"],
+         (1683, "js/productionSharedTransferChallenge.js"): ["pstcAuthoritativeNow", "pstcEnsureServerClock", "L714-716"]}),
+ dict(code="FY3", slug="PAIR_WAIT_LAST_LOOK", prs=[1684], ids=["FX4-02 (a)", "FX4-03 pair"],
+  title="Pair wait: the last look's 30 minutes count from when it came due; a skipped wake lets the next check read (FX4-02a, FX4-03)",
+  near="the FR3-01..03 fixes (#1678) these sit on, Daniel's code wait, Nik's JOIN, the hidden no-read checks, the 30 s backstop",
+  extra={(1684, "js/persistentNikDanielPair.js"): ["L84-110", "pairSetState", "pairWaitingKey", "pairWaitLastLookDue"]}),
 ]
 
 HOUSE = """You are an independent red-team reviewer checking a FIX. Read only the code in this file. Change nothing, and write no patch longer than 5 lines.
@@ -47,7 +62,7 @@ HOUSE = """You are an independent red-team reviewer checking a FIX. Read only th
 - **In scope:** anything the two managers can hit in normal play on the real app.
 
 ## Your job
-Fable 5.2 found the bug(s) below in the 3.0.0 release candidate; an Opus verifier confirmed them against the code (the verdict and reason are quoted from the findings ledger). The pull request(s) below fix them. You get the diff of the product files and the whole functions around every changed line at the PR head, with their real line numbers. Answer exactly two questions:
+Fable 5.2 found the bug(s) below (in the 3.0.0 release candidate, or in its check of an earlier fix); an Opus verifier confirmed them against the code (the verdict and reason are quoted from the findings ledger). The pull request(s) below fix them. You get the diff of the product files and the whole functions around every changed line at the PR head, with their real line numbers. Answer exactly two questions:
 
 1. **Is each bug closed on every path?** Follow the original sequence and its variants (timing, reload, kill, offline, two tabs, the other phone acting at the same instant) through the new code. Name any path where the old failure, or the same failure by another door, still happens.
 2. **Did the fix break anything nearby?** In particular: a new stuck or looping state, a tap that now lands twice or never, extra Firebase reads in normal play (give the count per season), a mixed-versions route, the Reus Gate (a cover that stays up or drops onto the wrong screen), and {NEAR}.
@@ -107,7 +122,7 @@ def enclosing(text, lines, extra=()):
 
 def ledger_rows(ids):
     rows = [l for l in open(LEDGER, encoding='utf-8').read().split('\n') if l.startswith('| ')]
-    head = "| ID | Severity (Fable) | Verdict (Opus verifier) | Reason (verifier, at RC tip 97ebbf98) | Fix PR |\n|---|---|---|---|---|"
+    head = "| ID | Severity (Fable) | Verdict (Opus verifier) | Reason (verifier) | Fix PR |\n|---|---|---|---|---|"
     picked = [r for r in rows if any(r.startswith(f'| {i} |') for i in ids)]
     return head + "\n" + "\n".join(picked)
 
@@ -156,7 +171,8 @@ def build(pk):
 os.makedirs(OUT, exist_ok=True)
 summary = []
 for pk in PACKETS:
+    if ONLY and pk['code'] not in ONLY: continue
     name, heads, size = build(pk)
     summary.append((pk['code'], name, heads, size))
     print(pk['code'], size // 1024, 'KB', name, ' '.join(f'#{n}@{s[:8]}' for n, s in heads))
-json.dump(summary, open(os.path.join(OUT, 'heads.json'), 'w'), indent=1)
+json.dump(summary, open(os.path.join(OUT, 'heads_FY.json' if any(c.startswith('FY') for c in ONLY) else 'heads.json'), 'w'), indent=1)
