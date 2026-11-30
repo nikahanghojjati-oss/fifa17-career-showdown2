@@ -419,7 +419,14 @@
     // the wrong landing, so the entry fails into the retryable one instead. Fable FR2-01 (r100): this no longer also asks the
     // local save, because a shared Showdown's save never records its seasons (rounds stay [] and currentRound 1 on every
     // phone, a fresh device's rebuilt shell too), so that check never held and a failed read in season 2+ opened Career Start.
-    if(!resumed&&progression.lastError?.()){const error=new Error("Your season could not be checked. Check your internet, then press START again.");error.code="MULTI_SEASON_RESUME_UNREAD";throw error;}
+    // Fable FX1-02 (r100): the season reads also fail once the Showdown has closed under this entry (the other phone's final
+    // close: the provider refuses a rivalry that is no longer ACTIVE). As before FR2-01, a closed Showdown still gets its
+    // Champion screen (Terminal Close's own read, made only here, after a failed read; +0 reads in normal play) before the
+    // retryable "could not be checked" entry. An ended-early Showdown goes Home through enterFailed's leaveIfEnded.
+    if(!resumed&&progression.lastError?.()){
+      if(await showdownClosedNow()){await land(entry,openClosedShowdown);return true;}
+      const error=new Error("Your season could not be checked. Check your internet, then press START again.");error.code="MULTI_SEASON_RESUME_UNREAD";throw error;
+    }
     if(!resumed||!Number.isInteger(resumed.acceptedSeasons)||resumed.acceptedSeasons<0)return false;
     // The Results route is a nicer landing, never a new way to fail: any error here keeps the existing fallback.
     let route=null;try{route=await seasonResultsRoute(resumed);}catch(_error){}
