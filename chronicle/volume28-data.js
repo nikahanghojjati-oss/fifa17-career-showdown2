@@ -569,7 +569,7 @@ window.CHRONICLE_VOLUME28={
     },
     {
      "type": "p",
-     "text": "It adds no Firebase cost for any clubhouse: the clubhouses never touch Firebase."
+     "text": "It costs less, too. In the release’s own three-season test, played by both managers on two browsers against the Firebase emulator, 3.0.0 billed 2,718 reads against 2.12.0’s 3,029, with exactly the same 206 writes, about a hundred reads a season saved. The clubhouses add nothing: they never touch Firebase."
     },
     {
      "type": "p",
@@ -589,6 +589,14 @@ window.CHRONICLE_VOLUME28={
     }
    ],
    "sources": [
+    {
+     "branch": "claude-gameplay/r100-bump",
+     "ref": "d5f89552f9e0100ea128cb4e1b79c1a5df0c640b",
+     "path": "Pull request #1680",
+     "label": "PR #1680: the 3.0.0 version bump, release record and Volume 28",
+     "url": "https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1680",
+     "kind": "pull-request"
+    },
     {
      "branch": "gameplay/r100",
      "ref": "f70976fc789eb1a27472dff454b566d1aa7a611f",
@@ -614,9 +622,9 @@ window.CHRONICLE_VOLUME28={
      "kind": "pull-request"
     }
    ],
-   "words": 301,
+   "words": 337,
    "minutes": 1
   }
  ],
- "wordCount": 2073
+ "wordCount": 2109
 };

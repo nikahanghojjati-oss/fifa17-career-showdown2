@@ -167,7 +167,30 @@ Volume 28, **"Phoenix"** (`chronicle/volume28-data.js` + `volume28.js`, chapters
 
 ## Reads and writes
 
-READS_SECTION
+CE2PG single plan, 3 seasons, waits off, Firebase emulator only (no production reads), firebase@12.17.0, both managers and both
+phones, run side by side on the same cloud container on 2026-11-30 (about 14:25 to 15:05 UTC). 2.12.0 = main 7dc0d48e (live);
+3.0.0 = this branch's bump commit d5f89552 (gameplay/r100 c67d57cf + the bump). Both compose the same Rules (`8eb56137…`). Billed
+= the CE2PG meter's own definition (document reads plus Rules lookups on reads and on writes). The harness Chromium has no WebGL,
+so the 3D screens play their flat stand-ins. **Both runs pass 296/296.**
+
+| Season | 2.12.0 billed / writes | 3.0.0 billed / writes | Change |
+|---|---|---|---|
+| 1 (START, pairing, setup) | 1,633 / 120 | 1,434 / 120 | -199 |
+| 2 | 810 / 58 | 742 / 58 | -68 |
+| 3 (final) | 586 / 28 | 542 / 28 | -44 |
+| **Total** | **3,029 / 206** | **2,718 / 206** | **-311 (-10.3 %), writes equal** |
+
+Detail (doc reads + Rules on reads + Rules on writes): 2.12.0 545+575+513, 258+305+247, 203+232+151; 3.0.0 457+464+513,
+231+264+247, 189+202+151. Writes are identical season by season (120 / 58 / 28), and so are the Rules lookups on writes (513 /
+247 / 151): the same writes under the same Rules. The fall in reads is larger than the run-to-run spread seen before (about ±120
+over three seasons) and matches r100's two read cuts (#1608, #1611) and the listener wake-ups that replaced polling (#1620):
+3.0.0 adds no Firestore read or write and saves about 100 billed reads a season. **The clubhouses add 0 reads and 0 writes**: the
+pick lives only in the browser (`cmsClubhouseTheme`), the theme script and the pictures never touch Firebase. Nik's minimum of 14
+seasons a day stays far inside Spark.
+
+Browser note: this container has Chrome 158 only (no 153). 3.0.0 carries #1574, which keeps the tab's sessionStorage across the
+harness's storage wipe, so its `end.wiped.*` checks are honest on 158; the 2.12.0 run used the same five lines of #1574 as a
+local, uncommitted patch of its harness. Logs: gameplay/r100/threads/bump/m212-3s.log and b300-3s.log (project files).
 
 ## Update safety
 
