@@ -410,9 +410,11 @@
     progression.install?.();
     // F1: a season this phone accepted but never continued from reopens on its results (Shared History, CONTINUE, Gazette).
     const resumed=await progression.resumeFromAuthority({holdForReview:true});
-    // r87 arch S-01: an unread season count is not "no season played". When the reads failed and this phone's own save
-    // already holds a played season, Career Start (season 1) is the wrong landing: fail into the retryable entry instead.
-    if(!resumed&&progression.lastError?.()&&localSeasonPlayed()){const error=new Error("Your season could not be checked. Check your internet, then press START again.");error.code="MULTI_SEASON_RESUME_UNREAD";throw error;}
+    // r87 arch S-01: an unread season count is not "no season played": when the reads failed, Career Start (season 1) may be
+    // the wrong landing, so the entry fails into the retryable one instead. Fable FR2-01 (r100): this no longer also asks the
+    // local save, because a shared Showdown's save never records its seasons (rounds stay [] and currentRound 1 on every
+    // phone, a fresh device's rebuilt shell too), so that check never held and a failed read in season 2+ opened Career Start.
+    if(!resumed&&progression.lastError?.()){const error=new Error("Your season could not be checked. Check your internet, then press START again.");error.code="MULTI_SEASON_RESUME_UNREAD";throw error;}
     if(!resumed||!Number.isInteger(resumed.acceptedSeasons)||resumed.acceptedSeasons<0)return false;
     // The Results route is a nicer landing, never a new way to fail: any error here keeps the existing fallback.
     let route=null;try{route=await seasonResultsRoute(resumed);}catch(_error){}

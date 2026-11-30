@@ -206,10 +206,11 @@ function multiSandbox({accepted,total=3,terminal=false}){
   }
   console.log("ok C1 accepted season resumes on the dashboard; C2 season 1 still resumes into Career Start");
 
-  // C3/C4 (r87 arch S-01): the multi-season read failed twice (resumeFromAuthority null, lastError set). A phone whose own
-  // save already holds a played season must not land on Career Start (season 1); it fails into the retryable entry.
-  // A phone with no played season keeps the old Career Start fallback.
-  for(const [local,expectCareerStart] of [[{rounds:[{}],currentRound:2},false],[{rounds:[],currentRound:1},true]]){
+  // C3/C4 (r87 arch S-01, Fable FR2-01 r100): the multi-season read failed twice (resumeFromAuthority null, lastError set).
+  // An unread season count is never "no season played": a shared Showdown's own save never records its seasons (rounds stay
+  // [] and currentRound 1 on every phone, a fresh device's rebuilt shell too), so whatever the local save holds, the entry
+  // fails into the retryable "could not be checked" entry instead of Career Start (season 1).
+  for(const local of [{rounds:[{}],currentRound:2},{rounds:[],currentRound:1}]){
     const setup={ready:true,setup:{phase:"SHOWDOWN_CONFIRMED",revision:6}};
     let careerStartOpened=0;const reported=[];
     const t=bootEntry({pending:true,pairState:{status:"paired",rivalryId:RIVALRY,connectionState:"active"},extra:{
@@ -222,15 +223,29 @@ function multiSandbox({accepted,total=3,terminal=false}){
       CareerModeProductionSharedCareerStart:{openPanel:async()=>{careerStartOpened+=1;return true;}}
     }});
     await t.api.openSharedExperience();
-    if(expectCareerStart){
-      assert.equal(careerStartOpened,1,"C4 no played season: an unread count keeps the Career Start fallback");
-    }else{
-      assert.equal(careerStartOpened,0,"C3 a played season is never sent back to Career Start because a read failed");
-      assert.deepEqual(reported,["MULTI_SEASON_RESUME_UNREAD"],"C3 the failed read is reported, not hidden");
-      assert.deepEqual(t.calls.navigate,[],"C3 no screen is opened on an unread season count");
-    }
+    const label=local.rounds.length?"C3 local rounds":"C4 shared shell (rounds [], season 1)";
+    assert.equal(careerStartOpened,0,`${label}: an unread season count never opens Career Start`);
+    assert.deepEqual(reported,["MULTI_SEASON_RESUME_UNREAD"],`${label}: the failed read is reported, not hidden`);
+    assert.deepEqual(t.calls.navigate,[],`${label}: no screen is opened on an unread season count`);
   }
-  console.log("ok C3 unread season count never replays Career Start mid-Showdown; C4 fresh Showdown fallback unchanged");
+  // C5: a read that did not fail (no lastError: no shared marker, or the context moved) keeps the Career Start fallback.
+  {
+    const setup={ready:true,setup:{phase:"SHOWDOWN_CONFIRMED",revision:6}};
+    let careerStartOpened=0;const reported=[];
+    const t=bootEntry({pending:true,pairState:{status:"paired",rivalryId:RIVALRY,connectionState:"active"},extra:{
+      currentShowdown:{sharedJourney:{contractVersion:1,mode:"shared"},rounds:[],currentRound:1},
+      reportApplicationError:(context,error)=>reported.push(String(error?.code||"")),
+      ensureSaveLibraryRuntimeAuthority:async()=>true,
+      ensureGameplayModules:async()=>true,
+      CareerModeProductionSharedShowdownSetup:{refresh:async()=>setup,getState:()=>setup},
+      CareerModeProductionSharedMultiSeasonProgression:{install(){},decorateDashboard(){},lastError:()=>"",resumeFromAuthority:async()=>null},
+      CareerModeProductionSharedCareerStart:{openPanel:async()=>{careerStartOpened+=1;return true;}}
+    }});
+    await t.api.openSharedExperience();
+    assert.equal(careerStartOpened,1,"C5 no read failure: the entry keeps the Career Start fallback");
+    assert.deepEqual(reported,[],"C5 nothing is reported without a read failure");
+  }
+  console.log("ok C3/C4 an unread season count never replays Career Start, whatever the local save holds; C5 fallback kept without a read failure");
 
   // D. Static locks: capability stays page-memory, marker shape unchanged, Career Start route literal kept.
   assert.equal(remoteSource.includes("sessionStorage"),false,"D1 the private-session capability is never persisted by Remote Joining");
