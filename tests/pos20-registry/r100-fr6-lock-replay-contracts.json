@@ -1,0 +1,8 @@
+{
+  "path": "tests/contracts/r100-fr6-lock-replay-contracts.cjs",
+  "patterns": [
+    "^js/(productionSharedTransferChallenge|sparkSharedTransferChallenge|squadSheetStep)\\.js$",
+    "^tests/contracts/r100-fr6-lock-replay-contracts\\.cjs$",
+    "^tests/pos20-registry/r100-fr6-lock-replay-contracts\\.json$"
+  ]
+}

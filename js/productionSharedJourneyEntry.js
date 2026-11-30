@@ -246,7 +246,12 @@
         if(!state||state.phase!=="CLOSED")state=await close.refresh();
         if(state&&state.phase==="READY")result=await close.close();
         else if(state&&state.phase==="RECOVERY_PENDING"&&typeof close.retry==="function")result=await close.retry();
-        if(close.getState?.()?.phase!=="CLOSED"&&result?.ok!==true){
+        // Phoenix r100 FR4-03 (Fable FR4): the close was pending (BLOCKED, or a failed save) and a manager ended the Showdown
+        // early (END SHOWDOWN) before this START: the read above finds it DELETED. It has ended for both players and is closed
+        // for good, exactly what ptcClosedByRival answers as {ok:true,status:"deleted"} when the same END lands during the
+        // close, so START goes on to the seasons screen instead of saying it could not be closed.
+        const endedPhase=close.getState?.()?.phase;
+        if(endedPhase!=="CLOSED"&&endedPhase!=="DELETED"&&result?.ok!==true){
           throw new Error(state&&state.phase==="BLOCKED"
             ?"This Showdown has ended. It closes when Daniel and Nik are both connected; nothing new was started."
             :(result&&result.message)||"This Showdown has ended but could not be closed. Nothing new was started.");
@@ -410,9 +415,11 @@
     progression.install?.();
     // F1: a season this phone accepted but never continued from reopens on its results (Shared History, CONTINUE, Gazette).
     const resumed=await progression.resumeFromAuthority({holdForReview:true});
-    // r87 arch S-01: an unread season count is not "no season played". When the reads failed and this phone's own save
-    // already holds a played season, Career Start (season 1) is the wrong landing: fail into the retryable entry instead.
-    if(!resumed&&progression.lastError?.()&&localSeasonPlayed()){const error=new Error("Your season could not be checked. Check your internet, then press START again.");error.code="MULTI_SEASON_RESUME_UNREAD";throw error;}
+    // r87 arch S-01: an unread season count is not "no season played": when the reads failed, Career Start (season 1) may be
+    // the wrong landing, so the entry fails into the retryable one instead. Fable FR2-01 (r100): this no longer also asks the
+    // local save, because a shared Showdown's save never records its seasons (rounds stay [] and currentRound 1 on every
+    // phone, a fresh device's rebuilt shell too), so that check never held and a failed read in season 2+ opened Career Start.
+    if(!resumed&&progression.lastError?.()){const error=new Error("Your season could not be checked. Check your internet, then press START again.");error.code="MULTI_SEASON_RESUME_UNREAD";throw error;}
     if(!resumed||!Number.isInteger(resumed.acceptedSeasons)||resumed.acceptedSeasons<0)return false;
     // The Results route is a nicer landing, never a new way to fail: any error here keeps the existing fallback.
     let route=null;try{route=await seasonResultsRoute(resumed);}catch(_error){}

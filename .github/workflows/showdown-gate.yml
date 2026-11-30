@@ -143,7 +143,9 @@ jobs:
     runs-on: ubuntu-24.04
     # r100 B7: the full browser bundle already ran 38-40 min (sign-in lounge PR 38m17s and 39m42s); the Trophy Room BACK check
     # (reach audit R8) took it past 40, cancelling a run whose every audit had passed. 55, as the other long lanes.
-    timeout-minutes: 55
+    # r100 (2026-11-30): with 11 clubhouses it runs 52-54 min (#1669, #1670, #1675, FR1, FR2, FR7); run 46339278506 (#1674)
+    # passed all 49 audits and was cancelled at 55:00.05 in its summary step. 70 keeps about 15 min over the slowest run.
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

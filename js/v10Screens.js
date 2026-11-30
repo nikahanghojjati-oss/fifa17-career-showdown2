@@ -324,6 +324,11 @@
   // The gate owns the loading screen only when it raised it (data-v10-gate): the startup splash, Roster Roulette and the Special
   // Player reveal raise it themselves and are never touched. Only full screens count; an overlay (Settings) never raises it.
   const gate={timer:null,raisedAt:0,lowering:null};
+  // Phoenix r100 FR8-01 (Fable FR8): every hold, cover and tap guard here is timed on the page's own steady clock
+  // (performance.now(), as js/ssjr.js's startup cap is), never the wall clock. A phone clock stepped back while LOADING was up
+  // (network time correcting a fast clock) used to keep it over a ready screen, the 15 s hold cap and the Home tile guards,
+  // for as long as the clock went back. Without performance.now() (very old browsers, test worlds) the wall clock, as before.
+  const vsNow=()=>{try{const p=root.performance;if(p&&typeof p.now==="function")return p.now();}catch(_error){}return Date.now();};
   const vsGateHeld=()=>[...pending.keys()].some(id=>registry.get(id)?.overlay!==true&&vsIsShown(id));
   function vsGateEl(){const el=vsHost("loadingScreen");return el&&el.dataset&&el.classList&&typeof el.getAttribute==="function"&&typeof el.setAttribute==="function"&&typeof el.removeAttribute==="function"?el:null;}
   // r100 audit F2: a screen registered with slowHold (Select League while its League Roulette board is built: the engine, its
@@ -345,7 +350,7 @@
   function vsHoldNow(id){
     if(!vsIsShown(id)||mounted.has(id))return false;
     slowNow.add(id);
-    if(!pending.has(id)){const host=vsHost(id);if(!host||!host.dataset)return false;host.dataset.v10Pending="1";pending.set(id,{host,since:Date.now(),timer:vsPendingTimer(id)});vsSyncStyles();}
+    if(!pending.has(id)){const host=vsHost(id);if(!host||!host.dataset)return false;host.dataset.v10Pending="1";pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});vsSyncStyles();}
     vsGateHold(true);
     return true;
   }
@@ -370,7 +375,8 @@
     // Fades in over the dark page with the splash's own opacity transition (is-exiting is its 0 state); a slow hold shows it whole.
     if(now===true){const was=el.style.transition;el.style.transition="none";el.classList.remove("is-exiting","hidden");el.hidden=false;void el.offsetWidth;el.style.transition=was;}
     else{el.classList.add("is-exiting");el.classList.remove("hidden");el.hidden=false;void el.offsetWidth;el.classList.remove("is-exiting");}
-    gate.raisedAt=Date.now();
+    // raisedAt is also the "cover is up" flag: never 0, even when a coarse timer (resistFingerprinting) reads 0 at the start.
+    gate.raisedAt=Math.max(1,vsNow());
     vsSetNavMode("none");
   }
   // (Verify on #1633: Nik's first entry, once in 12, showed the empty held screen for 1.1 s) another owner's loading screen
@@ -411,14 +417,14 @@
         delete el.dataset.v10Gate;delete el.dataset.v10GateText;delete el.dataset.v10GateLabel;
         el.hidden=true;el.classList.add("hidden");
       },GATE_EXIT_MS);
-    },Math.max(0,GATE_MIN_MS-(Date.now()-gate.raisedAt)));
+    },Math.min(GATE_MIN_MS,Math.max(0,GATE_MIN_MS-(vsNow()-gate.raisedAt))));
   }
   // The cover's own timer: at STYLE_TIMEOUT_MS it ends the hold, unless the screen is shown and its files are still loading.
   function vsPendingTimer(id){return root.setTimeout(()=>vsPendingTimeout(id),STYLE_TIMEOUT_MS);}
   function vsPendingTimeout(id){
     const entry=pending.get(id);
     if(!entry)return;
-    if((loadingNow.has(id)||lateLoading.has(id)||vsHeld(id))&&vsIsShown(id)&&Date.now()-entry.since<LOAD_HOLD_MAX_MS){entry.timer=root.setTimeout(()=>vsPendingTimeout(id),250);return;}
+    if((loadingNow.has(id)||lateLoading.has(id)||vsHeld(id))&&vsIsShown(id)&&vsNow()-entry.since<LOAD_HOLD_MAX_MS){entry.timer=root.setTimeout(()=>vsPendingTimeout(id),250);return;}
     vsSettle(id);
   }
   function vsHeld(id){try{return !mounted.has(id)&&registry.get(id)?.frame?.()===HOLD;}catch(_error){return false;}}
@@ -481,7 +487,7 @@
     if(!host||!host.dataset||mounted.has(id))return false;
     vsSettle(id);
     host.dataset.v10Pending="1";
-    pending.set(id,{host,since:Date.now(),timer:vsPendingTimer(id)});
+    pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});
     // (Verify on #1633) a slow screen whose frame will hold (Select League while its board is built) is covered from its first
     // frame: drawing it waits for Team V's file, and the grace before the cover was the gap a busy page stretched to a second.
     // r100 L10 on #1676 (Nik's JOIN at 390x844): Select League can open before the shared entry or the board says it will hold
@@ -510,14 +516,14 @@
       if(frame===HOLD){
         if(current)return true;
         held=true;
-        if(!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:Date.now(),timer:vsPendingTimer(id)});vsGateHold(def.slowHold);vsSyncStyles();}
+        if(!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});vsGateHold(def.slowHold);vsSyncStyles();}
         else if(def.slowHold)vsGateHold(true);
         return false;
       }
       if(current&&current.frame===frame&&current.host===host&&host.isConnected!==false)return true;
       // A screen drawn for the first time (or drawn again) keeps its content invisible until its pictures are decoded, then
       // reveals once; a screen the app did not expect() gets that pending state here.
-      if(!current&&!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:Date.now(),timer:vsPendingTimer(id)});vsGateHold();}
+      if(!current&&!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});vsGateHold();}
       // Styles first, then mount: Team V's layout code measures a container its own CSS already sizes.
       mounted.set(id,{frame,host});
       vsSyncStyles();
@@ -669,9 +675,9 @@
     let lastTileTapAt=0,lastTile=null;
     vsDoc().addEventListener("click",event=>{
       const tile=event.target&&typeof event.target.closest==="function"?event.target.closest("#mainMenu .menuTile"):null;
-      if(lastTileTapAt&&tile!==lastTile&&Number(event.detail)>0&&Date.now()-lastTileTapAt<DOUBLE_TAP_MS){event.stopImmediatePropagation();event.preventDefault();return;}
+      if(lastTileTapAt&&tile!==lastTile&&Number(event.detail)>0&&vsNow()-lastTileTapAt<DOUBLE_TAP_MS){event.stopImmediatePropagation();event.preventDefault();return;}
       if(!tile||!tile.dataset)return;
-      const now=Date.now(),last=Number(tile.dataset.v10Tap||0),home=vsHost("mainMenu"),active=vsActiveScreen();
+      const now=vsNow(),last=Number(tile.dataset.v10Tap||0),home=vsHost("mainMenu"),active=vsActiveScreen();
       const homeGone=Boolean(home&&home.classList.contains("hidden"))||(active!==null&&active!=="mainMenu");
       if(tile.getAttribute("aria-busy")==="true"||homeGone||(last&&now-last<TAP_GUARD_MS)){event.stopImmediatePropagation();event.preventDefault();return;}
       tile.dataset.v10Tap=String(now);lastTileTapAt=now;lastTile=tile;

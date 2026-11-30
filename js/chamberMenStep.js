@@ -19,6 +19,12 @@
   // Lead on #1588: a new listener often delivers a cached copy before its first server copy. Until the stream has delivered a
   // server copy once, the first bridge read waits BRIDGE_FIRST_MS, so a healthy (slow) start never pays a bridge read.
   const BRIDGE_FIRST_MS=5000;
+  // r100 FR7-01: a plain update is acknowledged on the SDK's write stream, which a stream fault can hold back for as long as it
+  // lasts. Past PLAIN_WAIT_MS the send goes on by the transaction (separate calls, as the bridge's reads), on the record as it is
+  // now; the Rules' revision check keeps it to one letter whichever of the two lands first.
+  const PLAIN_WAIT_MS=4000;
+  // r100 FR7-03: the server time check after the page was hidden holds the pick clock for at most RESYNC_WAIT_MS.
+  const RESYNC_WAIT_MS=3000;
   // Codex C2: past the rival's lock-in by the pick clock, the last kick's reveal and 2 s for the network, a pick lands as the
   // timeout '-'. The Rules hold 16.6 s (the 2.2.0 reveal); this phone's own limit is never longer.
   const LATE_MS=PICK_MS+KICK_MS+2000;
@@ -102,7 +108,8 @@
   async function cmsSend(io,ctx,letter,kick,confirmed){
     if(confirmed){
       let plain=null;
-      try{plain=await cmsSendPlain(io,ctx,letter,kick,confirmed);}
+      const attempt=cmsSendPlain(io,ctx,letter,kick,confirmed);attempt.catch(()=>{});
+      try{plain=await Promise.race([attempt,cmsWait(PLAIN_WAIT_MS).then(()=>null)]);}
       catch(error){if(!/permission/i.test(String(error&&error.code||"")))throw error;}
       if(plain)return plain;
     }
@@ -180,7 +187,8 @@
           try{cmsServerNext(io,ctx.season);const data=await io.sdk.runTransaction(io.firestore,async tx=>{const snap=await tx.get(ref);return snap.exists()?snap.data():null;});if(!stopped&&!live)onData(data);next=Date.now()-since<BRIDGE_FAST_FOR_MS?BRIDGE_FAST_MS:BRIDGE_SLOW_MS;}
           catch(_error){next=BRIDGE_FAILED_MS;}}}finally{bridging=false;}};
       const off=api.onSnapshot(listenRef,{includeMetadataChanges:true},snap=>{if(stopped)return;if(snap.metadata?.fromCache){live=false;void bridge();return;}live=true;served=true;if(snap.metadata?.hasPendingWrites)return;onData(snap.exists()?snap.data():null);},onError);
-      return ()=>{stopped=true;try{off();}catch(_error){}};
+      // r100 FR7-01: the screen sends a plain update only while the stream is live (live() false: bridged, by the transaction).
+      const unsubscribe=()=>{stopped=true;try{off();}catch(_error){}};unsubscribe.live=()=>live;return unsubscribe;
     }
     let stopped=false;
     const poll=async()=>{while(!stopped){try{const data=await io.sdk.runTransaction(io.firestore,async tx=>{const snap=await tx.get(ref);return snap.exists()?snap.data():null;});if(!stopped)onData(data);}catch(error){if(!stopped)onError(error);return;}await cmsWait(POLL_MS);}};
@@ -448,8 +456,13 @@
       // record: the latest from the server. shown: how many kicks are shown (drawn or replayed) on screen. clock: {kick,
       // deadline} in server ms. sel: this manager's choice for the kick on now. revealUntil: the server time the kick on
       // screen stops being shown.
-      let record=null,confirmed=null,lastWriteMs=null,shown=0,clock=null,selKick=0,sel=null,revealUntil=0,revealing=null,sending=false,lastSendFail=0,notice=null,finished=false,stop=null,first=true,resultShown=false,kickToken=0;
+      let record=null,confirmed=null,lastWriteMs=null,shown=0,clock=null,selKick=0,sel=null,revealUntil=0,revealing=null,sending=false,lastSendFail=-Infinity,notice=null,finished=false,stop=null,first=true,resultShown=false,kickToken=0,resyncing=false;
       const now=()=>{try{return io.now();}catch(_error){return Date.now();}};
+      // r100 FR7-04: the retry hold-off and the notice run on the page's steady clock, never the phone's wall clock (a clock
+      // set back would hold LOCK IN and the timeout for as long as it went back).
+      const steady=()=>{const v=Number(root.performance&&typeof root.performance.now==="function"?root.performance.now():Number.NaN);return Number.isFinite(v)?v:Date.now();};
+      // r100 FR7-02: never step back to a record shorter than the one this phone holds (a late delivery or a late send answer).
+      const behind=next=>Boolean(record&&next&&(next.playerOne.length<record.playerOne.length||next.playerTwo.length<record.playerTwo.length));
       const end=value=>{if(finished)return;finished=true;if(playEnd===endNow)playEnd=null;root.clearInterval(timer);root.clearTimeout(revealing);cmsDoc().removeEventListener?.("visibilitychange",onVisibility);try{stop&&stop();}catch(_error){}resolve(value);};
       const endNow=()=>end("ended");playEnd=endNow;
       const fail=error=>{if(finished)return;root.CareerModeFirestoreBudget?.noteError?.(error);end(error||{code:"CHAMBER_MEN_FAILED"});};
@@ -571,35 +584,37 @@
         // Codex #1232: the clock runs from the rival's lock-in on the server (the record's updatedAt: while he is one kick ahead,
         // the last write is his), so leaving and reopening the screen never restarts it. The last kick's reveal on this phone
         // still gets its time, never more than KICK_MS on top of the shared deadline.
-        if(!clock&&theirsSent>=n){const local=Math.max(now(),revealUntil)+PICK_MS;clock={kick:n,deadline:Number.isFinite(lastWriteMs)?Math.min(local,lastWriteMs+PICK_MS+KICK_MS):local};}
+        // r100 FR7-03: no clock is set while the server time is being checked again after the page was hidden (a phone that slept
+        // holds a stale time until then); the clock is set from the corrected time once it lands.
+        if(!clock&&theirsSent>=n&&!resyncing){const local=Math.max(now(),revealUntil)+PICK_MS;clock={kick:n,deadline:Number.isFinite(lastWriteMs)?Math.min(local,lastWriteMs+PICK_MS+KICK_MS):local};}
         setChoices(!sending,sel);
         ui.status.className="cmStatus";
         // Fable F17-02: a failed send's notice stays up for NOTICE_MS instead of being written over by the next tick. Fable
         // F17-03: no clock until the rival locks in, and it says so.
         const theirPart=shooting?"dive":"shot";
-        ui.status.textContent=notice&&Date.now()<notice.until?notice.text:theirsSent>=n?`${NAMES[other]} has picked his ${theirPart}. Lock in your ${part}.`:`Pick your ${part}, then lock in. No clock until ${NAMES[other]} locks in his ${theirPart}.`;
+        ui.status.textContent=notice&&steady()<notice.until?notice.text:theirsSent>=n?`${NAMES[other]} has picked his ${theirPart}. Lock in your ${part}.`:`Pick your ${part}, then lock in. No clock until ${NAMES[other]} locks in his ${theirPart}.`;
         if(clock&&!stageShown){ui.goal.awaitScene?.();showStage();}
         if(clock){
           const left=Math.max(0,clock.deadline-now());
           ui.clock.textContent=`0:${String(Math.ceil(left/1000)).padStart(2,"0")}`;
-          if(left<=0)send(true);
+          if(left<=0&&!resyncing)send(true);
         }else ui.clock.textContent="";
       };
       const send=timedOut=>{
-        if(sending||finished||Date.now()-lastSendFail<SEND_RETRY_MS)return;
+        if(sending||finished||timedOut&&steady()-lastSendFail<SEND_RETRY_MS)return;
         const kick=engine.progress(record).done+1;
         if(engine.nextKick(record,me)!==kick)return;
         if(!timedOut&&!sel)return;
         sending=true;setChoices(false,sel);
-        cmsSend(io,ctx,engine.pick(timedOut?null:sel),kick,confirmed).then(result=>{
+        cmsSend(io,ctx,engine.pick(timedOut?null:sel),kick,stop?.live?.()===false?null:confirmed).then(result=>{
           sending=false;
-          if(result&&result.ok){notice=null;record=result.record;render();return;}
-          if(result&&result.record){record=result.record;}
+          if(result&&result.ok){notice=null;if(!behind(result.record))record=result.record;render();return;}
+          if(result&&result.record&&!behind(result.record)){record=result.record;}
           render();
         },error=>{
-          sending=false;lastSendFail=Date.now();root.CareerModeFirestoreBudget?.noteError?.(error);
+          sending=false;lastSendFail=steady();root.CareerModeFirestoreBudget?.noteError?.(error);
           // A refused write means the record moved (the listener brings it); anything else is shown and retried by the clock.
-          if(!/permission|aborted|failed-precondition/i.test(String(error&&error.code||"")))notice={text:"The pick did not go through. Tap LOCK IN again.",until:Date.now()+NOTICE_MS};
+          if(!/permission|aborted|failed-precondition/i.test(String(error&&error.code||"")))notice={text:"The pick did not go through. Tap LOCK IN again.",until:steady()+NOTICE_MS};
           render();
         });
       };
@@ -613,13 +628,15 @@
         const next=data?cmsRecord(data,ctx.season):engine.record({playerOne:"",playerTwo:""});
         if(!next)return fail({code:"CHAMBER_MEN_BAD_RECORD"});
         // Never step back: a late delivery older than what this phone already wrote is ignored.
-        if(record&&(next.playerOne.length<record.playerOne.length||next.playerTwo.length<record.playerTwo.length))return;
+        if(behind(next))return;
         record=next;lastWriteMs=cmsMillis(data&&data.updatedAt);confirmed=data||null;
         // r89: the stage shows once the goal is drawn (the 3D scene, or the SVG when there is no 3D).
         if(!stageShown&&!sceneShown){sceneShown=true;sceneReady.then(showStage);}
         render();
       };
-      const onVisibility=()=>{if(finished||cmsDoc().visibilityState==="hidden")return;Promise.resolve().then(()=>io.resync?.()).catch(()=>{}).then(()=>{if(!finished)render();});};
+      // r100 FR7-03: while the server time is checked again, no clock is set and the timeout waits; once it lands, the kick on
+      // now gets its clock again from the corrected time (capped by the rival's lock-in, as on reopening the screen).
+      const onVisibility=()=>{if(finished||cmsDoc().visibilityState==="hidden")return;resyncing=true;Promise.race([Promise.resolve().then(()=>io.resync?.()),cmsWait(RESYNC_WAIT_MS)]).catch(()=>{}).then(()=>{resyncing=false;if(finished)return;clock=null;render();});};
       // ---- input ----
       for(const kind of ["shot","dive"])for(const b of Object.values(ui.rows[kind].buttons))b.addEventListener("click",()=>{if(b.disabled||ui.rows[kind].row.hidden)return;sel=b.dataset.side;setChoices(true,sel);});
       ui.lock.addEventListener("click",()=>send(false));

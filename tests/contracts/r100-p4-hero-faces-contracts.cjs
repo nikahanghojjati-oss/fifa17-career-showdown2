@@ -111,6 +111,9 @@ check("N4 every clubhouse: Gate L11 rebuilds every themed hero room byte for byt
   assert.ok(l11Minutes >= 22, `L11 keeps 15 min over the measured 7 min (timeout-minutes ${l11Minutes})`);
   const l1Minutes = Number(((gate.split(/\n  l1-core:\n/)[1] || "").match(/\n    timeout-minutes: (\d+)\n/) || [])[1]);
   assert.ok(l1Minutes >= 55, `L1 keeps 13 min over its slowest measured 41.6 min (timeout-minutes ${l1Minutes})`);
+  // L2 browser full with 11 clubhouses (2026-11-30): 52-54 min on six PRs; run 46339278506 passed all 49 audits and was cut at 55:00.05.
+  const l2Minutes = Number(((gate.split(/\n  l2-browser-full:\n/)[1] || "").match(/\n    timeout-minutes: (\d+)\n/) || [])[1]);
+  assert.ok(l2Minutes >= 70, `L2 keeps 15 min over its slowest measured 54 min (timeout-minutes ${l2Minutes})`);
   assert.ok(!/reproduce_heroes\.py/.test(gate.split(/\n  l1-core:\n/)[1]?.split(/\n  [a-z0-9-]+:\n/)[0] || ""), "L1 no longer runs the hero rebuild");
   assert.ok(/\n    needs: \[[^\]]*\bl11-hero-rooms\b[^\]]*\]\n/.test(gate), "the seal needs L11");
   assert.ok(/have != ENCODER:\n    setup_error/.test(heroesPy), "a different encoder or OpenCV is a setup error, never a skip");
