@@ -48,6 +48,15 @@ BEVELS = ["#mainMenu.v10Home .fifaMenuGrid > .menuTile:not(#continueCareer)::aft
 CHROME = [".sd-nav-badge", ".sd-nav-capsule", "#cmsMusicDockTop > button", "#cmsMusicDockTop > .cmsMusicDockDisc",
           ".transferTimer .timer-clock", ".chip"]
 TITLES = [".hc-live-title > span"]
+# The screens whose text sits straight on bare bright Platinum marble (no room painted behind it, no slab): the Settings title, and the Rule Book
+# title and one-line summary. Every other screen has its room or a dark panel behind its text (measured, tests/contracts/r99-clubhouse-themes).
+# Lines that keep their white or gold ink but sit, at some window sizes, on the bright marble band under the hero (touch layouts), and at others on a
+# dark room, depending on window height: a soft near-black halo in Platinum's own ink reads on both, so no layout guess is needed.
+HALO_TEXT = [".legacyWordmark.hc-live-title > span",                                                   # Legacy title
+             "#finalWinnerHeading", "#outcomeHeadline", "#danielName", "#nikName", "#danielTotal", "#nikTotal",   # Final Winner
+             ".clubAssignmentEyebrow", "#clubAssignmentLeague", "#clubPackStatus", ".clubVs > span", ".clubVs > strong",   # Ball Game
+             "#sqStage .sqHeader > span", "#sqStage .sqHeader > .sqTitle::after"]                          # Squad Management header
+MARBLE_TEXT = [".settingsWordmark.hc-live-title > span", ".ruleBookWordmark.hc-live-title > span", ".ruleBookSummary"]
 WALLTEXT = ["#finalWinnerHeading", ".finalWinnerManager > small"]      # small words straight on a Silver wall
 LABELS = [".seasonReviewScoreHeading", ".summaryTotal", ".seasonReviewStatus > span", ".settingsPanelEyebrow", ".overallScoreBox > span",
           ".finalWinnerHonoursManager", ".finalWinnerMetaCell", ".finalWinnerMetaCell strong", ".finalWinnerMetaCell b", ".stat-n",
@@ -84,6 +93,10 @@ LOOK = {
   tilelight="border-color: rgba(255, 255, 255, .28) !important; border-bottom-color: rgba(150, 156, 162, .2) !important; "
             "background: linear-gradient(180deg, rgba(255, 255, 255, .16) 0, rgba(255, 255, 255, .05) 24%, transparent 46%) !important;",
   title="color: #f1f2f3 !important; -webkit-text-fill-color: #f1f2f3 !important; text-shadow: 0 0 1px rgba(12, 13, 15, .95), 0 1px 1px rgba(12, 13, 15, .9), 0 1px 3px rgba(12, 13, 15, .45) !important;",
+  # Settings and Rule Book have no room: their title (and the Rule Book summary) sit straight on the bright Platinum marble (darkest vein 0.20 relative luminance), where the
+  # white room-title ink fails. Platinum's own near-black (#0e0f11, ~4.6:1 on the darkest vein, 10:1+ on the marble) with a faint light halo; no box.
+  marbletext="color: #0e0f11 !important; -webkit-text-fill-color: #0e0f11 !important; text-shadow: 0 1px 1px rgba(255, 255, 255, .35) !important;",
+  halo="text-shadow: 0 0 1px #0e0f11, 0 0 2px #0e0f11, 0 0 3px #0e0f11, 0 1px 3px rgba(14, 15, 17, .95), 0 0 6px rgba(14, 15, 17, .9), 0 0 10px rgba(14, 15, 17, .75), 0 0 16px rgba(14, 15, 17, .5) !important;",
   navon="color: #ffffff !important;",
   wall="color: #e9ebed !important; -webkit-text-fill-color: #e9ebed !important; text-shadow: 0 0 1px rgba(12, 13, 15, .95), 0 1px 1px rgba(12, 13, 15, .9), 0 1px 3px rgba(12, 13, 15, .45) !important;",
   gold=True),
@@ -353,6 +366,8 @@ def block():
             out.append(rule(t, act, f"filter: {f.group(1)} brightness(.88);"))
         if L["title"]: out.append(rule(t, TITLES, L["title"]))
         for sels, body in L.get("titleshadow", []): out.append(rule(t, sels, body))
+        if L.get("marbletext"): out.append(rule(t, MARBLE_TEXT, L["marbletext"]))
+        if L.get("halo"): out.append(rule(t, HALO_TEXT, L["halo"]))
         if L["label"]: out.append(rule(t, LABELS, L["label"]))
         if L.get("wall"): out.append(rule(t, WALLTEXT, L["wall"]))
         if L.get("navon"): out.append(rule(t, [".sd-nav-tab.isActive", ".sd-nav-tab.isActive > span", ".sd-nav-tab[aria-current=\"page\"]"], L["navon"]))

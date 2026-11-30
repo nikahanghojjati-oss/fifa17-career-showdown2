@@ -402,4 +402,57 @@ check("the League Roulette rooms keep the men's whole hair in every clubhouse (p
     assert.ok(`visual-assets/v10_1/plates-hc/${theme}/ENV_BOX_PLATE_HC_V4_${size}.webp` in man, `${theme} ${size} League Roulette room is a listed premium file`);
 });
 
+// r100 (gallery find, Platinum Settings title; sweep of every Platinum screen on 2026-11-30): Settings and Rule Book have no room behind their text, so the
+// Settings title, the Rule Book title and the Rule Book one-line summary sit straight on the bright Platinum marble, where the white room-title ink was
+// unreadable (1.5:1). Platinum (key silver) alone takes a near-black ink for exactly those three: at least WCAG AA 4.5:1 against the DARKEST marble
+// vein measured behind them (relative luminance 0.20 at 1920x866, 1920x1035, 1366x768, 1024x768, 820x1180, 844x390, 393x852, 360x640 and 430x932; the
+// median is 0.54), no box, border or outline, and no other clubhouse gets the rule (Wooden keeps its gold, the dark clubhouses their own inks).
+check("Platinum Settings and Rule Book text on the bare marble is dark ink, AA 4.5:1, no box, Platinum only", () => {
+  const css = require("../support/strip-comments.cjs").stripCss(read("css/r78-marble-surfaces.css"));
+  const rules = [...css.matchAll(/(html\[data-clubhouse="([a-z]+)"\][^{]*?\.(?:settingsWordmark|ruleBookWordmark|ruleBookSummary)[^{]*)\{([^}]*)\}/g)];
+  assert.equal(rules.length, 1, "exactly one clubhouse rule targets the marble text");
+  const [, selector, key, body] = rules[0];
+  assert.equal(key, "silver", "only Platinum (internal key silver) takes it");
+  for(const want of [".settingsWordmark.hc-live-title > span", ".ruleBookWordmark.hc-live-title > span", ".ruleBookSummary"])
+    assert.ok(selector.includes(want), `the rule covers ${want}`);
+  const hex = (body.match(/(?<![-\w])color:\s*#([0-9a-f]{6})\s*!important/i) || [])[1];
+  assert.ok(hex, "the rule sets the text colour");
+  assert.ok(new RegExp(`-webkit-text-fill-color:\\s*#${hex}\\s*!important`, "i").test(body), "text-fill follows the colour");
+  const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = h => 0.2126 * lin(parseInt(h.slice(0, 2), 16)) + 0.7152 * lin(parseInt(h.slice(2, 4), 16)) + 0.0722 * lin(parseInt(h.slice(4, 6), 16));
+  const DARKEST_VEIN = 0.20;
+  const ratio = (DARKEST_VEIN + 0.05) / (lum(hex) + 0.05);
+  assert.ok(ratio >= 4.5, `#${hex} on the darkest marble vein is ${ratio.toFixed(2)}:1, AA needs 4.5:1`);
+  assert.doesNotMatch(body, /\b(border|outline|background|box-shadow)\b/i, "no box, border, outline or plate around the text");
+  assert.doesNotMatch(css, /html\[data-clubhouse="(?!silver)[a-z]+"\][^{]*\.(?:settingsWordmark|ruleBookWordmark|ruleBookSummary)/, "no other clubhouse restyles that text");
+  assert.match(read("tools/clubhouse-themes/finish.py"), new RegExp(`marbletext="color: #${hex} !important`), "finish.py (the generator) carries the same ink");
+});
+
+// r100 (lead, 2026-11-30): the lines that keep their white or gold ink but sit, depending on window height, on the bright marble band under the hero
+// (Legacy title, Final Winner heading/winner/names/scores, Ball Game league and pack lines and RIVALRY, Squad Management header) get a soft near-black
+// halo in Platinum's own ink instead of an ink swap, so they read on the bright band and on a dark room alike. Platinum only; the halo is shadow only: no
+// colour change, no box, border, outline, stroke or plate, nothing for the other clubhouses. Measured in the browser (see the PR): behind the glyph strokes
+// the ring of pixels within 2px of the glyph strokes drops from marble (0.3-0.6) to a median of 0.03-0.06 relative luminance, and every fill ink is at least 11:1 against the halo ink.
+check("Platinum halo lines: shadow-only near-black halo, Platinum only, no box", () => {
+  const css = require("../support/strip-comments.cjs").stripCss(read("css/r78-marble-surfaces.css"));
+  const HALO = [".legacyWordmark.hc-live-title > span", "#finalWinnerHeading", "#outcomeHeadline", "#danielName", "#nikName", "#danielTotal", "#nikTotal",
+    ".clubAssignmentEyebrow", "#clubAssignmentLeague", "#clubPackStatus", ".clubVs > span", ".clubVs > strong", "#sqStage .sqHeader > span", "#sqStage .sqHeader > .sqTitle::after"];
+  const rules = [...css.matchAll(/(html\[data-clubhouse="([a-z]+)"\][^{]*?(?:\.legacyWordmark\.hc-live-title > span|\.clubAssignmentEyebrow|\.sqHeader > \.sqTitle::after)[^{]*)\{([^}]*)\}/g)];
+  assert.equal(rules.length, 2, "the halo is one :is() rule plus one pseudo-element rule");
+  const all = rules.map(r => r[1]).join(" ");
+  for(const sel of HALO) assert.ok(all.includes(sel), `the halo covers ${sel}`);
+  for(const [, , key, body] of rules){
+    assert.equal(key, "silver", "only Platinum takes the halo");
+    assert.match(body, /text-shadow:\s*0 0 1px #0e0f11, 0 0 2px #0e0f11, 0 0 3px #0e0f11, 0 1px 3px rgba\(14, 15, 17, \.95\), 0 0 6px rgba\(14, 15, 17, \.9\), 0 0 10px rgba\(14, 15, 17, \.75\), 0 0 16px rgba\(14, 15, 17, \.5\) !important;/, "tight plus soft layers from the Platinum ink #0e0f11");
+    assert.doesNotMatch(body.replace(/text-shadow:[^;]*;/, ""), /\S/, "nothing but the shadow: no colour, box, border, outline or stroke");
+  }
+  assert.equal(css.split("0 0 3px #0e0f11, 0 1px 3px rgba(14, 15, 17, .95)").length - 1, 2, "the halo shadow appears in those two Platinum rules and nowhere else (no other clubhouse gets it)");
+  const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = h => 0.2126 * lin(parseInt(h.slice(0, 2), 16)) + 0.7152 * lin(parseInt(h.slice(2, 4), 16)) + 0.0722 * lin(parseInt(h.slice(4, 6), 16));
+  for(const ink of ["f1f2f3", "e9ebed", "ffd34d", "f2c45b", "f4ecd8", "e6dcc4", "d7dade"])   // the inks these lines draw in Platinum
+    assert.ok((lum(ink) + 0.05) / (lum("0e0f11") + 0.05) >= 11, `#${ink} against the halo ink`);
+  const fin = read("tools/clubhouse-themes/finish.py");
+  for(const sel of HALO) assert.ok(fin.includes(`"${sel}"`), `finish.py (the generator) lists ${sel}`);
+});
+
 console.log(`PASS R99-01 clubhouse themes: ${passed} checks.`);
