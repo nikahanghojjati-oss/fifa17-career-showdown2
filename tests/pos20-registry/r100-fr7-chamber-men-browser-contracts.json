@@ -1,0 +1,8 @@
+{
+  "path": "tests/contracts/r100-fr7-chamber-men-browser-contracts.cjs",
+  "patterns": [
+    "^js/(chamberMen|chamberMenStep)\\.js$",
+    "^tests/contracts/r100\\-fr7\\-chamber\\-men\\-browser\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-fr7\\-chamber\\-men\\-browser\\-contracts\\.json$"
+  ]
+}
