@@ -592,9 +592,9 @@ window.CHRONICLE_VOLUME28={
     {
      "branch": "claude-gameplay/r100-bump",
      "ref": "d5f89552f9e0100ea128cb4e1b79c1a5df0c640b",
-     "path": "Pull request #1680",
-     "label": "PR #1680: the 3.0.0 version bump, release record and Volume 28",
-     "url": "https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1680",
+     "path": "Pull request #1681",
+     "label": "PR #1681: the 3.0.0 version bump, release record and Volume 28",
+     "url": "https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1681",
      "kind": "pull-request"
     },
     {
