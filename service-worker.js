@@ -468,6 +468,12 @@ function versionedShellUrl(path, revision = RUNTIME_REVISION){
     const url = scopeUrl(path); url.searchParams.set("v", revision); return url.href;
 }
 function networkOnlyRequest(request){ return new Request(request,{cache:"reload"}); }
+// Phoenix r100 premium-only (Nik 2026-11-25: the game must never load the old pictures again): a picture this release has
+// not kept yet is asked of the server, never taken from the browser's HTTP cache. A release re-cuts rooms under the same
+// names, and the HTTP cache (GitHub Pages: max-age=600) can still hold the previous release's bytes, which the cache-first
+// image cache below would then keep for the whole release. "no-cache" revalidates: an unchanged file costs a 304, never
+// the whole file again. Every network fetch of a picture or an unversioned shell file in this worker goes through it.
+function revalidatedRequest(request){ return new Request(request,{cache:"no-cache"}); }
 function cacheNameForRevision(revision){ return revision ? `${CACHE_PREFIX}${revision}` : ""; }
 function revisionFromCacheName(cacheName){ return cacheName&&cacheName.startsWith(CACHE_PREFIX)?cacheName.slice(CACHE_PREFIX.length):""; }
 function compareRuntimeRevisions(a,b){
@@ -609,13 +615,13 @@ async function v10ImageResponse(event,request,path){
     const revision=await v10ImageRevision(); const cache=await caches.open(v10ImageCacheName(revision)); const key=scopeUrl(path).href;
     const cached=await cache.match(key); if(cached){ return cached; }
     if(revision!==RUNTIME_REVISION){ const retained=await cachedShellResponse(path,revision); if(retained){ return retained; } }
-    const response=await fetch(request);
+    const response=await fetch(revalidatedRequest(request));
     if(response&&response.ok&&response.type==="basic"){ event.waitUntil(cache.put(key,response.clone()).catch(()=>{})); }
     return response;
 }
 async function unversionedShellResponse(event,request,path){
     const revision=await v10ImageRevision(); const cached=await cachedShellResponse(path,revision)||(revision!==RUNTIME_REVISION?await cachedShellResponse(path,RUNTIME_REVISION):null);
-    return cached||(revision===RUNTIME_REVISION&&OFFLINE_PACK_PATHS.has(path)?offlinePackResponse(event,path):fetch(request));
+    return cached||(revision===RUNTIME_REVISION&&OFFLINE_PACK_PATHS.has(path)?offlinePackResponse(event,path):fetch(revalidatedRequest(request)));
 }
 self.addEventListener("fetch",event=>{
     const request=event.request; if(request.method!=="GET"){return;} const url=new URL(request.url); const scope=scopeUrl(); if(url.origin!==scope.origin){return;}
