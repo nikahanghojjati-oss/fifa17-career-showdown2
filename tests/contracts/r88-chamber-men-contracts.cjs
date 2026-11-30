@@ -213,7 +213,7 @@ const results=[];const ok=(id,label)=>{results.push(id);console.log(`ok ${result
   // An old two-letters-a-round record (schemaVersion 1) is never read as kicks.
   assert.equal(Step.record({...doc("LR","RL"),schemaVersion:1},1),null);
   // r100 FX2-03: a letter whose plain update may still land (held) is sent again for its kick; otherwise as before.
-  assert.match(read("js/chamberMenStep.js"),/const letter=keep\|\|engine\.pick\(timedOut\?null:sel\);[\s\S]{0,80}cmsSend\(io,ctx,letter,kick,stop\?\.live\?\.\(\)===false\?null:confirmed\)/,"the screen sends the kick it is showing; out of time it sends \"-\" (Codex #1232)");
+  assert.match(read("js/chamberMenStep.js"),/const letter=keep\|\|engine\.pick\(timedOut\?null:sel\),[\s\S]{0,240}cmsSend\(io,ctx,letter,kick,stop\?\.live\?\.\(\)===false\?null:confirmed\)/,"the screen sends the kick it is showing; out of time it sends \"-\" (Codex #1232)");
   // Both lock in at once: the Rules refuse the loser against the record the winner just changed; one retry on the record as
   // it is now puts his letter in; a second refusal is passed on (no loop of billed reads).
   {
