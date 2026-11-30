@@ -1,0 +1,12 @@
+{
+  "path": "tests/contracts/r100-join-league-cover-contracts.cjs",
+  "patterns": [
+    "^js/v10Screens\\.js$",
+    "^js/v10Setup\\.js$",
+    "^js/leagueRouletteStep\\.js$",
+    "^css/v10Shell\\.css$",
+    "^tests/browser/r100-join-league-cover-audit\\.cjs$",
+    "^tests/contracts/r100\\-join\\-league\\-cover\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-join\\-league\\-cover\\-contracts\\.json$"
+  ]
+}
