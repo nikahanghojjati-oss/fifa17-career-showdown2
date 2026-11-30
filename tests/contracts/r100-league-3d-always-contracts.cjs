@@ -146,7 +146,7 @@ async function g2(){
 async function g3(){
   {const w=world();const step=w.install();try{
     step.arm(true);step.sync({seed:"s|r",winner:"ligue_1",drops:2});await step.ensure();
-    const first=w.mounts[0].scene;first.canvas.fire("webglcontextlost");assert.equal(w.timers.length,1,"a lost context waits for the browser first");
+    const first=w.mounts[0].scene;first.canvas.fire("webglcontextlost");assert.equal(w.timers.filter(t=>t.f).length,1,"a lost context waits for the browser first");
     first.canvas.fire("webglcontextrestored");w.fireTimers();await flush();
     assert.equal(w.mounts.length,1,"given back in time: three.js restores it in place, no rebuild");assert.equal(first.alive,true);
   }finally{step.arm(false);w.restore();}}
