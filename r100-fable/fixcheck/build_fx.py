@@ -1,0 +1,162 @@
+"""Build the r100 Fable FIX-CHECK packets FX1-FX4 (3.0.0 Phoenix), one per fix PR set.
+
+Usage: python3 r100-fable/fixcheck/build_fx.py <gameplay checkout (any SHA; heads are fetched)> <out dir>
+
+Each packet: house text, the Fable finding as confirmed in the ledger, the PR diff of the
+product files, and the whole functions around every changed line at the PR head (real
+line numbers). Pinned to each PR's head SHA at build time (printed, and written into the packet).
+"""
+import json, os, re, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import excerpt
+
+REPO_DIR, OUT = sys.argv[1], sys.argv[2]
+GH = "nikahanghojjati-oss/fifa17-career-showdown2"
+LEDGER = "/mnt/project-files/gameplay/r100/fable/FINDINGS_LEDGER.md"
+PRODUCT = re.compile(r'^(js/|service-worker\.js$|index\.html$|firestore[^/]*\.rules$|css/)')
+
+PACKETS = [
+ dict(code="FX1", slug="RESUME_UNREAD_SEASON", prs=[1671], ids=["FR2-01"],
+  title="Resume never opens Career Start after a failed season read (FR2-01)",
+  near="the reload / CONTINUE SHOWDOWN / fresh-phone resume paths, `leaveIfEnded`, the Champion paths, the season-1 entry",
+  extra={(1671, "js/productionSharedJourneyEntry.js"): ["seasonResultsRoute", "afterSeasonResults", "leaveIfEnded", "land", "landDeferred", "enterAfterResume", "enterFailed", "openSharedExperience"],
+         (1671, "js/productionSharedMultiSeasonProgression.js"): ["L10-16", "pmspSharedMarker", "pmspRequest", "pmspRefreshNow", "pmspRefresh", "pmspResumeFromAuthority", "L286-287"]}),
+ dict(code="FX2", slug="CHAMBER_MEN_SENDS", prs=[1673], ids=["FR7-01", "FR7-02", "FR7-03", "FR7-04"],
+  title="Chamber Men sends never hang, never step back, keep their clock (FR7-01..04)",
+  near="turn order, one letter per kick, the 14.6 s miss deadline, the W8 bridge reads, the visibility resync, LOCK IN taps"),
+ dict(code="FX3", slug="NO_OLD_CLUBHOUSE_PICTURES", prs=[1677], ids=["FR8-03"],
+  title="The service worker never keeps an old clubhouse picture after an update (premium only)",
+  near="offline play and the offline pack, rollback (forced revision), navigations, the shell install, every cache lookup key",
+  known=["The runtime revision strings (2.12.0-r99 / 2.11.0-r98) are bumped to the 3.0.0 values in the release commit.", "The long SHELL_PATHS and OFFLINE_PACK_PATHS file lists (lines 125-401 and 411-442) are not shown: they are plain path strings."],
+  extra={(1677, "service-worker.js"): ["L1-124", "L402-640"]}),
+ dict(code="FX4", slug="END_OF_SHOWDOWN_AND_PAIRING_WAITS", prs=[1674, 1678], ids=["FR4-01", "FR4-02", "FR4-03", "FR4-04", "FR3-01", "FR3-02", "FR3-03", "FR3-04"],
+  title="End of Showdown and pairing-wait fixes (FR4-01..04, FR3-01..03)",
+  near="Terminal Close once and its published state, START after an early end, Final Winner, Daniel's code wait, Nik's JOIN, Remote Joining's join/offer waits, CONTINUE CAREER"),
+]
+
+HOUSE = """You are an independent red-team reviewer checking a FIX. Read only the code in this file. Change nothing, and write no patch longer than 5 lines.
+
+## The game in 6 lines
+- A private two-player FIFA 17 career "Showdown" between exactly two managers: Daniel (playerOne, the coordinator) and Nik (playerTwo), each on his own phone or Chromebook, sharing one Firebase Firestore database (Spark free tier: every read counts; the Firestore cache is memory-only). Google popup sign-in, remembered on the device; permanent pairing (Daniel's code, Nik's JOIN).
+- Each season, never skipped: Chamber Men (7 kicks each, turn by turn) -> Roster Russian Roulette -> Prime Pack -> Transfer War -> Season Results (private until both publish) -> the ONE shared Season Commit -> next season, or Terminal Close and Final Winner. END SHOWDOWN ends early (never counts). Equal points = DRAW.
+- House rules: the loading screen stays until the next screen is ready (Reus Gate, capped at 15 s); nothing is dimmed or covered; one phone never invents the other's action; private values never show early; no new confirm dialogs, warnings or extra taps.
+- "Phoenix" (3.0.0): no FAIR, NORMAL-PLAY sequence may break a Showdown: reloads, killed tabs, offline, sleep, a swapped phone, two tabs, clock jumps, a listener stream that dies silently, a service-worker update of this build.
+
+## Threat model
+- **Out of scope:** a modified app, the console, hand-made requests, a third person, "an attacker"; old saves, old versions, mixed versions and upgrade paths (pre-launch: both phones run this build). The one finished Arsenal v Burnley Showdown in History must keep its numbers.
+- **In scope:** anything the two managers can hit in normal play on the real app.
+
+## Your job
+Fable 5.2 found the bug(s) below in the 3.0.0 release candidate; an Opus verifier confirmed them against the code (the verdict and reason are quoted from the findings ledger). The pull request(s) below fix them. You get the diff of the product files and the whole functions around every changed line at the PR head, with their real line numbers. Answer exactly two questions:
+
+1. **Is each bug closed on every path?** Follow the original sequence and its variants (timing, reload, kill, offline, two tabs, the other phone acting at the same instant) through the new code. Name any path where the old failure, or the same failure by another door, still happens.
+2. **Did the fix break anything nearby?** In particular: a new stuck or looping state, a tap that now lands twice or never, extra Firebase reads in normal play (give the count per season), a mixed-versions route, the Reus Gate (a cover that stays up or drops onto the wrong screen), and {NEAR}.
+
+Label each finding **TRACED** (you followed every step through the quoted code) or **UNSURE** (it depends on code not shown, or timing you could not settle; say what). Never present a guess as a bug; try to refute it first by looking for the guard that stops it. Severity: P0 a Showdown can't continue / data lost / wrong winner; P1 a step blocked until reload or worse, a tap twice or never, a private value early; P2 wrong but recovers within about a minute or with one tap; P3 cosmetic. Do not report style, naming, tests, looks, or fixes that add a dialog, warning or tap.
+
+## Report format (plain words, one markdown answer)
+- First line: VERDICT: FIX HOLDS / FIX INCOMPLETE / FIX BREAKS SOMETHING, then the head(s) you reviewed.
+- One line per original finding ID: CLOSED or OPEN, with the reason in one sentence.
+- Then one block per new finding: ID ({JOB}-01, {JOB}-02, ...), severity, TRACED/UNSURE, what the player sees, the sequence, file:line + quote, the smallest fix idea. At most 5; stop at 2 TRACED P0/P1.
+- Close with what you could not check because it lives outside this packet.
+"""
+
+
+def sh(*a):
+    return subprocess.run(a, capture_output=True, text=True, check=True).stdout
+
+
+def pr_info(n):
+    pr = json.loads(sh('gh', 'api', f'repos/{GH}/pulls/{n}'))
+    files = json.loads(sh('gh', 'api', '--paginate', f'repos/{GH}/pulls/{n}/files'))
+    return pr, files
+
+
+def show(sha, path):
+    return subprocess.run(['git', '-C', REPO_DIR, 'show', f'{sha}:{path}'], capture_output=True, text=True, check=True).stdout
+
+
+def changed_new_lines(patch):
+    out, new = [], 0
+    for line in patch.split('\n'):
+        m = re.match(r'@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@', line)
+        if m: new = int(m.group(1)); continue
+        if line.startswith('+'): out.append(new); new += 1
+        elif line.startswith('-'): out.append(new)  # a deletion sits before this new line
+        else: new += 1
+    return sorted(set(out))
+
+
+def enclosing(text, lines, extra=()):
+    names = sorted(set(re.findall(r'function\s+([A-Za-z_$][\w$]*)\s*\(', text)))
+    spans = []
+    for nm in names:
+        try: spans.append(excerpt.find(text, nm))
+        except Exception: pass
+    n = text.count('\n') + 1
+    items = []
+    for L in lines:
+        best = None
+        for a, b in spans:
+            if a <= L <= b and (best is None or b - a < best[1] - best[0]): best = (a, b)
+        if best is None or best[1] - best[0] > 260:
+            best = (max(1, L - 12), min(n, L + 12))
+        items.append(best)
+    return excerpt.ranges(text, items + list(extra))
+
+
+def ledger_rows(ids):
+    rows = [l for l in open(LEDGER, encoding='utf-8').read().split('\n') if l.startswith('| ')]
+    head = "| ID | Severity (Fable) | Verdict (Opus verifier) | Reason (verifier, at RC tip 97ebbf98) | Fix PR |\n|---|---|---|---|---|"
+    picked = [r for r in rows if any(r.startswith(f'| {i} |') for i in ids)]
+    return head + "\n" + "\n".join(picked)
+
+
+def lang(p):
+    return 'javascript' if p.endswith('.js') else ('html' if p.endswith('.html') else '')
+
+
+def build(pk):
+    heads, body_prs, body_files = [], "", ""
+    for n in pk['prs']:
+        pr, files = pr_info(n)
+        sha = pr['head']['sha']; heads.append((n, sha))
+        subprocess.run(['git', '-C', REPO_DIR, 'fetch', '-q', '--depth', '1', 'origin', sha], check=True)
+        body_prs += f"- PR #{n} \"{pr['title']}\", head `{sha}`, into `{pr['base']['ref']}`.\n"
+        prod = [f for f in files if PRODUCT.match(f['filename'])]
+        tests = [f['filename'] for f in files if not PRODUCT.match(f['filename'])]
+        if tests: body_prs += f"  (Also changes tests only, not shown: {', '.join(tests)}.)\n"
+        for f in prod:
+            body_files += f"\n## PR #{n} DIFF: {f['filename']} (+{f['additions']} -{f['deletions']})\n```diff\n{f.get('patch','(no patch)')}\n```\n"
+        names = [f['filename'] for f in prod]
+        ctx = [p for (pn, p) in pk.get('extra', {}) if pn == n and p not in names]
+        for path in names + ctx:
+            f = next((x for x in prod if x['filename'] == path), {})
+            text = show(sha, path); L = text.split('\n')
+            if L and L[-1] == '': L = L[:-1]
+            try: rs = enclosing(text, changed_new_lines(f.get('patch', '')), pk.get('extra', {}).get((n, path), []))
+            except Exception as e: sys.exit(f"{path}: {e!r}")
+            what = "the functions around each change and their callers" if f else "context (not changed by the PR)"
+            body_files += f"\n## PR #{n} FILE AT HEAD {sha[:8]}: {path} ({len(L)} lines in total), {what}\n"
+            for a, b in rs:
+                b = min(b, len(L))
+                body_files += f"### lines {a}-{b}\n```{lang(path)}\n" + "\n".join(f"{i}: {L[i-1]}" for i in range(a, b + 1)) + "\n```\n"
+    code = pk['code']
+    out = f"# Fable 5.2 fix check {code}: {pk['title']}\n\n" + HOUSE.replace('{JOB}', code).replace('{NEAR}', pk['near'])
+    out += "\n## Code\n- Repo nikahanghojjati-oss/fifa17-career-showdown2. Base: gameplay/r100 (the 3.0.0 release branch).\n" + body_prs
+    out += "- Diffs are the PR's own diff against its base. Excerpts are exact lines of the file at the PR head, each prefixed with its real line number.\n"
+    out += f"\n## The original finding(s), as confirmed\n{ledger_rows(pk['ids'])}\n"
+    out += "\n## Known (do not report)\n- Any ledger row above whose verdict is NOT A BUG (it is pinned by a test).\n- Old saves, older builds and mixed versions (pre-launch).\n" + "".join(f"- {k}\n" for k in pk.get('known', []))
+    out += body_files + f"\n(End of packet {code}. Answer with the report only.)\n"
+    name = f"{code}_{pk['slug']}.md"
+    open(os.path.join(OUT, name), 'w', encoding='utf-8').write(out)
+    return name, heads, len(out.encode())
+
+
+os.makedirs(OUT, exist_ok=True)
+summary = []
+for pk in PACKETS:
+    name, heads, size = build(pk)
+    summary.append((pk['code'], name, heads, size))
+    print(pk['code'], size // 1024, 'KB', name, ' '.join(f'#{n}@{s[:8]}' for n, s in heads))
+json.dump(summary, open(os.path.join(OUT, 'heads.json'), 'w'), indent=1)
