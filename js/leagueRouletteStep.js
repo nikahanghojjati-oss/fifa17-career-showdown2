@@ -243,6 +243,9 @@
   }
   // js/v10Setup.js: hold Select League (the loading screen stays) while the armed board is not drawn yet.
   function lrsHolding(){return armed&&!failed&&!lrsAlive();}
+  // js/v10Setup.js, at the hold's cap (js/v10Screens.js LOAD_HOLD_MAX_MS): a board still not drawn is given up, as a failed build
+  // is: the plain wheel takes its place and the screen is shown, so the cover never lowers onto an empty board.
+  function lrsAbandon(){if(!armed||failed||lrsAlive())return false;lrsTeardown();failed=true;lrsSetOn(false);lrsRelease();lrsEmit("failed");return true;}
 
   function lrsEnsure(rebuild=false){
     if(!armed||failed)return Promise.resolve(null);
@@ -352,5 +355,5 @@
   // Phoenix W5: a new Showdown (or the ended one let go on Home) puts this module's Showdown data back to a fresh page's (the reset in js/persistentNikDanielPair.js).
   try{(root.CareerModeShowdownClears||(root.CareerModeShowdownClears={}))["league-roulette"]=()=>{if(root.getActiveScreenName?.()===SCREEN_ID)return "skip";lrsTeardown();target={seed:"",winner:null,drops:0,instant:false};ledgerSeen=false;firstDrops=0;lrsFreshSync();};}catch(_error){}
   return Object.freeze({contractVersion:1,feature:"cms-league-roulette-step",screenId:SCREEN_ID,
-    arm:lrsArm,idle:lrsIdle,armed:()=>armed,holding:lrsHolding,ensure:()=>lrsEnsure(),sync:lrsSync,stage:lrsStage,busy:lrsBusy,caughtUp:lrsCaughtUp,leagueOut:lrsLeagueOut,failed:()=>failed,on:lrsOn,dispose:lrsTeardown});
+    arm:lrsArm,idle:lrsIdle,armed:()=>armed,holding:lrsHolding,abandon:lrsAbandon,ensure:()=>lrsEnsure(),sync:lrsSync,stage:lrsStage,busy:lrsBusy,caughtUp:lrsCaughtUp,leagueOut:lrsLeagueOut,failed:()=>failed,on:lrsOn,dispose:lrsTeardown});
 });

@@ -301,6 +301,7 @@
       prepare:typeof definition.prepare==="function"?definition.prepare:null,
       frame:definition.frame,mount:definition.mount,
       unmount:typeof definition.unmount==="function"?definition.unmount:null,
+      holdCap:typeof definition.holdCap==="function"?definition.holdCap:null,
       overlay:definition.overlay===true,
       slowHold:definition.slowHold===true,
       auto:definition.auto!==false,
@@ -346,9 +347,10 @@
   const vsGateSlow=()=>[...pending.keys()].some(id=>(registry.get(id)?.slowHold===true||slowNow.has(id)||vsSlowDeferred(id))&&vsIsShown(id));
   // holdNow(id): a module about to start a long build for a shown screen that is not drawn yet (js/leagueRouletteStep.js, the
   // board, which the shared presentation may start before Team V's file for the screen has even registered) holds the screen
-  // and brings the loading screen up whole at once. A drawn screen is never covered again.
+  // and brings the loading screen up whole at once. A drawn screen is never covered again; one drawn but still covered (pending,
+  // not revealed) may be held, so the cover stays until the module shows it (r100 L10 on #1678).
   function vsHoldNow(id){
-    if(!vsIsShown(id)||mounted.has(id))return false;
+    if(!vsIsShown(id)||(mounted.has(id)&&!pending.has(id)))return false;
     slowNow.add(id);
     if(!pending.has(id)){const host=vsHost(id);if(!host||!host.dataset)return false;host.dataset.v10Pending="1";pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});vsSyncStyles();}
     vsGateHold(true);
@@ -425,9 +427,15 @@
     const entry=pending.get(id);
     if(!entry)return;
     if((loadingNow.has(id)||lateLoading.has(id)||vsHeld(id))&&vsIsShown(id)&&vsNow()-entry.since<LOAD_HOLD_MAX_MS){entry.timer=root.setTimeout(()=>vsPendingTimeout(id),250);return;}
+    // At the cap (only then: not when the screen was left) a shown screen still held by its own module (Select League's board,
+    // never drawn) is given up by that module (the plain wheel in its place) before the cover lowers onto it.
+    if(vsIsShown(id)&&vsNow()-entry.since>=LOAD_HOLD_MAX_MS&&vsHeld(id))try{registry.get(id)?.holdCap?.();}catch(_error){}
     vsSettle(id);
   }
-  function vsHeld(id){try{return !mounted.has(id)&&registry.get(id)?.frame?.()===HOLD;}catch(_error){return false;}}
+  // Held: a screen whose frame answers HOLD and that is not drawn yet, or (r100 L10 on #1678) one drawn but not yet revealed that
+  // its module held with holdNow() (Select League's look mounted on Nik's JOIN before the board was armed): it stays covered
+  // until the module shows it, capped like every hold. A revealed screen is never held again.
+  function vsHeld(id){try{return (!mounted.has(id)||(pending.has(id)&&slowNow.has(id)))&&registry.get(id)?.frame?.()===HOLD;}catch(_error){return false;}}
   function vsSettle(id,reveal=false){
     const entry=pending.get(id);
     if(!entry)return;
@@ -514,13 +522,13 @@
       const current=mounted.get(id);
       // HOLD: nothing to draw yet. A drawn screen keeps its frame; a covered one stays covered (its module shows it later).
       if(frame===HOLD){
-        if(current)return true;
+        if(current)return true;// a drawn screen keeps its frame; finally leaves it pending while vsHeld (held by its module)
         held=true;
         if(!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});vsGateHold(def.slowHold);vsSyncStyles();}
         else if(def.slowHold)vsGateHold(true);
         return false;
       }
-      if(current&&current.frame===frame&&current.host===host&&host.isConnected!==false)return true;
+      if(current&&current.frame===frame&&current.host===host&&host.isConnected!==false){if(pending.has(id)&&slowNow.has(id)&&!decoding.has(id))revealed=true;return true;}
       // A screen drawn for the first time (or drawn again) keeps its content invisible until its pictures are decoded, then
       // reveals once; a screen the app did not expect() gets that pending state here.
       if(!current&&!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});vsGateHold();}
@@ -535,7 +543,15 @@
       // Still pending (content invisible) while the pictures decode; the reveal below starts only once they are ready.
       if(pending.has(id)){decoding.set(id,token);try{await vsDecodeImages(host,id);}finally{if(decoding.get(id)===token)decoding.delete(id);}if(vsIsShown(id)&&mounted.get(id)?.frame===frame)revealed=true;}
       return true;
-    }finally{if(!held&&!decoding.has(id))vsSettle(id,revealed);}
+    }finally{if(!held&&!decoding.has(id)&&!vsHeld(id))vsSettleDrawn(id,revealed);}
+  }
+  // r100 L10 on #1678: a slow screen (Select League) drawn while its own cover is up stays covered (pending) until that cover's
+  // minimum (GATE_MIN_MS) is over, when the cover would lower anyway: a board armed meanwhile (the pair going active just after
+  // Nik's JOIN opened the screen) can still hold it with holdNow() instead of finding it drawn and building with no cover.
+  function vsSettleDrawn(id,reveal){
+    const entry=pending.get(id),left=entry&&registry.get(id)?.slowHold===true&&gate.raisedAt?GATE_MIN_MS-(vsNow()-gate.raisedAt):0;
+    if(!(left>0)){vsSettle(id,reveal);return;}
+    root.setTimeout(()=>{if(pending.get(id)===entry&&!vsHeld(id)&&!decoding.has(id))vsSettle(id,reveal);},left);
   }
   function vsHide(id){vsSettle(id);vsUnmount(id);vsSyncStyles();}
   // The app rewrote the screen's host (e.g. its old renderer ran): forget the drawn frame so the next show() draws

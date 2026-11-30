@@ -268,6 +268,9 @@
     if(step&&step.holding()){void step.ensure();return true;}
     return false;
   }
+  // r100 L10 on #1678: Select League still held for its board at the hold's cap (the board never drew: a build that hangs, a GPU
+  // that never answers) gets the plain wheel, so the loading screen never lowers onto an empty board.
+  function v26LeagueCap(){try{const step=root.CareerModeLeagueRouletteStep;if(step&&typeof step.abandon==="function")step.abandon();}catch(_error){}}
   function v26Install(){
     const screens=v26Screens(),doc=v26Doc();
     if(installed||!screens||!doc)return api;
@@ -277,7 +280,7 @@
     for(const id of Object.keys(SCREENS)){
       // R98-01: Select League stays behind the loading screen while the League Roulette board is still being built (Reus Gate);
       // js/leagueRouletteStep.js shows it again once the board has drawn, or at once where 3D cannot run.
-      screens.register(id,{css:[],js:[],slowHold:id==="leagueWheelScreen",frame:()=>id==="leagueWheelScreen"&&screens.HOLD&&v26LeagueHeld()?screens.HOLD:FRAMES[id],mount:(frame,host)=>v26Mount(frame,host),unmount:host=>v26Unmount(host)});
+      screens.register(id,{css:[],js:[],slowHold:id==="leagueWheelScreen",frame:()=>id==="leagueWheelScreen"&&screens.HOLD&&v26LeagueHeld()?screens.HOLD:FRAMES[id],holdCap:id==="leagueWheelScreen"?v26LeagueCap:undefined,mount:(frame,host)=>v26Mount(frame,host),unmount:host=>v26Unmount(host)});
     }
     v26WatchScreens();
     const current=v26ActiveScreen();
