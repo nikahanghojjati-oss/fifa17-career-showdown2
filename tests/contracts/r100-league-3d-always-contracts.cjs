@@ -180,13 +180,17 @@ async function g4(){
   const src=pick(S,/  const leagueHeld=\(\)=>\{[\s\S]*?\n  \};\n  const leagueGate=[^\n]*\n/);
   const ctx={left:15000,active:"leagueWheelScreen",pendingAttr:true,ticks:0};
   ctx.startupCapLeft=()=>ctx.left;
-  ctx.root={getActiveScreenName:()=>ctx.active,document:{getElementById:id=>id==="leagueWheelScreen"?{hasAttribute:a=>a==="data-v10-pending"&&ctx.pendingAttr}:null},setTimeout:(f)=>{ctx.ticks+=1;setImmediate(f);}};
+  ctx.root={getActiveScreenName:()=>ctx.active,document:{getElementById:id=>id===ctx.active?{hasAttribute:a=>a==="data-v10-pending"&&ctx.pendingAttr}:null},setTimeout:(f)=>{ctx.ticks+=1;setImmediate(f);}};
   vm.createContext(ctx);vm.runInContext(src+";globalThis.gate=leagueGate;globalThis.heldNow=leagueHeld;",ctx);
   let done=false;const p=ctx.gate().then(()=>{done=true;});
   await flush(10);assert.equal(done,false,"held while Select League is not drawn");
   ctx.pendingAttr=false;await p;assert.equal(done,true,"let go once it is drawn");
   ctx.pendingAttr=true;ctx.left=0;assert.equal(ctx.heldNow(),false,"bounded by the startup cap");
-  ctx.left=5000;ctx.active="transferChallenge";assert.equal(ctx.heldNow(),false,"only Select League");
+  // Phoenix r100 FR8-04: every game screen a resume lands on, not only Select League; Home is never waited on here.
+  ctx.left=5000;for(const id of ["transferChallenge","chamberMenScreen","seasonEntry"]){ctx.active=id;assert.equal(ctx.heldNow(),true,`${id}: held while it is not drawn`);}
+  ctx.pendingAttr=false;assert.equal(ctx.heldNow(),false,"a drawn screen is let go");
+  ctx.pendingAttr=true;ctx.active="mainMenu";assert.equal(ctx.heldNow(),false,"Home is not waited on here (the Reus Gate did)");
+  ctx.active=null;assert.equal(ctx.heldNow(),false,"no screen: let go");
   ok("G4","a resume landing on Select League keeps the startup loading screen until the board and its room are drawn (15 s cap)");
 }
 
