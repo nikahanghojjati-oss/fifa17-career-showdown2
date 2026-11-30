@@ -95,7 +95,7 @@ async function drain(){for(let i=0;i<300;i++)await Promise.resolve();}
 function remoteGame(){
   let now=1800000000000,offer=null,gate=null;const sessions=new Map(),offerReads={count:0,inFlight:0,most:0};
   function player(role,{sessionId=FRESH,locks=null,AbortSignal:abortSignal=null,joinFails=0}={}){
-    const uid=role==="playerOne"?"daniel":"nik",deviceId="device_"+(role==="playerOne"?"d":"e").repeat(32),timers=new Map();let timerId=0,healthy=false;
+    const uid=role==="playerOne"?"daniel":"nik",deviceId="device_"+(role==="playerOne"?"d":"e").repeat(32),timers=new Map();let timerId=0,healthy=false,readGate=null;
     const calls={hosts:0,joins:0,sessionReads:0};const asks=[];
     class E{constructor(){this.children=[];this.dataset={};this.classList={add(){},remove(){},toggle(){}};}append(...n){this.children.push(...n);}appendChild(n){this.children.push(n);return n;}prepend(...n){this.children.unshift(...n);}replaceChildren(...n){this.children=n;}setAttribute(){}focus(){}addEventListener(){}querySelector(){return null;}}
     const events={};const document={visibilityState:"visible",body:new E(),createElement:()=>new E(),createTextNode:()=>new E(),getElementById:()=>null,querySelector:()=>null,addEventListener(){}};
@@ -117,12 +117,14 @@ function remoteGame(){
       CareerModeOnlinePlayerIdentity:{getState:()=>({managerId:uid})},
       CareerModePersistentNikDanielPair:{getPartnerState:()=>({status:"ready",accountId:uid,record:{active:true}})},
       CareerModeSparkPrivateSession:{},CareerModeSparkStandardAuthPrivateSession:{generateSessionId:()=>sessionId,normalizeSessionId:v=>v,
-        readSession:async({sessionId})=>{calls.sessionReads++;return result(sessionId);},
+        readSession:async({sessionId})=>{calls.sessionReads++;const seen=result(sessionId);if(readGate){const held=readGate;readGate=null;await held;}return seen;},
         openSession:async({sessionId,ttlMs})=>{calls.hosts++;sessions.set(sessionId,{state:"open",expiry:now+ttlMs});return result(sessionId);},
         joinSession:async({sessionId})=>{if(joinFails>0){joinFails--;return {ok:false,code:"PRIVATE_SESSION_STATE_CONFLICT",message:"The session already changed."};}calls.joins++;sessions.get(sessionId).state="active";return result(sessionId);}}
     });
     vm.runInContext(read("js/sparkRemoteJoining.js"),root,{filename:"sparkRemoteJoining.js"});
     return {remote:root.CareerModeSparkRemoteJoining,calls,asks,setHealthy(value){healthy=value;},
+      /* FR3-03: the next session read answers what it saw when it started, once the test lets it go */
+      holdRead(){let open;readGate=new Promise(resolve=>{open=resolve;});return ()=>open();},
       ask:owner=>[...asks].reverse().find(a=>a.owner===owner),
       async online(){await events.online();await drain();},
       async tick(){const due=[...timers];timers.clear();for(const [,timer] of due)await timer.fn();await drain();}};
@@ -309,6 +311,22 @@ test("JS-15: a check still running when the ten-minute wait pauses joins nothing
   assert.equal(nik.calls.joins,1,"TRY AGAIN (or coming back online) joins at once");
 });
 
+test("JS-16 (FR3-03): a join wake that came while Daniel's own check was busy lets no timed check stand down: the next 4 s check sees Nik",async()=>{
+  const g=remoteGame(),daniel=g.player("playerOne"),nik=g.player("playerTwo");
+  assert.equal((await daniel.remote.autoConnect()).kind,"hosted");
+  daniel.setHealthy(true);for(let i=0;i<3;i++){g.advance(3000);await daniel.tick();}
+  // Daniel's CHECK STATUS reads the session (still open); Nik joins while that read is on the line; its wake finds Daniel busy.
+  const release=daniel.holdRead(),refresh=daniel.remote.refreshSession();await drain();
+  assert.equal(daniel.remote.getState().busy,true,"Daniel's own check is running");
+  assert.equal((await nik.remote.autoConnect()).ok,true);assert.equal(nik.calls.joins,1);
+  daniel.ask("remote-join-session").wake();await drain();
+  release();await refresh;await drain();
+  assert.notEqual(daniel.remote.getState().sessionState,"active","the check answered what it saw before Nik joined");
+  const before=daniel.calls.sessionReads;g.advance(4000);await daniel.tick();
+  assert.equal(daniel.calls.sessionReads-before,1,"the next timed check reads although the listener is healthy");
+  assert.equal(daniel.remote.getState().sessionState,"active","and finds Nik's join (no wait of up to 30 s)");
+});
+
 test("JS-9: the code says what the tests above rely on",()=>{
   const pair=read("js/persistentNikDanielPair.js"),remote=read("js/sparkRemoteJoining.js"),budget=read("js/sparkPrivatePairing.js");
   const close=read("js/productionSharedTerminalClose.js"),setup=read("js/productionSharedShowdownPresentation.js");
@@ -329,7 +347,7 @@ test("JS-9: the code says what the tests above rely on",()=>{
   assert.match(remote,/!srjState\.busy&&srjOfferWaking!==generation&&/);assert.match(remote,/!srjState\.busy&&srjJoinWaking!==generation&&/);
   assert.match(remote,/srjState\.auto==="waiting"&&!srjState\.waitRetry&&!srjHasNonterminalSession\(\)&&root\.document\?\.visibilityState!=="hidden"\?`rivalries/);
   assert.match(remote,/function srjJoinWaitPath\(sessionId\)\{return srjHostWaitingForJoin\(sessionId\)&&!srjState\.waitRetry&&/);
-  assert.match(remote,/SRJ_OFFER_MIN_LIFE_MS&&srjState\.auto==="waiting"&&!srjState\.waitRetry&&!srjState\.busy&&/);
+  assert.match(remote,/if\(generation===srjWaitGeneration&&joinable&&srjState\.auto==="waiting"&&!srjState\.waitRetry&&!srjState\.busy&&/);
   assert.match(remote,/while\(run\.again&&srjOfferCheck===run&&generation===srjWaitGeneration&&srjState\.auto==="waiting"&&!srjState\.waitRetry&&/);
   assert.match(remote,/while\(run\.again&&srjJoinCheck===run&&generation===srjWaitGeneration&&!srjState\.busy&&!srjState\.waitRetry&&/);
   // The rivalry document itself may be a wait path.

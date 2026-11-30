@@ -217,7 +217,7 @@ const closedPair={status:"unpaired",rivalryId:null,connectionState:null,closedRi
   // F3-16 the reload resume asks before START (js/onlinePlayerIdentity.js), and only when the fresh read says nothing is live.
   {
     const identity=read("js/onlinePlayerIdentity.js");
-    assert.match(identity,/if\(next\?\.connectionState==="active"&&next\.rivalryId\)return pair\.continuePair\(\);[^]*?const champion=root\.CareerModeProductionSharedJourneyEntry\?\.championTakingOver\?\.\(next\);if\(champion\)return Promise\.resolve\(champion\)\.then\(\(\)=>next,\(\)=>next\);[^]*?return openCanonicalStart\(\);/);
+    assert.match(identity,/if\(next\?\.connectionState==="active"&&next\.rivalryId\)return pair\.continuePair\(\);[^]*?const champion=root\.CareerModeProductionSharedJourneyEntry\?\.championTakingOver\?\.\(next\);if\(champion\)return Promise\.resolve\(champion\)\.then\(\(\)=>next,\(\)=>next\);[^]*?return openCanonicalStart\(\{liveTap:wasLive\}\);/);
     ok("F3-16","openCanonicalCareerContinue hands a closed Showdown to the Champion before START");
   }
   console.log(`PASS r96 final resume contracts (${passed} checks)`);

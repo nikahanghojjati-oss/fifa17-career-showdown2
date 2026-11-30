@@ -4,6 +4,7 @@
 // START, whose read rightly found nothing live, and opened the seasons screen: CONTINUE landed on a new Showdown's setup. A tap
 // on a LIVE tile is a CONTINUE: when the fresh read finds nothing live any more it stays on Home, which redraws as having no live
 // Showdown (no read, no timer and no extra tap of its own). The next tap is a normal START. Every other START answer is unchanged.
+// FR3-02 (Fable FR3, L7): Home's CONTINUE CAREER of a Showdown the page still held as live is the same LIVE tap.
 // js/onlinePlayerIdentity.js runs in a sandbox with a minimal DOM and stubbed account, device, pair and START decision modules.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -42,6 +43,8 @@ function harness({manager="daniel",live=true,bus=null,screen="mainMenu",rivalry=
   const tile=new El("newShowdown");
   for(const cls of ["menuTileCode","menuTileLabel","menuTileMeta"])tile.append(new El("",cls));
   byId.set("newShowdown",tile);
+  // FR3-02: Home's CONTINUE CAREER tile (the same LIVE Showdown, entered through the pair's continue).
+  const careerTile=new El("continueCareer");for(const cls of ["menuTileCode","menuTileLabel","menuTileMeta"])careerTile.append(new El("",cls));byId.set("continueCareer",careerTile);
   const document={visibilityState:"visible",head:new El("head"),body:new El("body"),documentElement:new El("html"),
     getElementById:id=>byId.get(id)||null,querySelector:()=>null,querySelectorAll:()=>[],createElement:tag=>new El("",tag),
     addEventListener:(type,fn)=>{if(type==="click")clicks.push(fn);}};
@@ -79,7 +82,8 @@ function harness({manager="daniel",live=true,bus=null,screen="mainMenu",rivalry=
   const api=sandbox.CareerModeOnlinePlayerIdentity;
   const text=cls=>tile.querySelector(`.${cls}`).textContent;
   function tap(){const event={target:tile.querySelector(".menuTileLabel"),defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){}};for(const fn of clicks)fn(event);return event;}
-  return {api,tile,code:()=>text("menuTileCode"),label:()=>text("menuTileLabel"),meta:()=>text("menuTileMeta"),busy:()=>tile.getAttribute("aria-busy")==="true",tap,calls,pair,sandbox,decide:(value,endedElsewhere=false)=>{nextDecision={value,endedElsewhere};}};
+  function tapContinue(){const event={target:careerTile.querySelector(".menuTileLabel"),defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){}};for(const fn of clicks)fn(event);return event;}
+  return {api,tile,tapContinue,code:()=>text("menuTileCode"),label:()=>text("menuTileLabel"),meta:()=>text("menuTileMeta"),busy:()=>tile.getAttribute("aria-busy")==="true",tap,calls,pair,sandbox,decide:(value,endedElsewhere=false)=>{nextDecision={value,endedElsewhere};}};
 }
 async function ready(h){const state=await h.api.initialize();assert.equal(state.status,"ready","the player is signed in and chosen");await settle();}
 
@@ -158,6 +162,22 @@ await check("L6 the tab that ends the Showdown tells this device's other tabs (n
   assert.deepEqual(home.calls.navigations,[],"nothing opens by itself");
   const relay=identitySource.slice(identitySource.indexOf("const ENDED_CHANNEL="),identitySource.indexOf("function watchHomeTilePair("));
   assert.doesNotMatch(relay,/localStorage|sessionStorage|indexedDB|setTimeout|setInterval/,"the relay uses no storage and no timer");
+});
+await check("L7 FR3-02: Daniel's CONTINUE CAREER after Nik ended the Showdown on his phone stays on Home (no seasons screen); a START then opens it",async()=>{
+  const h=harness();await ready(h);
+  assert.equal(h.code(),"LIVE","this page still holds the Showdown as live");
+  h.pair.serverEnds();h.decide({action:"new",rivalryId:null,totalSeasons:null,reason:"new"});
+  const event=h.tapContinue();assert.equal(event.defaultPrevented,true,"the CONTINUE CAREER tap is handled here");await settle();
+  assert.ok((h.calls.pairReads||0)>=1,"the continue's own pair read finds the Showdown ended");
+  assert.deepEqual(h.calls.navigations,[],"no seasons screen: a CONTINUE never lands on a new Showdown's setup");
+  assert.deepEqual(h.calls.follow,[],"nothing is entered");assert.equal(h.calls.connect,0,"no Connect Players either");
+  assert.deepEqual([h.code(),h.label()],["NEW","START A SHOWDOWN"],"Home now reads as having no live Showdown");assert.deepEqual(h.calls.reports,[]);
+  h.decide({action:"new",rivalryId:null,totalSeasons:null,reason:"new"});h.tap();await settle();
+  assert.deepEqual(h.calls.navigations,["createShowdown"],"Daniel's next START opens the seasons screen as before");
+  // Nothing was live before the tap (a career with no Showdown): CONTINUE CAREER's START is unchanged.
+  const g=harness({live:false});await ready(g);g.decide({action:"new",rivalryId:null,totalSeasons:null,reason:"new"});
+  g.tapContinue();await settle();
+  assert.deepEqual(g.calls.navigations,["createShowdown"],"a CONTINUE CAREER with nothing live opens the seasons screen as before");
 });
 console.log(`r100 live tile ended elsewhere contracts: ${passed} passed`);
 })().catch(error=>{console.error(error);process.exit(1);});

@@ -147,10 +147,14 @@
          poll stops, because Nik's JOIN closes the code: a reload (or any refresh) that read the pair link just before his join
          landed and the code just after it saw "pending" with a closed code and stopped for good, so Daniel sat on WAITING. */
       if(!pairWaitLastLookDue(key)){pairClearWaitingTimer();return;}
-      if(!pairWaitLastLookUntil)pairWaitLastLookUntil=Date.now()+PAIR_WAIT_WINDOW_MS;
-      if(Date.now()>=pairWaitLastLookUntil){pairWaitLastLookKey=key;pairClearWaitingTimer();return;}
+      /* FR3-01 (Fable FR3): the look's window runs only while a waiting screen is shown. Off it (tab hidden, another screen)
+         the window starts again when it is shown, checked every 15 s with no read, for at most 30 min of waiting. */
+      const shown=pairWaitScreenShown();
+      if(!shown){pairWaitLastLookUntil=0;if(Date.now()-pairWaitSince>=PAIR_WAIT_UNKNOWN_CAP_MS){pairWaitLastLookKey=key;pairClearWaitingTimer();return;}}
+      else if(!pairWaitLastLookUntil)pairWaitLastLookUntil=Date.now()+PAIR_WAIT_WINDOW_MS;
+      if(shown&&Date.now()>=pairWaitLastLookUntil){pairWaitLastLookKey=key;pairClearWaitingTimer();return;}
       if(pairWaitTimer!==null||typeof root.setTimeout!=="function")return;
-      pairWaitTimer=root.setTimeout(()=>{pairWaitTimer=null;void pairWaitingPollTick();},PAIR_WAIT_FAST_MS);pairWaitTimer?.unref?.();return;
+      pairWaitTimer=root.setTimeout(()=>{pairWaitTimer=null;void pairWaitingPollTick();},shown?PAIR_WAIT_FAST_MS:PAIR_WAIT_SLOW_MS);pairWaitTimer?.unref?.();return;
     }
     if(pairWaitTimer!==null||typeof root.setTimeout!=="function")return;
     const delay=Math.max(0,Math.min(Date.now()-pairWaitSince<PAIR_WAIT_WINDOW_MS?PAIR_WAIT_FAST_MS:PAIR_WAIT_SLOW_MS,pairWaitStopAt()-Date.now()));
@@ -169,14 +173,18 @@
       const key=pairWaitingKey();
       /* r100 B6 JOIN speed: a timed check stands down while the healthy listener watches the rivalry (its wake checks at once) */
       pairWaitWatch();const standDown=!woken&&Date.now()<pairWaitStopAt()&&Date.now()-pairWaitCheckedAt<PAIR_WAIT_BACKSTOP_MS&&pairWaitHealthy();
+      /* FR3-03 (Fable FR3): a wake that cannot read now (a refresh is running) lets no timed check stand down: the next one reads */
+      if(woken&&(state.busy||pairInitializePromise))pairWaitCheckedAt=0;
       if(key&&!standDown&&!state.busy&&!pairInitializePromise&&pairWaitScreenShown()&&(Date.now()<pairWaitStopAt()||pairWaitLastLookDue(key))&&root.CareerModeSparkPrivatePairing?.getState?.()?.registered===true){
         pairWaitCheckedAt=Date.now();
-        /* r100 B6: past the code's end this is the one last look; it is used up even if the read fails */
-        if(Date.now()>=pairWaitStopAt()){pairWaitLastLookKey=key;lastLook=true;}
+        /* r100 B6: past the code's end this is the one last look. FR3-01: it is used up once its read has answered; a read that
+           fails is tried again on the next check while the look's window lasts */
+        if(Date.now()>=pairWaitStopAt())lastLook=true;
         // Same read as CHECK STATUS (pair link + rivalry); the panel is only re-rendered when the connection changed.
         // r87 Fable F3-04: only these two documents are read fresh, never every read of the page.
         const context=await pairResolveContext(),budget=root.CareerModeFirestoreBudget;if(typeof budget?.wantFresh==="function"){for(const ref of [pairLinkReference(context),pairRivalryReference(context,state.rivalryId)])if(typeof ref?.path==="string"&&ref.path)budget.wantFresh(ref.path);}
         const link=await pairReadPairLink(context);
+        if(lastLook)pairWaitLastLookKey=key;
         if(pairWaitingKey()===key&&(!link||link.rivalryId!==state.rivalryId||link.connectionState!==state.connectionState)){
           await pairInitialize({force:true});
           // r79: Nik joined the very rivalry this device was waiting on, so Daniel goes on into the Showdown by himself.
