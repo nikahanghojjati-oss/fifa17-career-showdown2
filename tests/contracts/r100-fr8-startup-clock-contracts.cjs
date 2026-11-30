@@ -46,6 +46,16 @@ function world(){
   assert.ok(lowering[0].ms<=600,`the cover drops within GATE_MIN_MS (timer ${lowering[0].ms} ms) after the clock stepped back ten minutes`);
   assert.equal(lowering[0].ms,400,'the rest of GATE_MIN_MS on the steady clock');
 }
+// FR8-01 a2 (Verify P3): a coarse steady clock that reads 0 when the cover goes up (resistFingerprinting rounds to 100 ms)
+// still marks the cover as raised, so it lowers: a stuck cover would break "nothing covers anything".
+{
+  const w=world();w.clock.mono=0;w.registry.set('leagueWheelScreen',{slowHold:true});w.shown.add('leagueWheelScreen');
+  assert.equal(w.holdNow('leagueWheelScreen'),true);assert.equal(w.L.hidden,false,'the cover is up');
+  assert.ok(w.gate.raisedAt>0,`raised is never 0 (raisedAt ${w.gate.raisedAt})`);
+  w.pending.delete('leagueWheelScreen');w.timers.length=0;w.release();
+  const lowering=w.live();assert.equal(lowering.length,1,'the cover raised at clock 0 still lowers');
+  assert.ok(lowering[0].ms<=600,`within GATE_MIN_MS (timer ${lowering[0].ms} ms)`);
+}
 // FR8-01 b: a screen whose load is really stuck is let go at the 15 s cap, whatever the wall clock did.
 {
   const w=world();w.registry.set('seasonEntry',{});w.shown.add('seasonEntry');w.loadingNow.add('seasonEntry');
@@ -63,7 +73,7 @@ function world(){
   const uses=(body.match(/Date\.now\(\)/g)||[]).length;
   assert.equal(uses,1,'the only Date.now() left is vsNow\'s own fallback');
   assert.match(Vs,/const vsNow=\(\)=>\{try\{const p=root\.performance;if\(p&&typeof p\.now==="function"\)return p\.now\(\);\}catch\(_error\)\{\}return Date\.now\(\);\};/);
-  for(const re of [/gate\.raisedAt=vsNow\(\);/,/since:vsNow\(\)/,/vsNow\(\)-entry\.since<LOAD_HOLD_MAX_MS/,/Math\.min\(GATE_MIN_MS,Math\.max\(0,GATE_MIN_MS-\(vsNow\(\)-gate\.raisedAt\)\)\)/,/vsNow\(\)-lastTileTapAt<DOUBLE_TAP_MS/,/const now=vsNow\(\),last=Number\(tile\.dataset\.v10Tap\|\|0\)/])assert.match(Vs,re);
+  for(const re of [/gate\.raisedAt=Math\.max\(1,vsNow\(\)\);/,/since:vsNow\(\)/,/vsNow\(\)-entry\.since<LOAD_HOLD_MAX_MS/,/Math\.min\(GATE_MIN_MS,Math\.max\(0,GATE_MIN_MS-\(vsNow\(\)-gate\.raisedAt\)\)\)/,/vsNow\(\)-lastTileTapAt<DOUBLE_TAP_MS/,/const now=vsNow\(\),last=Number\(tile\.dataset\.v10Tap\|\|0\)/])assert.match(Vs,re);
 }
 // FR8-04: the startup loading screen waits for whichever game screen the resume landed on.
 {
