@@ -152,11 +152,12 @@ async function closedFrameKeepsTrophies(){
 }
 
 // JOB-1042: exercise the registered production frame source, including its async reader and redraw.
-async function closedReaderFrameSource(f,readImpl,{history=null,lazy=false}={}){
-  const defs={},timers=[],snapshots={history,terminal:f.terminal};let reads=0,wakes=0,loads=0;
+async function closedReaderFrameSource(f,readImpl,{history=null,lazy=false,clock=null,permanent=null}={}){
+  const defs={},timers=[],snapshots={history,terminal:f.terminal},listeners={};let reads=0,wakes=0,loads=0;
+  const listen=(type,fn)=>{(listeners[type]||(listeners[type]=[])).push(fn);};
   const user={uid:"daniel"},firestore={},firebaseSdk={doc(){},getDoc(){}};
-  const reader={async readCompletedShowdown(options){reads++;assert.equal(options.rivalryId,PAIR);assert.equal(options.user,user);assert.equal(options.firestore,firestore);assert.equal(options.firebaseSdk.getDoc,firebaseSdk.getDoc);return readImpl();}};
-  const env={console,setTimeout:fn=>timers.push(fn),addEventListener(){},document:{addEventListener(){}},getActiveScreenName:()=>"seasonEntry",
+  const reader={...(permanent?{permanentFailure:permanent}:{}),async readCompletedShowdown(options){reads++;assert.equal(options.rivalryId,PAIR);assert.equal(options.user,user);assert.equal(options.firestore,firestore);assert.equal(options.firebaseSdk.getDoc,firebaseSdk.getDoc);return readImpl();}};
+  const env={console,setTimeout:fn=>timers.push(fn),addEventListener:listen,document:{addEventListener:listen},getActiveScreenName:()=>"seasonEntry",
     CareerModeProductionSharedTerminalClose:{getState:()=>snapshots.terminal},CareerModeProductionSharedHistoryConvergence:{getState:()=>snapshots.history},
     CareerModeSharedHistoryConvergence:historyModule,CareerModeSparkConnectedAccount:{getState:()=>({connected:true,accountId:user.uid})},
     CareerModeProductionFirebaseRuntime:{ensureAccountServices:async()=>({ok:true,auth:{currentUser:user},firestore,firestoreSdk:firebaseSdk})},
@@ -165,10 +166,11 @@ async function closedReaderFrameSource(f,readImpl,{history=null,lazy=false}={}){
     loadRuntimeScript:async(key,file,ready)=>{if(key==="touchline-gazette"){assert.equal(file,"js/touchlineGazette.js");return;}if(key==="commentary-v3"){assert.equal(file,"js/commentaryV3.js");return;}loads++;assert.equal(key,"career-completed-reader");assert.equal(file,"js/sparkCompletedShowdownReader.js");env.CareerModeSparkCompletedShowdownReader=reader;assert.equal(ready(),true);}
   };
   if(!lazy)env.CareerModeSparkCompletedShowdownReader=reader;
+  if(clock)env.Date=class extends Date{constructor(...args){super(...(args.length?args:[clock.now]));}static now(){return clock.now;}};
   vm.runInNewContext(read("js/seasonFinalV10.js"),env);await env.CareerModeSeasonFinalV10.install();
   const flush=()=>{while(timers.length)timers.shift()();};
   flush();
-  return {snapshots,frame:()=>defs.seasonEntry.frame().final,flush,counts:()=>({reads,wakes,loads})};
+  return {snapshots,listeners,frame:()=>defs.seasonEntry.frame().final,flush,counts:()=>({reads,wakes,loads})};
 }
 async function closedReaderRecoversFinalSeason(){
   const f=await completedShowdown(1),completed=projection=>({status:"completed",rivalryId:PAIR,projection});
@@ -209,6 +211,36 @@ async function closedReaderRecoversFinalSeason(){
   assert.equal(source.frame().status,"partial","the cached history never crosses rivalries");
   console.log("PASS JOB-1042 closed Final Winner reader contracts: ready final season/trophies, one cached read and redraw, verified rivalry/totals binding, partial failures and retained-history priority.");
 }
+// Phoenix r100 FR4-01 (Fable FR4): six failed detail reads in a row (Wi-Fi with no internet, so the browser still says online)
+// stop the automatic retries, but not for the life of the page: a reconnect or the player coming back to the tab allows one
+// more read each time, and Final Winner fills in once the connection is back. A failure stored in the game stays stopped.
+async function closedReaderRetriesAfterOutage(){
+  const f=await completedShowdown(1),clock={now:1_000_000};let failing=true;
+  const settle=async source=>{for(let i=0;i<4;i++){await new Promise(resolve=>setImmediate(resolve));source.flush();}};
+  const source=await closedReaderFrameSource(f,()=>failing?Promise.reject(Object.assign(new Error("Failed to get document because the client is offline."),{code:"unavailable"})):{status:"completed",rivalryId:PAIR,projection:f.projection},{clock});
+  for(let i=0;i<20;i++){source.frame();await settle(source);clock.now+=31000;}
+  assert.equal(source.counts().reads,6,"six automatic attempts, then the automatic retries stop");
+  assert.equal(source.frame().status,"partial");
+  for(let i=0;i<5;i++){source.frame();await settle(source);clock.now+=31000;}
+  assert.equal(source.counts().reads,6,"no automatic read after the cap");
+  const fire=async type=>{for(const fn of source.listeners[type]||[])await fn();await settle(source);source.frame();await settle(source);};
+  await fire("online");
+  assert.equal(source.counts().reads,7,"a reconnect allows one more read");
+  assert.equal(source.frame().status,"partial","still failing: partial, and stopped again");
+  source.frame();await settle(source);clock.now+=31000;source.frame();await settle(source);
+  assert.equal(source.counts().reads,7,"a failed extra read stops again at once");
+  failing=false;
+  await fire("visibilitychange");
+  assert.equal(source.counts().reads,8,"coming back to the tab allows one more read");
+  assert.equal(source.frame().status,"ready","the connection is back: Final Winner fills in");
+  await fire("online");assert.equal(source.counts().reads,8,"a filled-in Final Winner never reads again");
+  // A failure stored in the game itself stays stopped, whatever the events.
+  const stored=await closedReaderFrameSource(f,()=>({status:"unavailable",code:"stored"}),{clock,permanent:read=>read?.status==="unavailable"&&read.code==="stored"});
+  stored.frame();await settle(stored);
+  for(const type of ["online","visibilitychange"]){for(const fn of stored.listeners[type]||[])await fn();await settle(stored);stored.frame();await settle(stored);}
+  assert.equal(stored.counts().reads,1,"a permanent failure is never retried");
+  console.log("PASS r100 FR4-01 closed Final Winner reader: six automatic attempts, one more read per reconnect or return to the tab, permanent failures stay stopped.");
+}
 function apiFrame(f){return require(path.join(root,"js/seasonFinalV10.js")).finalFrame(null,f.terminal,f.history);}
 
 (async()=>{
@@ -217,5 +249,6 @@ function apiFrame(f){return require(path.join(root,"js/seasonFinalV10.js")).fina
   await retryStopsOnContextChange();
   await closedFrameKeepsTrophies();
   await closedReaderRecoversFinalSeason();
+  await closedReaderRetriesAfterOutage();
   console.log("PASS hunt 1017 terminal close recovery contracts: refresh keeps the held witness until a matching closed read, retry stops before close/cleanup when the context changes, closed Final Winner keeps verified trophies (1/3/10 seasons) and rejects tampered history.");
 })().catch(error=>{console.error(error);process.exit(1);});

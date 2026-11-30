@@ -109,9 +109,15 @@
   // and shaders: seconds on a phone), and a frozen fade showed the empty screen for up to 4 s. It now stays until Select League
   // is really drawn: js/v10Screens.js clears data-v10-pending once the board has drawn its first frame and its V4 room is
   // decoded (or where 3D cannot run, once the plain wheel is). Bounded by the same 15 s startup cap.
+  // Phoenix r100 FR8-04 (Fable FR8): the same holds for every game screen a reload lands on (Chamber Men, Prime Pack, Transfer
+  // War, Season Results, the Champion screen...): js/v10Screens.js holds a screen (data-v10-pending) until it is drawn, and its
+  // own cover cannot come up while this loading screen is still up (vsGateRaise), so letting go on "left Home" showed the held,
+  // empty screen with no cover. The loading screen now stays while the screen the resume landed on is held, whichever it is,
+  // bounded by the same 15 s startup cap. Home itself is not waited on here (the Reus Gate above already did).
   const leagueHeld=()=>{
-    if(startupCapLeft()<=0||typeof root.getActiveScreenName!=="function"||root.getActiveScreenName()!=="leagueWheelScreen")return false;
-    const el=root.document&&root.document.getElementById("leagueWheelScreen");return Boolean(el&&el.hasAttribute("data-v10-pending"));
+    if(startupCapLeft()<=0||typeof root.getActiveScreenName!=="function")return false;
+    const id=root.getActiveScreenName();if(!id||id==="mainMenu")return false;
+    const el=root.document&&root.document.getElementById(id);return Boolean(el&&el.hasAttribute("data-v10-pending"));
   };
   const leagueGate=async()=>{while(leagueHeld())await new Promise(resolve=>root.setTimeout(resolve,50));};
   // r100 B2 (Reus Gate, chase seed 1078 at 300 ms): on a signed-in device whose storage was lost (no Champion note) right

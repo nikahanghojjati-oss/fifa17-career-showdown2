@@ -440,7 +440,36 @@
     const results=await Promise.all(Array.from({length:request.seasonNumber-1},(_,i)=>pstcRouletteVerdicts(request,i+1)));
     for(const result of results){if(!result||result.ok!==true)pstcFail("TRANSFER_ROULETTE_CHECK_FAILED",PSTC_BLOCKED_CHECK_TEXT);earlier.push(result.verdicts);hits.push(result.hits||null);}
     hits[request.seasonNumber]=await pstcCurrentHits(request,role);
+    await pstcReplayMissingHits(request,role,hits);
     return pstcRouletteBlocked(earlier,hits,request.seasonNumber,role);
+  }
+  // FR6-03 (Fable FR6, 3.0 RC): a season whose spin mark lost its outcome (a bare mark: the mark is there, the shot is not;
+  // js/sparkSharedTransferChallenge.js reads it as null) left LOCK with no shot bar for it, while the squad step replays that
+  // shot (js/squadSheetStep.js sqsHistory, "spin mark lost its outcome") and keeps the man out. LOCK now asks the very same
+  // replay (pstcSquadReplayHits: the roulette engine on that season's two locked squads and its Chamber Men cylinders), so
+  // a refusal is still exactly an engine bar. Only for such a season (a whole outcome reads nothing more); a replay that
+  // cannot run refuses with the TRY AGAIN words, as the squad step does, never a lock accepted unchecked.
+  async function pstcReplayMissingHits(request,role,hits){
+    const missing=[];for(let k=1;k<=request.seasonNumber;k+=1)if(!(hits[k]&&hits[k][role]))missing.push(k);
+    if(!missing.length)return hits;
+    const fail=()=>pstcFail("TRANSFER_ROULETTE_CHECK_FAILED",PSTC_BLOCKED_CHECK_TEXT);
+    const confirmedAtMs=pstcSetupState()?.setupUpdatedAtMs;if(!Number.isFinite(confirmedAtMs)||!view?.managerRole)fail();
+    const steps=await pstcSquadSteps();if(!steps)fail();
+    const ctx=pstcSquadContext(request,"pre",null);
+    // A Showdown the squad step does not play (none in 3.0) replays nothing there either: the engine's own rule, as before.
+    if(typeof steps.step.applies==="function"&&!steps.step.applies(ctx))return hits;
+    ctx.special=await pstcSquadSpecial(steps,request,confirmedAtMs,ctx.clubs);if(ctx.special===undefined)fail();
+    const provided=await pstcProviderOptions(request,true);if(!provided?.options)fail();
+    const options=provided.options,io={firestore:options.firestore,sdk:options.firebaseSdk,rivalryId:options.rivalryId,sessionId:options.sessionId,deviceId:options.deviceId};
+    // Codex P2 on #1676: a replay reads season k's boards, which replay earlier seasons' lost shots (either manager's) through
+    // ctx.replayHits on a board-cache miss, exactly as pstcSquadFirst and pstcSquadAfterTransfers wire it.
+    ctx.replayHits=k=>pstcSquadReplayHits(request,ctx,io,steps,confirmedAtMs,k);
+    for(const k of missing){
+      let replayed=null;try{replayed=await pstcSquadReplayHits(request,ctx,io,steps,confirmedAtMs,k);}catch(_error){replayed=null;}
+      if(!replayed||!replayed[role])fail();
+      hits[k]={...(hits[k]||{}),[role]:replayed[role]};
+    }
+    return hits;
   }
   function pstcBlockedNow(request=pstcRequestContext(),role=view?.managerRole){
     // r91 cut fix: every Showdown with a readable confirm time plays the roulette (step 2 removed the provider's old
