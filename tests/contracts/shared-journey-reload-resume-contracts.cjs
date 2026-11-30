@@ -246,6 +246,55 @@ function multiSandbox({accepted,total=3,terminal=false}){
     assert.deepEqual(reported,[],"C5 nothing is reported without a read failure");
   }
   console.log("ok C3/C4 an unread season count never replays Career Start, whatever the local save holds; C5 fallback kept without a read failure");
+  // C6/C7 (Fable FX1-02 r100): the season reads fail because the other phone has just closed the Showdown (the provider
+  // refuses a rivalry that is no longer ACTIVE). Terminal Close is asked once, only after that failed read: CLOSED opens the
+  // Champion screen (as before FR2-01), never GET READY's "Check your internet"; a Showdown it does not see CLOSED keeps the
+  // retryable entry. Normal play (a read that did not fail) never asks.
+  for(const closes of [true,false]){
+    const setup={ready:true,rivalryId:RIVALRY,setup:{phase:"SHOWDOWN_CONFIRMED",revision:6}};
+    let careerStartOpened=0,closeReads=0,terminal={phase:"ACTIVE",terminal:false,rivalryId:RIVALRY};const reported=[];
+    const t=bootEntry({pending:true,pairState:{status:"paired",rivalryId:RIVALRY,connectionState:"active"},extra:{
+      currentShowdown:{sharedJourney:{contractVersion:1,mode:"shared"},rounds:[],currentRound:1},
+      reportApplicationError:(context,error)=>reported.push(String(error?.code||"")),
+      ensureSaveLibraryRuntimeAuthority:async()=>true,
+      ensureGameplayModules:async()=>true,
+      CareerModeProductionSharedShowdownSetup:{refresh:async()=>setup,getState:()=>setup},
+      CareerModeProductionSharedMultiSeasonProgression:{install(){},decorateDashboard(){},lastError:()=>"MULTI_SEASON_RIVALRY_INACTIVE",resumeFromAuthority:async()=>null},
+      CareerModeProductionSharedTerminalClose:{install(){},getState:()=>terminal,refresh:async()=>{closeReads+=1;if(closes)terminal={phase:"CLOSED",terminal:true,rivalryId:RIVALRY};return terminal;}},
+      CareerModeProductionSharedSeasonResults:{},
+      CareerModeProductionSharedCareerStart:{openPanel:async()=>{careerStartOpened+=1;return true;},closePanel(){}}
+    }});
+    await t.api.openSharedExperience();
+    const label=closes?"C6 closed under the entry":"C7 not closed";
+    assert.equal(careerStartOpened,0,`${label}: never Career Start`);
+    assert.ok(closeReads>=1,`${label}: Terminal Close is asked after the failed season read`);
+    if(closes){
+      assert.deepEqual(t.calls.navigate,["seasonEntry"],"C6 a Showdown closed under the entry opens its Champion screen");
+      assert.deepEqual(reported,[],"C6 no \"Check your internet\" for a closed Showdown");
+    }else{
+      assert.deepEqual(t.calls.navigate,[],"C7 a Showdown still live keeps the retryable entry");
+      assert.deepEqual(reported,["MULTI_SEASON_RESUME_UNREAD"],"C7 the failed read is reported");
+    }
+  }
+  // C8: a read that did not fail never asks Terminal Close (+0 reads in normal play).
+  {
+    const setup={ready:true,rivalryId:RIVALRY,setup:{phase:"SHOWDOWN_CONFIRMED",revision:6}};
+    let closeReads=0;
+    const t=bootEntry({pending:true,pairState:{status:"paired",rivalryId:RIVALRY,connectionState:"active"},extra:{
+      currentShowdown:{sharedJourney:{contractVersion:1,mode:"shared"},rounds:[],currentRound:1},
+      reportApplicationError(){},
+      ensureSaveLibraryRuntimeAuthority:async()=>true,
+      ensureGameplayModules:async()=>true,
+      CareerModeProductionSharedShowdownSetup:{refresh:async()=>setup,getState:()=>setup},
+      CareerModeProductionSharedMultiSeasonProgression:{install(){},decorateDashboard(){},lastError:()=>"",resumeFromAuthority:async()=>({season:1,acceptedSeasons:0,terminal:false})},
+      CareerModeProductionSharedTerminalClose:{install(){},getState:()=>({phase:"ACTIVE"}),refresh:async()=>{closeReads+=1;return {phase:"ACTIVE"};}},
+      CareerModeProductionSharedCareerStart:{openPanel:async()=>true,closePanel(){}}
+    }});
+    await t.api.openSharedExperience();
+    assert.equal(closeReads,0,"C8 a season read that answered never asks Terminal Close");
+  }
+  console.log("ok C6/C7 a Showdown closed under a failed season read opens its Champion screen, a live one keeps the retry; C8 +0 reads in normal play");
+
 
   // D. Static locks: capability stays page-memory, marker shape unchanged, Career Start route literal kept.
   assert.equal(remoteSource.includes("sessionStorage"),false,"D1 the private-session capability is never persisted by Remote Joining");
