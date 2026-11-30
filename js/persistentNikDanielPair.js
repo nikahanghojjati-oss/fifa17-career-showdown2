@@ -148,9 +148,12 @@
          landed and the code just after it saw "pending" with a closed code and stopped for good, so Daniel sat on WAITING. */
       if(!pairWaitLastLookDue(key)){pairClearWaitingTimer();return;}
       /* FR3-01 (Fable FR3): the look's window runs only while a waiting screen is shown. Off it (tab hidden, another screen)
-         the window starts again when it is shown, checked every 15 s with no read, for at most 30 min of waiting. */
+         the window starts again when it is shown, checked every 15 s with no read, for at most 30 min.
+         FX4-02 (Fable FX4): counted from when the look came due on this page (the code's end, or this page's start for a code
+         already seen closed); it was counted from when this page began waiting, so the page that made the code used most of
+         the 30 min before the look was owed. */
       const shown=pairWaitScreenShown();
-      if(!shown){pairWaitLastLookUntil=0;if(Date.now()-pairWaitSince>=PAIR_WAIT_UNKNOWN_CAP_MS){pairWaitLastLookKey=key;pairClearWaitingTimer();return;}}
+      if(!shown){pairWaitLastLookUntil=0;if(Date.now()-Math.max(pairWaitSince,pairWaitStopAt())>=PAIR_WAIT_UNKNOWN_CAP_MS){pairWaitLastLookKey=key;pairClearWaitingTimer();return;}}
       else if(!pairWaitLastLookUntil)pairWaitLastLookUntil=Date.now()+PAIR_WAIT_WINDOW_MS;
       if(shown&&Date.now()>=pairWaitLastLookUntil){pairWaitLastLookKey=key;pairClearWaitingTimer();return;}
       if(pairWaitTimer!==null||typeof root.setTimeout!=="function")return;
@@ -173,8 +176,9 @@
       const key=pairWaitingKey();
       /* r100 B6 JOIN speed: a timed check stands down while the healthy listener watches the rivalry (its wake checks at once) */
       pairWaitWatch();const standDown=!woken&&Date.now()<pairWaitStopAt()&&Date.now()-pairWaitCheckedAt<PAIR_WAIT_BACKSTOP_MS&&pairWaitHealthy();
-      /* FR3-03 (Fable FR3): a wake that cannot read now (a refresh is running) lets no timed check stand down: the next one reads */
-      if(woken&&(state.busy||pairInitializePromise))pairWaitCheckedAt=0;
+      /* FR3-03 (Fable FR3): a wake that cannot read now (a refresh is running) lets no timed check stand down: the next one reads.
+         FX4-03: any wake does (one skipped because the waiting screen is not shown, too); a wake that reads stamps it again below */
+      if(woken)pairWaitCheckedAt=0;
       if(key&&!standDown&&!state.busy&&!pairInitializePromise&&pairWaitScreenShown()&&(Date.now()<pairWaitStopAt()||pairWaitLastLookDue(key))&&root.CareerModeSparkPrivatePairing?.getState?.()?.registered===true){
         pairWaitCheckedAt=Date.now();
         /* r100 B6: past the code's end this is the one last look. FR3-01: it is used up once its read has answered; a read that
