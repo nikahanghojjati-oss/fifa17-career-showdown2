@@ -9,9 +9,10 @@
 // 2026-11-11; 2.4.0-r91 = main ac0a1338, live since 2026-11-14; 2.5.0-r92 = main 36b648ad, live since 2026-11-14; 2.5.1-r92 = main
 // 23bdd439, live since 2026-11-15; 2.6.0-r93 = main 5c5472f6, live since 2026-11-16; 2.7.0-r94 = main 5f22a328, live since
 // 2026-11-17; 2.8.0-r95 = main 30b79695, live since 2026-11-17; 2.9.0-r96 = main 56642b8f, live since 2026-11-18; 2.10.0-r97 =
-// main 4353ab5a, live since 2026-11-20; 2.11.0-r98 = main fec8af69, live since 2026-11-23). 2.12.0 moves PREVIOUS to 2.11.0-r98:
-// 2.12.0 adds the themed clubhouses' metal panel marble and removes no shell path, so the rollback list is exactly 2.11.0's 262;
-// this test names any drift.
+// main 4353ab5a, live since 2026-11-20; 2.11.0-r98 = main fec8af69, live since 2026-11-23; 2.12.0-r99 = main 7dc0d48e, live since
+// 2026-11-24). 3.0.0 moves PREVIOUS to 2.12.0-r99: 3.0.0 adds the shared tap memory, the Turning Points engine, the Flight
+// Recorder and one panel marble per clubhouse, and removes 2.12.0's shared metal marble, so the rollback list is exactly
+// 2.12.0's 263; this test names any drift.
 // Run: node tests/contracts/r87-upgrade-rollback-list-contracts.cjs
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -52,7 +53,7 @@ test("UR2 the rollback list equals the previous revision's real shell, path for 
   assert.deepEqual({missing,extra},{missing:[],extra:[]},`rollback list for ${w.previous} is wrong; SHELL_PATHS_ADDED_SINCE_PREVIOUS should be exactly: ${JSON.stringify(w.shell.filter(p=>!real.includes(p)))}`);
 });
 
-test("UR3 the previous build's paths are all still precached, except the ones listed as removed (2.12.0: none)",()=>{
+test("UR3 the previous build's paths are all still precached, except the ones listed as removed (3.0.0: the shared metal marble)",()=>{
   const real=fixture(w.previous),shell=new Set(w.shell);
   assert.deepEqual(real.filter(p=>!shell.has(p)),w.removed,"a path the previous build precached left SHELL_PATHS without being listed in SHELL_PATHS_REMOVED_SINCE_PREVIOUS");
   assert.deepEqual(w.removed.filter(p=>shell.has(p)),[],"a removed path is still in SHELL_PATHS");
@@ -65,9 +66,9 @@ test("UR4 every added path is a current shell path, listed once",()=>{
   assert.equal(new Set(w.shell).size,w.shell.length,"SHELL_PATHS lists a path twice");
 });
 
-test("UR5 a 2.12.0 worker rolls back to the live 2.11.0 build",()=>{
-  assert.equal(w.revision,"2.12.0-r99");
-  assert.equal(w.previous,"2.11.0-r98");
+test("UR5 a 3.0.0 worker rolls back to the live 2.12.0 build",()=>{
+  assert.equal(w.revision,"3.0.0-r100");
+  assert.equal(w.previous,"2.12.0-r99");
 });
 
 test("UR6 the r87 fixture is r86's list plus what 2.0.0 added, minus the seven acceptance-only scripts",()=>{
@@ -154,14 +155,22 @@ test("UR17 the 2.10.0 fixture is 2.9.0's list, path for path (r97 added and remo
   assert.deepEqual(r97,r96);
 });
 
-test("UR18 the 2.11.0 fixture is 2.10.0's list plus the two League Roulette files (r98 removed no shell path); 2.12.0 adds only the metal panel marble (r100 adds the Turning Points engine and the Flight Recorder)",()=>{
+test("UR18 the 2.11.0 fixture is 2.10.0's list plus the two League Roulette files (r98 removed no shell path)",()=>{
   const r98=fixture("2.11.0-r98"),r97=fixture("2.10.0-r97");
   assert.equal(r98.length,262);
   assert.deepEqual(r98.filter(p=>!r97.includes(p)),["js/leagueRouletteStep.js","js/leagueRouletteScene3d.js"],"r98 added the League Roulette board and its step");
   assert.deepEqual(r97.filter(p=>!r98.includes(p)),[],"r98 removed no shell path");
-  assert.deepEqual(w.added,["js/sharedTapMemory.js","js/turningPoints.js","js/flightRecorder.js","css/r78-marble-tile-silver.webp","css/r78-marble-tile-black.webp","css/r78-marble-tile-matte.webp","css/r78-marble-tile-ruby.webp","css/r78-marble-tile-emerald.webp","css/r78-marble-tile-lapis.webp","css/r78-marble-tile-rosequartz.webp","css/r78-marble-tile-amethyst.webp","css/r78-marble-tile-viola.webp","css/r78-marble-tile-turquoise.webp"],"r99/r100 add each premium clubhouse's panel marble; r100 the shared tap memory and the Turning Points engine");
-  assert.deepEqual(w.removed,[],"r99 removes no shell path");
-  assert.ok(!w.shell.some(p=>/(?:^|\/)(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\//.test(p)),"themed room plates and themed loading rooms are runtime-cached, never precached");
+});
+
+test("UR19 the 2.12.0 fixture is 2.11.0's list plus the shared metal marble (r99 removed no shell path); 3.0.0 adds Phoenix's three scripts and one marble per clubhouse and drops the shared one",()=>{
+  const r99=fixture("2.12.0-r99"),r98=fixture("2.11.0-r98");
+  assert.equal(r99.length,263);
+  assert.deepEqual(r99.filter(p=>!r98.includes(p)),["css/r78-marble-tile-metal.webp"],"r99 added the themed clubhouses' shared metal marble");
+  assert.deepEqual(r98.filter(p=>!r99.includes(p)),[],"r99 removed no shell path");
+  assert.deepEqual(w.added,["js/sharedTapMemory.js","js/turningPoints.js","js/flightRecorder.js","css/r78-marble-tile-silver.webp","css/r78-marble-tile-black.webp","css/r78-marble-tile-matte.webp","css/r78-marble-tile-ruby.webp","css/r78-marble-tile-emerald.webp","css/r78-marble-tile-lapis.webp","css/r78-marble-tile-rosequartz.webp","css/r78-marble-tile-amethyst.webp","css/r78-marble-tile-viola.webp","css/r78-marble-tile-turquoise.webp"],"r100 adds the shared tap memory, the Turning Points engine, the Flight Recorder and each clubhouse's panel marble");
+  assert.deepEqual(w.removed,["css/r78-marble-tile-metal.webp"],"r100 removes only the shared metal marble");
+  assert.ok(!w.shell.some(p=>/(?:^|\/)(?:wooden|silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\//.test(p)),"clubhouse room plates and loading rooms are runtime-cached, never precached");
+  assert.deepEqual(w.shell.filter(p=>/\.(?:webp|png|jpe?g|avif|svg|gif)$/i.test(p)&&!r99.includes(p)).filter(p=>!/^css\/r78-marble-tile-[a-z]+\.webp$/.test(p)),[],"3.0.0 precaches no new picture except the panel marbles");
 });
 
 console.log(`r87 upgrade rollback-list contracts: ${passed} passed (revision ${w.revision}, previous ${w.previous}, ${w.added.length} added since it)`);

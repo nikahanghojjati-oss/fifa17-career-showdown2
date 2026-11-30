@@ -443,8 +443,8 @@ check("F8 the bar mounts hidden behind Loading and shows once Loading leaves",as
 check("F9 images use a runtime cache keyed by RUNTIME_REVISION; the precache keeps only kit, fonts, CSS and JS",()=>{
   const sw=read("service-worker.js"),html=read("index.html");
   const revision=/const RUNTIME_REVISION = "([^"]+)";/.exec(sw)[1];
-  assert.equal(revision,"2.12.0-r99","RUNTIME_REVISION is the current release (r99, 2.12.0-r99)");
-  assert.equal(/const PREVIOUS_RUNTIME_REVISION = "([^"]+)";/.exec(sw)[1],"2.11.0-r98");
+  assert.equal(revision,"3.0.0-r100","RUNTIME_REVISION is the current release (r100, 3.0.0-r100)");
+  assert.equal(/const PREVIOUS_RUNTIME_REVISION = "([^"]+)";/.exec(sw)[1],"2.12.0-r99");
   assert.equal(/app-asset-revision"\s+content="([^"]+)/.exec(html)[1],revision);
   const shell=JSON.parse(/const SHELL_PATHS\s*=\s*Object\.freeze\((\[[\s\S]*?\])\);/.exec(sw)[1]);
   const v10=shell.filter(p=>p.startsWith("visual-assets/v10_1/"));
@@ -493,7 +493,7 @@ function swWorld(){
 
 check("F9b a rollback keeps its own Team V images (offline too); other old image caches are cleared",async()=>{
   const w=swWorld(),cur=w.diag.revision,prev=w.diag.previousRevision,IMG="career-mode-showdown-v10-images-";
-  assert.equal(cur,"2.12.0-r99");assert.equal(prev,"2.11.0-r98");
+  assert.equal(cur,"3.0.0-r100");assert.equal(prev,"2.12.0-r99");
   w.fill(cur);const prevShell=w.fill(prev);
   const art="visual-assets/v10_1/trophy-room/assets/ENV_TR_PHONE_V1.webp",only="visual-assets/v10_1/career-statistics/assets/ENV_CS_PLATE_V1_1X.webp";
   // An older revision precached the art in its shell; the retained shell still has it.
@@ -2220,7 +2220,8 @@ check("F10 index.html is unchanged and the startup line is not higher",()=>{
   // Then (lead 2026-11-25): the loading room's preloads and pictures are written by script through the theme's fix(), so a
   // premium clubhouse never downloads the Wooden tunnel; the markup itself is unchanged.
   // And Nik's naming card (2026-11-25): the head comments name Black Steel and Graphite; no code changed.
-  assert.equal(sha256("index.html"),"eb4aeb5879190b4f62961a59c34ffad68db9eaf857011825af713db3c2b82102","index.html is 2.12.0 (HO-072 loading cover, HO-079 V4 logo, B1 boot-fail guard (r100 B7: its sheets wait for the clubhouse rewrite, r87 E10), one type family, hunt F7 tagline, LEAGUE ROULETTE title, R99-01 clubhouse themes (Emerald startup lines, A-29; Lapis startup lines, N-34; Rose Quartz startup lines, P3; Amethyst startup lines, P3; Turquoise startup lines, P3), r100 per-clubhouse panel marble and loading room (its 2x rooms found by picture~picture), r100 League Roulette words: the roulette line and a resting WAITING… button by default, 2.12.0-r99 pins)");
+  // Re-pinned 2026-11-30 by the 3.0.0 release bump: that file with its 3.0.0-r100 pins and v3.0.0 footer, nothing else.
+  assert.equal(sha256("index.html"),"2c88661defab8f08058b1b01587f2f65c47c7af8e0ae2c97be07a361f609550d","index.html is 3.0.0 (HO-072 loading cover, HO-079 V4 logo, B1 boot-fail guard (r100 B7: its sheets wait for the clubhouse rewrite, r87 E10), one type family, hunt F7 tagline, LEAGUE ROULETTE title, R99-01 clubhouse themes (Emerald startup lines, A-29; Lapis startup lines, N-34; Rose Quartz startup lines, P3; Amethyst startup lines, P3; Turquoise startup lines, P3), r100 per-clubhouse panel marble and loading room (its 2x rooms found by picture~picture), r100 League Roulette words: the roulette line and a resting WAITING… button by default, 3.0.0-r100 pins)");
   const html=read("index.html").replace(/<script>(?:(?!<\/script>)[^])*?w\.cmsBootFail=function[^]*?<\/script>/,"");
   assert.notEqual(html,read("index.html"),"the B1 boot-fail guard is there");
   for(const banned of ["v10Screens","navbar","visual-assets/v10_1","startJoinViewModel"])assert.ok(!html.includes(banned),banned);
