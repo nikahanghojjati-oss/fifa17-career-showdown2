@@ -428,4 +428,31 @@ check("Platinum Settings and Rule Book text on the bare marble is dark ink, AA 4
   assert.match(read("tools/clubhouse-themes/finish.py"), new RegExp(`marbletext="color: #${hex} !important`), "finish.py (the generator) carries the same ink");
 });
 
+// r100 (lead, 2026-11-30): the lines that keep their white or gold ink but sit, depending on window height, on the bright marble band under the hero
+// (Legacy title, Final Winner heading/winner/names/scores, Ball Game league and pack lines and RIVALRY, Squad Management header) get a soft near-black
+// halo in Platinum's own ink instead of an ink swap, so they read on the bright band and on a dark room alike. Platinum only; the halo is shadow only: no
+// colour change, no box, border, outline, stroke or plate, nothing for the other clubhouses. Measured in the browser (see the PR): behind the glyph strokes
+// the ring of pixels within 2px of the glyph strokes drops from marble (0.3-0.6) to a median of 0.03-0.06 relative luminance, and every fill ink is at least 11:1 against the halo ink.
+check("Platinum halo lines: shadow-only near-black halo, Platinum only, no box", () => {
+  const css = require("../support/strip-comments.cjs").stripCss(read("css/r78-marble-surfaces.css"));
+  const HALO = [".legacyWordmark.hc-live-title > span", "#finalWinnerHeading", "#outcomeHeadline", "#danielName", "#nikName", "#danielTotal", "#nikTotal",
+    ".clubAssignmentEyebrow", "#clubAssignmentLeague", "#clubPackStatus", ".clubVs > span", ".clubVs > strong", "#sqStage .sqHeader > span", "#sqStage .sqHeader > .sqTitle::after"];
+  const rules = [...css.matchAll(/(html\[data-clubhouse="([a-z]+)"\][^{]*?(?:\.legacyWordmark\.hc-live-title > span|\.clubAssignmentEyebrow|\.sqHeader > \.sqTitle::after)[^{]*)\{([^}]*)\}/g)];
+  assert.equal(rules.length, 2, "the halo is one :is() rule plus one pseudo-element rule");
+  const all = rules.map(r => r[1]).join(" ");
+  for(const sel of HALO) assert.ok(all.includes(sel), `the halo covers ${sel}`);
+  for(const [, , key, body] of rules){
+    assert.equal(key, "silver", "only Platinum takes the halo");
+    assert.match(body, /text-shadow:\s*0 0 1px #0e0f11, 0 0 2px #0e0f11, 0 0 3px #0e0f11, 0 1px 3px rgba\(14, 15, 17, \.95\), 0 0 6px rgba\(14, 15, 17, \.9\), 0 0 10px rgba\(14, 15, 17, \.75\), 0 0 16px rgba\(14, 15, 17, \.5\) !important;/, "tight plus soft layers from the Platinum ink #0e0f11");
+    assert.doesNotMatch(body.replace(/text-shadow:[^;]*;/, ""), /\S/, "nothing but the shadow: no colour, box, border, outline or stroke");
+  }
+  assert.equal(css.split("0 0 3px #0e0f11, 0 1px 3px rgba(14, 15, 17, .95)").length - 1, 2, "the halo shadow appears in those two Platinum rules and nowhere else (no other clubhouse gets it)");
+  const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = h => 0.2126 * lin(parseInt(h.slice(0, 2), 16)) + 0.7152 * lin(parseInt(h.slice(2, 4), 16)) + 0.0722 * lin(parseInt(h.slice(4, 6), 16));
+  for(const ink of ["f1f2f3", "e9ebed", "ffd34d", "f2c45b", "f4ecd8", "e6dcc4", "d7dade"])   // the inks these lines draw in Platinum
+    assert.ok((lum(ink) + 0.05) / (lum("0e0f11") + 0.05) >= 11, `#${ink} against the halo ink`);
+  const fin = read("tools/clubhouse-themes/finish.py");
+  for(const sel of HALO) assert.ok(fin.includes(`"${sel}"`), `finish.py (the generator) lists ${sel}`);
+});
+
 console.log(`PASS R99-01 clubhouse themes: ${passed} checks.`);
