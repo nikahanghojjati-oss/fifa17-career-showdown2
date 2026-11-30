@@ -16,6 +16,7 @@
   //     first frame; where 3D cannot run (no WebGL, a crash) the screen opens on the plain wheel and the text steps.
   // No Firestore here: no read, no write, no listener.
   const SCREEN_ID="leagueWheelScreen";
+  const BUILD_CAP_MS=45000;
   const SCENE=Object.freeze(["league-roulette-3d","js/leagueRouletteScene3d.js",()=>Boolean(root.CareerModeLeagueRoulette3d)]);
   const STYLE_ID="leagueRouletteStepStyle";
   // The bowl's rim is as wide as the 2D wheel was (--lr-scale of it; wider on a phone, where the counter has the room),
@@ -282,7 +283,15 @@
       return made;
     })();
     mountPromise=run;
-    run.finally(()=>{if(mountPromise===run)mountPromise=null;});
+    // r100 L10 on #1678 (lead 2026-11-30): a build that never ends (a GPU that never answers) is given up BUILD_CAP_MS after it
+    // started, as a failed build is: the plain wheel, so a Showdown never stalls on a board that will not draw. Far past any slow
+    // board (CI's four SwiftShader builds at once: 11-15 s; a phone compiling shaders: seconds), so a slow board stays 3D. The
+    // loading screen itself lowers at its own 15 s cap (js/v10Screens.js LOAD_HOLD_MAX_MS), as before; the board goes on building.
+    const capTimer=root.setTimeout(()=>{
+      if(gen!==generation||mountPromise!==run||lrsAlive()||failed||!armed)return;
+      lrsTeardown();failed=true;lrsSetOn(false);lrsRelease();lrsEmit("failed",{reason:"build-cap"});
+    },BUILD_CAP_MS);
+    run.finally(()=>{root.clearTimeout(capTimer);if(mountPromise===run)mountPromise=null;});
     return run;
   }
 

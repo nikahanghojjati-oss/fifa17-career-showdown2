@@ -146,7 +146,7 @@ async function g2(){
 async function g3(){
   {const w=world();const step=w.install();try{
     step.arm(true);step.sync({seed:"s|r",winner:"ligue_1",drops:2});await step.ensure();
-    const first=w.mounts[0].scene;first.canvas.fire("webglcontextlost");assert.equal(w.timers.length,1,"a lost context waits for the browser first");
+    const first=w.mounts[0].scene;first.canvas.fire("webglcontextlost");assert.equal(w.timers.filter(t=>t.f).length,1,"a lost context waits for the browser first");
     first.canvas.fire("webglcontextrestored");w.fireTimers();await flush();
     assert.equal(w.mounts.length,1,"given back in time: three.js restores it in place, no rebuild");assert.equal(first.alive,true);
   }finally{step.arm(false);w.restore();}}
@@ -246,7 +246,7 @@ async function g5(){
     g.hold();g.run();assert.ok(g.L.log.some(([k,...t])=>k==="add"&&t.includes("is-exiting")),"other screens still fade in after the grace");}
   const Vs=read("js/v10Screens.js");
   assert.ok(Vs.includes("vsGateHold(def.slowHold);vsSyncStyles();}\n        else if(def.slowHold)vsGateHold(true);"),"a HOLD from a slow screen raises it at once");
-  assert.ok(Vs.includes("vsGateHold((registry.get(id)?.slowHold===true&&vsHeld(id))||vsSlowDeferred(id));"),"a slow screen whose frame will hold (or Select League before its file has registered) is covered from its first frame (expect), others keep the grace");
+  assert.ok(Vs.includes("vsGateHold(registry.get(id)?.slowHold===true||vsSlowDeferred(id));"),"a slow screen (whatever its frame will say: Nik's JOIN opens Select League before anything holds it), or Select League before its file has registered, is covered from its first frame (expect), others keep the grace");
   assert.ok(Vs.includes("holdNow:vsHoldNow,"));
   ok("G5","a slow hold brings the loading screen up at once and whole, takes it over from the startup splash once that has gone, never covers a drawn screen; other screens unchanged");
 }
