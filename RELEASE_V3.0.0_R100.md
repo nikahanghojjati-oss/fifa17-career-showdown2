@@ -86,7 +86,7 @@ to Firebase.
 
 - **#1600** (e9d14ba4), **#1618** (d43a8f3d): each clubhouse's own buttons, panels and lettering; Graphite in graphite and
   satin titanium (Nik's pick).
-- **#1607** (b9249359): the Silver Clubhouse is called the Platinum Clubhouse everywhere a player reads it.
+- **#1607** (b9249359): the clubhouse with key `silver` is called the Platinum Clubhouse everywhere a player reads it.
 - **#1604** (e24a120a), **#1610** (e0130365), **#1609** (581bb88b): the new desktop and phone rooms for Platinum, Black Steel
   and Graphite, the phone slab and the sideways Club screen.
 - **#1623** (8e784584): only the new rooms load; each clubhouse draws its own panel marble; the Black Steel and Graphite names.
@@ -140,7 +140,9 @@ to Firebase.
 ### Story (this PR)
 
 Volume 28, **"Phoenix"** (`chronicle/volume28-data.js` + `volume28.js`, chapters 224 to 228), the 3.0.0 dispatch at
-`#latest/r100` (R100 SPOT filled, R101 SPOT left), Edition 25. Counts in "Tests on this branch".
+`#latest/r100` (R100 SPOT filled, R101 SPOT left), Edition 25, the Story home's latest section and volume list. Five chapters:
+Phoenix; Every way a phone can die; Eleven rooms; Breaking it fairly; Both footers, one last time. Builder
+gameplay/r100/threads/bump/v28.py (project files). Counts in "Tests on this branch".
 
 ## Behind the scenes (nothing changes on screen)
 
@@ -251,7 +253,20 @@ local, uncommitted patch of its harness. Logs: gameplay/r100/threads/bump/m212-3
 
 ## Tests on this branch
 
-TESTS_SECTION
+- Full product contracts on 24fd2a73 (`node tests/support/run-selected-product-contracts.cjs --all`, 39 min, this record
+  included): **445/446 pass**. The one miss was this PR's own Story text: `r99-clubhouse-themes` caught Volume 28 using two old
+  clubhouse names and the Story home not naming Platinum. Fixed in the next commit and re-run: PASS (12 checks). Every contract that
+  reads `chronicle/` or a release record was re-run on the fix; the two that fail (`r2-production-proof-publication`,
+  `release-authority-coherence`) fail identically on gameplay/r100 c67d57cf and are not in the selected suite. Log:
+  gameplay/r100/threads/bump/full-contracts.log (project files).
+- Bump contracts on the bump commit: r86-release (6), r87-upgrade-rollback-list (19), r78-marble-confirm (8), r79-modes-settings,
+  v10-club, v10-foundation (20), v10-rules-settings, r98-league-roulette-wiring, r99-clubhouse-themes, static-app-release,
+  release-shell-coherence, stability: all pass.
+- CE2PG 3 seasons on both builds (296/296 each) and the real service-worker update probe on five phones (above).
+- Story pages checked in Chromium (story-check100.cjs: Story home, `#latest`, `#latest/r100`, `#latest/r99`, `#volume/phoenix`,
+  `#read/r100-phoenix` at desktop and phone, `#read/r100-live`, `#contents`; no page errors). Counts measured there:
+  **228 chapters, 100,734 words, 1,139 cited source URLs** (Volume 28: 5 chapters, 2,114 words). The Studio Small Axe
+  dedication is unchanged.
 
 ## Gallery (screens whose visible text this PR changes)
 

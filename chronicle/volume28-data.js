@@ -227,7 +227,7 @@ window.CHRONICLE_VOLUME28={
    "blocks": [
     {
      "type": "p",
-     "text": "2.12.0 gave the clubhouse four finishes, and within a day Nik wanted them to be more than recolours. Every room was painted again. The Silver Clubhouse became the Platinum Clubhouse in every word a player reads. Metallic Black became Black Steel. The matte one, after a round of pictures, became Graphite: graphite and satin titanium, the finish Nik picked on the evening of the twenty-fourth."
+     "text": "2.12.0 gave the clubhouse four finishes, and within a day Nik wanted them to be more than recolours. Every room was painted again. The palest of the four took the name Platinum, in every word a player reads. The shining black took the name Black Steel. The soft black, after a round of pictures, became Graphite: graphite and satin titanium, the finish Nik picked on the evening of the twenty-fourth."
     },
     {
      "type": "p",
@@ -259,7 +259,7 @@ window.CHRONICLE_VOLUME28={
      "branch": "gameplay/r100",
      "ref": "b9249359b1cc935d99177072778bf26997ce6367",
      "path": "Pull request #1607",
-     "label": "PR #1607: the Silver Clubhouse becomes the Platinum Clubhouse",
+     "label": "PR #1607: Platinum, the clubhouse’s name in every word a player reads",
      "url": "https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1607",
      "kind": "pull-request"
     },
@@ -384,7 +384,7 @@ window.CHRONICLE_VOLUME28={
      "kind": "pull-request"
     }
    ],
-   "words": 487,
+   "words": 492,
    "minutes": 2
   },
   {
@@ -626,5 +626,5 @@ window.CHRONICLE_VOLUME28={
    "minutes": 1
   }
  ],
- "wordCount": 2109
+ "wordCount": 2114
 };
