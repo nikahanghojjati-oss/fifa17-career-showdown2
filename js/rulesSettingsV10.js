@@ -200,30 +200,21 @@
     return list;
   }
   // JOB-1708: keep the original content element (settings.js and the identity
-  // observer retain it) inside a single main scroller on touch widths only.
-  // Restoring the original node on wide windows/unmount leaves desktop intact.
+  // observer retain it) inside a single main scroller. r101 (Nik 2026-12-01): the
+  // clubhouse showcase makes the desktop cards taller than one window, so desktop
+  // gets the same main (css/rulesSettingsV10.css gives it the card box there) and
+  // main stays the only scroller at every size. Unmount restores the original node.
   function settingsTouchScroller(dialog){
-    const media=root.matchMedia?.("(max-width: 1199px)");
     const content=dialog.querySelector("#settingsContent");
-    if(!media||!content)return ()=>{};
+    if(!content||typeof content.before!=="function")return ()=>{};
     let main=null;
-    function restoreSettingsContent(){
-      if(!main)return;
-      main.replaceWith(content);main=null;
-    }
-    const sync=focusSafe(()=>{
-      if(!media.matches){restoreSettingsContent();return;}
-      if(main)return;
+    focusSafe(()=>{
       main=element("main","settingsTouchMain");
       content.before(main);main.append(content);
-    });
-    sync();
-    if(media.addEventListener)media.addEventListener("change",sync);
-    else media.addListener?.(sync);
+    })();
     return ()=>{
-      if(media.removeEventListener)media.removeEventListener("change",sync);
-      else media.removeListener?.(sync);
-      restoreSettingsContent();
+      if(!main)return;
+      main.replaceWith(content);main=null;
     };
   }
   function mountSettings(frame,host){

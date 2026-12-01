@@ -1413,6 +1413,20 @@ body #settingsOverlay.v10Settings #photoCredit a:hover, body #settingsOverlay.v1
   #settingsOverlay.v10Settings .settingsClubhouseName { font-size:22px; }
   #settingsOverlay.v10Settings .settingsClubhouseAbout { font-size:13px; }
 }
+/* r101: on desktop the card box itself scrolled (Nik 2026-10-05) and never had to until the clubhouse showcase made the cards
+   taller than one window. The box is now a main (js/rulesSettingsV10.js), so main stays the only scroller at every size: main
+   takes the card box's place for each desktop layout (Team V base, short desktop, Studio Small Axe) and the cards inside it
+   simply follow their content. */
+@media (min-width:1200px) {
+  #settingsOverlay.v10Settings #settingsDialog > main.settingsTouchMain { position:absolute; top:34%; left:7.6%; width:84.8%; height:56%; margin:0; padding:0; border:0; background:none; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-color:#d9b15f #151515; }
+  #settingsOverlay.v10Settings #settingsDialog > main.settingsTouchMain > #settingsContent { position:relative !important; inset:auto !important; width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; }
+}
+@media (min-width:1200px) and (max-height:700px) {
+  #settingsOverlay.v10Settings #settingsDialog > main.settingsTouchMain { top:30%; height:58%; }
+}
+@media (min-width: 1200px) and (min-height: 600px) and (min-aspect-ratio: 4/3) and (orientation: landscape) {
+  #settingsOverlay.v10Settings #settingsDialog > main.settingsTouchMain { top:26.2%; left:7.5%; width:85%; height:68%; }
+}
 /* Art ledger S03-D2 and S03-D4 (r91). One DONE at every size: the brushed-gold bar of the desktop plate, where phones
    and tablets drew a flat lemon bar. It keeps its bevel, its two inner lines and its dark drop shadow; the gold haze
    round it (22 px) is gone, like the haze round the chosen motion card (16 px): the cards are lit by nothing in the room.

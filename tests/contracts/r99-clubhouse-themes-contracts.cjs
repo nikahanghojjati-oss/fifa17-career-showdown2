@@ -320,6 +320,13 @@ check("Settings opens on the clubhouse showcase: picture and slab before choosin
   const shortBlock = css.slice(shortAt, css.indexOf("\n}", shortAt));
   assert.match(shortBlock, /\.settingsPanel\.settingsClubhouseShowcase \{ margin-top:var\(--settings-touch-rail\) !important; \}/, "short landscape: the showcase clears the title rail");
   assert.match(shortBlock, /\.settingsConnectedAccountPanel \{ grid-row:2 \/ 5 !important; margin-top:0 !important; \}/, "short landscape: Account under the showcase drops the rail gap");
+  // Desktop: the showcase makes the cards taller than one window, and main stays the only scroller there too (r80 short screens).
+  const rs = read("js/rulesSettingsV10.js");
+  const wrap = rs.slice(rs.indexOf("function settingsTouchScroller("), rs.indexOf("function mountSettings("));
+  assert.doesNotMatch(wrap, /matchMedia/, "the Settings main wraps the cards at every width, not only on touch widths");
+  assert.match(wrap, /main=element\("main","settingsTouchMain"\);\n\s+content\.before\(main\);main\.append\(content\);/);
+  assert.match(css, /@media \(min-width:1200px\) \{\n  #settingsOverlay\.v10Settings #settingsDialog > main\.settingsTouchMain \{ position:absolute; top:34%; left:7\.6%; width:84\.8%; height:56%;[^}]*overflow-y:auto;/, "desktop main takes the card box and scrolls");
+  assert.match(css, /> main\.settingsTouchMain > #settingsContent \{ position:relative !important; inset:auto !important; width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; \}/, "the desktop card box no longer scrolls by itself");
 });
 
 // HO-161 (Nik 2026-11-24, 11:35 AM Boston): "we are going to call it platinum from now on". Only the words a player reads change:
