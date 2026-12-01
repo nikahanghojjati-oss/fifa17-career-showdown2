@@ -5,7 +5,9 @@ Lead: "Team G lead: r101" (cmsg_01Ff3pP27ri7Tiri5zxvNHhKWpkGVmvVUrb2HY6KvdNd8G).
 
 Each hunt is ONE read-only Fable 5.2 HIGH thread on ONE narrow area. Its packet (52-68 KB) carries the house rules, threat model, 5 questions, the Known list for that area (from /mnt/project-files/gameplay/r100/fable/FINDINGS_LEDGER.md incl. "r101 hunts H1-H4", and the FC1-FC3 fix-check reports) and line-numbered excerpts of 3-6 files at the pin.
 
-## Pin
+## Pin (lead, 2026-12-01 23:30 UTC)
+- FINAL PIN: gameplay/r101 **81116952** (Nik asked to start sooner, as accurate as possible; #1693 is in). PR #1694 (FC follow-up) is still in its checks and is NOT in this pin. It fixes exactly these five, so treat them as KNOWN and do not report them: FC1-01 trophy retry delay rounding (seasonFinalV10), FC2-02 stale "continued into" note opening an old season's review, FC3-01 browsing restarting the results wait's fast 15 s window, FC3-02 the old-page reload test sampled only every 15 s, FC3-03 Date.now() in the results/commit wait checks.
+
 - The packets must be pinned at the final gameplay/r101 head AFTER the fix-check follow-up merges (#1693 backup check, the FC follow-up PR). The lead gives the SHA; rebuild with ONE command:
   `git -C <gameplay checkout> checkout <SHA> && python3 r101-fable/round2/build_g.py <gameplay checkout> r101-fable/round2 <SHA>`
 - The build stops if a named function is gone (rename noticed, not silently dropped). `?name` entries are optional (G1's `pssrWaitCheck` arrives with #1693). Any packet over 70 KB is flagged OVER.

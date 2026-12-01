@@ -16,7 +16,7 @@ You are an independent red-team reviewer on a BOUNDED hunt: one narrow area of t
 No FAIR, NORMAL-PLAY sequence may block or visibly glitch a Showdown. Any phone can reload, be killed, go offline, sleep, be swapped for another device (fresh browser, same manager signs in), run two tabs, or have its clock jump mid-season, and the Showdown must resume exactly where the shared record says, with nothing lost, repeated or invented, and every tap landing at most once. Safety stays in the background: no new confirm dialogs, warnings or extra taps.
 
 ## Code
-- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit c22611de60a00590d124efb8853a5793b1684a6f (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
+- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit 811169525b1267979d63d467cf06c942898affc9 (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
 - Each block below is an exact excerpt of the file at that commit. Every line is prefixed with its real line number in that file.
 - Files are cut to the functions that decide THIS area. Where a block starts or stops, the rest of the file is not shown. Rules files are Firestore security-rules fragments composed into the deployed Rules (at most 1,000 expressions evaluated per written document).
 
@@ -70,7 +70,7 @@ Never present a guess as a bug. Before reporting, try to refute each finding you
 Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 
 ## Report format (plain words, one markdown answer)
-- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (c22611de).
+- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (81116952).
 - Then one block per finding: ID (G1-01, G1-02, ...), severity, TRACED/UNSURE, what the player sees, the sequence, file:line + quote, and the fix idea. P0 and P1 in full; P2 in a few lines; skip P3.
 - Close with: each question below you checked and found clean (one line each), and what you could not check because it lives outside this packet.
 
@@ -93,7 +93,7 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 
 ## Files
 
-## FILE: js/productionSharedSeasonResults.js (347 lines in total)
+## FILE: js/productionSharedSeasonResults.js (359 lines in total)
 ### lines 54-55
 ```javascript
 54:   // r89 Sacked: the tick shows once the Showdown's confirm time is known.
@@ -292,7 +292,7 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 283:     finally{pssrTapClear(request,publishRole);busy=false;if(pssrContextMatches(request))pssrRender();else pssrRenderWhenBack(request,failed);}
 284:   }
 ```
-### lines 293-342
+### lines 293-354
 ```javascript
 293:   function pssrRenderWhenBack(request,message){
 294:     const timer=typeof root.setTimeout==="function"?root.setTimeout:null;if(!timer||!request)return;
@@ -343,7 +343,19 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 339:   function pssrLiveScreen(){const active=pssrField("seasonEntry");return Boolean(view&&contextKey===pssrRequestContext()?.key&&view.state?.phase!=="RESULTS_READY"&&active&&!active.classList.contains("hidden"));}
 340:   function pssrScreenFresh(request){if(request&&request.rivalryId&&Number.isInteger(request.seasonNumber)){const path=`rivalries/${request.rivalryId}/seasonResults/season_${request.seasonNumber}`;if(!root.CareerModeFirestoreBudget?.watchesHealthy?.(path))root.CareerModeFirestoreBudget?.wantFresh?.(path);}}
 341:   async function pssrTick(light=false){if(!pssrSharedMarker()||root.document?.visibilityState==="hidden"||busy)return;const request=pssrRequestContext();if(!request)return;if(contextKey&&contextKey!==request.key){view=null;draft=null;contextKey="";renderedContextKey="";}if(view?.state?.phase==="RESULTS_READY"&&view.allResults?.playerOne&&view.allResults?.playerTwo)return;const active=pssrField("seasonEntry");if(view||active&&!active.classList.contains("hidden")){if(light!==true&&active&&!active.classList.contains("hidden"))pssrScreenFresh(request);try{await pssrRefresh(light===true);}catch(_error){}}}
-342:   function pssrInstall(){if(installed)return true;installed=true;if(root.document){root.document.addEventListener("click",pssrCapture,true);root.document.addEventListener("input",pssrDraftChange,true);root.document.addEventListener("change",pssrDraftChange,true);}root.addEventListener?.("career-mode-shared-season-cursor-change",()=>void pssrTick());if(typeof root.setInterval==="function"){pollTimer=root.setInterval(()=>{if(!root.CareerModeProductionSharedSeasonCommit?.waitingListenerHealthy?.())void pssrTick();},POLL_MS);root.setInterval(pssrFastTick,FAST_POLL_MS);}return true;}
+342:   // r101 (hunt H1 lead; Nik's card 2026-12-01 19:21 UTC "Add the backup check"): the #1596 wait check, for the results wait.
+343:   // While this phone has confirmed its result and waits on the rival's, both timed checks stop as long as the wait listener
+344:   // looks healthy (Season Commit's waitingListenerHealthy counts the seasonResults watch, and pssrWaitHealthy holds the 3 s
+345:   // check), and "healthy" has no confirm window of its own (a cached copy ends it at once, silence never does). So one late or
+346:   // lost delivery of the rival's confirm held "CONFIRMED · WAITING FOR ..." until the screen was touched. During that wait the
+347:   // 15 s check keeps running and reads the season's shared results from the server (readServerNext, so no copy the listener
+348:   // left behind is reused); the 3 s check stays held back. One light check per 15 s on the waiting phone for the first 3
+349:   // minutes of the wait (FAST_POLL_WINDOW_MS), then one per 60 s; a delivery still wakes the screen at once. A failed light
+350:   // read keeps the view, so the next wait check reads again. Nothing extra while this phone has not confirmed yet.
+351:   function pssrWaitCheckPath(){try{if(!pssrWaitingKey())return "";const request=pssrRequestContext();return request&&request.rivalryId&&Number.isInteger(request.seasonNumber)?`rivalries/${request.rivalryId}/seasonResults/season_${request.seasonNumber}`:"";}catch(_error){return "";}}
+352:   const WAIT_CHECK_SLOW_MS=60000;let waitCheckKey="",waitCheckSince=0,waitCheckLast=0;
+353:   function pssrWaitCheck(){const path=pssrWaitCheckPath();if(!path){waitCheckKey="";return;}if(busy||root.document?.visibilityState==="hidden"||root.navigator?.onLine===false)return;const key=pssrWaitingKey(),now=Date.now();if(key!==waitCheckKey){waitCheckKey=key;waitCheckSince=now;waitCheckLast=0;}if(now-waitCheckSince>=FAST_POLL_WINDOW_MS&&now-waitCheckLast<WAIT_CHECK_SLOW_MS-1000)return;waitCheckLast=now;try{root.CareerModeFirestoreBudget?.readServerNext?.(path);}catch(_error){}void pssrTick(true);}
+354:   function pssrInstall(){if(installed)return true;installed=true;if(root.document){root.document.addEventListener("click",pssrCapture,true);root.document.addEventListener("input",pssrDraftChange,true);root.document.addEventListener("change",pssrDraftChange,true);}root.addEventListener?.("career-mode-shared-season-cursor-change",()=>void pssrTick());if(typeof root.setInterval==="function"){pollTimer=root.setInterval(()=>{if(!root.CareerModeProductionSharedSeasonCommit?.waitingListenerHealthy?.())void pssrTick();else pssrWaitCheck();},POLL_MS);root.setInterval(pssrFastTick,FAST_POLL_MS);}return true;}
 ```
 
 ## FILE: js/sharedSeasonResults.js (80 lines in total)
