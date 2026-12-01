@@ -320,6 +320,16 @@ check("Settings opens on a slim clubhouse bar: eleven slab choices in their own 
     assert.ok(at > 0, `${media}: the other cards move one row down`);
     assert.ok((css.slice(at, css.indexOf("\n}", at)).match(/grid-row:/g) || []).length >= rows, `${media}: every pinned card moves`);
   }
+  // Nik 2026-12-01: Account is the row right under the clubhouse on desktop (tablet and phone already had it first), and the
+  // cards in a row stretch so each pair lines up at the top and the bottom.
+  const deskAt = css.indexOf("@media (min-width: 1200px) and (min-height: 600px) and (min-aspect-ratio: 4/3) and (orientation: landscape) {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)");
+  const deskBlock = css.slice(deskAt, css.indexOf("\n}", deskAt));
+  assert.match(deskBlock, /> :is\(\.settingsPanel--account, \.settingsConnectedAccountPanel, \.settingsPanel--data\) \{ grid-row:2 !important; \}/, "desktop: Account (with Data) is the row under the clubhouse");
+  assert.match(deskBlock, /> :is\(\.settingsPanel--application, \.settingsPanel--motion\) \{ grid-row:3 !important; \}/, "desktop: Application and Motion come after Account");
+  const tabAt = css.indexOf("@media (min-width:700px) and (max-width:1199px) and (min-height:501px) {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)");
+  const tabBlock = css.slice(tabAt, css.indexOf("\n}", tabAt));
+  assert.match(tabBlock, /> :is\(\.settingsConnectedAccountPanel, \.settingsPanel--motion\) \{ grid-row:2 !important; \}/, "tablet: Account is in the row under the clubhouse");
+  for(const block of [deskBlock, tabBlock]) assert.match(block, /:is\(\.settingsConnectedAccountPanel, \.settingsPanel--data, \.settingsPanel--application, \.settingsPanel--motion\) \{ align-self:stretch !important; margin-top:0 !important; margin-bottom:0 !important; \}/, "the cards of a row share their top and bottom edge");
   // Short landscape keeps the Settings title in a rail at the top left: the showcase, now the first row, starts below it (Codex #1687).
   const shortAt = css.indexOf("@media (max-width:1199px) and (max-height:500px) and (orientation:landscape) {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)");
   const shortBlock = css.slice(shortAt, css.indexOf("\n}", shortAt));
