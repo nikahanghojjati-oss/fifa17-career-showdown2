@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30 10:17 PM Boston time (EST)",
+ "generated": "2026-11-30 10:22 PM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5461,27 +5461,18 @@
  },
  "two": {
   "live": {
-   "sha": "7dc0d48e",
-   "revision": "2.12.0-r99",
-   "when": "2026-11-24T08:12:01-05:00",
-   "subject": "Merge pull request #1580 from nikahanghojjati-oss/gameplay/r99",
-   "fixes": [
+   "sha": "540258f0",
+   "revision": "3.0.0-r100",
+   "when": "2026-11-30T22:18:18-05:00",
+   "subject": "Merge pull request #1686 from nikahanghojjati-oss/gameplay/r100",
+   "fixes": [],
+   "today": [
     {
      "pr": 1686,
      "title": "Release 3.0.0 (r100): Phoenix, a Showdown that cannot break; eleven clubhouses",
-     "draft": false,
-     "branch": "gameplay/r100",
-     "sha": "566c6964fafd69769b2c824f450656c4b204ef2b",
-     "updated": "2026-12-01T02:07:49Z",
-     "gates": {
-      "passed": 42,
-      "running": 8,
-      "failed": 0,
-      "cancelled": 1
-     }
+     "merged": "2026-12-01T03:18:19Z"
     }
-   ],
-   "today": []
+   ]
   },
   "physio": {
    "state": "clear",
@@ -6272,7 +6263,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 33133
+    "waiting_min": 33138
    },
    {
     "id": "HO-059",
@@ -7943,7 +7934,7 @@
   "**Nothing for you to do right now.**"
  ],
  "now": {
-  "moving": 44,
+  "moving": 43,
   "next": 42,
   "nik": 2,
   "later": 21,
@@ -9159,22 +9150,7 @@
     ]
    }
   },
-  "fixes": [
-   {
-    "pr": 1686,
-    "title": "Release 3.0.0 (r100): Phoenix, a Showdown that cannot break; eleven clubhouses",
-    "draft": false,
-    "branch": "gameplay/r100",
-    "sha": "566c6964fafd69769b2c824f450656c4b204ef2b",
-    "updated": "2026-12-01T02:07:49Z",
-    "gates": {
-     "passed": 42,
-     "running": 8,
-     "failed": 0,
-     "cancelled": 1
-    }
-   }
-  ]
+  "fixes": []
  },
  "jobs": [
   {
