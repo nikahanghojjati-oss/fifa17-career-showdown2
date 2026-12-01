@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30 9:39 PM Boston time (EST)",
+ "generated": "2026-11-30 9:43 PM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5474,10 +5474,10 @@
      "sha": "566c6964fafd69769b2c824f450656c4b204ef2b",
      "updated": "2026-12-01T02:07:49Z",
      "gates": {
-      "passed": 25,
-      "running": 25,
+      "passed": 27,
+      "running": 22,
       "failed": 0,
-      "cancelled": 0
+      "cancelled": 1
      }
     }
    ],
@@ -6272,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 33094
+    "waiting_min": 33098
    },
    {
     "id": "HO-059",
@@ -9168,10 +9168,10 @@
     "sha": "566c6964fafd69769b2c824f450656c4b204ef2b",
     "updated": "2026-12-01T02:07:49Z",
     "gates": {
-     "passed": 25,
-     "running": 25,
+     "passed": 27,
+     "running": 22,
      "failed": 0,
-     "cancelled": 0
+     "cancelled": 1
     }
    }
   ]
