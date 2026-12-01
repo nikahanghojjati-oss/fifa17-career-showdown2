@@ -268,17 +268,52 @@ check("the loading room is written in the stored clubhouse's look, so a premium 
   assert.equal(api.fix("assets/loading/matte/ENV_LOADING_PLATE_HC_1X.webp"), "assets/loading/ENV_LOADING_PLATE_HC_1X.webp", "switching back to Wooden puts the Wooden room back");
 });
 
-check("Settings offers the clubhouse on this device, beside nothing it moves", () => {
+// r101 (Nik 2026-12-01): the clubhouse is the main thing in Settings, at the top. The showcase shows the Home lounge and slab of
+// the clubhouse being looked at before it is chosen, eleven choices each in its own slab and colours, a real description for
+// each, and no "each phone or laptop keeps its own pick" line. Choosing still only calls window.cmsClubhouse.set (this device).
+check("Settings opens on the clubhouse showcase: picture and slab before choosing, eleven choices in their own colours, a real description each", () => {
   const s = read("js/settings.js");
-  const fn = (s.match(/function createClubhouseControl\(\)\{[^]*?\n\}/) || [])[0] || "";
-  assert.ok(fn, "the Clubhouse row");
+  const fn = (s.match(/function createClubhouseShowcase\(\)\{[^]*?\n\}/) || [])[0] || "";
+  assert.ok(fn, "the clubhouse showcase");
+  assert.doesNotMatch(s, /function createClubhouseControl\(|settingsClubhouseHintText|keeps its own pick/, "the old drop-down row and its device line are gone");
   const names = [...s.slice(s.indexOf("const SETTINGS_CLUBHOUSE_THEMES"), s.indexOf("];", s.indexOf("const SETTINGS_CLUBHOUSE_THEMES"))).matchAll(/\["(\w+)", "([^"]+)", "([^"]+)"\]/g)];
   assert.deepEqual(names.map(m => [m[1], m[2]]), [["current", "Wooden Clubhouse"], ["silver", "Platinum Clubhouse"], ["black", "Black Steel Clubhouse"], ["matte", "Graphite Clubhouse"], ["ruby", "Ruby Clubhouse"], ["emerald", "Emerald Clubhouse"], ["lapis", "Lapis Clubhouse"], ["rosequartz", "Rose Quartz Clubhouse"], ["amethyst", "Amethyst Clubhouse"], ["viola", "Viola Clubhouse"], ["turquoise", "Turquoise Clubhouse"]], "Nik's names, the Wooden Clubhouse (as painted) first; key silver is the Platinum Clubhouse (HO-161)");
-  for(const m of names) assert.ok(m[3].length > 20 && m[3].length < 80, `${m[2]} has one short line on what the room is made of`);
-  assert.match(fn, /hint\.textContent = settingsClubhouseHintText\(select\.value\)/, "the line follows the pick");
-  assert.match(fn, /window\.cmsClubhouse\.set\(select\.value\)/);
-  assert.doesNotMatch(fn, /firestore|Firestore|fetch\(/, "no network");
-  assert.match(s, /panel\.append\(createClubhouseControl\(\)\);\n    return panel;/, "at the end of the Showdown data card");
+  for(const m of names) assert.ok(m[3].length > 20 && m[3].length < 90, `${m[2]} has one short line on what the room is made of`);
+  const show = s.slice(s.indexOf("const SETTINGS_CLUBHOUSE_SHOWCASE"), s.indexOf("\n};", s.indexOf("const SETTINGS_CLUBHOUSE_SHOWCASE")));
+  const looks = [...show.matchAll(/\n    (\w+): \{ panel: "(#[0-9a-f]{6})", metal: "(#[0-9a-f]{6})", stone: "(#[0-9a-f]{6})",\n        about: "([^"]+)" \}/g)];
+  assert.deepEqual(looks.map(m => m[1]), names.map(m => m[1]), "every clubhouse has its colours and description, in the same order");
+  for(const m of looks){
+    assert.ok(m[5].length > 150 && m[5].length < 420, `${m[1]}: a real description (${m[5].length} characters)`);
+    assert.doesNotMatch(m[5], /phone|laptop|device|Premium|silver/i, `${m[1]}: the description is about the room only`);
+  }
+  assert.equal(new Set(looks.map(m => m[2])).size, 11, "eleven different panel colours");
+  // The art is the clubhouse's own premium Home lounge, slab and tile, read past the clubhouse rewrite (blob:), never Firestore.
+  for(const file of ["ENV_HOME_PLATE_HC_V3_1X.webp", "ENV_SLAB_HC_V1_1X.webp", "TILE_SLAB_HC_V1_512.webp"]){
+    assert.match(s, new RegExp(`"${file.replace(/\./g, "\\.")}"`), `${file} is shown`);
+    for(const m of names){
+      const rel = `visual-assets/v10_1/plates-hc/${m[1] === "current" ? "" : `${m[1]}/`}${file}`;
+      assert.ok(fs.existsSync(path.join(ROOT, rel)), `${rel} exists`);
+    }
+  }
+  assert.match(s, /return `visual-assets\/v10_1\/plates-hc\/\$\{key === "current" \? "" : `\$\{key\}\/`\}\$\{file\}`;/, "Wooden is the plates-hc root, the others their own folder");
+  assert.match(s, /URL\.createObjectURL\(blob\)/, "shown from a blob, so the clubhouse in use never swaps the picture");
+  assert.doesNotMatch(fn + s.slice(s.indexOf("function loadSettingsClubhouseArt"), s.indexOf("let settingsClubhouseLooking")), /firestore|Firestore|onSnapshot|getDoc/, "no Firestore");
+  // Looking is free; only CHOOSE changes the clubhouse, through the one device-only switch.
+  assert.match(fn, /choice\.addEventListener\("click", \(\) => \{\n\s+settingsClubhouseLooking = key;\n\s+show\(\);/, "a choice only shows that clubhouse");
+  assert.equal((fn.match(/window\.cmsClubhouse\.set\(/g) || []).length, 1, "one place changes the clubhouse");
+  assert.match(fn, /const now = window\.cmsClubhouse\.set\(theme\[0\]\);/, "CHOOSE sets the clubhouse being looked at");
+  assert.match(fn, /`CHOOSE \$\{theme\[1\]\.toUpperCase\(\)\}`/);
+  assert.match(fn, /"IN USE"/, "the clubhouse in use says so instead of offering CHOOSE");
+  // First in Settings, and no longer inside the Showdown data card.
+  assert.match(s, /fragment\.append\(\n\s+createClubhouseShowcase\(\),\n\s+createApplicationPanel\(\),/, "the showcase is the first card");
+  assert.match(s, /if\(active\)\{ panel\.append\(info, actions, note\); \}else\{ panel\.append\(info, note\); \}\n    return panel;/, "the Showdown data card no longer carries it");
+  const css = read("css/rulesSettingsV10.css");
+  assert.match(css, /#settingsContent:not\(#cms1\):not\(#cms2\) > \.settingsPanel\.settingsClubhouseShowcase \{ grid-column:1 \/ -1 !important; grid-row:1 !important;/, "a full-width first row in every grid layout");
+  for(const [media, rows] of [["(min-width: 1200px) and (min-height: 600px) and (min-aspect-ratio: 4/3) and (orientation: landscape)", 3], ["(min-width:700px) and (max-width:1199px) and (min-height:501px)", 2], ["(max-width:1199px) and (max-height:500px) and (orientation:landscape)", 4]]){
+    const at = css.indexOf(`@media ${media} {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)`);
+    assert.ok(at > 0, `${media}: the other cards move one row down`);
+    assert.ok((css.slice(at, css.indexOf("\n}", at)).match(/grid-row:/g) || []).length >= rows, `${media}: every pinned card moves`);
+  }
 });
 
 // HO-161 (Nik 2026-11-24, 11:35 AM Boston): "we are going to call it platinum from now on". Only the words a player reads change:

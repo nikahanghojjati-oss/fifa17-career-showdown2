@@ -1333,6 +1333,83 @@ body #settingsOverlay.v10Settings #photoCredit a:hover, body #settingsOverlay.v1
     box-shadow: inset 0 0 0 3px rgba(17, 15, 12, .92), inset 0 0 0 4px rgba(242, 196, 91, .26), 0 6px 16px rgba(0, 0, 0, .45);
   }
 }
+/* r101 (Nik 2026-12-01): the clubhouse is the main thing in Settings, at the top. One clean showcase: the Home lounge of the
+   clubhouse being looked at, on its own slab, its name, its line and a real description, then the eleven choices, each painted in
+   its own slab and edged in its own metal (--ch-panel, --ch-metal, --ch-stone come from js/settings.js). It sits in a grid row
+   of its own above the other cards in every grid layout (an implicit row before line 1, so no card's own row moves). */
+#settingsOverlay.v10Settings #settingsDialog #settingsContent:not(#cms1):not(#cms2) > .settingsPanel.settingsClubhouseShowcase { grid-column:1 / -1 !important; grid-row:1 !important; position:relative; display:block; min-height:0; overflow:visible; align-self:start; }
+/* Every grid layout that pins its cards to rows gets them one row lower, under the showcase (phones are one column of flex, so
+   order alone puts it first). Base: Account. Desktop (Studio Small Axe, r78-type 4p): Application and Motion, then Account and
+   Data, then DONE. Tablet: Account and Motion, then Application and Data. Short landscape: Account down the left, the rest right. */
+#settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsConnectedAccountPanel { grid-row:2 !important; }
+@media (min-width: 1200px) and (min-height: 600px) and (min-aspect-ratio: 4/3) and (orientation: landscape) {
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsPanel--application, .settingsPanel--motion) { grid-row:2 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsPanel--account, .settingsConnectedAccountPanel, .settingsPanel--data) { grid-row:3 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsFooter[data-sa-in-grid] { grid-row:4 !important; }
+}
+@media (min-width:700px) and (max-width:1199px) and (min-height:501px) {
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsConnectedAccountPanel, .settingsPanel--motion) { grid-row:2 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsPanel--application, .settingsPanel--data) { grid-row:3 !important; }
+}
+@media (max-width:1199px) and (max-height:500px) and (orientation:landscape) {
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsConnectedAccountPanel { grid-row:2 / 5 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsPanel--application { grid-row:2 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsPanel--motion { grid-row:3 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsPanel--data { grid-row:4 !important; }
+}
+#settingsOverlay.v10Settings .settingsClubhouseShowcase .settingsPanelHeading { margin-bottom:12px; }
+#settingsOverlay.v10Settings .settingsClubhouseStage { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px; padding:14px; border:1px solid var(--ch-metal); background:var(--ch-stone) center / cover no-repeat; transition:border-color .2s ease; }
+#settingsOverlay.v10Settings .settingsClubhousePicture { position:relative; height:440px; overflow:hidden; border:1px solid var(--ch-metal); background:linear-gradient(135deg, var(--ch-stone), var(--ch-panel)); box-shadow:0 10px 28px rgba(0,0,0,.45); }
+#settingsOverlay.v10Settings .settingsClubhousePicture img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 40%; opacity:0; transition:opacity .25s ease; }
+#settingsOverlay.v10Settings .settingsClubhousePicture.isLoaded img { opacity:1; }
+#settingsOverlay.v10Settings .settingsClubhouseInfo { display:flex; flex-direction:column; justify-content:center; gap:14px; min-width:0; padding:28px 32px; border:1px solid var(--ch-metal); background:color-mix(in srgb, var(--ch-panel) 93%, transparent); color:#f5f1e8; }
+#settingsOverlay.v10Settings .settingsClubhouseName { margin:0; color:var(--ch-metal); -webkit-text-fill-color:var(--ch-metal); font:700 46px/1 var(--sd-font-condensed, sans-serif); letter-spacing:.04em; text-transform:uppercase; text-shadow:none; }
+#settingsOverlay.v10Settings .settingsClubhouseLine { margin:0; color:rgba(245,241,232,.92); font:600 16px/1.4 var(--sd-font-condensed, sans-serif); letter-spacing:.06em; text-transform:uppercase; }
+#settingsOverlay.v10Settings .settingsClubhouseAbout { margin:0; max-width:62ch; color:rgba(245,241,232,.86); font:400 18px/1.6 var(--sd-font-body, sans-serif); }
+#settingsOverlay.v10Settings .settingsClubhouseAction { display:flex; margin-top:6px; }
+#settingsOverlay.v10Settings .settingsClubhouseAction .settingsClubhouseChoose { width:auto; min-width:0; min-height:52px; margin:0; padding:0 26px; border:1px solid var(--ch-metal) !important; border-radius:0; border-image:none !important; clip-path:none !important; background:var(--ch-metal) !important; color:var(--ch-panel) !important; -webkit-text-fill-color:var(--ch-panel) !important; font:700 16px/1 var(--sd-font-condensed, sans-serif) !important; letter-spacing:.14em !important; box-shadow:none !important; text-shadow:none !important; filter:none; }
+#settingsOverlay.v10Settings .settingsClubhouseAction .settingsClubhouseChoose:hover { filter:brightness(1.08); }
+#settingsOverlay.v10Settings .settingsClubhouseInUse { display:inline-flex; align-items:center; min-height:52px; padding:0 22px; border:1px solid var(--ch-metal); color:var(--ch-metal); font:700 16px/1 var(--sd-font-condensed, sans-serif); letter-spacing:.2em; }
+#settingsOverlay.v10Settings .settingsClubhousePicker { display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:12px; margin-top:14px; }
+#settingsOverlay.v10Settings .settingsClubhouseChoice { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-width:0; margin:0; padding:0; border:0; background:none; color:rgba(245,241,232,.82); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+#settingsOverlay.v10Settings .settingsClubhouseSwatch { position:relative; display:block; height:84px; border:1px solid color-mix(in srgb, var(--ch-metal) 60%, transparent); background:linear-gradient(135deg, var(--ch-stone), var(--ch-panel)); background-position:center; background-size:cover; box-shadow:inset 0 0 0 1px rgba(0,0,0,.35); transition:transform .15s ease, outline-color .15s ease; outline:2px solid transparent; outline-offset:2px; }
+#settingsOverlay.v10Settings .settingsClubhouseSwatch::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--ch-metal); }
+#settingsOverlay.v10Settings .settingsClubhouseChoiceName { display:block; overflow:hidden; text-align:center; text-overflow:ellipsis; white-space:nowrap; font:700 15px/1.15 var(--sd-font-condensed, sans-serif); letter-spacing:.06em; text-transform:uppercase; }
+#settingsOverlay.v10Settings .settingsClubhouseChoice[data-in-use] .settingsClubhouseChoiceName::after { content:"IN USE"; display:block; margin-top:3px; color:var(--ch-metal); font-size:11px; letter-spacing:.2em; }
+#settingsOverlay.v10Settings .settingsClubhouseChoice[aria-pressed="true"] { color:var(--ch-metal); }
+#settingsOverlay.v10Settings .settingsClubhouseChoice[aria-pressed="true"] .settingsClubhouseSwatch { outline-color:var(--ch-metal); transform:translateY(-2px); }
+#settingsOverlay.v10Settings .settingsClubhouseChoice:focus-visible { outline:none; }
+#settingsOverlay.v10Settings .settingsClubhouseChoice:focus-visible .settingsClubhouseSwatch { outline-color:#f5f1e8; }
+@media (hover:hover) { #settingsOverlay.v10Settings .settingsClubhouseChoice:hover .settingsClubhouseSwatch { transform:translateY(-2px); } }
+@media (prefers-reduced-motion:reduce) { #settingsOverlay.v10Settings :is(.settingsClubhouseSwatch, .settingsClubhousePicture img) { transition:none; } }
+@media (max-width:1199px) {
+  #settingsOverlay.v10Settings .settingsClubhousePicker { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  #settingsOverlay.v10Settings .settingsClubhousePicture { height:clamp(200px,32vw,320px); }
+  #settingsOverlay.v10Settings .settingsClubhouseInfo { padding:18px 20px; gap:10px; }
+  #settingsOverlay.v10Settings .settingsClubhouseName { font-size:30px; }
+  #settingsOverlay.v10Settings .settingsClubhouseLine { font-size:13px; }
+  #settingsOverlay.v10Settings .settingsClubhouseAbout { font-size:14.5px; }
+  #settingsOverlay.v10Settings .settingsClubhouseSwatch { height:64px; }
+  #settingsOverlay.v10Settings .settingsClubhouseChoiceName { font-size:12px; }
+}
+@media (max-width:760px) {
+  #settingsOverlay.v10Settings .settingsClubhouseStage { grid-template-columns:minmax(0,1fr); gap:10px; padding:10px; }
+  #settingsOverlay.v10Settings .settingsClubhousePicture { width:100%; height:auto; aspect-ratio:16 / 9; }
+  #settingsOverlay.v10Settings .settingsClubhouseSwatch { height:auto; aspect-ratio:4 / 3; }
+  #settingsOverlay.v10Settings .settingsClubhouseInfo { padding:14px 14px 16px; gap:8px; }
+  #settingsOverlay.v10Settings .settingsClubhouseName { font-size:26px; }
+  #settingsOverlay.v10Settings .settingsClubhouseLine { font-size:12.5px; }
+  #settingsOverlay.v10Settings .settingsClubhouseAbout { font-size:14px; line-height:1.55; }
+  #settingsOverlay.v10Settings .settingsClubhouseChoiceName { font-size:11.5px; letter-spacing:.04em; }
+  #settingsOverlay.v10Settings .settingsClubhouseAction .settingsClubhouseChoose { width:100%; padding:0 12px; letter-spacing:.1em; }
+  #settingsOverlay.v10Settings .settingsClubhousePicker { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+}
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape) {
+  #settingsOverlay.v10Settings .settingsClubhouseStage { grid-template-columns:auto minmax(0,1fr); }
+  #settingsOverlay.v10Settings .settingsClubhousePicture { width:auto; height:200px; aspect-ratio:16 / 9; }
+  #settingsOverlay.v10Settings .settingsClubhouseName { font-size:22px; }
+  #settingsOverlay.v10Settings .settingsClubhouseAbout { font-size:13px; }
+}
 /* Art ledger S03-D2 and S03-D4 (r91). One DONE at every size: the brushed-gold bar of the desktop plate, where phones
    and tablets drew a flat lemon bar. It keeps its bevel, its two inner lines and its dark drop shadow; the gold haze
    round it (22 px) is gone, like the haze round the chosen motion card (16 px): the cards are lit by nothing in the room.
@@ -1347,3 +1424,4 @@ body #settingsOverlay.v10Settings .settingsFooter .sd-btn--primary {
 }
 body #settingsOverlay.v10Settings .settingsMotionMarker { border-radius:50%; }
 body #settingsOverlay.v10Settings .settingsMotionChoice:is(.selected,[aria-checked="true"]) .settingsMotionMarker { background:radial-gradient(circle,#f2c45b 0 4px,#151515 5px); }
+
