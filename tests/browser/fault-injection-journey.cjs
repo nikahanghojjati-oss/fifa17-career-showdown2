@@ -127,8 +127,8 @@ const PORTS={auth:PORT_BASE,firestore:PORT_BASE+1,hub:PORT_BASE+2,logging:PORT_B
 const TAG=process.env.FIJ_TAG||`fij-${FAULT}-${PHONE_MODE}`;
 const REPORT_PATH=path.join(OUT_DIR,`${TAG}.json`);
 const SHOT_DIR=path.join(OUT_DIR,TAG);
-// POINT_FAULTS: a fault for one point only, run by hand (FIJ_FAULT=silentcommit FIJ_PHONE=nik); not a Gate leg.
-const POINT_FAULTS=["silentcommit"];
+// POINT_FAULTS: a fault for one point only, run by hand (FIJ_FAULT=silentcommit FIJ_PHONE=nik; FIJ_FAULT=silentresults); not a Gate leg.
+const POINT_FAULTS=["silentcommit","silentresults"];
 if(![...ALL_FAULTS,...POINT_FAULTS,"none"].includes(FAULT)){console.error(`FIJ_FAULT must be one of ${[...ALL_FAULTS,...POINT_FAULTS].join(", ")}, none (got ${FAULT})`);process.exit(2);}
 
 // One fault: start this run's own emulators and run this file inside them.
@@ -163,6 +163,7 @@ const BASE=(process.env.CMS_BASE_URL||`http://127.0.0.1:${APP_PORT}/`).replace(/
 const FIRESTORE=`http://127.0.0.1:${PORTS.firestore}`;
 const SWITCH=path.join(ROOT,"tests/browser/support/emulator-runtime-switch.js");
 const SILENT_COMMIT=path.join(ROOT,"tests/browser/support/fij-silent-commit.js");
+const SILENT_RESULTS=path.join(ROOT,"tests/browser/support/fij-silent-results.js");
 const SDK_DIR=path.join(ROOT,"node_modules/firebase");
 const DEBUG=process.env.FIJ_DEBUG==="1";
 const deadTaps=[];// dead buttons seen (tapped five times with nothing happening), reported with the run
@@ -252,6 +253,14 @@ async function newContext(browser,account){
     const body=meterModule.WRAPPER_SOURCE.replace(needle,"  return typeof globalThis.__fijWrapListen===\"function\"?globalThis.__fijWrapListen(R.onSnapshot,out,target):R.onSnapshot(...out);\n}");
     await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/firebase-firestore\.js$/,route=>route.fulfill({body,contentType:"text/javascript; charset=utf-8"}));
     await context.addInitScript({path:SILENT_COMMIT});
+  }
+  if(FAULT==="silentresults"){
+    // The same served-module hook as silentcommit, for the season's shared results document.
+    const meterModule=require("./support/firestore-meter.cjs"),needle="  return R.onSnapshot(...out);\n}";
+    if(!meterModule.WRAPPER_SOURCE.includes(needle))throw new Error("firestore-meter wrapper changed: onSnapshot return not found");
+    const body=meterModule.WRAPPER_SOURCE.replace(needle,"  return typeof globalThis.__fijWrapListen===\"function\"?globalThis.__fijWrapListen(R.onSnapshot,out,target):R.onSnapshot(...out);\n}");
+    await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/firebase-firestore\.js$/,route=>route.fulfill({body,contentType:"text/javascript; charset=utf-8"}));
+    await context.addInitScript({path:SILENT_RESULTS});
   }
   return context;
 }
@@ -561,6 +570,35 @@ async function inject(ctx,X,tap,other,rec){
       rec.detail=`commit listeners silent (${reached?`wait listener healthy on ${before.watching}, ${before.served} commit listener(s) served`:`state not reached: ${JSON.stringify(before)}`}); "${label}" after ${Math.round(waited/1000)} s, ${held} deliveries held back`;rec.silentWaitMs=waited;rec.silenced=held;
       const shown=label==="CONFIRM SEASON"||label==="SEASON CONFIRMED ✓";
       rec.checks.push({id:"silentcommit.prompt",phone:X.user,pass:shown&&waited<=20000,detail:shown&&waited<=20000?undefined:`${X.user} saw "${label}" ${Math.round(waited/1000)} s after the rival's lock (limit 20 s), ${held} deliveries held back`});
+      break;
+    }
+    // r101 (hunt H1 lead, Nik's card 2026-12-01 "Add the backup check"): at season-results the phone that confirmed first and
+    // waits has its listeners on the season's shared results silenced (attached, no error, nothing delivered) while the rival
+    // confirms. "BOTH MANAGERS CONFIRMED" must still show within 20 s, by a read. FIJ_SILENT_HOLD_S=<seconds> first holds the
+    // silent wait that long before the rival confirms and records the waiting phone's reads in it (the backup check's cost).
+    // The fault phone is the waiting one here (resultsWithFaults). Every other point plays without a fault.
+    case "silentresults":{
+      if(rec.point!=="season-results"||tap){rec.detail="(no fault here: silentresults hits the waiting phone at season-results)";await runTap(X.page);await runOther();break;}
+      const state=()=>X.page.evaluate(()=>{const s=window.CareerModeFirestoreBudget?.stats?.()||{};return {watching:String(s.watching||""),healthy:s.watchHealthy===true,served:window.__fijResultsServed||0};}).catch(()=>({watching:"",healthy:false,served:0}));
+      let before=await state();const until=Date.now()+45000;
+      while(Date.now()<until&&!(before.healthy&&before.served>0&&/\/seasonResults\/season_\d+$/.test(before.watching))){await sleep(500);before=await state();}
+      rec.silentState=before;const reached=before.healthy&&before.served>0&&/\/seasonResults\/season_\d+$/.test(before.watching);rec.silentStateReached=reached;
+      rec.checks.push({id:"silentresults.state",phone:X.user,pass:reached,detail:reached?undefined:`state not reached in 45 s: ${JSON.stringify(before)}`});
+      await X.page.evaluate(()=>{window.__fijSilenced=0;window.__fijSilentResults=true;}).catch(()=>{});
+      const holdS=Number(process.env.FIJ_SILENT_HOLD_S||0);
+      if(holdS>0){
+        const from=meter.events.length;await sleep(holdS*1000);
+        const ev=meter.events.slice(from).filter(e=>e.user===X.account||e.user===X.user);rec.holdS=holdS;rec.holdReads=readsOf(ev);
+        try{const B=require("./support/billed-meter.cjs");const t=B.price(B.loadModel(),ev);rec.holdBilled=t.billed!=null?t.billed:t.docReads+t.rulesReads;}catch(e){rec.holdBilledError=String(e.message).slice(0,120);}
+        console.log(`SILENT HOLD ${X.user}: ${holdS} s silent wait, ${rec.holdReads} document reads (billed ${rec.holdBilled??"?"})`);
+      }
+      await runOther();const t0=Date.now();let heading="";
+      while(Date.now()-t0<90000){heading=await reviewHeading(X.page);if(heading==="BOTH MANAGERS CONFIRMED")break;await sleep(250);}
+      const waited=Date.now()-t0,held=await X.page.evaluate(()=>window.__fijSilenced||0).catch(()=>-1);
+      await X.page.evaluate(()=>{window.__fijSilentResults=false;}).catch(()=>{});
+      rec.detail=`results listeners silent (${reached?`wait listener healthy on ${before.watching}, ${before.served} results listener(s) served`:`state not reached: ${JSON.stringify(before)}`}); "${heading}" after ${Math.round(waited/1000)} s, ${held} deliveries held back${holdS>0?`; ${holdS} s hold: ${rec.holdReads} reads, billed ${rec.holdBilled??"?"}`:""}`;rec.silentWaitMs=waited;rec.silenced=held;
+      const shown=heading==="BOTH MANAGERS CONFIRMED";
+      rec.checks.push({id:"silentresults.prompt",phone:X.user,pass:shown&&waited<=20000,detail:shown&&waited<=20000?undefined:`${X.user} saw "${heading}" ${Math.round(waited/1000)} s after the rival's confirm (limit 20 s), ${held} deliveries held back`});
       break;
     }
     case "network":{
@@ -1551,7 +1589,8 @@ async function publishSteps(m,page,season,R,{sacked=false}={}){
 }
 async function resultsWithFaults(ctx,R,season){
   const {daniel,nik}=ctx;const both=[daniel,nik];
-  const X=faultPhone(ctx),first=X===daniel?nik:daniel;
+  // silentresults faults the phone that waits, so there the fault phone publishes first and the other one completes.
+  const F=faultPhone(ctx),X=FAULT==="silentresults"?(F===daniel?nik:daniel):F,first=X===daniel?nik:daniel;
   // The other phone publishes first (no fault); the fault phone's publish completes the season's results.
   await drive(first,async p=>/CONFIRMED/.test(await reviewHeading(p))&&Boolean(await admin(R(`seasonResults/season_${season}/roles/${ROLE[first.account]}`))),{label:"first publish",stepTaps:p=>publishSteps(first,p,season,R)});
   for(const m of both)await drive(m,p=>visible(p,"#seasonEntry"),{label:"results screen",stepTaps:p=>toResults(m,p).then(x=>x===true?"":x||"")});
