@@ -1343,14 +1343,19 @@ body #settingsOverlay.v10Settings #photoCredit a:hover, body #settingsOverlay.v1
    order alone puts it first). Base: Account. Desktop (Studio Small Axe, r78-type 4p): Application and Motion, then Account and
    Data, then DONE. Tablet: Account and Motion, then Application and Data. Short landscape: Account down the left, the rest right. */
 #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsConnectedAccountPanel { grid-row:2 !important; }
+/* Nik 2026-12-01 10:51 AM Boston: Account is the important card, so on desktop it is the row right under the clubhouse (with
+   Data beside it), then Application and Motion (tablet already had Account first). Every card in a row stretches to the row,
+   so each pair starts and ends on one line (same top, same bottom edge) and both columns end level. */
 @media (min-width: 1200px) and (min-height: 600px) and (min-aspect-ratio: 4/3) and (orientation: landscape) {
-  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsPanel--application, .settingsPanel--motion) { grid-row:2 !important; }
-  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsPanel--account, .settingsConnectedAccountPanel, .settingsPanel--data) { grid-row:3 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsPanel--account, .settingsConnectedAccountPanel, .settingsPanel--data) { grid-row:2 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsPanel--application, .settingsPanel--motion) { grid-row:3 !important; }
   #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsFooter[data-sa-in-grid] { grid-row:4 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsConnectedAccountPanel, .settingsPanel--data, .settingsPanel--application, .settingsPanel--motion) { align-self:stretch !important; margin-top:0 !important; margin-bottom:0 !important; }
 }
 @media (min-width:700px) and (max-width:1199px) and (min-height:501px) {
   #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsConnectedAccountPanel, .settingsPanel--motion) { grid-row:2 !important; }
   #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsPanel--application, .settingsPanel--data) { grid-row:3 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsConnectedAccountPanel, .settingsPanel--data, .settingsPanel--application, .settingsPanel--motion) { align-self:stretch !important; margin-top:0 !important; margin-bottom:0 !important; }
 }
 /* Short landscape keeps the Settings title in a rail at the top left; the first row (now the showcase, before the Account card)
    starts below that rail, and Account, under the showcase, no longer needs the clearance (Codex on #1687). */
