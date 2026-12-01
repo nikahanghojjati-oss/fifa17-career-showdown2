@@ -1075,51 +1075,41 @@ async function runSettingsEndShowdown(button){
 // rose quartz, plum velvet and plum-black fluted wood, with brushed rose gold; Turquoise Clubhouse (key "turquoise", 2026-11-28) is its own painting in book-matched
 // Persian turquoise, black volcanic stone with fiery veins, near-black walnut and deep teal velvet, with brushed platinum. Each has one line on what the room is made of.
 const SETTINGS_CLUBHOUSE_THEMES = [
-    ["current", "Wooden Clubhouse", "Walnut panels and marble under warm lamplight, as the rooms were painted."],
-    ["silver", "Platinum Clubhouse", "Bright brushed platinum panels under cool night light."],
-    ["black", "Black Steel Clubhouse", "Brushed gunmetal and black marble, caught by gold lamplight."],
-    ["matte", "Graphite Clubhouse", "Velvet matte graphite with satin titanium, quiet and deep under warm lamps."],
-    ["ruby", "Ruby Clubhouse", "Red Rosso Levanto marble, oxblood leather and antique gold."],
-    ["emerald", "Emerald Clubhouse", "Polished malachite, bottle-green leather and dark walnut, with satin brass."],
-    ["lapis", "Lapis Clubhouse", "Honed lapis lazuli and hand-tooled blue leather, with ebony and satin gold."],
-    ["rosequartz", "Rose Quartz Clubhouse", "Book-matched rose quartz slabs, plum-black fluted wood and brushed rose gold."],
-    ["amethyst", "Amethyst Clubhouse", "Amethyst slabs, woven carbon fibre and cool brushed platinum, crest in stone."],
-    ["viola", "Viola Clubhouse", "Calacatta Viola marble, carved bull columns and brushed platinum with diamonds."],
-    ["turquoise", "Turquoise Clubhouse", "Book-matched Persian turquoise, black volcanic stone and brushed platinum."]
+    ["current", "Wooden Clubhouse", "The original lounge: dark walnut, black marble and brown leather under warm brass lamps."],
+    ["silver", "Platinum Clubhouse", "The brightest room: brushed platinum and white veined marble under cool night light."],
+    ["black", "Black Steel Clubhouse", "Built for night matches: gunmetal and black marble, picked out by sharp gold lamps."],
+    ["matte", "Graphite Clubhouse", "Quiet and modern: velvet matte graphite trimmed in satin titanium, lit by warm lamps."],
+    ["ruby", "Ruby Clubhouse", "The boldest room: red Rosso Levanto marble, oxblood leather and antique gold."],
+    ["emerald", "Emerald Clubhouse", "A private members' club in banded malachite, bottle-green leather and satin brass."],
+    ["lapis", "Lapis Clubhouse", "Royal blue lapis lazuli flecked with gold, hand-tooled blue leather and ebony."],
+    ["rosequartz", "Rose Quartz Clubhouse", "Glowing rose quartz against plum-black fluted wood, with brushed rose gold throughout."],
+    ["amethyst", "Amethyst Clubhouse", "A midnight lounge in violet amethyst, woven carbon fibre and cool brushed platinum."],
+    ["viola", "Viola Clubhouse", "A palace in white Calacatta Viola marble, carved bull columns and diamond-set platinum."],
+    ["turquoise", "Turquoise Clubhouse", "Persian turquoise meets black volcanic stone with fiery veins, teal velvet and platinum."]
 ];
 
-// r101 (Nik 2026-12-01, 10:43 PM Boston): the clubhouse is the main thing in Settings, at the top. A showcase shows the Home
-// lounge and the slab of whichever clubhouse is being looked at, before it is chosen; each of the eleven choices is painted in
-// its own slab and colours; each clubhouse has a real description (the old line about every device having its own pick is gone). Nik:
-// keep it clean. Colours come from each clubhouse's own palette (tools/clubhouse-themes/finish.py): panel, metal edge, stone.
+// r101 (Nik 2026-12-01): the clubhouse is the first thing in Settings, at the top. Nik, 8:41 AM Boston: keep it a slim bar,
+// only the slabs: eleven slab choices, each in its own slab and colours, and under them the chosen one's name, one brief line
+// and CHOOSE. No Home picture, no long text, no line about every device keeping its own pick. Clean.
+// Colours come from each clubhouse's own palette (tools/clubhouse-themes/finish.py): panel, metal edge, stone.
 const SETTINGS_CLUBHOUSE_SHOWCASE = {
-    current: { panel: "#1c130c", metal: "#d9b15f", stone: "#4a3220",
-        about: "The original lounge, exactly as it was first painted. Dark walnut walls, a black marble desk and brown leather armchairs, with brass lamps glowing low beside the stadium glass. Warm, lived-in and familiar: a manager's office after the final whistle." },
-    silver: { panel: "#25282d", metal: "#d6d9de", stone: "#cfd1d4",
-        about: "The brightest room in the collection. Brushed platinum panels and white veined marble catch the cool night light from the pitch, while warm lamps keep the corners soft. Crisp and clean, with gold saved for what matters: winners, trophies and the leading score." },
-    black: { panel: "#0a0b0d", metal: "#f0c457", stone: "#17181a",
-        about: "A lounge built for night matches. Brushed gunmetal walls and polished black marble are so dark the room almost disappears, until small, sharp gold lamps pick out every edge. Sleek, serious and cinematic." },
-    matte: { panel: "#202124", metal: "#c6cace", stone: "#3d3e41",
-        about: "Quiet, deep and modern. Matte graphite with a soft velvet finish, trimmed in satin titanium. Nothing glints and nothing shouts: a calm lounge in shades of charcoal, lit only by warm lamps." },
-    ruby: { panel: "#2a0a10", metal: "#c9a054", stone: "#7a1626",
-        about: "The boldest room in the collection. Red Rosso Levanto marble, struck with white veins like lightning, runs from the walls to the desk. Oxblood leather armchairs and antique gold lamps make it warm, rich and impossible to miss." },
-    emerald: { panel: "#0f2e20", metal: "#c9a95c", stone: "#17603f",
-        about: "A private members' club in green stone. Polished malachite, banded like the rings of a tree, frames the windows and lines the desk. Bottle-green leather, dark walnut and satin brass give it an old-money calm." },
-    lapis: { panel: "#10265a", metal: "#dfc074", stone: "#1f3a93",
-        about: "The richest blue in the game. Honed lapis lazuli, deep ultramarine flecked with gold, beside hand-tooled blue leather patterned like a Persian carpet. Ebony and satin gold finish a room that feels royal and still." },
-    rosequartz: { panel: "#44203e", metal: "#e2aca6", stone: "#b9718e",
-        about: "Soft stone with a dark edge. Book-matched slabs of rose quartz glow pink under the lamps, set against plum-black fluted wood and plum velvet armchairs. Brushed rose gold replaces brass everywhere: romantic, but never sweet." },
-    amethyst: { panel: "#2c2052", metal: "#d6d3e2", stone: "#4a368c",
-        about: "A midnight members' lounge. Clear violet amethyst lines the walls, with woven carbon fibre and cool brushed platinum, and the club crest set in stone. Sharp, modern and made for late nights." },
-    viola: { panel: "#352c46", metal: "#d8d6e0", stone: "#d9d3dc",
-        about: "A palace hotel in white marble. Calacatta Viola, cool white with wine-coloured veins, rises into carved columns crowned with bulls in the spirit of Persepolis. Aubergine velvet, ebony and brushed platinum set with diamonds: the most regal room of all." },
-    turquoise: { panel: "#0e3640", metal: "#d8dade", stone: "#2f8796",
-        about: "Cool stone, hot veins. Book-matched Persian turquoise walls meet black volcanic stone shot through with fiery red. Deep teal velvet, near-black walnut and brushed platinum make it the most striking contrast in the collection." }
+    current: { panel: "#1c130c", metal: "#d9b15f", stone: "#4a3220" },
+    silver: { panel: "#25282d", metal: "#d6d9de", stone: "#cfd1d4" },
+    black: { panel: "#0a0b0d", metal: "#f0c457", stone: "#17181a" },
+    matte: { panel: "#202124", metal: "#c6cace", stone: "#3d3e41" },
+    ruby: { panel: "#2a0a10", metal: "#c9a054", stone: "#7a1626" },
+    emerald: { panel: "#0f2e20", metal: "#c9a95c", stone: "#17603f" },
+    lapis: { panel: "#10265a", metal: "#dfc074", stone: "#1f3a93" },
+    rosequartz: { panel: "#44203e", metal: "#e2aca6", stone: "#b9718e" },
+    amethyst: { panel: "#2c2052", metal: "#d6d3e2", stone: "#4a368c" },
+    viola: { panel: "#352c46", metal: "#d8d6e0", stone: "#d9d3dc" },
+    turquoise: { panel: "#0e3640", metal: "#d8dade", stone: "#2f8796" }
 };
 
-// The showcase art is the clubhouse's own Home lounge and slab, read with fetch and shown from a blob: URL, because the
-// clubhouse script (index.html) rewrites every plates-hc address it sees to the clubhouse in use, and here the player must see
-// the one they are looking at. Same-origin pictures only; nothing touches Firestore. A failed read leaves the colours showing.
+// Each choice shows the clubhouse's own slab tile, and the line under them the chosen one's own room slab, read with fetch and
+// shown from a blob: URL, because the clubhouse script (index.html) rewrites every plates-hc address it sees to the clubhouse in
+// use, and here each must show its own.
+// Same-origin pictures only; nothing touches Firestore. A failed read leaves the colours showing.
 const settingsClubhouseArt = new Map();
 function settingsClubhouseArtUrl(key, file){
     return `visual-assets/v10_1/plates-hc/${key === "current" ? "" : `${key}/`}${file}`;
@@ -1161,23 +1151,20 @@ function createClubhouseShowcase(){
     const inUse = settingsClubhouseInUse();
     if(!SETTINGS_CLUBHOUSE_SHOWCASE[settingsClubhouseLooking]){ settingsClubhouseLooking = inUse; }
 
+    const picker = createSettingsElement("div", "settingsClubhousePicker");
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", "The eleven clubhouses");
+    // Under the slabs: the chosen one's name, one brief line and CHOOSE (or IN USE), on its own room slab and colours.
     const stage = createSettingsElement("div", "settingsClubhouseStage");
-    const picture = createSettingsElement("div", "settingsClubhousePicture");
-    const img = createSettingsElement("img", "");
-    img.decoding = "async";
-    picture.append(img);
+    stage.setAttribute("aria-live", "polite");
     const info = createSettingsElement("div", "settingsClubhouseInfo");
     const name = createSettingsElement("h4", "settingsClubhouseName");
     name.id = "settingsClubhouseName";
     const line = createSettingsElement("p", "settingsClubhouseLine");
-    const about = createSettingsElement("p", "settingsClubhouseAbout");
+    info.append(name, line);
     const action = createSettingsElement("div", "settingsClubhouseAction");
-    info.append(name, line, about, action);
-    stage.append(picture, info);
+    stage.append(info, action);
 
-    const picker = createSettingsElement("div", "settingsClubhousePicker");
-    picker.setAttribute("role", "group");
-    picker.setAttribute("aria-label", "The eleven clubhouses");
     const choices = SETTINGS_CLUBHOUSE_THEMES.map(([key, label]) => {
         const look = SETTINGS_CLUBHOUSE_SHOWCASE[key];
         const choice = createSettingsElement("button", "settingsClubhouseChoice");
@@ -1192,13 +1179,6 @@ function createClubhouseShowcase(){
         choice.addEventListener("click", () => {
             settingsClubhouseLooking = key;
             show();
-            // On a phone the choices sit under the picture: bring the picture back into view so the pick is seen.
-            const top = stage.getBoundingClientRect().top;
-            if(top < 0 && typeof stage.scrollIntoView === "function"){
-                // The app's own Reduce Motion choice wins over the device (Codex #1687).
-                const calm = Boolean(getSettingsMotionState()?.effectiveReduced);
-                stage.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
-            }
         });
         picker.append(choice);
         return choice;
@@ -1211,24 +1191,17 @@ function createClubhouseShowcase(){
         const current = settingsClubhouseInUse();
         setSettingsClubhouseColours(stage, look);
         stage.dataset.clubhouse = theme[0];
-        stage.style.backgroundImage = "";
-        paintSettingsClubhouseArt(stage, theme[0], "ENV_SLAB_HC_V1_1X.webp", src => { stage.style.backgroundImage = `url("${src}")`; });
-        img.removeAttribute?.("src");
-        img.alt = `The Home lounge in the ${theme[1]}`;
-        picture.classList.remove?.("isLoaded");
-        paintSettingsClubhouseArt(img, theme[0], "ENV_HOME_PLATE_HC_V3_1X.webp", src => {
-            img.onload = () => picture.classList.add("isLoaded");
-            img.src = src;
-        });
+        stage.style.removeProperty?.("--ch-slab");
+        paintSettingsClubhouseArt(stage, theme[0], "ENV_SLAB_HC_V1_1X.webp", src => { stage.style.setProperty("--ch-slab", `url("${src}")`); });
         name.textContent = theme[1];
         line.textContent = theme[2];
-        about.textContent = look.about;
         action.replaceChildren();
         if(theme[0] === current){
             action.append(createSettingsElement("span", "settingsClubhouseInUse", "IN USE"));
         }else{
-            const choose = createSettingsElement("button", "menuButton primaryButton settingsClubhouseChoose", `CHOOSE ${theme[1].toUpperCase()}`);
+            const choose = createSettingsElement("button", "menuButton primaryButton settingsClubhouseChoose", "CHOOSE");
             choose.type = "button";
+            choose.setAttribute("aria-label", `Choose the ${theme[1]}`);
             choose.disabled = !window.cmsClubhouse;
             choose.addEventListener("click", () => {
                 if(!window.cmsClubhouse){ return; }
@@ -1251,7 +1224,7 @@ function createClubhouseShowcase(){
         }
     }
     show();
-    panel.append(stage, picker);
+    panel.append(picker, stage);
     return panel;
 }
 

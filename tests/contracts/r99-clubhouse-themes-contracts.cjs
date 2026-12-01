@@ -268,27 +268,29 @@ check("the loading room is written in the stored clubhouse's look, so a premium 
   assert.equal(api.fix("assets/loading/matte/ENV_LOADING_PLATE_HC_1X.webp"), "assets/loading/ENV_LOADING_PLATE_HC_1X.webp", "switching back to Wooden puts the Wooden room back");
 });
 
-// r101 (Nik 2026-12-01): the clubhouse is the main thing in Settings, at the top. The showcase shows the Home lounge and slab of
-// the clubhouse being looked at before it is chosen, eleven choices each in its own slab and colours, a real description for
-// each, and no "each phone or laptop keeps its own pick" line. Choosing still only calls window.cmsClubhouse.set (this device).
-check("Settings opens on the clubhouse showcase: picture and slab before choosing, eleven choices in their own colours, a real description each", () => {
+// r101 (Nik 2026-12-01): the clubhouse is the first thing in Settings, at the top. Nik, 8:41 AM Boston: a slim bar, only the
+// slabs: eleven choices each in its own slab and colours, then the chosen one's name, one brief line and CHOOSE. No Home picture,
+// no long text, no "each phone or laptop keeps its own" line. Choosing still only calls window.cmsClubhouse.set (this device).
+check("Settings opens on a slim clubhouse bar: eleven slab choices in their own colours, then a brief line and CHOOSE, no Home picture", () => {
   const s = read("js/settings.js");
   const fn = (s.match(/function createClubhouseShowcase\(\)\{[^]*?\n\}/) || [])[0] || "";
   assert.ok(fn, "the clubhouse showcase");
   assert.doesNotMatch(s, /function createClubhouseControl\(|settingsClubhouseHintText|keeps its own pick/, "the old drop-down row and its device line are gone");
+  assert.doesNotMatch(read("js/ruleBook.js"), /Each phone or laptop keeps its own/, "the Rule Book does not repeat the device line either");
   const names = [...s.slice(s.indexOf("const SETTINGS_CLUBHOUSE_THEMES"), s.indexOf("];", s.indexOf("const SETTINGS_CLUBHOUSE_THEMES"))).matchAll(/\["(\w+)", "([^"]+)", "([^"]+)"\]/g)];
   assert.deepEqual(names.map(m => [m[1], m[2]]), [["current", "Wooden Clubhouse"], ["silver", "Platinum Clubhouse"], ["black", "Black Steel Clubhouse"], ["matte", "Graphite Clubhouse"], ["ruby", "Ruby Clubhouse"], ["emerald", "Emerald Clubhouse"], ["lapis", "Lapis Clubhouse"], ["rosequartz", "Rose Quartz Clubhouse"], ["amethyst", "Amethyst Clubhouse"], ["viola", "Viola Clubhouse"], ["turquoise", "Turquoise Clubhouse"]], "Nik's names, the Wooden Clubhouse (as painted) first; key silver is the Platinum Clubhouse (HO-161)");
-  for(const m of names) assert.ok(m[3].length > 20 && m[3].length < 90, `${m[2]} has one short line on what the room is made of`);
-  const show = s.slice(s.indexOf("const SETTINGS_CLUBHOUSE_SHOWCASE"), s.indexOf("\n};", s.indexOf("const SETTINGS_CLUBHOUSE_SHOWCASE")));
-  const looks = [...show.matchAll(/\n    (\w+): \{ panel: "(#[0-9a-f]{6})", metal: "(#[0-9a-f]{6})", stone: "(#[0-9a-f]{6})",\n        about: "([^"]+)" \}/g)];
-  assert.deepEqual(looks.map(m => m[1]), names.map(m => m[1]), "every clubhouse has its colours and description, in the same order");
-  for(const m of looks){
-    assert.ok(m[5].length > 150 && m[5].length < 420, `${m[1]}: a real description (${m[5].length} characters)`);
-    assert.doesNotMatch(m[5], /phone|laptop|device|Premium|silver/i, `${m[1]}: the description is about the room only`);
+  for(const m of names){
+    assert.ok(m[3].length > 40 && m[3].length < 100, `${m[2]} has one brief line (${m[3].length} characters)`);
+    assert.doesNotMatch(m[3], /phone|laptop|device|Premium|silver/i, `${m[1]}: the line is about the room only`);
   }
+  const show = s.slice(s.indexOf("const SETTINGS_CLUBHOUSE_SHOWCASE"), s.indexOf("\n};", s.indexOf("const SETTINGS_CLUBHOUSE_SHOWCASE")));
+  const looks = [...show.matchAll(/\n    (\w+): \{ panel: "(#[0-9a-f]{6})", metal: "(#[0-9a-f]{6})", stone: "(#[0-9a-f]{6})" \}/g)];
+  assert.deepEqual(looks.map(m => m[1]), names.map(m => m[1]), "every clubhouse has its colours, in the same order");
+  assert.doesNotMatch(show, /about:/, "no long description");
   assert.equal(new Set(looks.map(m => m[2])).size, 11, "eleven different panel colours");
-  // The art is the clubhouse's own premium Home lounge, slab and tile, read past the clubhouse rewrite (blob:), never Firestore.
-  for(const file of ["ENV_HOME_PLATE_HC_V3_1X.webp", "ENV_SLAB_HC_V1_1X.webp", "TILE_SLAB_HC_V1_512.webp"]){
+  // The only art is each clubhouse's own premium slab tile and room slab, read past the clubhouse rewrite (blob:), never Firestore.
+  assert.doesNotMatch(s, /ENV_HOME_PLATE_HC_V3_1X|settingsClubhousePicture|scrollIntoView/, "no Home lounge picture, nothing to scroll back to");
+  for(const file of ["TILE_SLAB_HC_V1_512.webp", "ENV_SLAB_HC_V1_1X.webp"]){
     assert.match(s, new RegExp(`"${file.replace(/\./g, "\\.")}"`), `${file} is shown`);
     for(const m of names){
       const rel = `visual-assets/v10_1/plates-hc/${m[1] === "current" ? "" : `${m[1]}/`}${file}`;
@@ -301,9 +303,10 @@ check("Settings opens on the clubhouse showcase: picture and slab before choosin
   // Looking is free; only CHOOSE changes the clubhouse, through the one device-only switch.
   assert.match(fn, /choice\.addEventListener\("click", \(\) => \{\n\s+settingsClubhouseLooking = key;\n\s+show\(\);/, "a choice only shows that clubhouse");
   assert.equal((fn.match(/window\.cmsClubhouse\.set\(/g) || []).length, 1, "one place changes the clubhouse");
-  assert.match(fn, /const calm = Boolean\(getSettingsMotionState\(\)\?\.effectiveReduced\);\n\s+stage\.scrollIntoView\(\{ block: "start", behavior: calm \? "auto" : "smooth" \}\);/, "bringing the picture back follows the app's Reduce Motion, not only the device");
   assert.match(fn, /const now = window\.cmsClubhouse\.set\(theme\[0\]\);/, "CHOOSE sets the clubhouse being looked at");
-  assert.match(fn, /`CHOOSE \$\{theme\[1\]\.toUpperCase\(\)\}`/);
+  assert.match(fn, /settingsClubhouseChoose", "CHOOSE"\);/, "one short CHOOSE; the name is right beside it");
+  assert.match(fn, /choose\.setAttribute\("aria-label", `Choose the \$\{theme\[1\]\}`\);/, "a screen reader still hears which one");
+  assert.match(fn, /panel\.append\(picker, stage\);/, "the slabs first, the chosen one's line under them");
   assert.match(fn, /"IN USE"/, "the clubhouse in use says so instead of offering CHOOSE");
   assert.match(fn, /choices\.find\(choice => choice\.dataset\.clubhouseChoice === now\)\?\.focus\?\.\(\{ preventScroll: true \}\);/, "after CHOOSE, focus stays in Settings on the chosen clubhouse");
   assert.doesNotMatch(fn, /settingsClubhouseInUse"\)\?\.focus/, "focus never goes to the IN USE tag, which cannot hold it");
@@ -311,7 +314,7 @@ check("Settings opens on the clubhouse showcase: picture and slab before choosin
   assert.match(s, /fragment\.append\(\n\s+createClubhouseShowcase\(\),\n\s+createApplicationPanel\(\),/, "the showcase is the first card");
   assert.match(s, /if\(active\)\{ panel\.append\(info, actions, note\); \}else\{ panel\.append\(info, note\); \}\n    return panel;/, "the Showdown data card no longer carries it");
   const css = read("css/rulesSettingsV10.css");
-  assert.match(css, /#settingsContent:not\(#cms1\):not\(#cms2\) > \.settingsPanel\.settingsClubhouseShowcase \{ grid-column:1 \/ -1 !important; grid-row:1 !important;/, "a full-width first row in every grid layout");
+  assert.match(css, /#settingsContent:not\(#cms1\):not\(#cms2\) > \.settingsPanel\.settingsClubhouseShowcase \{ grid-column:1 \/ -1 !important; grid-row:1 !important; order:-1;/, "a full-width first row in every grid layout, and first on phones too (Nik: on top)");
   for(const [media, rows] of [["(min-width: 1200px) and (min-height: 600px) and (min-aspect-ratio: 4/3) and (orientation: landscape)", 3], ["(min-width:700px) and (max-width:1199px) and (min-height:501px)", 2], ["(max-width:1199px) and (max-height:500px) and (orientation:landscape)", 4]]){
     const at = css.indexOf(`@media ${media} {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)`);
     assert.ok(at > 0, `${media}: the other cards move one row down`);

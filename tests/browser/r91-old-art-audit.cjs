@@ -152,12 +152,12 @@ const RETIRED_NEVER = new RegExp([
 // any screen (A5), not only the loading room.
 const otherRoom = theme => theme ? new RegExp(`plates-hc/(?!${theme}/)(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)/`) : /plates-hc\/(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\//;
 const OTHER_ROOM = otherRoom(THEME);
-// r101 (Nik 2026-12-01, "a picture and a slab that really showcases each clubhouse before any of them chooses it"): Settings'
-// clubhouse showcase is the one place that shows the other clubhouses, on purpose. It may fetch their own premium tile (the
-// eleven choices), Home lounge and slab (the clubhouse being looked at), and nothing else; every other screen keeps A5 as it was.
-// Wooden's are the plain files, so in another clubhouse they are not A4 either: the showcase paints them only inside its own card
-// (from blob copies), never as the room behind the screen, so they cannot flash in before the themed room.
-const SHOWCASE_PREVIEW = /plates-hc\/(?:(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\/)?(?:TILE_SLAB_HC_V1_512|ENV_SLAB_HC_V1_1X|ENV_HOME_PLATE_HC_V3_1X)\.webp$/;
+// r101 (Nik 2026-12-01): Settings' clubhouse bar is the one place that shows the other clubhouses, on purpose: each of the eleven
+// choices is painted in its own premium slab tile, and the line under them in the chosen one's own room slab; nothing else (no
+// Home lounge: Nik, 8:41 AM Boston). Every other screen keeps A5 as it was. Wooden's are the plain files, so in another clubhouse
+// they are not A4 either: the bar paints them only inside its own card (from blob copies), never as the room behind the screen,
+// so they cannot flash in before the themed room.
+const SHOWCASE_PREVIEW = /plates-hc\/(?:(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\/)?(?:TILE_SLAB_HC_V1_512|ENV_SLAB_HC_V1_1X)\.webp$/;
 const OTHER_LOADING = THEME ? new RegExp(`assets/loading/(?:(?!${THEME}/)(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)/)?ENV_LOADING_`) : /assets\/loading\/(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\/ENV_LOADING_/;
 function drawnPictures(){
     const vw = innerWidth, vh = innerHeight, out = [];
