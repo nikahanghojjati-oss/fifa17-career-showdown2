@@ -1,5 +1,5 @@
-const RUNTIME_REVISION = "3.0.0-r100";
-const PREVIOUS_RUNTIME_REVISION = "2.12.0-r99";
+const RUNTIME_REVISION = "3.1.0-r101";
+const PREVIOUS_RUNTIME_REVISION = "3.0.0-r100";
 const CACHE_PREFIX = "career-mode-showdown-shell-";
 const MODE_CACHE_PREFIX = "career-mode-showdown-runtime-mode-";
 const CACHE_NAME = `${CACHE_PREFIX}${RUNTIME_REVISION}`;
@@ -447,14 +447,13 @@ const INSTALL_LANES = 4, OFFLINE_PACK_LANES = 2, DEPLOYED_CHECK_MS = 60000;
 // nothing to roll back to. Each release lists here the shell paths it added since PREVIOUS_RUNTIME_REVISION and the ones it
 // removed, so PREVIOUS_SHELL_PATHS is exactly the list that build precached (tests/fixtures/shell-paths/<revision>.json).
 // A release that moves PREVIOUS_RUNTIME_REVISION again resets BOTH sets to what it adds and removes since that revision.
-// 3.0.0 (r100, Phoenix): PREVIOUS is the live 2.12.0-r99 (263 paths, tests/fixtures/shell-paths/2.12.0-r99.json, main 7dc0d48e).
+// 3.1.0 (r101): PREVIOUS is the live 3.0.0-r100 (275 paths, tests/fixtures/shell-paths/3.0.0-r100.json, main 540258f0).
 // The STORY site is never precached.
-// r100 adds the shared tap memory (W3), the Turning Points engine and the Flight Recorder (B5), and one panel marble per
-// clubhouse (css/r78-marble-tile-<theme>.webp, 39 KB together). It removes 2.12.0's single shared metal marble, which every
-// clubhouse replaced with its own. The clubhouse room plates and loading rooms are images, runtime-cached on demand like every
-// other plate (never precached).
-const SHELL_PATHS_ADDED_SINCE_PREVIOUS = new Set(["js/sharedTapMemory.js","js/turningPoints.js","js/flightRecorder.js","css/r78-marble-tile-silver.webp","css/r78-marble-tile-black.webp","css/r78-marble-tile-matte.webp","css/r78-marble-tile-ruby.webp","css/r78-marble-tile-emerald.webp","css/r78-marble-tile-lapis.webp","css/r78-marble-tile-rosequartz.webp","css/r78-marble-tile-amethyst.webp","css/r78-marble-tile-viola.webp","css/r78-marble-tile-turquoise.webp"]);
-const SHELL_PATHS_REMOVED_SINCE_PREVIOUS = new Set(["css/r78-marble-tile-metal.webp"]);
+// r101 adds and removes no shell path: its fixes change files already in the shell (they refill under the new revision) and the
+// Wooden panel marble is re-cut under its own name. The clubhouse room plates and loading rooms are images, runtime-cached on
+// demand like every other plate (never precached).
+const SHELL_PATHS_ADDED_SINCE_PREVIOUS = new Set([]);
+const SHELL_PATHS_REMOVED_SINCE_PREVIOUS = new Set([]);
 // Arch audit D1 (2.0.0): acceptance-only scripts are not precached (no release since 2.0.0 lists them). After the r91 cut
 // one is left, loaded only behind ?ssjr-acceptance (js/ssjr.js). A request for it comes from the shell of the revision that asks
 // for it (a page rolled back to an older build keeps its own copy), else the network, never a hard miss.
