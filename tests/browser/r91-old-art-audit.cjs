@@ -152,6 +152,12 @@ const RETIRED_NEVER = new RegExp([
 // any screen (A5), not only the loading room.
 const otherRoom = theme => theme ? new RegExp(`plates-hc/(?!${theme}/)(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)/`) : /plates-hc\/(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\//;
 const OTHER_ROOM = otherRoom(THEME);
+// r101 (Nik 2026-12-01, "a picture and a slab that really showcases each clubhouse before any of them chooses it"): Settings'
+// clubhouse showcase is the one place that shows the other clubhouses, on purpose. It may fetch their own premium tile (the
+// eleven choices), Home lounge and slab (the clubhouse being looked at), and nothing else; every other screen keeps A5 as it was.
+// Wooden's are the plain files, so in another clubhouse they are not A4 either: the showcase paints them only inside its own card
+// (from blob copies), never as the room behind the screen, so they cannot flash in before the themed room.
+const SHOWCASE_PREVIEW = /plates-hc\/(?:(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\/)?(?:TILE_SLAB_HC_V1_512|ENV_SLAB_HC_V1_1X|ENV_HOME_PLATE_HC_V3_1X)\.webp$/;
 const OTHER_LOADING = THEME ? new RegExp(`assets/loading/(?:(?!${THEME}/)(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)/)?ENV_LOADING_`) : /assets\/loading\/(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\/ENV_LOADING_/;
 function drawnPictures(){
     const vw = innerWidth, vh = innerHeight, out = [];
@@ -198,9 +204,9 @@ if(require.main === module){
         const check = async (page, key, w, h, requested) => {
             const drawn = await page.evaluate(drawnPictures);
             const findings = judge(key, drawn), known = KNOWN_SHAPES.find(k => k.match(w, h));
-            if(THEME && requested) for(const u of requested) if(PLAIN_ROOM.test(u) && !KNOWN_PLAIN_FETCH.test(u)) findings.push(`A4 plain room ${u.replace(/^.*plates-hc\//, "")} downloaded in the ${THEME} clubhouse`);
+            if(THEME && requested) for(const u of requested) if(PLAIN_ROOM.test(u) && !KNOWN_PLAIN_FETCH.test(u) && !(key === "SETTINGS" && SHOWCASE_PREVIEW.test(u))) findings.push(`A4 plain room ${u.replace(/^.*plates-hc\//, "")} downloaded in the ${THEME} clubhouse`);
             if(requested) for(const u of requested) if(RETIRED_NEVER.test(u)) findings.push(`A6 retired picture ${u.replace(/^.*v10_1\//, "")} downloaded (no screen draws it)`);
-            if(requested) for(const u of requested) if(OTHER_ROOM.test(u)) findings.push(`A5 another clubhouse's room ${u.replace(/^.*plates-hc\//, "")} downloaded in the ${THEME || "Wooden"} clubhouse`);
+            if(requested) for(const u of requested) if(OTHER_ROOM.test(u) && !(key === "SETTINGS" && SHOWCASE_PREVIEW.test(u))) findings.push(`A5 another clubhouse's room ${u.replace(/^.*plates-hc\//, "")} downloaded in the ${THEME || "Wooden"} clubhouse`);
             if(requested) for(const u of requested) if(OTHER_LOADING.test(u)) findings.push(`A5 another clubhouse's loading room ${u.replace(/^.*assets\/loading\//, "")} downloaded in the ${THEME || "Wooden"} clubhouse`);
             if(known && findings.length){ console.log(`KNOWN ${key} ${w}x${h} (${known.name}; ${known.follow})${findings.map(f => "\n   " + f).join("")}`); return; }
             for(const what of findings) report.push({ screen: key, size: `${w}x${h}`, what });
