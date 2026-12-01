@@ -151,9 +151,11 @@
          the window starts again when it is shown, checked every 15 s with no read, for at most 30 min.
          FX4-02 (Fable FX4): counted from when the look came due on this page (the code's end, or this page's start for a code
          already seen closed); it was counted from when this page began waiting, so the page that made the code used most of
-         the 30 min before the look was owed. */
+         the 30 min before the look was owed.
+         r101 FY3-02 (Fable FY3): the cap used the look up with no redraw, so a page hidden past it still showed the code as
+         waiting; now one more 15 s check (no read) follows and redraws it as expired, then the poll stops. */
       const shown=pairWaitScreenShown();
-      if(!shown){pairWaitLastLookUntil=0;if(Date.now()-Math.max(pairWaitSince,pairWaitStopAt())>=PAIR_WAIT_UNKNOWN_CAP_MS){pairWaitLastLookKey=key;pairClearWaitingTimer();return;}}
+      if(!shown){pairWaitLastLookUntil=0;if(Date.now()-Math.max(pairWaitSince,pairWaitStopAt())>=PAIR_WAIT_UNKNOWN_CAP_MS){pairWaitLastLookKey=key;pairClearWaitingTimer();}}
       else if(!pairWaitLastLookUntil)pairWaitLastLookUntil=Date.now()+PAIR_WAIT_WINDOW_MS;
       if(shown&&Date.now()>=pairWaitLastLookUntil){pairWaitLastLookKey=key;pairClearWaitingTimer();return;}
       if(pairWaitTimer!==null||typeof root.setTimeout!=="function")return;
