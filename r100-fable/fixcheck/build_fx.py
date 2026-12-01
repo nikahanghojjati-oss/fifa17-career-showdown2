@@ -68,7 +68,7 @@ PACKETS = [
  dict(code="FZ4", slug="CHAMBER_MEN_FZ3_FIX", prs=[1685], since="aca42f30d181a3a7ddd2c724f772b6219e4d03af", ids=[], short_house=True, lead_cap=0, diff_ctx=5, numbered_diff=True, ledger_sections=["## FZ3 "], ledger_cut_after=True,
   ask="(1) Is FZ3-01 closed on every path, including a page that loads hidden (the tab opened in the background)? (2) Does the change break anything nearby (an instant '-', a stuck hold, an extra check or read, BACK / TRY AGAIN)?",
   title="Chamber Men: cmsSlept after a hidden load or return (FZ3-01)", near="",
-  extra_only=True, extra={(1685, "js/chamberMenStep.js"): ["L470-500", "L690-695"]}),
+  extra_only=True, extra={(1685, "js/chamberMenStep.js"): ["L489-500", "L690-695"]}),
 ]
 
 SHORT_HOUSE = """You are an independent red-team reviewer checking a one-line FIX. Read only the code below; change nothing.
@@ -182,7 +182,7 @@ def build(pk):
         sha = pr['head']['sha']; heads.append((n, sha))
         subprocess.run(['git', '-C', REPO_DIR, 'fetch', '-q', '--depth', '1', 'origin', sha], check=True)
         body_prs += f"- PR #{n} \"{pr['title']}\", head `{sha}`, into `{pr['base']['ref']}`.\n"
-        if pk.get('since') and pk.get('numbered_diff'): body_prs += f"- Only the change since `{pk['since'][:8]}` (checked last round) is shown: its diff with 3 lines of context, numbered as in the file at the new head.\n"
+        if pk.get('since') and pk.get('numbered_diff'): body_prs += f"- Only the change since `{pk['since'][:8]}` (checked last round) is shown: its diff with {pk.get('diff_ctx', 3)} lines of context, numbered as in the file at the new head.\n"
         elif pk.get('since'): body_prs += f"- Only the change from `{pk['since']}` (the head checked last time) to `{sha}` is shown: that diff, and the changed functions in full at the new head. Everything else was checked last round.\n"
         prod = [f for f in files if PRODUCT.match(f['filename'])]
         tests = [f['filename'] for f in files if not PRODUCT.match(f['filename'])]
