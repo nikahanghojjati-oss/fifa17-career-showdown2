@@ -6,7 +6,7 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Mon 30 Nov, 9:43 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
+Updated Mon 30 Nov, 9:47 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 2.12.0-r99** (main `7dc0d48`, Tue 24 Nov 8:12 AM)
 
@@ -46,7 +46,7 @@ Updated Mon 30 Nov, 9:43 PM Boston time. Bug hunting only, no new features until
 
 **#8 · 1802** `G` CE2PG harness on the r76 base, plus baseline runs  
 `████░░░░░░` **40.0000 %**  
-⚪ Team white · model not set · worker working, draft PR #836 · CI 7 of 8 passed · last move 1160 h ago
+⚪ Team white · model not set · worker working, draft PR #836 · CI 7 of 8 passed · last move 1161 h ago
 
 **#9 · 1816** `G` Integration branch of all r76 PRs, plus full checks  
 `████░░░░░░` **40.0000 %**  
@@ -2122,7 +2122,7 @@ Live page: [mega/index.html](https://github.com/nikahanghojjati-oss/fifa17-caree
 
 | Lane | Item | What | State |
 | --- | --- | --- | --- |
-| 🟧 Team G lead | [PR #1686](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1686) | Release 3.0.0 (r100): Phoenix, a Showdown that cannot break; eleven clubhouses | 🟠 27 passed, 22 running, 1 cancelled |
+| 🟧 Team G lead | [PR #1686](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1686) | Release 3.0.0 (r100): Phoenix, a Showdown that cannot break; eleven clubhouses | 🟠 29 passed, 20 running, 1 cancelled |
 
 **Up next**
 
