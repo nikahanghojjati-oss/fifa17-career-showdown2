@@ -394,9 +394,11 @@
             if(check.correct)return readBack();
             // r101 FR5-04: a wrong guess's answer that comes after a newer record (the rival's winning guess) never steps the
             // screen back, and once the result is shown no "wrong" toast goes over it. Season points never came from here.
+            // r101 H4-02: a newer record already on screen (the rival's wrong guess, delivered first) still gets this guess's
+            // "Not him.": only the older record is skipped, never the answer.
             if(finished||resultShown)return;
             const revision=Number(next.revision);
-            if(Number.isFinite(revision)){if(revision<seenRevision)return;seenRevision=revision;}
+            if(Number.isFinite(revision)){if(revision<seenRevision)return igsPost(frame,"cms-ig-feedback",{kind:"wrong"});seenRevision=revision;}
             record=next.record;igsPost(frame,"cms-ig-feedback",{kind:"wrong"});render();
           },error=>{root.CareerModeFirestoreBudget?.noteError?.(error);igsPost(frame,"cms-ig-feedback",{kind:/permission/.test(String(error&&error.code))?"late":"error"});});
         }else if(m.type==="cms-ig-continue"){

@@ -7,6 +7,8 @@
 //      time per browser (Web Locks): both guesses spend a chip. Without Web Locks a guess goes as before.
 //   G2 FR5-04: a wrong guess's answer that arrives after the rival's winning snapshot (the server took the wrong guess first,
 //      the answer came late) no longer steps the screen back to the older record or puts a "wrong" toast over the result.
+//   G3 r101 hunt H4-02: the rival's WRONG guess (a newer record, no result) reaches the screen before this manager's own wrong
+//      guess's answer. The older record is still skipped, but the answer is not: the page gets its "Not him." (G2's skip went too far).
 // Two-devices-of-one-manager (PP-01) stays on the after-3.0 list: it needs per-guess evidence on the record (a Rules change).
 const assert=require("node:assert/strict");
 const path=require("node:path");
@@ -160,7 +162,42 @@ async function g2(){
   ok("G2","FR5-04: a wrong guess's late answer never steps the screen back or toasts over the shown result");
 }
 
+
+// G3 (r101 hunt H4-02): both guesses wrong, the rival's lands second and its snapshot arrives first. The older record never
+// steps the screen back, and this manager's own guess still gets its "Not him." answer.
+async function g3(){
+  const ELIGIBLE_MS=Date.parse("2026-11-02T05:00:00Z")+3600000;
+  const ctx={rivalryId:RID,managerRole:"playerOne",season:1,confirmedAtMs:Math.max(realNow(),ELIGIBLE_MS)};
+  const Step=freshStep(),index=Names.defaultIndex(),answer=Step.round(ctx).answerId;
+  const wrong=index.entries.find(e=>e.id!==answer&&Names.check(index,e.name,answer).status==="match"&&Names.check(index,e.name,answer).correct===false);
+  assert.ok(wrong,"a wrong name to guess");
+  const h=harness();
+  try{
+    const run=Step.run(ctx,h.io);await h.advance(50);
+    h.fromPage({type:"cms-ig-ready"});await h.advance(50);
+    h.stored={...h.stored,arrived:{...h.stored.arrived,playerTwo:ts(h.io.now())},revision:h.stored.revision+1};
+    h.tick(5000);await h.advance(500);
+    const real=h.io.sdk.runTransaction;let open;const late=new Promise(resolve=>{open=resolve;});let armed=true;
+    h.io.sdk.runTransaction=async(db,fn)=>{const out=await real(db,fn);if(armed&&out&&out.ok===true&&out.correct===false){armed=false;await late;}return out;};
+    h.fromPage({type:"cms-ig-guess",text:wrong.name});await h.advance(50);
+    assert.equal(h.stored.chipsUsed.playerOne,1,"the server took Daniel's wrong guess");
+    // Nik's wrong guess lands after Daniel's (a newer revision, nobody named) and reaches Daniel's screen first.
+    h.tick(1000);h.stored={...h.stored,chipsUsed:{...h.stored.chipsUsed,playerTwo:1},revision:h.stored.revision+1,updatedAt:ts(h.io.now())};
+    await h.advance(250);
+    const before=h.posts().length;
+    assert.ok(!h.posts().some(p=>p.type==="cms-ig-result"),"no result: both guesses were wrong");
+    open();await h.advance(600);
+    const after=h.posts().slice(before);
+    assert.deepEqual(after.filter(p=>p.type==="cms-ig-feedback").map(p=>p.kind),["wrong"],"Daniel's own guess gets its \"Not him.\"");
+    assert.deepEqual(after.filter(p=>p.type==="cms-ig-chips").filter(p=>p.role==="playerTwo"&&p.count!==1),[],"the older record never takes Nik's spent token back");
+    h.fromPage({type:"cms-ig-guess",text:wrong.name});await h.advance(600);
+    assert.equal(h.stored.chipsUsed.playerOne,2,"the second guess goes: the page was not left waiting");
+    run.catch(()=>{});
+  }finally{restore();}
+  ok("G3","H4-02: a wrong guess's late answer after the rival's newer wrong-guess record still says \"Not him.\" and never steps back");
+}
+
 (async()=>{
-  await g1();await g2();
+  await g1();await g2();await g3();
   console.log(`PASS r101 P3 Prime Pack contracts: ${checks} checks.`);
 })().catch(error=>{restore();console.error(error);process.exit(1);});

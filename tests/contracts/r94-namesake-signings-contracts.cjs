@@ -213,7 +213,7 @@ function rebuildsSame(club,season,stage,events,locked,label){
     const blind=S.replay({club,special:null,season:2,stage:'post',events:events.concat([ev([],hit)]),docs:{'2_post':postDoc}});
     assert.ok(blind.sheet,'without the board\'s pick (no kept copy, no read) the document still loads: never a refused screen');
     const step=fs.readFileSync(path.join(root,'js/squadSheetStep.js'),'utf8');
-    assert.match(step,/async function sqsHistory\(ctx,io\)\{/);assert.match(step,/try\{await sqsShotPids\(ctx,io,results\);\}catch\(_error\)\{\}/);
+    assert.match(step,/async function sqsHistory\(ctx,io\)\{/);assert.match(step,/let picks=\{ok:true\};try\{picks=await sqsShotPids\(ctx,io,results\)\|\|\{ok:true\};\}catch\(_error\)\{\}/);assert.match(step,/if\(!picks\.ok\)return \{ok:false,reason:"READ",error:picks\.error\};/,'r101 H2-01: a failed board read is TRY AGAIN, never the engine\'s guess');
     assert.match(step,/let data=sqsKept\(sqsPointKey\(ctx,role,k,"pre"\)\)\|\|null;\n\s+if\(!data&&io\)\{const read=await sqsGet\(io,ctx,role,k,"pre",true\);/,'kept copy first, one read only when it is missing, and only for two men of one name in one window');
     assert.equal((step.match(/sqsHistory\(ctx\)|sqsHistory\(pre\)/g)||[]).length,0,'every chain the step builds gets the board\'s pick');
     ok('N4','two namesakes of one window on the board: the hit slot and the locked board name the exact man; a phone with only a later document rebuilds the same squad; without the pick a document still loads');

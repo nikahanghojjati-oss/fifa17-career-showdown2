@@ -1,0 +1,8 @@
+{
+  "path": "tests/contracts/r101-hunt-squad-pick-contracts.cjs",
+  "patterns": [
+    "^js/(squadSheetStep|squadSheet)\\.js$",
+    "^tests/contracts/r101\\-hunt\\-squad\\-pick\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r101\\-hunt\\-squad\\-pick\\-contracts\\.json$"
+  ]
+}

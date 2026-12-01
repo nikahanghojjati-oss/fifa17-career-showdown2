@@ -203,11 +203,15 @@
       if(!hit||hit.fired!==true||typeof hit.hitName!=="string"||!isInt(hit.hitSlot)||!isInt(hit.hitSignedSeason)||hit.hitSignedSeason>k)continue;
       const win=results[hit.hitSignedSeason],rows=win&&win.verdicts&&win.verdicts[role];
       if(!S.namesakesIn(rows,hit.hitName))continue;
+      // r101 hunt H2-01: a failed read is not a missing document. Without the board's pick a phone holding only a later
+      // document rebuilds it with the other namesake gone, so a failed read fails the screen into TRY AGAIN, as every other
+      // read on this path does. A document that is truly absent still leaves it to the engine's own rule.
       let data=sqsKept(sqsPointKey(ctx,role,k,"pre"))||null;
-      if(!data&&io){const read=await sqsGet(io,ctx,role,k,"pre",true);data=read.ok?read.data:null;}
+      if(!data&&io){const read=await sqsGet(io,ctx,role,k,"pre",true);if(!read.ok)return {ok:false,error:read.error};data=read.data;}
       const pid=data?S.docShotPid(data,hit):null;
       if(pid!==null)results[k]={...result,hits:{...result.hits,[role]:{...hit,pid}}};
     }
+    return {ok:true};
   }
   async function sqsHistory(ctx,io){
     const last=ctx.stage==="post"?ctx.season:ctx.season-1,results=[null];
@@ -224,7 +228,8 @@
       }
       results.push(result);
     }
-    try{await sqsShotPids(ctx,io,results);}catch(_error){}// (never holds up a screen: the engine's own rule then)
+    let picks={ok:true};try{picks=await sqsShotPids(ctx,io,results)||{ok:true};}catch(_error){}// (an engine fault never holds up a screen: the engine's own rule then)
+    if(!picks.ok)return {ok:false,reason:"READ",error:picks.error};
     return {ok:true,results};
   }
   // The screens before (season, stage), latest first.
@@ -427,7 +432,7 @@
       else if(ended())return false;
       else{
         const history=await sqsHistory(ctx,io);
-        const built=ended()?null:history.ok?await sqsBuild(ctx,io,ctx.managerRole,history):{ok:false,reason:history.reason==="SHOT"?"SHOT":"VERDICTS",season:history.season};
+        const built=ended()?null:history.ok?await sqsBuild(ctx,io,ctx.managerRole,history):{ok:false,reason:["SHOT","READ"].includes(history.reason)?history.reason:"VERDICTS",season:history.season,error:history.error};
         if(ended())return false;
         if(!built.ok)answer={retry:true,text:sqsReadText(built),error:built.error};
         // After the Transfer War nobody waits for anyone: a squad already locked (on another device) is simply kept.
@@ -460,7 +465,7 @@
     const memo=boardsMemo.get(`${ctx.rivalryId}|${ctx.season}`);if(memo)return {ok:true,sheets:memo};
     if(!await sqsEnsure())return {ok:false,reason:"NOT_LOADED"};
     const pre={...ctx,stage:"pre"},history=await sqsHistory(pre,io);
-    if(!history.ok)return {ok:false,reason:history.reason==="SHOT"?"SHOT":"VERDICTS"};
+    if(!history.ok)return {ok:false,reason:["SHOT","READ"].includes(history.reason)?history.reason:"VERDICTS",...(history.error?{error:history.error}:{})};
     const sheets={};
     for(const role of ROLES){
       const read=await sqsGet(io,pre,role,ctx.season,"pre",false);

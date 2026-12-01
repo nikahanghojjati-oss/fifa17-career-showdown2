@@ -236,3 +236,39 @@ test("Daniel: an automatic close that throws before writing shows CLOSE instead 
   assert.equal(state.automaticCloseFailed,true,"the failed automatic save is shown, so CLOSE appears");
   assert.equal(p.calls.length,0,"nothing was sent");assert.equal(storeSnapshot(h),before);
 });
+
+// r101 hunt H4-01 (Fable H4): the close was not confirmed (RECOVERY_PENDING), then its private session was ended and a new one
+// joined (the replacement HOST/JOIN ends the held session first), and the rival has NOT closed. The held close is refused for
+// good (TERMINAL_CLOSE_SESSION_NOT_ACTIVE) while the Showdown reads open, so every TRY CLOSING AGAIN (and START) failed until a
+// reload. Now the held close is sent first as before; once refused for its session with the Showdown still open, it is bound to
+// the live session with the same final facts and closes, once.
+for(const who of [1,2])test(`${who===1?"Daniel":"Nik"}: H4-01 a pending close whose session was ended and replaced closes on TRY CLOSING AGAIN`,async()=>{
+  const {h,clock,original}=await pendingPage(who),held=clone(original.api.getState().intent);
+  clock.now+=60_000;
+  assert.equal((await StandardSessions.closeSession(h.options(1,{nowEpochMs:clock.now}))).ok,true,"the held session is ended");
+  const replacement={sessionId:freshSessionId,nowEpochMs:clock.now,ttlMs:60_000};
+  assert.equal((await StandardSessions.openSession(h.options(1,replacement))).ok,true);
+  assert.equal((await StandardSessions.joinSession(h.options(2,replacement))).ok,true);
+  original.replaceSession();
+  await original.api.refresh();assert.equal(original.api.getState().phase,"RECOVERY_PENDING","a refresh still holds the unconfirmed close");
+  assert.deepEqual(clone(original.api.getState().intent),held,"bound to its own witness until a retry");
+  const result=await original.api.retry();
+  assert.equal(result.ok,true,"TRY CLOSING AGAIN closes");
+  assert.equal(original.api.getState().phase,"CLOSED");
+  assert.equal(original.calls.length,3,"the automatic close, the held close once more, then the same facts on the live session");
+  assert.deepEqual(original.calls[1],held,"the held close is still sent first");
+  assert.deepEqual({...original.calls[2],sessionId:sessionId},held,"only the session differs");
+  assert.equal(original.calls[2].sessionId,freshSessionId);
+  const read=await Provider.read(h.options(who));assert.equal(read.terminal,true);assert.equal(read.terminalWitness.sessionId,freshSessionId,"closed once, through the live session");
+  assert.equal(original.forgets,1);assert.deepEqual(original.errors,[]);
+  const again=await original.api.retry();assert.equal(again.ok,false,"nothing left to retry");assert.equal(original.calls.length,3,"no second close");
+});
+for(const who of [1,2])test(`${who===1?"Daniel":"Nik"}: H4-01 a refused held close is never rebound while its own session is still the live one`,async()=>{
+  const {h,clock,original}=await pendingPage(who),held=clone(original.api.getState().intent);
+  clock.now+=60_000;
+  assert.equal((await StandardSessions.closeSession(h.options(1,{nowEpochMs:clock.now}))).ok,true,"the held session is ended, no new one");
+  const result=await original.api.retry();
+  assert.equal(result.ok,false);assert.equal(result.code,"TERMINAL_CLOSE_SESSION_NOT_ACTIVE");
+  assert.equal(original.api.getState().phase,"RECOVERY_PENDING");assert.deepEqual(clone(original.api.getState().intent),held,"still the held witness");
+  assert.equal(original.calls.length,2,"only the held close was sent");assert.notEqual((await Provider.read(h.options(who))).terminal,true,"the Showdown stays open");
+});

@@ -572,6 +572,10 @@
   // ENTRY_CLOSE_WINDOW_MS of it, once per Showdown on this page. One Terminal Close read on this path only (none when already
   // CLOSED here); ended early (DELETED) or any failure keeps Home. Nothing is written, nothing of the other phone is assumed.
   const ENTRY_CLOSE_WINDOW_MS=180000;
+  // r101 hunt H3-05: the entry's own windows (the 3-minute entry close, the F8 "a screen the player opened" hold) run on the
+  // page's steady clock, as FR8-01 moved js/v10Screens.js: a phone clock stepped back or forward never takes the player off a
+  // screen he opened or drops the Champion follow. The wall clock only where performance.now() is missing (old browsers, tests).
+  const jeNow=()=>{try{const p=root.performance;if(p&&typeof p.now==="function")return Math.max(1,p.now());}catch(_error){}return Date.now();};
   let enteringRivalryId="",enteringAt=0,entryPairUnsubscribe=null,entryChampionRun=null;const entryCloseTried=new Set();
   function watchEntryPair(){
     if(entryPairUnsubscribe)return;const pair=root.CareerModePersistentNikDanielPair;if(!pair||typeof pair.subscribe!=="function")return;
@@ -586,8 +590,8 @@
   let pageLeftHome=false;
   function followEntryPair(next){
     if(!next)return;
-    if(next.status==="continuing"&&validRivalry(next.rivalryId)){enteringRivalryId=next.rivalryId;enteringAt=Date.now();return;}
-    if(!enteringRivalryId&&!pageLeftHome&&next.connectionState==="active"&&validRivalry(next.rivalryId)&&next.rivalryId===championPending()&&!entryCloseTried.has(next.rivalryId)){enteringRivalryId=next.rivalryId;enteringAt=Date.now();return;}
+    if(next.status==="continuing"&&validRivalry(next.rivalryId)){enteringRivalryId=next.rivalryId;enteringAt=jeNow();return;}
+    if(!enteringRivalryId&&!pageLeftHome&&next.connectionState==="active"&&validRivalry(next.rivalryId)&&next.rivalryId===championPending()&&!entryCloseTried.has(next.rivalryId)){enteringRivalryId=next.rivalryId;enteringAt=jeNow();return;}
     if(pairSaysClosed(next,enteringRivalryId)){championAfterEntryClosed(enteringRivalryId,next);return;}
     championOnFreshDevice(next);
   }
@@ -648,11 +652,11 @@
     const id=enteringRivalryId||(!pageLeftHome?championPending():"");
     if(!validRivalry(id)||!pairSaysClosed(pair,id))return null;
     if(entryChampionRun&&entryChampionRun.rivalryId===id)return entryChampionRun.promise;
-    if(!enteringRivalryId){enteringRivalryId=id;enteringAt=Date.now();}
+    if(!enteringRivalryId){enteringRivalryId=id;enteringAt=jeNow();}
     return championAfterEntryClosed(id,pair)&&entryChampionRun?entryChampionRun.promise:null;
   }
   function championAfterEntryClosed(rivalryId,pair){
-    if(!validRivalry(rivalryId)||rivalryId!==enteringRivalryId||Date.now()-enteringAt>ENTRY_CLOSE_WINDOW_MS||entryCloseTried.has(rivalryId))return false;
+    if(!validRivalry(rivalryId)||rivalryId!==enteringRivalryId||jeNow()-enteringAt>ENTRY_CLOSE_WINDOW_MS||entryCloseTried.has(rivalryId))return false;
     if(root.getActiveScreenName?.()!=="mainMenu")return false;
     entryCloseTried.add(rivalryId);enteringRivalryId="";
     // The entry's own layers over Home (GET READY, Remote Joining waiting for a session that is now closed) go first.
@@ -733,13 +737,13 @@
       const target=event&&event.target;if(!target||typeof target.closest!=="function"||target.closest(ENTRY_CONTROLS))return;
       const nav=target.closest(NAV_CONTROLS);
       if(nav&&(nav.disabled===true||nav.getAttribute?.("aria-current")==="page"||nav.getAttribute?.("aria-disabled")==="true"))return;
-      if(nav||playerScreen&&activeScreen()===playerScreen.screen)navInputAt=Date.now();
+      if(nav||playerScreen&&activeScreen()===playerScreen.screen)navInputAt=jeNow();
     }catch(_error){}
   }
   function noteScreen(event){
     const screen=String(event?.detail?.screen||activeScreen()),input=navInputAt;navInputAt=0;
     if(!BROWSE_SCREENS.includes(screen)){playerScreen=null;return;}
-    if(input&&Date.now()-input<=NAV_INPUT_MS)playerScreen={screen,at:Date.now()};else if(!playerScreen||playerScreen.screen!==screen)playerScreen=null;
+    if(input&&jeNow()-input<=NAV_INPUT_MS)playerScreen={screen,at:jeNow()};else if(!playerScreen||playerScreen.screen!==screen)playerScreen=null;
   }
   function playerLeftHome(entry){const left=playerScreen;return Boolean(left&&left.at>=entry.startedAt&&BROWSE_SCREENS.includes(left.screen)&&activeScreen()===left.screen);}
   function activeScreen(){try{return String(root.getActiveScreenName?.()||"");}catch(_error){return "";}}
@@ -778,7 +782,7 @@
   }
   async function openSharedExperience(){
     closePanel();let confirmed=null;
-    const entry={seq:++entrySeq,fromHome:activeScreen()==="mainMenu",startedAt:Date.now()};deferredLanding=null;
+    const entry={seq:++entrySeq,fromHome:activeScreen()==="mainMenu",startedAt:jeNow()};deferredLanding=null;
     try{
       await ensureSaveAuthority();
       confirmed=await confirmedSetupSnapshot();entry.confirmed=confirmed;

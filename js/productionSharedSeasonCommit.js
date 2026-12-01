@@ -196,7 +196,9 @@
   // Loaded beside the other dependencies, never waited for by a tap: without it every tap works exactly as before.
   let tapMemoryLoading=null;
   function psscTapMemoryLoad(){if(!tapMemoryLoading)tapMemoryLoading=psscLoadScript("shared-tap-memory","js/sharedTapMemory.js",()=>root.CareerModeSharedTapMemory).then(()=>psscTapMemory(),()=>{tapMemoryLoading=null;return null;});return tapMemoryLoading;}
-  function psscTapScope(kind,request,role=view?.managerRole){return request&&PSSC_TAP_STEP[kind]&&(role==="playerOne"||role==="playerTwo")?{rivalryId:request.rivalryId,season:request.seasonNumber,step:PSSC_TAP_STEP[kind],role}:null;}
+  // r101 hunt H1-01: a failed full check drops the view while a tap waits behind it; that tap's answer must still clear its note,
+  // so the role falls back to this phone's Setup role (never replayed on a later page after its failure was shown).
+  function psscTapScope(kind,request,given){const role=given||view?.managerRole||psscSetupState()?.managerRole;return request&&PSSC_TAP_STEP[kind]&&(role==="playerOne"||role==="playerTwo")?{rivalryId:request.rivalryId,season:request.seasonNumber,step:PSSC_TAP_STEP[kind],role}:null;}
   function psscTapNote(kind,request){try{const scope=psscTapScope(kind,request);if(scope)psscTapMemory()?.note?.(scope,{operationId:psscRandomOperationId().replace(/^season_commit_op_/,"tap_")});}catch(_error){}}
   function psscTapClear(kind,request){try{const scope=psscTapScope(kind,request);if(scope)psscTapMemory()?.clear?.(scope);}catch(_error){}}
   // Codex #1592: LOCK & CONFIRM SEASON is one tap with two writes, so its note stays open until his own acknowledgement is there.

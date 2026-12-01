@@ -3349,12 +3349,15 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
   const closedHistoryReads=new Map(),CLOSED_HISTORY_MAX_ATTEMPTS=6;
   // JOB-1811: previous-season convergence must not suppress the completed read after the rival closes.
   const sfConverged=(history,closed)=>history?.authoritative===true&&history.phase==="HISTORY_CONVERGED"&&history.rivalryId===closed.rivalryId&&history.projection&&closed.terminalWitness&&closedHistoryBound(history.projection,closed.terminalWitness);
+  // r101 hunt H4-04: the finished-history read's backoff runs on the page's steady clock (FR8-01's class): a phone clock stepped
+  // back never holds Final Winner's trophy read for as long as it went back. The wall clock only without performance.now().
+  const sfSteadyNow=()=>{try{const p=root.performance;if(p&&typeof p.now==="function")return p.now();}catch(_error){}return Date.now();};
   function sfClosedHistory(rivalryId){
     if(!closedHistoryReads.has(rivalryId))closedHistoryReads.set(rivalryId,{history:null,promise:null,retryAt:0,attempts:0,retryTimer:null});
     const entry=closedHistoryReads.get(rivalryId);
     // r86 (red team #7): a failure stored in the game itself stops the retries, and the rest stop after six attempts (about a
     // minute of backoff); the partial Final Winner stays on screen either way.
-    if(!entry.history&&!entry.promise&&!entry.stopped&&Date.now()>=entry.retryAt&&(!entry.attempts||sfDetailsVisible())){
+    if(!entry.history&&!entry.promise&&!entry.stopped&&sfSteadyNow()>=entry.retryAt&&(!entry.attempts||sfDetailsVisible())){
       entry.attempts++;
       entry.promise=Promise.resolve().then(async()=>{
         if(!root.CareerModeSparkCompletedShowdownReader)await root.loadRuntimeScript("career-completed-reader","js/sparkCompletedShowdownReader.js",()=>Boolean(root.CareerModeSparkCompletedShowdownReader));
@@ -3366,7 +3369,7 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
         const result=await root.CareerModeSparkCompletedShowdownReader.readCompletedShowdown({firestore:services.firestore,firebaseSdk:{...services.firestoreSdk,getDoc:sdk.getDoc},user,rivalryId});
         if(result?.status==="completed"&&result.rivalryId===rivalryId&&result.projection)entry.history={authoritative:true,phase:"HISTORY_CONVERGED",rivalryId,projection:result.projection,setupConfirmedAt:Number.isFinite(result.setupConfirmedAt)?result.setupConfirmedAt:null};
         else if(root.CareerModeSparkCompletedShowdownReader.permanentFailure?.(result)===true){entry.stopped=true;entry.permanent=true;}
-      }).catch(()=>{}).then(()=>{entry.promise=null;if(!entry.history&&entry.attempts>=CLOSED_HISTORY_MAX_ATTEMPTS)entry.stopped=true;entry.retryAt=Date.now()+Math.min(30000,1000*2**Math.min(entry.attempts-1,5));wake();});
+      }).catch(()=>{}).then(()=>{entry.promise=null;if(!entry.history&&entry.attempts>=CLOSED_HISTORY_MAX_ATTEMPTS)entry.stopped=true;entry.retryAt=sfSteadyNow()+Math.min(30000,1000*2**Math.min(entry.attempts-1,5));wake();});
     }
     return closedHistoryReads.get(rivalryId).history;
   }
@@ -3385,7 +3388,7 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
     // game itself (permanent) stays stopped.
     if(entry.stopped&&!entry.history&&!entry.permanent&&!entry.promise&&entry.retryTimer===null){entry.stopped=false;entry.attempts=CLOSED_HISTORY_MAX_ATTEMPTS-1;entry.retryAt=0;}
     if(entry.history||entry.stopped||entry.retryTimer!==null||!sfDetailsVisible())return;
-    entry.retryTimer=root.setTimeout(()=>{entry.retryTimer=null;if(sfDetailsVisible()&&state("CareerModeProductionSharedTerminalClose")?.rivalryId===closed.rivalryId)wake();},Math.max(0,entry.retryAt-Date.now()));
+    entry.retryTimer=root.setTimeout(()=>{entry.retryTimer=null;if(sfDetailsVisible()&&state("CareerModeProductionSharedTerminalClose")?.rivalryId===closed.rivalryId)wake();},Math.max(0,entry.retryAt-sfSteadyNow()));
   }
   let sfGazetteHistory=null;
   function seasonSource(){
