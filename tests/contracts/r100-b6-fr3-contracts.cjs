@@ -74,12 +74,27 @@ test("FR3-01b: Daniel is on another screen through the window: back on Home he s
   assert.notEqual(daniel.pair.getState().connectionState,"active");
   await daniel.screen("mainMenu");
   await until(w,()=>daniel.pair.getState().connectionState==="active"&&daniel.entered===1,"back on Home, the last look finds Nik's join");
-  // A look never shown is let go after 30 min of waiting: no timer runs for good.
+  // A look never shown is let go 30 min after it came due (FX4-02; here the reload, the code already closed): no timer runs for good.
   const g=await danielReloadsAsNikJoins();
   await g.daniel.visibility(false);await g.w.advance(31*MINUTE);
   const from=g.w.reads.length;await g.daniel.visibility(true);await g.w.advance(2*MINUTE);await quiet(g.daniel);
-  assert.equal(linkReads(g.w,from),0,"past 30 min of waiting the look is used up (no read when shown)");
+  assert.equal(linkReads(g.w,from),0,"30 min after it came due the look is used up (no read when shown)");
   assert.equal(g.daniel.entered,0);
+});
+
+// FX4-02 (Fable FX4, a): the page that made the code counted the 30 min from when it began waiting, so the look was used up
+// about 14 min after the code ended: Daniel, back 35 min after making it (Nik joined meanwhile), sat on CODE EXPIRED.
+test("FX4-02: Daniel's own page hides through Nik's join and the code's end: back 35 min after making it, he still goes on, once",async()=>{
+  const w=world(),daniel=w.page("daniel");await daniel.init();
+  const waiting=await daniel.pair.startPairing({managerRole:"playerOne"});assert.equal(waiting.connectionState,"pending-pair",waiting.message);
+  await daniel.visibility(false);
+  const nik=w.page("nik");await nik.init();assert.equal(nik.label(),"JOIN DANIEL'S SHOWDOWN");await nik.tap();
+  assert.equal(nik.pair.getState().connectionState,"active","Nik joined while Daniel's tab was hidden");
+  await w.advance(35*MINUTE);
+  assert.notEqual(daniel.pair.getState().connectionState,"active","hidden, Daniel's page has not read the join");
+  await daniel.visibility(true);
+  await until(w,()=>daniel.pair.getState().connectionState==="active"&&daniel.entered===1,"shown again, the one last look finds Nik's join");await quiet(daniel);
+  assert.equal(daniel.pair.getState().rivalryId,waiting.rivalryId);assert.equal(daniel.entered,1,"Daniel goes on into the Showdown once");
 });
 
 test("FR3-01c: the last look's read fails once: the next check in its window reads again and Daniel goes on, once",async()=>{
@@ -96,7 +111,8 @@ test("FR3-01c: the last look's read fails once: the next check in its window rea
 test("FR3-03 (pair side, pinned): a woken check that a running refresh skips lets no timed check stand down",()=>{
   const source=require("node:fs").readFileSync(require("node:path").resolve(__dirname,"../../js/persistentNikDanielPair.js"),"utf8");
   const tick=source.slice(source.indexOf("const standDown=!woken&&"),source.indexOf("pairWaitCheckedAt=Date.now();",source.indexOf("const standDown=!woken&&")));
-  assert.match(tick,/if\(woken&&\(state\.busy\|\|pairInitializePromise\)\)pairWaitCheckedAt=0;/,"a skipped wake clears the stand-down clock");
+  // FX4-03: any wake clears it (also one skipped because the waiting screen is not shown); a wake that reads stamps it again.
+  assert.match(tick,/if\(woken\)pairWaitCheckedAt=0;/,"a skipped wake clears the stand-down clock");
   assert.ok(tick.indexOf("pairWaitCheckedAt=0")<tick.indexOf("if(key&&!standDown&&!state.busy&&!pairInitializePromise"),"before the check that the refresh skips");
 });
 
