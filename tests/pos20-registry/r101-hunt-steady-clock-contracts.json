@@ -1,0 +1,8 @@
+{
+  "path": "tests/contracts/r101-hunt-steady-clock-contracts.cjs",
+  "patterns": [
+    "^js/(productionSharedJourneyEntry|seasonFinalV10)\\.js$",
+    "^tests/contracts/r101\\-hunt\\-steady\\-clock\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r101\\-hunt\\-steady\\-clock\\-contracts\\.json$"
+  ]
+}

@@ -73,6 +73,23 @@ const req=season=>({key:`k${season}`,rivalryId:R,seasonNumber:season});
     const s2=new Map();page(s2,{...coord,managerRole:"playerTwo",committed:true},{season:2}).api.note("acknowledge",req(2));
     const done=page(s2,{...coord,managerRole:"playerTwo",committed:true,phase:"ACKNOWLEDGED",ownAcknowledged:true},{season:2});assert.equal(done.api.resend(req(2)),false);}
   ok("W1","Season Commit: LOCK & CONFIRM / CONFIRM sent again once after a reload, only while still open, never in the next season or twice");
+  // W8 r101 hunt H1-01: the tap waited behind a full check that failed (the failure drops the view), and the tap's own read failed
+  // too (its error was shown). Its finally must still end the note, so a later page never replays a tap whose failure was shown.
+  {
+    const page8=(storage,view)=>{const sb=sandbox(storage,{sent:[]});
+      vm.runInNewContext(`const PSSC_TAP_STEP={commit:"seasonCommit",acknowledge:"seasonAck"};let tapMemoryLoading=null,tapResendKey="",busy=false,contextKey="k3";let view=${JSON.stringify(view)};
+        function psscSetupState(){return {managerRole:"playerTwo",coordinatorRole:"playerOne"};}
+        function psscLoadScript(){return Promise.resolve(root.CareerModeSharedTapMemory);}function psscResultsReady(){return true;}function psscContextMatches(){return true;}
+        function psscRandomOperationId(){return "season_commit_op_"+"9".repeat(32);}
+        async function psscMutate(kind,opts){sent.push({kind,resend:Boolean(opts&&opts.resend)});}
+        ${fns}
+        globalThis.api={note:(k,r)=>psscTapNote(k,r),clear:(k,r)=>psscTapClear(k,r),resend:r=>psscTapResend(r),dropView:()=>{view=null;}};`,sb);return sb;};
+    const nik={managerRole:"playerTwo",coordinatorRole:"playerOne",committed:true,ownAcknowledged:false,phase:"COMMITTED"};
+    const storage=new Map(),tab=page8(storage,nik);tab.api.note("acknowledge",req(3));
+    tab.api.dropView();tab.api.clear("acknowledge",req(3));
+    const later=page8(storage,nik);assert.equal(later.api.resend(req(3)),false,"a tap answered (failed) on its own page is never sent again after a reload");await later.flush();assert.equal(later.sent.length,0);
+  }
+  ok("W8","H1-01: a CONFIRM whose failure was shown after a failed check dropped the view still ends its note (never replayed later)");
 }
 // ---- W2 Season Results
 {

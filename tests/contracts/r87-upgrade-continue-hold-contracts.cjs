@@ -28,9 +28,14 @@ test("UH3 a 2.0.0 Showdown notes season 1 while nothing is accepted, and keeps F
   hold.markContinued(R,2);assert.equal(hold.holds(R,1,3,false),false);
   assert.equal(hold.holds(R,2,3,false),true);hold.markContinued(R,3);assert.equal(hold.holds(R,2,3,false),false);
 });
-test("UH4 the note is per Showdown pairing and only written while nothing is accepted",()=>{
+test("UH4 the note is per Showdown pairing; a phone that first sees a later season notes that live season (r101 H1-02)",()=>{
   hold.note(R,0);hold.note(R2,1);hold.note(R2,2);
-  assert.equal(hold.continuedInto(R2),0);assert.equal(hold.holds(R2,1,3,false),false);assert.equal(hold.holds(R,1,3,false),true);
+  // r101 hunt H1-02 (pre-launch: no 1.9.10 Showdown is left to protect): a swapped or fresh browser that first sees season 1
+  // accepted is in season 2. Season 1 (never seen here) is not held; season 2, finished on this phone, keeps F1's hold.
+  assert.equal(hold.continuedInto(R2),2,"noted on first sight, never moved by a later note");assert.equal(hold.holds(R2,1,3,false),false);
+  assert.equal(hold.holds(R2,2,3,false),true,"the season this phone finished keeps its review after a reload");assert.equal(hold.holds(R,1,3,false),true);
+  hold.markContinued(R2,3);assert.equal(hold.holds(R2,2,3,false),false,"CONTINUE moves it on as before");
+  store.clear();hold.note(R2,3);assert.equal(hold.continuedInto(R2),4);hold.note(R2,10);assert.equal(hold.continuedInto(R2),4,"a finished ten-season Showdown writes nothing more");
 });
 test("UH5 a 1.9.10 Showdown upgraded during season 1 behaves like a 2.0.0 one",()=>{
   hold.note(R,0);assert.equal(hold.holds(R,1,5,false),true);

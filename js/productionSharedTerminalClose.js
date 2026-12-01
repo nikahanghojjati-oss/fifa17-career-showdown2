@@ -353,11 +353,23 @@
       }
     })().finally(()=>{if(closePromise===run)closePromise=null;busy=false;ptcRender();if(wakePending){wakePending=false;ptcWake();}});closePromise=run;return run;
   }
+  // r101 hunt H4-01: only when a different private session is live for this exact Showdown, account and device, and the final
+  // facts are the same ones the held close carries (only the session differs). Uses the final result this page already holds
+  // (Final Reconciliation refreshes it only if it is not held). null keeps the held close exactly as it was.
+  async function ptcRebindToLiveSession(context,intent){
+    const live=ptcRemoteActive(context);if(!live||live.sessionId===intent.sessionId)return null;
+    try{
+      let final=finalApi.getState();if(!final||final.phase!=="FINAL_SEASON_RECONCILED"||final.rivalryId!==context.request.rivalryId)final=await finalApi.refresh();
+      if(!final||final.phase!=="FINAL_SEASON_RECONCILED"||final.finalSeasonReconciled!==true||final.rivalryId!==context.request.rivalryId)return null;
+      const next=protocol.verifyIntent(protocol.prepare(final,{sessionId:live.sessionId}));
+      return protocol.sameWitness({...next,sessionId:intent.sessionId},intent)&&ptcRemoteActive(context,next.sessionId)?next:null;
+    }catch(_error){return null;}
+  }
   function ptcDeletedState(request,terminalRead){return {phase:"DELETED",rivalryId:request.rivalryId,rivalryRevision:terminalRead.rivalryRevision,terminal:false,deleted:true,canonicalStorageMutation:false,listPermissionRequired:false,billingRequired:false};}
   async function ptcRetry(){
     if(closePromise)return closePromise;
     const current=ptcCurrentState();if(!current||current.phase!=="RECOVERY_PENDING"||!current.intent)return {ok:false,code:"TERMINAL_CLOSE_RECOVERY_REQUIRED",message:"There is nothing to retry."};
-    const request=ptcRequest(),intent=protocol.verifyIntent(current.intent),generation=stateGeneration;busy=true;ptcPublish(request,{...current,automaticSaving:true});
+    const request=ptcRequest(),generation=stateGeneration;let intent=protocol.verifyIntent(current.intent),held=current;busy=true;ptcPublish(request,{...current,automaticSaving:true});
     // H1017-2: the request and state generation are re-checked after every await, before any close call or session cleanup.
     const changed={ok:false,code:"TERMINAL_CLOSE_CONTEXT_CHANGED"};
     const run=(async()=>{
@@ -368,13 +380,21 @@
         // Codex #910: the other phone deleted the rivalry before this RETRY: DELETED at once, no close sent against it.
         if(terminalRead?.ok===true&&terminalRead.deleted===true&&terminalRead.rivalryState==="closed"){try{remoteApi?.forgetSession?.();}catch(_error){}ptcPublish(request,ptcDeletedState(request,terminalRead));return {ok:true,status:"deleted",rivalryId:request.rivalryId};}
         if(terminalRead?.ok===true&&terminalRead.terminal===true){if(!ptcSameFinalResult(terminalRead,intent))ptcFail("TERMINAL_CLOSE_REPLAY_CONFLICT");try{remoteApi?.forgetSession?.();}catch(_error){}ptcPublish(request,ptcClosedState(request,terminalRead));return {ok:true,status:"replayed",replayed:true,rivalryId:request.rivalryId,sessionId:terminalRead.terminalWitness.sessionId,rivalryState:"closed",sessionState:"closed",rivalryRevision:terminalRead.rivalryRevision};}
-        const options=await ptcCloseOptions(context,intent);if(!ptcStillCurrent(request,generation))return changed;const result=await provider.close(options);
-        if(!ptcStillCurrent(request,generation))return changed;
-        if(result?.ok===true){ptcAccepted(request,intent,result);return result;}
-        if(ptcAmbiguous(result)){ptcPublish(request,current);return {...result,recoverable:true};}
-        const rivalClosed=await ptcClosedByRival(request,context,intent,result,generation);if(rivalClosed)return rivalClosed;
-        ptcPublish(request,{...current,message:result?.message||"Closing again did not work. Your final results are kept."});return result||{ok:false,code:"TERMINAL_CLOSE_FAILED"};
-      }catch(error){if(ptcAmbiguous(error)){ptcPublish(request,current);return {ok:false,code:error.code||"TERMINAL_CLOSE_RECOVERY_PENDING",message:error.message,recoverable:true};}if(ptcStillCurrent(request,generation))ptcPublish(request,current);ptcReport("Closing the Showdown failed again.",error);return {ok:false,code:error.code||"TERMINAL_CLOSE_FAILED",message:error.message};}
+        for(let attempt=0;;attempt+=1){
+          const options=await ptcCloseOptions(context,intent);if(!ptcStillCurrent(request,generation))return changed;const result=await provider.close(options);
+          if(!ptcStillCurrent(request,generation))return changed;
+          if(result?.ok===true){ptcAccepted(request,intent,result);return result;}
+          if(ptcAmbiguous(result)){ptcPublish(request,held);return {...result,recoverable:true};}
+          const rivalClosed=await ptcClosedByRival(request,context,intent,result,generation);if(rivalClosed)return rivalClosed;
+          // r101 hunt H4-01: the held close was refused because its private session is no longer active (it was ended and a new
+          // one joined), and the re-read says the Showdown is still open, so that close never landed and never can. Once, it is
+          // bound to the live session with the same final facts and sent, so TRY CLOSING AGAIN (and START) close without a reload.
+          const rebound=attempt===0&&ptcCode(result)==="terminal_close_session_not_active"?await ptcRebindToLiveSession(context,intent):null;
+          if(!ptcStillCurrent(request,generation))return changed;
+          if(rebound){intent=rebound;held={...current,sessionId:intent.sessionId,intent:ptcClone(intent)};ptcPublish(request,{...held,automaticSaving:true});continue;}
+          ptcPublish(request,{...held,message:result?.message||"Closing again did not work. Your final results are kept."});return result||{ok:false,code:"TERMINAL_CLOSE_FAILED"};
+        }
+      }catch(error){if(ptcAmbiguous(error)){ptcPublish(request,held);return {ok:false,code:error.code||"TERMINAL_CLOSE_RECOVERY_PENDING",message:error.message,recoverable:true};}if(ptcStillCurrent(request,generation))ptcPublish(request,held);ptcReport("Closing the Showdown failed again.",error);return {ok:false,code:error.code||"TERMINAL_CLOSE_FAILED",message:error.message};}
     })().finally(()=>{if(closePromise===run)closePromise=null;busy=false;ptcRender();if(wakePending){wakePending=false;ptcWake();}});closePromise=run;return run;
   }
   // BH-7: the one-shot wake below never asks again when an initialize left Connected Rivalry unattached and "unavailable".
