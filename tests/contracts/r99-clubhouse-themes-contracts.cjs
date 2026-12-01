@@ -305,6 +305,8 @@ check("Settings opens on the clubhouse showcase: picture and slab before choosin
   assert.match(fn, /const now = window\.cmsClubhouse\.set\(theme\[0\]\);/, "CHOOSE sets the clubhouse being looked at");
   assert.match(fn, /`CHOOSE \$\{theme\[1\]\.toUpperCase\(\)\}`/);
   assert.match(fn, /"IN USE"/, "the clubhouse in use says so instead of offering CHOOSE");
+  assert.match(fn, /choices\.find\(choice => choice\.dataset\.clubhouseChoice === now\)\?\.focus\?\.\(\{ preventScroll: true \}\);/, "after CHOOSE, focus stays in Settings on the chosen clubhouse");
+  assert.doesNotMatch(fn, /settingsClubhouseInUse"\)\?\.focus/, "focus never goes to the IN USE tag, which cannot hold it");
   // First in Settings, and no longer inside the Showdown data card.
   assert.match(s, /fragment\.append\(\n\s+createClubhouseShowcase\(\),\n\s+createApplicationPanel\(\),/, "the showcase is the first card");
   assert.match(s, /if\(active\)\{ panel\.append\(info, actions, note\); \}else\{ panel\.append\(info, note\); \}\n    return panel;/, "the Showdown data card no longer carries it");

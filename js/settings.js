@@ -1235,7 +1235,8 @@ function createClubhouseShowcase(){
                 const now = window.cmsClubhouse.set(theme[0]);
                 settingsClubhouseLooking = now;
                 show();
-                action.querySelector(".settingsClubhouseInUse")?.focus?.();
+                // The CHOOSE button is gone now: keep focus inside Settings on this clubhouse's own choice (Codex #1687).
+                choices.find(choice => choice.dataset.clubhouseChoice === now)?.focus?.({ preventScroll: true });
                 if(typeof window.showAppNotice === "function"){
                     window.showAppNotice(`${theme[1]} is on.`, "success", 2500);
                 }
