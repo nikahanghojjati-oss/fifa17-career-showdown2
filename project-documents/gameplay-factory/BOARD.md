@@ -6,11 +6,11 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Tue 1 Dec, 2:46 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
+Updated Tue 1 Dec, 2:53 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 3.0.0-r100** (main `540258f`, Mon 30 Nov 10:18 PM)
 
-🐕 **Barking: Showdown Gate on #1692 has waited 12 min for a machine.** · POS20 #304 6/16
+🐕 **Barking: Showdown Gate on #1692 has waited 30 min for a machine.** · POS20 #304 6/16
 
 ## Jobs
 
