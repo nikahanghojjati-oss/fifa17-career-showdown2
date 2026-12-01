@@ -283,6 +283,6 @@ How the game starts and updates, and what 3.0 adds:
   ("js/ssjr.js", ["line:/const checkHome=/ .. line:/const home=v10\\(\\)/"]),
   ("js/v10Screens.js", ["line:/STYLE_TIMEOUT_MS=/ .. line:/LOAD_HOLD_MAX_MS=/", "vsImagePending..vsPlates", "vsOnScreenShown"]),
   ("index.html", ["line:/R99-01 clubhouse themes/ .. line:/^\\}\\)\\(window,document\\);/"]),
-  ("js/settings.js", ["settingsClubhouseHintText..createClubhouseControl"]),
+  ("js/settings.js", ["settingsClubhouseArtUrl..createClubhouseShowcase"]),
   ("js/flightRecorder.js", ["observe..steps", "statusLine..rise"]),
  ]))

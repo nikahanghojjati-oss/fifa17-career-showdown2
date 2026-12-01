@@ -15,6 +15,8 @@ from fr_jobs import JOBS
 REPO, OUT, PIN = sys.argv[1], sys.argv[2], sys.argv[3]
 ONLY = set(sys.argv[4:])
 SHORT = PIN[:8]
+# r101 (2026-12-01): the branch line is set per round; default is the r100 RC wording.
+BRANCH_NOTE = os.environ.get("FR_BRANCH_NOTE", "gameplay/r100, the 3.0.0 release candidate; live is still 2.12.0 on main. Later commits on gameplay/r100 before release change tests and CI only")
 
 COMMON = """You are an independent red-team reviewer. Read only the code in this file. Change nothing, and write no patch longer than 5 lines.
 
@@ -31,8 +33,7 @@ COMMON = """You are an independent red-team reviewer. Read only the code in this
 No FAIR, NORMAL-PLAY sequence may break a Showdown. Any phone can reload, be killed, go offline, sleep, be swapped for another device (fresh browser, same manager signs in), run two tabs, or have its clock jump mid-season, and the Showdown must resume exactly where the shared record says, with nothing lost, repeated or invented, and every tap landing at most once. Safety stays in the background: no new confirm dialogs, warnings or extra taps.
 
 ## Code
-- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit {PIN} (gameplay/r100, the 3.0.0 release candidate; live is still 2.12.0 on main).
-- Later commits on gameplay/r100 before release change tests and CI only.
+- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit {PIN} ({BRANCH_NOTE}).
 - Each block below is an exact excerpt of the file at that commit. Every line is prefixed with its real line number in that file.
 - Large files are cut to the functions that decide these paths. Where a block starts or stops, the rest of the file is not shown. Rules files are Firestore security-rules fragments composed into the deployed Rules (at most 1,000 expressions evaluated per written document).
 {SCOPE_NOTE}
@@ -111,7 +112,7 @@ def render_file(path, items):
 def build(job):
     code = job['code']
     body = f"# Fable 5.2 red-team job {code}: {job['title']}\n\n"
-    body += (COMMON.replace('{PIN}', PIN).replace('{SHORT}', SHORT).replace('{JOB}', code)
+    body += (COMMON.replace('{BRANCH_NOTE}', BRANCH_NOTE).replace('{PIN}', PIN).replace('{SHORT}', SHORT).replace('{JOB}', code)
              .replace('{WHY}', job['why'].strip()).replace('{SCOPE_NOTE}', ('- ' + job['scope'].strip() + '\n') if job.get('scope') else ''))
     body += "\n## The questions, in priority order\n" + "\n".join(f"{i+1}. {q.strip()}" for i, q in enumerate(job['questions']))
     body += "\n\n## Known (do not report)\n" + "\n".join(f"- {k.strip()}" for k in job['known'])
