@@ -121,7 +121,7 @@ function createRuleBookScreen(){
             "A new browser may need to connect again.",
             "Daniel and Nik stay paired between Showdowns. UNPAIR in Settings ends the pairing.",
             "Each phone or laptop remembers its sign-in. SIGN OUT in Settings ends it on that device.",
-            "Settings also picks your clubhouse: Wooden, Platinum, Black Steel, Graphite, Ruby, Emerald, Lapis, Rose Quartz, Amethyst, Viola or Turquoise. Each phone or laptop keeps its own; it changes only the look, never the game.",
+            "Settings also picks your clubhouse: Wooden, Platinum, Black Steel, Graphite, Ruby, Emerald, Lapis, Rose Quartz, Amethyst, Viola or Turquoise. It changes only the look, never the game.",
             "Your Showdown is saved online. If a phone reloads or loses signal, open the game again and carry on from Home."
         ])
     );
