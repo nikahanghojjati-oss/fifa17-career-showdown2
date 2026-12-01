@@ -30,8 +30,8 @@ Label each finding **TRACED** (you followed every step through the quoted code) 
 - Repo nikahanghojjati-oss/fifa17-career-showdown2. Base: gameplay/r101 at 832607b0 (the first update after 3.0.0 Phoenix, which is live on main).
 - PR #1692 "r101: fix the confirmed hunt findings (Terminal Close, squad pick, updates, Prime Pack, P3s)", head `5e9861f68c4c9179ac54c50518064b3731e4bd93`, into `gameplay/r101`.
   (Also changes tests only, not shown: tests/contracts/r100-tap-memory-wiring-contracts.cjs, tests/contracts/r101-hunt-squad-pick-contracts.cjs, tests/contracts/r101-hunt-steady-clock-contracts.cjs, tests/contracts/r101-hunt-update-reload-contracts.cjs, tests/contracts/r101-p3-prime-pack-contracts.cjs, tests/contracts/r83-terminal-close-replacement-contracts.cjs, tests/contracts/r87-upgrade-continue-hold-contracts.cjs, tests/contracts/r94-namesake-signings-contracts.cjs, tests/pos20-registry/r101-hunt-squad-pick-contracts.json, tests/pos20-registry/r101-hunt-steady-clock-contracts.json, tests/pos20-registry/r101-hunt-update-reload-contracts.json.)
-- PR #1693 "r101: Season Results backup check when the wait listener goes silent (hunt H1 lead)", head `3de2e33add9897caa32b4e5c9b9cc510dd4ea358`, into `gameplay/r101`.
-  (Also changes tests only, not shown: tests/browser/fault-injection-journey.cjs, tests/browser/support/fij-silent-results.js, tests/contracts/r101-results-wait-check-contracts.cjs, tests/contracts/waiting-reads-contracts.cjs, tests/pos20-registry/r101-results-wait-check-contracts.json.)
+- PR #1693 "r101: Season Results backup check when the wait listener goes silent (hunt H1 lead)", head `6d889362a7ccb9d3ed13fb73bb808b4127e01eaa`, into `gameplay/r101`.
+  (Also changes tests only, not shown: tests/browser/fault-injection-journey.cjs, tests/browser/support/fij-silent-results.js, tests/contracts/r101-results-wait-check-contracts.cjs, tests/contracts/waiting-continuity-contracts.cjs, tests/contracts/waiting-reads-contracts.cjs, tests/pos20-registry/r101-results-wait-check-contracts.json.)
 - Diffs are the PR's own diff against its base. Excerpts are exact lines of the file at the PR head, each prefixed with its real line number.
 
 ## The original finding(s), as confirmed
@@ -250,7 +250,7 @@ Label each finding **TRACED** (you followed every step through the quoted code) 
  });
 ```
 
-## PR #1693 FILE AT HEAD 3de2e33a: js/productionSharedSeasonResults.js (359 lines in total), the functions around each change and their callers
+## PR #1693 FILE AT HEAD 6d889362: js/productionSharedSeasonResults.js (359 lines in total), the functions around each change and their callers
 ### lines 325-325
 ```javascript
 325:   function pssrWaitingKey(){const active=["seasonEntry","mainMenu","standings"].some(id=>{const node=pssrField(id);return node&&!node.classList.contains("hidden");});if(!view||contextKey!==pssrRequestContext()?.key||!view.ownResult||view.state?.phase==="RESULTS_READY"||!active)return "";return `${contextKey}|publish`;}
