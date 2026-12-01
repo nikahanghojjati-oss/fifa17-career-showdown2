@@ -770,6 +770,10 @@
     // An entry that failed because its Showdown was ended under it (the resume's reads or Career Start's own read hit the
     // closed rivalry) goes Home too, instead of GET READY over the ended Showdown's Career Start.
     try{if(confirmed&&await leaveIfEnded(confirmed,true))return true;}catch(_error){}
+    // r101 FY1-01 (Fable FY1): a later step of this entry (the dashboard landing) threw after the resume read saw the Showdown
+    // ACTIVE, and Terminal Close now holds this entry's own rivalry CLOSED (the other phone's final close): its Champion
+    // screen, never GET READY over the finished Showdown. What the page already holds answers (no read).
+    try{if(confirmed&&validRivalry(confirmed.rivalryId)&&closedHere()===confirmed.rivalryId){await land(entry,openClosedShowdown);return true;}}catch(_error){}
     report("Could not enter the Showdown",error);await land(entry,()=>openPanel({routeToRemote:false}));return false;
   }
   async function openSharedExperience(){

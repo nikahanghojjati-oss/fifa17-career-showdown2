@@ -121,17 +121,33 @@
     return io.sdk.runTransaction(io.firestore,async tx=>{
       const snap=await tx.get(ref),data=snap.exists()?snap.data():null,record=igsRecord(data,ctx.season);
       if(!record)return {ok:false,reason:"BAD_RECORD"};
-      if(wrote&&record.chipsUsed[me]===wrote.chips&&(!correct||record.winner?.role===me))return {ok:true,correct,record,landed:true};
+      // r101 FR5-04: each answer carries the revision of the record it read or wrote, so the screen never steps back to it.
+      if(wrote&&record.chipsUsed[me]===wrote.chips&&(!correct||record.winner?.role===me))return {ok:true,correct,record,landed:true,revision:data.revision};
       const next=guess.applyGuess(record,{role:me,correct,atMs:io.now()});
       if(!next.ok)return next;
       wrote={chips:next.record.chipsUsed[me]};
       tx.update(ref,{[`chipsUsed.${me}`]:next.record.chipsUsed[me],namedBy:correct?me:null,revision:data.revision+1,...igsStamp(io)});
-      return next;
+      return {...next,revision:data.revision+1};
     });
   }
   // This phone sends one guess at a time, in the order they were typed (a second tap waits for the first's answer).
+  // r101 FR5-03 (Fable FR5): two tabs of the same manager on one phone each kept their own order, so their guess transactions
+  // could overlap and the W12 landed check above could take the other tab's write for its own (one wrong guess forgiven). One
+  // guess at a time per browser (Web Locks, shared by the tabs of this site, as Remote Joining's connect lock): the second tab's
+  // transaction reads after the first tab's write. The wait for the other tab is bounded (10 s, then it sends as before);
+  // without Web Locks or a timed abort nothing changes. No read, no new field: the Rules keep the round's 11 keys. (Two devices
+  // of one manager stay PP-01, which needs per-guess evidence on the record.)
+  const IGS_GUESS_LOCK="cms-prime-pack-guess",IGS_GUESS_LOCK_WAIT_MS=10000;
+  function igsWithGuessLock(run){
+    const locks=root.navigator&&root.navigator.locks;
+    let signal=null;
+    try{signal=locks&&typeof locks.request==="function"&&root.AbortSignal&&typeof root.AbortSignal.timeout==="function"?root.AbortSignal.timeout(IGS_GUESS_LOCK_WAIT_MS):null;}catch(_error){signal=null;}
+    if(!signal)return run();
+    let ran=false;
+    return Promise.resolve().then(()=>locks.request(IGS_GUESS_LOCK,{signal},()=>{ran=true;return run();})).catch(error=>{if(ran)throw error;return run();});
+  }
   let igsGuessChain=Promise.resolve();
-  function igsGuessInTurn(io,ctx,correct){const run=igsGuessChain.then(()=>igsApplyGuess(io,ctx,correct));igsGuessChain=run.catch(()=>{});return run;}
+  function igsGuessInTurn(io,ctx,correct){const run=igsGuessChain.then(()=>igsWithGuessLock(()=>igsApplyGuess(io,ctx,correct)));igsGuessChain=run.catch(()=>{});return run;}
   // The listener on the round record (counted by the read meter); a timed transaction read when no listener is available.
   async function igsSnapshotApi(io){
     const meter=root.CareerModeFirestoreBudget?.meterSdk||(s=>s);
@@ -376,6 +392,11 @@
             // when the transaction read ran (Fable F12-01: a commit landing past a stage edge scores the later stage). Only the
             // stamped record is shown or remembered, so both phones and the season result agree with the Rules.
             if(check.correct)return readBack();
+            // r101 FR5-04: a wrong guess's answer that comes after a newer record (the rival's winning guess) never steps the
+            // screen back, and once the result is shown no "wrong" toast goes over it. Season points never came from here.
+            if(finished||resultShown)return;
+            const revision=Number(next.revision);
+            if(Number.isFinite(revision)){if(revision<seenRevision)return;seenRevision=revision;}
             record=next.record;igsPost(frame,"cms-ig-feedback",{kind:"wrong"});render();
           },error=>{root.CareerModeFirestoreBudget?.noteError?.(error);igsPost(frame,"cms-ig-feedback",{kind:/permission/.test(String(error&&error.code))?"late":"error"});});
         }else if(m.type==="cms-ig-continue"){
@@ -404,7 +425,7 @@
   // Phoenix W5: a new Showdown (or the ended one let go on Home) puts this module's Showdown data back to a fresh page's (the reset in js/persistentNikDanielPair.js).
   try{(root.CareerModeShowdownClears||(root.CareerModeShowdownClears={}))["prime-pack"]=()=>{wonMemo.clear();};}catch(_error){}
   return Object.freeze({contractVersion:1,feature:"cms-prime-pack-step",page:PAGE,stageId:STAGE_ID,panelId:PANEL_ID,collection:COLLECTION,doneKey:DONE_KEY,
-    applies:igsApplies,wonPoints:ctx=>wonMemo.has(igsKey(ctx))?wonMemo.get(igsKey(ctx)):null,record:igsRecord,round:igsRound,suggestions:igsSuggestions,pointsFor:igsPointsFor,arrive:igsArrive,leave:igsLeave,applyGuess:igsApplyGuess,run:igsRun,close:igsClose,end:igsEnd,markDone:ctx=>igsMark(DONE_KEY,igsKey(ctx)),wentHome:()=>wentHome,ensure:igsEnsure,
+    applies:igsApplies,wonPoints:ctx=>wonMemo.has(igsKey(ctx))?wonMemo.get(igsKey(ctx)):null,record:igsRecord,round:igsRound,suggestions:igsSuggestions,pointsFor:igsPointsFor,arrive:igsArrive,leave:igsLeave,applyGuess:igsApplyGuess,guessInTurn:igsGuessInTurn,run:igsRun,close:igsClose,end:igsEnd,markDone:ctx=>igsMark(DONE_KEY,igsKey(ctx)),wentHome:()=>wentHome,ensure:igsEnsure,
     // Fable FJ12-03 (r98): the Prime Pack is at the managers' pace; Career Start's open limit waits while it runs.
     active:()=>Boolean(running)});
 });

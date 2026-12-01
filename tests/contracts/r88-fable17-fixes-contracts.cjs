@@ -77,7 +77,8 @@ const names=board=>board.map(row=>row&&row.name);
 
   // F17-02 / F17-03 / F17-06 (wording on the shootout screen).
   const cm=read("js/chamberMenStep.js");
-  assert.match(cm,/notice=\{text:"The pick did not go through\. Tap LOCK IN again\.",until:steady\(\)\+NOTICE_MS\}/);
+  // r101 OR-1: a failed '-' (the clock's) says time is up instead; it is sent again by the clock, never by LOCK IN.
+  assert.match(cm,/notice=\{text:letter===engine\.timeout\?"Time is up\. Trying again\.":"The pick did not go through\. Tap LOCK IN again\.",until:steady\(\)\+NOTICE_MS\}/);
   assert.match(cm,/ui\.status\.textContent=notice&&steady\(\)<notice\.until\?notice\.text:/,"render() keeps the notice up");
   assert.ok(!/ui\.status\.textContent="The pick did not go through/.test(cm),"no longer written straight over by the next tick");
   ok("F17-02","a failed lock-in says so and stays on screen");

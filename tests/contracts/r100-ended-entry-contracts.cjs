@@ -13,6 +13,8 @@
 //   E6 a finished (CLOSED) Showdown keeps its Champion path (Season Results host), never straight Home.
 //   E8 an entry that fails because the Showdown ended under it (Career Start's read, the resume) goes Home, not GET READY over
 //      the ended Showdown's Career Start: the Gate's exact stuck screen (both overlays). A live Showdown still gets GET READY.
+//   E9 (r101 FY1-01) a later step of the entry throws after the resume saw ACTIVE, and Terminal Close now holds this Showdown
+//      CLOSED: its Champion screen, not GET READY (no read). Another rivalry's close or a live Showdown: GET READY as before.
 //   E7 Terminal Close: the ended notice shows once per Showdown on the page, whichever path leaves; the automatic leave still
 //      does nothing on Home; leaveEnded acts only on a held DELETED of that exact rivalry.
 // Run: node tests/contracts/r100-ended-entry-contracts.cjs
@@ -55,7 +57,7 @@ function createDom(){
 
 // js/productionSharedJourneyEntry.js with the services it asks (as r80-resume-active's entryHarness), entered through
 // openSharedExperience (Home CONTINUE with an ACTIVE session: openPanel({resumeActive:true})).
-function entryHarness({terminal=null,refreshTo=undefined,played=false,pair=null,deletedDuringOpen=false,openThrows=false,resumeThrows=false}={}){
+function entryHarness({terminal=null,refreshTo=undefined,played=false,pair=null,deletedDuringOpen=false,openThrows=false,resumeThrows=false,resumed=null,closedAtDashboard=undefined}={}){
   const dom=createDom();
   const calls={careerStart:0,refresh:0,leaveEnded:[],navigate:[],errors:[],seasonResults:0};
   const remoteState={sessionState:"active",sessionId:SESSION,pendingAction:null,rivalryId:RIVALRY,accountId:"uid_nik",deviceId:DEVICE,expiresAtEpochMs:Date.now()+3_600_000};
@@ -67,7 +69,10 @@ function entryHarness({terminal=null,refreshTo=undefined,played=false,pair=null,
     sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
     loadRuntimeStyle:async()=>true,loadRuntimeScript:async key=>{throw new Error(`unexpected load ${key}`);},
     ensureSaveLibraryRuntimeAuthority:async()=>true,ensureGameplayModules:async()=>true,
-    navigateTo:async name=>{calls.navigate.push(name);return true;},
+    navigateTo:async name=>{calls.navigate.push(name);
+      /* r101 FY1-01: the other phone's final close lands as the dashboard opens, and the dashboard landing throws */
+      if(name==="dashboard"&&closedAtDashboard!==undefined){held=closedAtDashboard;throw new Error("dashboard could not open");}
+      return true;},
     CareerModeSaveLibraryRuntime:{isReady:()=>true,getLibrarySnapshot:()=>({activeSaveId:null,saves:[]}),saveCurrentShowdown:()=>true,clearActiveShowdown(){}},
     CareerModeOnlinePlayerIdentity:{getState:()=>({status:"ready",managerId:"nik",registered:true}),subscribe:()=>()=>{}},
     CareerModeProductionFirebaseRuntime:{ensureAccountServices:async()=>({ok:true})},
@@ -78,7 +83,7 @@ function entryHarness({terminal=null,refreshTo=undefined,played=false,pair=null,
     CareerModePersistentNikDanielPair:pair?{getState:()=>pair,subscribe:()=>()=>{}}:undefined,
     CareerModeProductionSharedShowdownSetup:{refresh:async()=>setupState,getState:()=>setupState},
     // The resume finds no season to continue (the rivalry is closed under it).
-    CareerModeProductionSharedMultiSeasonProgression:{install(){},resumeFromAuthority:async()=>{if(resumeThrows)throw new Error("rivalry closed");return null;},lastError:()=>null,decorateDashboard(){}},
+    CareerModeProductionSharedMultiSeasonProgression:{install(){},resumeFromAuthority:async()=>{if(resumeThrows)throw new Error("rivalry closed");return resumed;},lastError:()=>null,decorateDashboard(){}},
     CareerModeProductionSharedCareerStart:{openPanel:async()=>{calls.careerStart+=1;if(deletedDuringOpen)held={phase:"DELETED",rivalryId:RIVALRY,terminal:false,deleted:true};if(openThrows)throw new Error("Career Start could not be read");return true;},closePanel(){}},
     CareerModeProductionSharedTerminalClose:close,
     CareerModeProductionSharedSeasonResults:{install(){}},
@@ -148,6 +153,23 @@ async function main(){
     const live=entryHarness({played:true,resumeThrows:true,refreshTo:null});
     await live.api.openPanel({resumeActive:true});await settle();
     assert.deepEqual([live.calls.leaveEnded.length,live.getReady()],[0,true],"a live Showdown's failed entry still falls back to GET READY");
+  });
+  // r101 FY1-01 (Fable FY1; fails on 36785b5): the resume read saw the Showdown ACTIVE with every season accepted so far; the
+  // dashboard landing then throws as the other phone's final close lands (Terminal Close now holds this rivalry CLOSED).
+  await check("E9 a later step throws after the resume saw ACTIVE and Terminal Close now holds this Showdown CLOSED: its Champion screen, never GET READY",async()=>{
+    const h=entryHarness({resumed:{acceptedSeasons:2,terminal:false},closedAtDashboard:CLOSED});
+    await h.api.openPanel({resumeActive:true});await settle();
+    assert.deepEqual(h.calls.navigate,["dashboard","seasonEntry"],"the dashboard throws, then the Champion screen (Season Results host)");
+    assert.equal(h.getReady(),false,"no GET READY over the finished Showdown");
+    assert.equal(h.calls.errors.length,0,"a finished Showdown is not reported as a failure");
+    assert.equal(h.calls.refresh,0,"what the page already holds answers: no read (a shared save never records its seasons, so no ended check reads either)");
+    // Another rivalry's CLOSED is not this Showdown's end; a dashboard that throws on a live Showdown still falls back to GET READY.
+    const other=entryHarness({resumed:{acceptedSeasons:2,terminal:false},closedAtDashboard:{...CLOSED,rivalryId:OTHER}});
+    await other.api.openPanel({resumeActive:true});await settle();
+    assert.deepEqual([other.calls.navigate,other.getReady()],[["dashboard"],true],"another rivalry's close: GET READY as before");
+    const live=entryHarness({resumed:{acceptedSeasons:2,terminal:false},closedAtDashboard:null});
+    await live.api.openPanel({resumeActive:true});await settle();
+    assert.deepEqual([live.calls.navigate,live.getReady(),live.calls.errors.length],[["dashboard"],true,1],"a live Showdown's failed landing: GET READY, reported once");
   });
   await check("E6 a finished (CLOSED) Showdown keeps its Champion path, never Home first",async()=>{
     const h=entryHarness({terminal:CLOSED,played:true});

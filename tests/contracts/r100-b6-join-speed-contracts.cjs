@@ -6,7 +6,7 @@
 // wait costs no more reads than before. No new onSnapshot. Two small helpers keep the reads level now that League Roulette
 // opens sooner: the first wait of a page attaches as soon as the listener module loads, and the shared setup screen asks
 // Terminal Close for its context listener (rivalry root + Session) on each check instead of waiting for its 15 s wake.
-// JS-1..4 run the real pairing, budget and permanent-pair modules (Home JOIN fixture); JS-5..7 and JS-10..15 run the real Remote Joining
+// JS-1..4 run the real pairing, budget and permanent-pair modules (Home JOIN fixture); JS-5..7 and JS-10..17 run the real Remote Joining
 // module against a recording budget; JS-8 runs the real budget layer with a fake listener module.
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const {test}=require("node:test");
@@ -95,7 +95,7 @@ async function drain(){for(let i=0;i<300;i++)await Promise.resolve();}
 function remoteGame(){
   let now=1800000000000,offer=null,gate=null;const sessions=new Map(),offerReads={count:0,inFlight:0,most:0};
   function player(role,{sessionId=FRESH,locks=null,AbortSignal:abortSignal=null,joinFails=0}={}){
-    const uid=role==="playerOne"?"daniel":"nik",deviceId="device_"+(role==="playerOne"?"d":"e").repeat(32),timers=new Map();let timerId=0,healthy=false,readGate=null;
+    const uid=role==="playerOne"?"daniel":"nik",deviceId="device_"+(role==="playerOne"?"d":"e").repeat(32),timers=new Map();let timerId=0,healthy=false;const readGates=[];
     const calls={hosts:0,joins:0,sessionReads:0};const asks=[];
     class E{constructor(){this.children=[];this.dataset={};this.classList={add(){},remove(){},toggle(){}};}append(...n){this.children.push(...n);}appendChild(n){this.children.push(n);return n;}prepend(...n){this.children.unshift(...n);}replaceChildren(...n){this.children=n;}setAttribute(){}focus(){}addEventListener(){}querySelector(){return null;}}
     const events={};const document={visibilityState:"visible",body:new E(),createElement:()=>new E(),createTextNode:()=>new E(),getElementById:()=>null,querySelector:()=>null,addEventListener(){}};
@@ -117,14 +117,14 @@ function remoteGame(){
       CareerModeOnlinePlayerIdentity:{getState:()=>({managerId:uid})},
       CareerModePersistentNikDanielPair:{getPartnerState:()=>({status:"ready",accountId:uid,record:{active:true}})},
       CareerModeSparkPrivateSession:{},CareerModeSparkStandardAuthPrivateSession:{generateSessionId:()=>sessionId,normalizeSessionId:v=>v,
-        readSession:async({sessionId})=>{calls.sessionReads++;const seen=result(sessionId);if(readGate){const held=readGate;readGate=null;await held;}return seen;},
+        readSession:async({sessionId})=>{calls.sessionReads++;const seen=result(sessionId);if(readGates.length){const held=readGates.shift();await held;}return seen;},
         openSession:async({sessionId,ttlMs})=>{calls.hosts++;sessions.set(sessionId,{state:"open",expiry:now+ttlMs});return result(sessionId);},
         joinSession:async({sessionId})=>{if(joinFails>0){joinFails--;return {ok:false,code:"PRIVATE_SESSION_STATE_CONFLICT",message:"The session already changed."};}calls.joins++;sessions.get(sessionId).state="active";return result(sessionId);}}
     });
     vm.runInContext(read("js/sparkRemoteJoining.js"),root,{filename:"sparkRemoteJoining.js"});
     return {remote:root.CareerModeSparkRemoteJoining,calls,asks,setHealthy(value){healthy=value;},
-      /* FR3-03: the next session read answers what it saw when it started, once the test lets it go */
-      holdRead(){let open;readGate=new Promise(resolve=>{open=resolve;});return ()=>open();},
+      /* FR3-03: the next session read answers what it saw when it started, once the test lets it go (r101: holds queue, one per read) */
+      holdRead(){let open;readGates.push(new Promise(resolve=>{open=resolve;}));return ()=>open();},
       ask:owner=>[...asks].reverse().find(a=>a.owner===owner),
       async online(){await events.online();await drain();},
       async tick(){const due=[...timers];timers.clear();for(const [,timer] of due)await timer.fn();await drain();}};
@@ -327,6 +327,29 @@ test("JS-16 (FR3-03): a join wake that came while Daniel's own check was busy le
   assert.equal(daniel.remote.getState().sessionState,"active","and finds Nik's join (no wait of up to 30 s)");
 });
 
+// r101 FX4-03 (Fable FX4, Remote Joining side; fails on 36785b5): Daniel's backstop check reads the session (still open) and its
+// answer is slow; meanwhile his own CHECK STATUS runs (busy), Nik joins, and the listener's wake finds Daniel busy. CHECK STATUS
+// answers what it saw before the join; then the slow backstop check answers "still open" too. That answer must not stamp the
+// stand-down clock over the wake: the next 4 s check reads and finds Nik.
+test("JS-17 (FX4-03): a wake during an in-flight check is never stamped over by that check: the next 4 s check sees Nik",async()=>{
+  const g=remoteGame(),daniel=g.player("playerOne"),nik=g.player("playerTwo");
+  assert.equal((await daniel.remote.autoConnect()).kind,"hosted");
+  daniel.setHealthy(true);for(let i=0;i<3;i++){g.advance(3000);await daniel.tick();}
+  // The 30 s backstop check is due: its read (open) is held on the line.
+  g.advance(30000);const releaseCheck=daniel.holdRead(),ticking=daniel.tick();await drain();
+  // Daniel's CHECK STATUS (busy) reads the session too (open), also held; Nik joins; the wake finds Daniel busy.
+  const releaseRefresh=daniel.holdRead(),refresh=daniel.remote.refreshSession();await drain();
+  assert.equal(daniel.remote.getState().busy,true,"Daniel's own check is running");
+  assert.equal((await nik.remote.autoConnect()).ok,true);assert.equal(nik.calls.joins,1);
+  daniel.ask("remote-join-session").wake();await drain();
+  releaseRefresh();await refresh;await drain();
+  releaseCheck();await ticking;await drain();
+  assert.notEqual(daniel.remote.getState().sessionState,"active","both checks answered what they saw before Nik joined");
+  const before=daniel.calls.sessionReads;g.advance(4000);await daniel.tick();
+  assert.equal(daniel.calls.sessionReads-before,1,"the next timed check reads although the listener is healthy");
+  assert.equal(daniel.remote.getState().sessionState,"active","and finds Nik's join (no wait of up to 30 s)");
+});
+
 test("JS-9: the code says what the tests above rely on",()=>{
   const pair=read("js/persistentNikDanielPair.js"),remote=read("js/sparkRemoteJoining.js"),budget=read("js/sparkPrivatePairing.js");
   const close=read("js/productionSharedTerminalClose.js"),setup=read("js/productionSharedShowdownPresentation.js");
@@ -350,6 +373,9 @@ test("JS-9: the code says what the tests above rely on",()=>{
   assert.match(remote,/if\(generation===srjWaitGeneration&&joinable&&srjState\.auto==="waiting"&&!srjState\.waitRetry&&!srjState\.busy&&/);
   assert.match(remote,/while\(run\.again&&srjOfferCheck===run&&generation===srjWaitGeneration&&srjState\.auto==="waiting"&&!srjState\.waitRetry&&/);
   assert.match(remote,/while\(run\.again&&srjJoinCheck===run&&generation===srjWaitGeneration&&!srjState\.busy&&!srjState\.waitRetry&&/);
+  // r101 FX4-03: a check stamps the stand-down clock only when no wake came while it ran (the offer side as JS-17's join side).
+  assert.match(remote,/function srjOfferWake\(generation\)\{\s*srjOfferWakes\+=1;/);assert.match(remote,/function srjJoinWake\(sessionId,generation\)\{\s*srjJoinWakes\+=1;/);
+  assert.match(remote,/finally\{srjOfferCheckedAt=settled&&wakes===srjOfferWakes\?Date\.now\(\):0;\}/);assert.match(remote,/finally\{srjJoinCheckedAt=settled&&wakes===srjJoinWakes\?Date\.now\(\):0;\}/);
   // The rivalry document itself may be a wait path.
   assert.match(budget,/\/\^rivalries\\\/\[\^\/\]\+\(\?:\\\/\[\^\/\]\+\\\/\[\^\/\]\+\)\*\$\/\.test\(path\)/);
   // Terminal Close's early watch only attaches the context listener; the setup screen asks for it only while its setup is pending.
