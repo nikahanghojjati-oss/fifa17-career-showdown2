@@ -1,0 +1,34 @@
+# r101 hunt round 2: bounded Fable hunts G1-G12 (read-only)
+
+Nik 2026-12-01 21:25 UTC: "after Opus high verifies any fix-check finding run dozen more bounded fable jobs in most bug prone sections of game to see if there are any real gameplay bug that would block or glitch the game".
+Lead: "Team G lead: r101" (cmsg_01Ff3pP27ri7Tiri5zxvNHhKWpkGVmvVUrb2HY6KvdNd8G). Build brief: /mnt/project-files/gameplay/r101/hunts2/BUILD_BRIEF.md.
+
+Each hunt is ONE read-only Fable 5.2 HIGH thread on ONE narrow area. Its packet (52-68 KB) carries the house rules, threat model, 5 questions, the Known list for that area (from /mnt/project-files/gameplay/r100/fable/FINDINGS_LEDGER.md incl. "r101 hunts H1-H4", and the FC1-FC3 fix-check reports) and line-numbered excerpts of 3-6 files at the pin.
+
+## Pin
+- The packets must be pinned at the final gameplay/r101 head AFTER the fix-check follow-up merges (#1693 backup check, the FC follow-up PR). The lead gives the SHA; rebuild with ONE command:
+  `git -C <gameplay checkout> checkout <SHA> && python3 r101-fable/round2/build_g.py <gameplay checkout> r101-fable/round2 <SHA>`
+- The build stops if a named function is gone (rename noticed, not silently dropped). `?name` entries are optional (G1's `pssrWaitCheck` arrives with #1693). Any packet over 70 KB is flagged OVER.
+- The first line of each packet's "Code" section names the commit it was cut at. Do not run a hunt on a packet whose commit is not the lead's final pin.
+
+| Hunt | Area | Packet (audit-packets r101-fable/round2/) | Report file |
+|---|---|---|---|
+| G1 | Season Results entry, edits, Sacked, publish, privacy | G1_SEASON_RESULTS_ENTRY_PUBLISH.md | /mnt/project-files/gameplay/r101/hunts2/G1_REPORT.md |
+| G2 | Season Commit, acknowledgements, CONTINUE (#1596 wait check) | G2_SEASON_COMMIT_ACK_CONTINUE.md | .../G2_REPORT.md |
+| G3 | Transfer War window and server clock | G3_TRANSFER_WAR_WINDOW_CLOCK.md | .../G3_REPORT.md |
+| G4 | Transfer War guesses, signings, LOCK, privacy, refusals | G4_TRANSFER_WAR_GUESSES_SIGNINGS_LOCK.md | .../G4_REPORT.md |
+| G5 | Squad Management board engine | G5_SQUAD_MANAGEMENT_BOARD.md | .../G5_REPORT.md |
+| G6 | Prime Pack | G6_PRIME_PACK.md | .../G6_REPORT.md |
+| G7 | Chamber Men | G7_CHAMBER_MEN.md | .../G7_REPORT.md |
+| G8 | Roster Russian Roulette | G8_ROSTER_RUSSIAN_ROULETTE.md | .../G8_REPORT.md |
+| G9 | League Roulette and Ball Game | G9_LEAGUE_ROULETTE_BALL_GAME.md | .../G9_REPORT.md |
+| G10 | Pairing, JOIN, sign-in/out, Remote Joining | G10_PAIRING_JOIN_SIGN_IN.md | .../G10_REPORT.md |
+| G11 | Resume, reload, swapped phone, tap memory | G11_RESUME_RELOAD_SWAPPED_PHONE.md | .../G11_REPORT.md |
+| G12 | End of Showdown, Final Winner, History | G12_END_OF_SHOWDOWN.md | .../G12_REPORT.md |
+
+## Thread instructions (the same for each hunt)
+1. `git fetch origin audit-packets` and read your packet in full with `git show origin/audit-packets:r101-fable/round2/<file>`. The packet text is your whole task.
+2. Do not open any other file (not even the ledger: the packet's Known list already holds it), run tests, browse the repo, or write code. The excerpts carry real line numbers at the pin; cite them.
+3. Name findings G<n>-NN (G1-01 ...). Only real, normal-play breaks that block or visibly glitch the game, with an exact sequence, each marked TRACED or UNSURE. At most 5 findings; stop after 2 TRACED P0/P1. "NO BUG FOUND" is a valid answer.
+4. Write the report to your report file. Then send the r101 lead thread (cmsg_01Ff3pP27ri7Tiri5zxvNHhKWpkGVmvVUrb2HY6KvdNd8G) one short message: verdict, finding count by severity, report path. Then stop.
+The lead routes each finding to Opus high to verify against the code (emulator replay where the code alone can't settle it) and fix.
