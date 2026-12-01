@@ -202,15 +202,17 @@ check("R4b the marble tile is served from the precached shell without a ?v= quer
 // 2.8.0's (tests/fixtures/shell-paths/2.10.0-r97.json), so the list hash is unchanged.
 // 2.12.0: the retained shell is 2.11.0's, filled by the 2.11.0 worker with its own 262 paths (2.10.0's plus the two League
 // Roulette files, tests/fixtures/shell-paths/2.11.0-r98.json), so the list hash changes for the first time since 2.8.0.
-const R79_SHELL_PATHS_SHA256="0940986dbec02370e734ba234a887715b6d907c4cd305af21f4f3fdfc6098c0b";// sorted JSON of 2.11.0-r98's SHELL_PATHS (main fec8af69)
+// 3.0.0: the retained shell is 2.12.0's, filled by the 2.12.0 worker with its own 263 paths (2.11.0's plus the shared metal
+// marble, tests/fixtures/shell-paths/2.12.0-r99.json), so the list hash changes again.
+const R79_SHELL_PATHS_SHA256="02415fa7c5f437fbd157c982ddf3210b907cdb1a513120285fef10ae4024a862";// sorted JSON of 2.12.0-r99's SHELL_PATHS (main 7dc0d48e)
 let previousShellChecks=Promise.reject(new Error("R4c did not run"));previousShellChecks.catch(()=>{});
 check("R4c an r79-only shell cache survives r80 activation and stays the rollback target",()=>{
   const crypto=require("node:crypto");
   const probe=swWorld(),diag=probe.diag;
-  assert.equal(diag.previousRevision,"2.11.0-r98");
-  assert.equal(diag.previousShellPaths.length,262,"2.11.0 shipped 262 shell paths");
-  assert.equal(crypto.createHash("sha256").update(JSON.stringify([...diag.previousShellPaths].sort())).digest("hex"),R79_SHELL_PATHS_SHA256,"the previous list is exactly 2.11.0's");
-  assert.deepEqual([...diag.previousShellPaths.filter(p=>!diag.shellPaths.includes(p))],[],"2.12.0 (r99) removes no path from the 2.11.0 shell");
+  assert.equal(diag.previousRevision,"2.12.0-r99");
+  assert.equal(diag.previousShellPaths.length,263,"2.12.0 shipped 263 shell paths");
+  assert.equal(crypto.createHash("sha256").update(JSON.stringify([...diag.previousShellPaths].sort())).digest("hex"),R79_SHELL_PATHS_SHA256,"the previous list is exactly 2.12.0's");
+  assert.deepEqual([...diag.previousShellPaths.filter(p=>!diag.shellPaths.includes(p))],["css/r78-marble-tile-metal.webp"],"3.0.0 (r100) removes only the shared metal marble from the 2.12.0 shell");
   previousShellChecks=(async()=>{
     const IMG="career-mode-showdown-v10-images-",PREV="career-mode-showdown-shell-"+diag.previousRevision;
     // 1. a real r79 install: r79's own list only, plus its image cache and an older leftover

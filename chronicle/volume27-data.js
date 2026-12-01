@@ -4,7 +4,7 @@
    Gazette paper off the faces, Career Start buttons off the jackets, sideways crest names inside their packs; no Rules change,
    mixed versions safe, the rollback line for a themed phone; 2.12.0 going live (dateless until it ships). Written 24 November
    2026 from gameplay/r99. Loaded by volume27.js. Builder: gameplay/r99/threads/bump/v27.py (project files), or edit this JSON
-   directly. */
+   directly. 3.0.0 (r100) has its own Volume 28 (volume28-data.js). */
 window.CHRONICLE_VOLUME27={
  "capturedAt": "2026-11-24T03:30:00Z",
  "part": {
