@@ -436,10 +436,15 @@ check("the clubhouses are Wooden, Platinum, Black Steel, Graphite, Ruby, Emerald
 check("the service worker precaches each clubhouse's panel marble the panels ask for by a relative url", () => {
   const sw = read("service-worker.js");
   const list = name => (sw.match(new RegExp(`const ${name} = (?:Object\\.freeze\\(\\[|new Set\\(\\[)([^]*?)\\]\\)`)) || [])[1] || "";
-  for(const name of ["SHELL_PATHS", "UNVERSIONED_SHELL_ASSET_PATHS", "SHELL_PATHS_ADDED_SINCE_PREVIOUS"]){
+  // 3.1.0 (r101): the marbles were added by 3.0.0, so they are now in the retained 3.0.0 shell (its fixture), not in the
+  // added-since-previous list; a rollback to 3.0.0 still has every one of them.
+  const previous = JSON.parse(read("tests/fixtures/shell-paths/3.0.0-r100.json")).paths;
+  for(const theme of ["silver", "black", "matte", "ruby", "emerald", "lapis", "rosequartz", "amethyst", "viola", "turquoise"]) assert.ok(previous.includes(`css/r78-marble-tile-${theme}.webp`), `the retained 3.0.0 shell has the ${theme} marble`);
+  for(const name of ["SHELL_PATHS", "UNVERSIONED_SHELL_ASSET_PATHS"]){
     for(const theme of ["silver", "black", "matte", "ruby", "emerald", "lapis", "rosequartz", "amethyst", "viola", "turquoise"]) assert.match(list(name), new RegExp(`"css/r78-marble-tile-${theme}\\.webp"`), `${name} names the ${theme} marble`);
     assert.doesNotMatch(list(name), /r78-marble-tile-metal/, `${name} no longer names the old metal marble`);
   }
+  assert.doesNotMatch(list("SHELL_PATHS_ADDED_SINCE_PREVIOUS"), /r78-marble-tile-metal/, "the added list never brings the old metal marble back");
   assert.match(sw, /THEMED_LOADING_PATH = \/\^assets\\\/loading\\\/\(\?:silver\|black\|matte\|ruby\|emerald\|lapis\|rosequartz\|amethyst\|viola\|turquoise\)/, "the themed loading rooms are runtime-cached");
   assert.ok(!/"assets\/loading\/(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\//.test(sw), "and never precached");
   assert.match(sw, /V10_IMAGE_PATH = \/\^visual-assets\\\/v10_1\\\/\.\+\\\./, "the themed rooms are runtime-cached like every plate");
