@@ -16,7 +16,7 @@ You are an independent red-team reviewer on a BOUNDED hunt: one narrow area of t
 No FAIR, NORMAL-PLAY sequence may block or visibly glitch a Showdown. Any phone can reload, be killed, go offline, sleep, be swapped for another device (fresh browser, same manager signs in), run two tabs, or have its clock jump mid-season, and the Showdown must resume exactly where the shared record says, with nothing lost, repeated or invented, and every tap landing at most once. Safety stays in the background: no new confirm dialogs, warnings or extra taps.
 
 ## Code
-- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit 811169525b1267979d63d467cf06c942898affc9 (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
+- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit 5ad31fb7ff58140aa6532e14cb6d7f083c46eb26 (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
 - Each block below is an exact excerpt of the file at that commit. Every line is prefixed with its real line number in that file.
 - Files are cut to the functions that decide THIS area. Where a block starts or stops, the rest of the file is not shown. Rules files are Firestore security-rules fragments composed into the deployed Rules (at most 1,000 expressions evaluated per written document).
 
@@ -68,7 +68,7 @@ Never present a guess as a bug. Before reporting, try to refute each finding you
 Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 
 ## Report format (plain words, one markdown answer)
-- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (81116952).
+- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (5ad31fb7).
 - Then one block per finding: ID (G2-01, G2-02, ...), severity, TRACED/UNSURE, what the player sees, the sequence, file:line + quote, and the fix idea. P0 and P1 in full; P2 in a few lines; skip P3.
 - Close with: each question below you checked and found clean (one line each), and what you could not check because it lives outside this packet.
 
@@ -94,7 +94,7 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 
 ## Files
 
-## FILE: js/productionSharedSeasonCommit.js (367 lines in total)
+## FILE: js/productionSharedSeasonCommit.js (370 lines in total)
 ### lines 55-71
 ```javascript
 55:   // Job 33 (R1): a fast waiting read (light) reuses the already-confirmed Setup and the RESULTS_READY Season Results.
@@ -267,7 +267,7 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 259:   function psscDropWaitContext(keep=false){const held=waitContext,budget=root.CareerModeFirestoreBudget;waitContext=null;if(keep===true&&held&&!held.failed)waitReturn={key:held.key,watching:held.watching};else if(keep!==true||held){waitReturn=null;budget?.returnListen?.([]);}if(!held)return;for(const stop of held.stops.values())try{stop();}catch(_error){}held.stops.clear();budget?.listened?.();}
 260:   function psscWaitReturn(){const back=waitReturn,request=psscRequestContext();waitReturn=null;if(back&&request&&psscWaitScreen()&&!root.CareerModeFirestoreBudget?.paused?.())psscWaitContext(request,back.watching,back.key);else root.CareerModeFirestoreBudget?.returnListen?.([]);}
 ```
-### lines 318-356
+### lines 318-359
 ```javascript
 318:   // Fable job 3 F3-12: this phone's own write of the watched document leaves the same wait listener attached but not live
 319:   // (pending writes, dirty) until the server's copy arrives. For up to WAIT_PENDING_GRACE_MS the authority listeners are kept
@@ -293,21 +293,24 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 339:   // first 3 minutes of the wait (FAST_POLL_WINDOW_MS), then one per 60 s (lead: ~19 reads in a 10-minute wait); a delivery still
 340:   // wakes the screen at once.
 341:   function psscWaitCheckPath(){try{if(!psscWaitingKey())return "";const request=psscRequestContext();return request&&request.rivalryId&&Number.isInteger(request.seasonNumber)?`rivalries/${request.rivalryId}/seasonCommits/season_${request.seasonNumber}`:"";}catch(_error){return "";}}
-342:   const WAIT_CHECK_SLOW_MS=60000;let waitCheckKey="",waitCheckSince=0,waitCheckLast=0;
-343:   function psscWaitCheck(){const path=psscWaitCheckPath();if(!path){waitCheckKey="";return;}if(busy||root.document?.visibilityState==="hidden"||root.navigator?.onLine===false)return;const key=psscWaitingKey(),now=Date.now();if(key!==waitCheckKey){waitCheckKey=key;waitCheckSince=now;waitCheckLast=0;}if(now-waitCheckSince>=FAST_POLL_WINDOW_MS&&now-waitCheckLast<WAIT_CHECK_SLOW_MS-1000)return;waitCheckLast=now;try{root.CareerModeFirestoreBudget?.readServerNext?.(path);}catch(_error){}void psscTick(true);}
-344:   // Fable FR1-01 (r100): a failed full check drops the view (SEASON CHECK FAILED), and with no view the wait check reads
-345:   // nothing while the wait listener can still look healthy, so a silent listener held the phone until a tap. The wait check
-346:   // above is light (a failed light read keeps the view, and the next wait check reads again); and while a failed read of this
-347:   // season is shown, the 15 s timer runs the full check whatever the listener says, until a read lands. Page memory only.
-348:   function psscReadErrorHeld(){const request=psscRequestContext();return Boolean(request&&!view&&readErrorKey&&readErrorKey===request.key);}
-349:   // Phoenix (r100, Nik 2026-11-24 15:35 UTC): the W8 "· LIVE" / "· CHECKED h:mm PM" wait-line words are dropped; Phoenix stays in
-350:   // the background. The W8 listener rebuild (back-off) is unchanged.
-351:   function psscFastTick(){psscWatchWait();if(psscWaitHealthy()||root.document?.visibilityState==="hidden"||busy||!psscFastPollDue())return;void psscTick(true);}
-352:   // r75: the 15 s check of the visible Season Commit screen reads the shared commit from the server (see Transfer).
-353:   // r84: no commit exists before both results are published, so the fresh read starts then (before, it ran every check of the
-354:   // results wait: ~37 billed reads/min for both phones); a healthy listener on the commit replaces it.
-355:   function psscScreenFresh(){try{const request=psscRequestContext();if(request&&request.rivalryId&&Number.isInteger(request.seasonNumber)&&psscResultsReady(request)){const path=`rivalries/${request.rivalryId}/seasonCommits/season_${request.seasonNumber}`;if(!root.CareerModeFirestoreBudget?.watchesHealthy?.(path))root.CareerModeFirestoreBudget?.wantFresh?.(path);}}catch(_error){}}
-356:   async function psscTick(light=false){if(!psscSharedMarker()||busy||root.document?.visibilityState==="hidden")return;const screen=psscField("seasonEntry");if(!psscWaitScreen())return;psscRender();if(view?.phase==="ACKNOWLEDGED"&&contextKey===psscRequestContext()?.key)return;if(light!==true)psscScreenFresh();try{await psscRefresh(light===true);}catch(_error){}}
+342:   // r101 Fable FC3-03: the wait's own clock is steady (performance.now(); only compared with itself), so a phone clock set
+343:   // back neither pauses the check nor stretches the fast window.
+344:   const psscSteadyNow=()=>{try{const p=root.performance;if(p&&typeof p.now==="function")return p.now();}catch(_error){}return Date.now();};
+345:   const WAIT_CHECK_SLOW_MS=60000;let waitCheckKey="",waitCheckSince=0,waitCheckLast=0;
+346:   function psscWaitCheck(){const path=psscWaitCheckPath();if(!path){waitCheckKey="";return;}if(busy||root.document?.visibilityState==="hidden"||root.navigator?.onLine===false)return;const key=psscWaitingKey(),now=psscSteadyNow();if(key!==waitCheckKey){waitCheckKey=key;waitCheckSince=now;waitCheckLast=0;}if(now-waitCheckSince>=FAST_POLL_WINDOW_MS&&now-waitCheckLast<WAIT_CHECK_SLOW_MS-1000)return;waitCheckLast=now;try{root.CareerModeFirestoreBudget?.readServerNext?.(path);}catch(_error){}void psscTick(true);}
+347:   // Fable FR1-01 (r100): a failed full check drops the view (SEASON CHECK FAILED), and with no view the wait check reads
+348:   // nothing while the wait listener can still look healthy, so a silent listener held the phone until a tap. The wait check
+349:   // above is light (a failed light read keeps the view, and the next wait check reads again); and while a failed read of this
+350:   // season is shown, the 15 s timer runs the full check whatever the listener says, until a read lands. Page memory only.
+351:   function psscReadErrorHeld(){const request=psscRequestContext();return Boolean(request&&!view&&readErrorKey&&readErrorKey===request.key);}
+352:   // Phoenix (r100, Nik 2026-11-24 15:35 UTC): the W8 "· LIVE" / "· CHECKED h:mm PM" wait-line words are dropped; Phoenix stays in
+353:   // the background. The W8 listener rebuild (back-off) is unchanged.
+354:   function psscFastTick(){psscWatchWait();if(psscWaitHealthy()||root.document?.visibilityState==="hidden"||busy||!psscFastPollDue())return;void psscTick(true);}
+355:   // r75: the 15 s check of the visible Season Commit screen reads the shared commit from the server (see Transfer).
+356:   // r84: no commit exists before both results are published, so the fresh read starts then (before, it ran every check of the
+357:   // results wait: ~37 billed reads/min for both phones); a healthy listener on the commit replaces it.
+358:   function psscScreenFresh(){try{const request=psscRequestContext();if(request&&request.rivalryId&&Number.isInteger(request.seasonNumber)&&psscResultsReady(request)){const path=`rivalries/${request.rivalryId}/seasonCommits/season_${request.seasonNumber}`;if(!root.CareerModeFirestoreBudget?.watchesHealthy?.(path))root.CareerModeFirestoreBudget?.wantFresh?.(path);}}catch(_error){}}
+359:   async function psscTick(light=false){if(!psscSharedMarker()||busy||root.document?.visibilityState==="hidden")return;const screen=psscField("seasonEntry");if(!psscWaitScreen())return;psscRender();if(view?.phase==="ACKNOWLEDGED"&&contextKey===psscRequestContext()?.key)return;if(light!==true)psscScreenFresh();try{await psscRefresh(light===true);}catch(_error){}}
 ```
 
 ## FILE: js/sparkSharedSeasonCommit.js (140 lines in total)
@@ -516,8 +519,8 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 204:       }
 ```
 
-## FILE: js/productionSharedMultiSeasonProgression.js (291 lines in total)
-### lines 40-87
+## FILE: js/productionSharedMultiSeasonProgression.js (296 lines in total)
+### lines 40-92
 ```javascript
 40:   // r80: the season cursor and the provider view belong to one save shell AND one rivalry. Keyed by the rivalry alone, a new
 41:   // Showdown's shell (its marker has no rivalry id yet) read the rivalry of the Setup still held in memory: on the phone that
@@ -545,96 +548,101 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 63:   // r101 hunt H1-02 (pre-launch, no 1.9.10 Showdowns left): a phone that first sees a Showdown in a later season (a swapped or
 64:   // fresh browser) notes that live season, so the season it finishes there keeps F1's hold (its review, CONTINUE and Gazette
 65:   // after a reload) like every other phone.
-66:   function pmspNoteLiveSeason(rivalryId,accepted){if(accepted===0)pmspMarkContinued(rivalryId,1);else if(Number.isInteger(accepted)&&accepted>=1&&accepted<10&&pmspContinuedInto(rivalryId)===0)pmspMarkContinued(rivalryId,accepted+1);}
-67:   // r100 H2-1: the last authoritative view this phone read, for Standings after an app reopen (js/seasonFinalV10.js shows it
-68:   // only after one read proves no later season was accepted). One key: the newest Showdown's view replaces the one before, and
-69:   // a copy naming another Showdown is never used. Written only when the view changes (not on every 15 s poll). Storage only, no read.
-70:   const PMSP_STANDINGS_KEY="cms.liveStandings.v1";
-71:   let pmspKeptKey="";
-72:   function pmspKeepForStandings(rivalryId,result){try{const key=`${rivalryId}|${result.phase}|${result.state.acceptedSeasons}|${result.state.acceptedRevisionKey||""}|${result.state.terminal===true}`;if(key===pmspKeptKey||typeof root.writeStorageValue!=="function")return;if(root.writeStorageValue(PMSP_STANDINGS_KEY,JSON.stringify({schemaVersion:1,rivalryId,view:result}),true)!==false)pmspKeptKey=key;}catch(_error){}}
-73:   function pmspHoldsForReview(rivalryId,accepted,total,terminal){const into=pmspContinuedInto(rivalryId);return terminal!==true&&Number.isInteger(accepted)&&accepted>=1&&accepted<total&&into>=1&&into<accepted+1;}
-74:   function pmspFallbackSeason(value){const n=Number(value);return Number.isInteger(n)&&n>=1&&n<=10?n:null;}
-75:   function pmspResolveSeason(fallback=null){
-76:     const local=pmspFallbackSeason(fallback??pmspShowdown()?.currentRound);if(!pmspSharedMarker())return local;
-77:     const rivalryId=pmspRivalryId();pmspEnsureCursor();const authoritative=Boolean(view&&view.ok===true&&view.authoritative===true&&view.state&&String(view.rivalryId||"")===rivalryId);
-78:     return authoritative?(pmspEnsureCursor()||local):local;
-79:   }
-80:   // r87 (lane C C-08): true while a live Showdown's season is unknown on this page. A shared Showdown's local save stays at
-81:   // currentRound 1 (its seasons live in the shared modules), so a browser that had not entered the game read "SEASON 1 / 3"
-82:   // during season 3. While the pair is active and this page has no authoritative view of that rivalry, js/menuExperience.js
-83:   // reads "3-Season Showdown" instead of a season. A code still waiting to be joined (pending-pair) is season 1 for certain,
-84:   // and so is a game screen: a page only reaches one by playing this Showdown from its START or by resuming from authority.
-85:   const PMSP_GAME_SCREENS=new Set(["createShowdown","leagueWheelScreen","clubWheelScreen","dashboard","transferChallenge","seasonEntry","seasonSummary"]);
-86:   function pmspSeasonUnknown(){if(!pmspSharedMarker())return false;const pair=root.CareerModePersistentNikDanielPair?.getState?.();if(!pair||pair.connectionState!=="active")return false;
-87:     const screen=typeof root.getActiveScreenName==="function"?root.getActiveScreenName():null;if(PMSP_GAME_SCREENS.has(screen))return false;const rivalryId=pmspRivalryId();return !(rivalryId&&view&&view.ok===true&&view.authoritative===true&&view.state&&String(view.rivalryId||"")===rivalryId);}
+66:   // r101 Fable FC2-02: a note BEHIND the accepted count (into<accepted) means this manager played on elsewhere (a season is
+67:   // accepted only once both managers acknowledged it, so this device missed at least one CONTINUE). It is moved to the live
+68:   // season like a missing note, so a device opened once in an earlier season does not reopen on an old review and ask for a
+69:   // CONTINUE the manager already made on his other device. F1's own hold (into===accepted: this device finished the season
+70:   // and has not tapped CONTINUE) is untouched.
+71:   function pmspNoteLiveSeason(rivalryId,accepted){if(accepted===0)pmspMarkContinued(rivalryId,1);else if(Number.isInteger(accepted)&&accepted>=1&&accepted<10&&pmspContinuedInto(rivalryId)<accepted)pmspMarkContinued(rivalryId,accepted+1);}
+72:   // r100 H2-1: the last authoritative view this phone read, for Standings after an app reopen (js/seasonFinalV10.js shows it
+73:   // only after one read proves no later season was accepted). One key: the newest Showdown's view replaces the one before, and
+74:   // a copy naming another Showdown is never used. Written only when the view changes (not on every 15 s poll). Storage only, no read.
+75:   const PMSP_STANDINGS_KEY="cms.liveStandings.v1";
+76:   let pmspKeptKey="";
+77:   function pmspKeepForStandings(rivalryId,result){try{const key=`${rivalryId}|${result.phase}|${result.state.acceptedSeasons}|${result.state.acceptedRevisionKey||""}|${result.state.terminal===true}`;if(key===pmspKeptKey||typeof root.writeStorageValue!=="function")return;if(root.writeStorageValue(PMSP_STANDINGS_KEY,JSON.stringify({schemaVersion:1,rivalryId,view:result}),true)!==false)pmspKeptKey=key;}catch(_error){}}
+78:   function pmspHoldsForReview(rivalryId,accepted,total,terminal){const into=pmspContinuedInto(rivalryId);return terminal!==true&&Number.isInteger(accepted)&&accepted>=1&&accepted<total&&into>=1&&into<accepted+1;}
+79:   function pmspFallbackSeason(value){const n=Number(value);return Number.isInteger(n)&&n>=1&&n<=10?n:null;}
+80:   function pmspResolveSeason(fallback=null){
+81:     const local=pmspFallbackSeason(fallback??pmspShowdown()?.currentRound);if(!pmspSharedMarker())return local;
+82:     const rivalryId=pmspRivalryId();pmspEnsureCursor();const authoritative=Boolean(view&&view.ok===true&&view.authoritative===true&&view.state&&String(view.rivalryId||"")===rivalryId);
+83:     return authoritative?(pmspEnsureCursor()||local):local;
+84:   }
+85:   // r87 (lane C C-08): true while a live Showdown's season is unknown on this page. A shared Showdown's local save stays at
+86:   // currentRound 1 (its seasons live in the shared modules), so a browser that had not entered the game read "SEASON 1 / 3"
+87:   // during season 3. While the pair is active and this page has no authoritative view of that rivalry, js/menuExperience.js
+88:   // reads "3-Season Showdown" instead of a season. A code still waiting to be joined (pending-pair) is season 1 for certain,
+89:   // and so is a game screen: a page only reaches one by playing this Showdown from its START or by resuming from authority.
+90:   const PMSP_GAME_SCREENS=new Set(["createShowdown","leagueWheelScreen","clubWheelScreen","dashboard","transferChallenge","seasonEntry","seasonSummary"]);
+91:   function pmspSeasonUnknown(){if(!pmspSharedMarker())return false;const pair=root.CareerModePersistentNikDanielPair?.getState?.();if(!pair||pair.connectionState!=="active")return false;
+92:     const screen=typeof root.getActiveScreenName==="function"?root.getActiveScreenName():null;if(PMSP_GAME_SCREENS.has(screen))return false;const rivalryId=pmspRivalryId();return !(rivalryId&&view&&view.ok===true&&view.authoritative===true&&view.state&&String(view.rivalryId||"")===rivalryId);}
 ```
-### lines 161-165
+### lines 166-170
 ```javascript
-161:   function pmspCanContinue(){
-162:     const season=pmspEnsureCursor(),state=view?.state;if(!season||!state||state.terminal||!pmspHistoryWitnessed())return false;
-163:     return Number.isInteger(state.acceptedSeasons)&&state.acceptedSeasons>=season&&season<pmspFinalSeason(state);
-164:   }
-165:   function pmspTerminalWitnessed(){const season=pmspEnsureCursor(),state=view?.state;return Boolean(season&&state?.terminal===true&&state.acceptedSeasons===pmspFinalSeason(state)&&season===pmspFinalSeason(state)&&pmspHistoryWitnessed());}
+166:   function pmspCanContinue(){
+167:     const season=pmspEnsureCursor(),state=view?.state;if(!season||!state||state.terminal||!pmspHistoryWitnessed())return false;
+168:     return Number.isInteger(state.acceptedSeasons)&&state.acceptedSeasons>=season&&season<pmspFinalSeason(state);
+169:   }
+170:   function pmspTerminalWitnessed(){const season=pmspEnsureCursor(),state=view?.state;return Boolean(season&&state?.terminal===true&&state.acceptedSeasons===pmspFinalSeason(state)&&season===pmspFinalSeason(state)&&pmspHistoryWitnessed());}
 ```
-### lines 197-203
+### lines 202-208
 ```javascript
-197:   async function pmspRefreshNow(request=pmspRequest()){
-198:     if(!request||!pmspSharedMarker())return null;await pmspEnsureDependencies();if(!pmspContextMatches(request))return null;
-199:     await setupApi.refresh();if(!pmspContextMatches(request))return null;
-200:     const result=pmspResult(await provider.read(await pmspProviderOptions(request)));if(!pmspContextMatches(request))return null;
-201:     if(result.runtimeRevision!=="1.9.1-r13"||String(result.rivalryId)!==request.rivalryId||!["SEASON_READY","SHOWDOWN_COMPLETE"].includes(result.phase)||result.state.runtimeRevision!=="1.9.1-r13"||result.state.rivalryId!==request.rivalryId)pmspFail("MULTI_SEASON_PROJECTION_INVALID");
-202:     view=result;contextKey=request.key;pmspNoteLiveSeason(request.rivalryId,Number(result.state.acceptedSeasons));pmspKeepForStandings(request.rivalryId,result);const cursor=pmspEnsureCursor();if(cursor>result.state.acceptedSeasons+1)pmspFail("MULTI_SEASON_CURSOR_AHEAD_OF_AUTHORITY");pmspRender();pmspDecorateDashboard();pmspAnnounce(request);return view;
-203:   }
+202:   async function pmspRefreshNow(request=pmspRequest()){
+203:     if(!request||!pmspSharedMarker())return null;await pmspEnsureDependencies();if(!pmspContextMatches(request))return null;
+204:     await setupApi.refresh();if(!pmspContextMatches(request))return null;
+205:     const result=pmspResult(await provider.read(await pmspProviderOptions(request)));if(!pmspContextMatches(request))return null;
+206:     if(result.runtimeRevision!=="1.9.1-r13"||String(result.rivalryId)!==request.rivalryId||!["SEASON_READY","SHOWDOWN_COMPLETE"].includes(result.phase)||result.state.runtimeRevision!=="1.9.1-r13"||result.state.rivalryId!==request.rivalryId)pmspFail("MULTI_SEASON_PROJECTION_INVALID");
+207:     view=result;contextKey=request.key;pmspNoteLiveSeason(request.rivalryId,Number(result.state.acceptedSeasons));pmspKeepForStandings(request.rivalryId,result);const cursor=pmspEnsureCursor();if(cursor>result.state.acceptedSeasons+1)pmspFail("MULTI_SEASON_CURSOR_AHEAD_OF_AUTHORITY");pmspRender();pmspDecorateDashboard();pmspAnnounce(request);return view;
+208:   }
 ```
-### lines 215-226
+### lines 220-231
 ```javascript
-215:   function pmspRefresh(){const request=pmspRequest();if(!request)return Promise.resolve(null);if(refreshPromise&&contextKey===request.key)return refreshPromise;contextKey=request.key;busy=true;const current=pmspRefreshNow(request).then(value=>{if(pmspContextMatches(request)){lastErrorCode="";lastErrorKey="";heldErrorKey="";}return value;},error=>{const code=String(error?.code||"MULTI_SEASON_REFRESH_FAILED").replace(/[^A-Za-z0-9_-]/g,"").slice(0,80);if(!pmspContextMatches(request))return null;const key=`${request.key}|${code}`;lastErrorCode=code;if(key!==lastErrorKey&&key!==heldErrorKey){heldErrorKey=key;return null;}heldErrorKey="";if(key!==lastErrorKey)pmspReport("Could not refresh season progress",error);lastErrorCode=code;lastErrorKey=key;return null;}).finally(()=>{busy=false;if(refreshPromise===current)refreshPromise=null;pmspRender();if(wakePending){wakePending=false;root.setTimeout?.(pmspWake,0);}});refreshPromise=current;return current;}
-216:   async function pmspAdvance(){
-217:     if(busy&&refreshPromise){try{await refreshPromise;}catch(_error){}}
-218:     if(busy||!pmspCanContinue())return false;const request=pmspRequest();if(!request)return false;const state=view.state,season=pmspEnsureCursor();
-219:     if(season>=pmspFinalSeason(state))return false;exposedSeason=season+1;pmspMarkContinued(request.rivalryId,exposedSeason);pmspRender();
-220:     try{root.dispatchEvent?.(new root.CustomEvent("career-mode-shared-season-cursor-change",{detail:{rivalryId:request.rivalryId,previousSeason:season,activeSeason:exposedSeason,acceptedSeasons:state.acceptedSeasons}}));}catch(_error){}
-221:     if(typeof root.navigateTo==="function")await root.navigateTo("dashboard",{addToHistory:false});pmspDecorateDashboard();
-222:     // Job 33 (R2): go straight on to the new season's Shared Transfer Challenge (the same open() the dashboard button runs).
-223:     // Opening is a read plus navigation; Daniel still taps START SHARED 15-MINUTE WINDOW. On failure the dashboard button stays.
-224:     try{const transfer=root.CareerModeProductionSharedTransferChallenge;if(transfer&&typeof transfer.open==="function"){if(typeof transfer.install==="function")transfer.install();await transfer.open();}}catch(_error){}
-225:     return true;
-226:   }
+220:   function pmspRefresh(){const request=pmspRequest();if(!request)return Promise.resolve(null);if(refreshPromise&&contextKey===request.key)return refreshPromise;contextKey=request.key;busy=true;const current=pmspRefreshNow(request).then(value=>{if(pmspContextMatches(request)){lastErrorCode="";lastErrorKey="";heldErrorKey="";}return value;},error=>{const code=String(error?.code||"MULTI_SEASON_REFRESH_FAILED").replace(/[^A-Za-z0-9_-]/g,"").slice(0,80);if(!pmspContextMatches(request))return null;const key=`${request.key}|${code}`;lastErrorCode=code;if(key!==lastErrorKey&&key!==heldErrorKey){heldErrorKey=key;return null;}heldErrorKey="";if(key!==lastErrorKey)pmspReport("Could not refresh season progress",error);lastErrorCode=code;lastErrorKey=key;return null;}).finally(()=>{busy=false;if(refreshPromise===current)refreshPromise=null;pmspRender();if(wakePending){wakePending=false;root.setTimeout?.(pmspWake,0);}});refreshPromise=current;return current;}
+221:   async function pmspAdvance(){
+222:     if(busy&&refreshPromise){try{await refreshPromise;}catch(_error){}}
+223:     if(busy||!pmspCanContinue())return false;const request=pmspRequest();if(!request)return false;const state=view.state,season=pmspEnsureCursor();
+224:     if(season>=pmspFinalSeason(state))return false;exposedSeason=season+1;pmspMarkContinued(request.rivalryId,exposedSeason);pmspRender();
+225:     try{root.dispatchEvent?.(new root.CustomEvent("career-mode-shared-season-cursor-change",{detail:{rivalryId:request.rivalryId,previousSeason:season,activeSeason:exposedSeason,acceptedSeasons:state.acceptedSeasons}}));}catch(_error){}
+226:     if(typeof root.navigateTo==="function")await root.navigateTo("dashboard",{addToHistory:false});pmspDecorateDashboard();
+227:     // Job 33 (R2): go straight on to the new season's Shared Transfer Challenge (the same open() the dashboard button runs).
+228:     // Opening is a read plus navigation; Daniel still taps START SHARED 15-MINUTE WINDOW. On failure the dashboard button stays.
+229:     try{const transfer=root.CareerModeProductionSharedTransferChallenge;if(transfer&&typeof transfer.open==="function"){if(typeof transfer.install==="function")transfer.install();await transfer.open();}}catch(_error){}
+230:     return true;
+231:   }
 ```
-### lines 251-259
+### lines 256-264
 ```javascript
-251:   // F1: the held season's results could not be opened: move on to the active season exactly as an unheld resume does.
-252:   function pmspReleaseHeldSeason(){
-253:     const held=heldSeason;heldSeason=null;const request=pmspRequest(),state=view?.state;
-254:     if(!held||!request||request.key!==held.key||!state||state.terminal===true)return false;
-255:     const previous=pmspEnsureCursor(),target=held.season+1;if(previous!==held.season||target>Number(state.totalSeasons)||Number(state.acceptedSeasons)<held.season)return false;
-256:     exposedSeason=target;
-257:     try{root.dispatchEvent?.(new root.CustomEvent("career-mode-shared-season-cursor-change",{detail:{rivalryId:request.rivalryId,previousSeason:previous,activeSeason:exposedSeason,acceptedSeasons:state.acceptedSeasons,resumed:true}}));}catch(_error){}
-258:     pmspRender();pmspDecorateDashboard();return true;
-259:   }
+256:   // F1: the held season's results could not be opened: move on to the active season exactly as an unheld resume does.
+257:   function pmspReleaseHeldSeason(){
+258:     const held=heldSeason;heldSeason=null;const request=pmspRequest(),state=view?.state;
+259:     if(!held||!request||request.key!==held.key||!state||state.terminal===true)return false;
+260:     const previous=pmspEnsureCursor(),target=held.season+1;if(previous!==held.season||target>Number(state.totalSeasons)||Number(state.acceptedSeasons)<held.season)return false;
+261:     exposedSeason=target;
+262:     try{root.dispatchEvent?.(new root.CustomEvent("career-mode-shared-season-cursor-change",{detail:{rivalryId:request.rivalryId,previousSeason:previous,activeSeason:exposedSeason,acceptedSeasons:state.acceptedSeasons,resumed:true}}));}catch(_error){}
+263:     pmspRender();pmspDecorateDashboard();return true;
+264:   }
 ```
-### lines 264-279
+### lines 269-284
 ```javascript
-264:   // asks this module) re-read this season's commit (1 document + 1 Rules lookup per phone) on every screen, ~100 billed
-265:   // reads a season. A season already known to be terminal is always due. The accepted count only moves when both managers commit and acknowledge a season,
-266:   // on the Season Results and Review screens, and that move also arrives as an event (wait context, history convergence,
-267:   // setup, visibility), which still wakes a read at once. So while this page already holds the season for this context and
-268:   // shows only a setup, Career Start, season-start (dashboard: Chamber Men, Prime Pack, Russian Roulette, squads) or Transfer
-269:   // War screen, the timed check stands down; on Season Results / Review, the summary and every other screen it runs as before.
-270:   const PMSP_QUIET_SCREENS=["createShowdown","leagueWheelScreen","clubWheelScreen","dashboard","transferChallenge"],PMSP_DUE_SCREENS=["seasonEntry","seasonSummary"];
-271:   function pmspShown(id){const el=pmspField(id);return Boolean(el&&!el.classList.contains("hidden"));}
-272:   function pmspPollDue(){
-273:     const request=pmspRequest();if(!request)return false;
-274:     if(!view?.state||contextKey!==request.key||String(view.rivalryId||"")!==request.rivalryId)return true;
-275:     if(view.state.terminal===true)return true;
-276:     if(PMSP_DUE_SCREENS.some(pmspShown))return true;
-277:     return !PMSP_QUIET_SCREENS.some(pmspShown);
-278:   }
-279:   function pmspWake(){if(busy){wakePending=true;return;}if(!pmspSharedMarker()||root.document?.visibilityState==="hidden")return;void pmspRefresh();}
+269:   // asks this module) re-read this season's commit (1 document + 1 Rules lookup per phone) on every screen, ~100 billed
+270:   // reads a season. A season already known to be terminal is always due. The accepted count only moves when both managers commit and acknowledge a season,
+271:   // on the Season Results and Review screens, and that move also arrives as an event (wait context, history convergence,
+272:   // setup, visibility), which still wakes a read at once. So while this page already holds the season for this context and
+273:   // shows only a setup, Career Start, season-start (dashboard: Chamber Men, Prime Pack, Russian Roulette, squads) or Transfer
+274:   // War screen, the timed check stands down; on Season Results / Review, the summary and every other screen it runs as before.
+275:   const PMSP_QUIET_SCREENS=["createShowdown","leagueWheelScreen","clubWheelScreen","dashboard","transferChallenge"],PMSP_DUE_SCREENS=["seasonEntry","seasonSummary"];
+276:   function pmspShown(id){const el=pmspField(id);return Boolean(el&&!el.classList.contains("hidden"));}
+277:   function pmspPollDue(){
+278:     const request=pmspRequest();if(!request)return false;
+279:     if(!view?.state||contextKey!==request.key||String(view.rivalryId||"")!==request.rivalryId)return true;
+280:     if(view.state.terminal===true)return true;
+281:     if(PMSP_DUE_SCREENS.some(pmspShown))return true;
+282:     return !PMSP_QUIET_SCREENS.some(pmspShown);
+283:   }
+284:   function pmspWake(){if(busy){wakePending=true;return;}if(!pmspSharedMarker()||root.document?.visibilityState==="hidden")return;void pmspRefresh();}
 ```
-### lines 290-290
+### lines 295-295
 ```javascript
-290:   return Object.freeze({quietNow:()=>{try{return !pmspPollDue();}catch(_error){return false;}},upgradeHold:Object.freeze({note:pmspNoteLiveSeason,holds:pmspHoldsForReview,continuedInto:pmspContinuedInto,markContinued:pmspMarkContinued}),lastError:()=>lastErrorCode,contractVersion:1,feature:"ssjr-production-shared-multi-season-progression",productionEnabled:true,runtimeRevision:"1.9.1-r13",supportedLengths:Object.freeze([1,3,5,10]),requiresHistoryConvergence:true,requiresVisibleHistoryWitnessBeforeAdvance:true,exactOnceLocalCursor:true,replaysAcceptedSeasonsFromOneOnFreshRuntime:true,resumesAuthoritativeSeasonAfterFreshSession:true,fixedClubs:true,continueOpensNextTransferChallenge:true,canonicalStorageMutation:false,providerWriteRequired:false,listPermissionRequired:false,billingRequired:false,blazeRequired:false,cloudRunRequired:false,cloudFunctionsRequired:false,pollIntervalMs:POLL_MS,install:pmspInstall,refresh:pmspRefresh,getState:()=>view,resolveSeason:pmspResolveSeason,seasonUnknown:pmspSeasonUnknown,nameSeason:pmspNameSeason,decorateDashboard:pmspDecorateDashboard,canContinue:pmspCanContinue,continueToNextSeason:pmspAdvance,resumeFromAuthority:pmspResumeFromAuthority,releaseHeldSeason:pmspReleaseHeldSeason,isActive:pmspSharedMarker});
+295:   return Object.freeze({quietNow:()=>{try{return !pmspPollDue();}catch(_error){return false;}},upgradeHold:Object.freeze({note:pmspNoteLiveSeason,holds:pmspHoldsForReview,continuedInto:pmspContinuedInto,markContinued:pmspMarkContinued}),lastError:()=>lastErrorCode,contractVersion:1,feature:"ssjr-production-shared-multi-season-progression",productionEnabled:true,runtimeRevision:"1.9.1-r13",supportedLengths:Object.freeze([1,3,5,10]),requiresHistoryConvergence:true,requiresVisibleHistoryWitnessBeforeAdvance:true,exactOnceLocalCursor:true,replaysAcceptedSeasonsFromOneOnFreshRuntime:true,resumesAuthoritativeSeasonAfterFreshSession:true,fixedClubs:true,continueOpensNextTransferChallenge:true,canonicalStorageMutation:false,providerWriteRequired:false,listPermissionRequired:false,billingRequired:false,blazeRequired:false,cloudRunRequired:false,cloudFunctionsRequired:false,pollIntervalMs:POLL_MS,install:pmspInstall,refresh:pmspRefresh,getState:()=>view,resolveSeason:pmspResolveSeason,seasonUnknown:pmspSeasonUnknown,nameSeason:pmspNameSeason,decorateDashboard:pmspDecorateDashboard,canContinue:pmspCanContinue,continueToNextSeason:pmspAdvance,resumeFromAuthority:pmspResumeFromAuthority,releaseHeldSeason:pmspReleaseHeldSeason,isActive:pmspSharedMarker});
 ```
 
 (End of packet G2. Answer with the report only.)

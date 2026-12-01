@@ -16,7 +16,7 @@ You are an independent red-team reviewer on a BOUNDED hunt: one narrow area of t
 No FAIR, NORMAL-PLAY sequence may block or visibly glitch a Showdown. Any phone can reload, be killed, go offline, sleep, be swapped for another device (fresh browser, same manager signs in), run two tabs, or have its clock jump mid-season, and the Showdown must resume exactly where the shared record says, with nothing lost, repeated or invented, and every tap landing at most once. Safety stays in the background: no new confirm dialogs, warnings or extra taps.
 
 ## Code
-- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit 811169525b1267979d63d467cf06c942898affc9 (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
+- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit 5ad31fb7ff58140aa6532e14cb6d7f083c46eb26 (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
 - Each block below is an exact excerpt of the file at that commit. Every line is prefixed with its real line number in that file.
 - Files are cut to the functions that decide THIS area. Where a block starts or stops, the rest of the file is not shown. Rules files are Firestore security-rules fragments composed into the deployed Rules (at most 1,000 expressions evaluated per written document).
 
@@ -69,7 +69,7 @@ Never present a guess as a bug. Before reporting, try to refute each finding you
 Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 
 ## Report format (plain words, one markdown answer)
-- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (81116952).
+- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (5ad31fb7).
 - Then one block per finding: ID (G12-01, G12-02, ...), severity, TRACED/UNSURE, what the player sees, the sequence, file:line + quote, and the fix idea. P0 and P1 in full; P2 in a few lines; skip P3.
 - Close with: each question below you checked and found clean (one line each), and what you could not check because it lives outside this packet.
 
@@ -363,20 +363,20 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 88:   });}
 ```
 
-## FILE: js/productionSharedMultiSeasonProgression.js (291 lines in total)
-### lines 112-114
+## FILE: js/productionSharedMultiSeasonProgression.js (296 lines in total)
+### lines 117-119
 ```javascript
-112:   // r89 Sacked: the final season is the sacked one when a manager was sacked (state.sackedSeason), else the planned length.
-113:   function pmspFinalSeason(state){return Number.isInteger(state?.sackedSeason)?state.sackedSeason:Number(state?.totalSeasons);}
-114:   function pmspSackedNames(){const last=view?.projection?.seasonHistory?.[view.projection.seasonHistory.length-1];return ["playerOne","playerTwo"].filter(role=>last?.[role]?.sacked===true).map(role=>pmspManagerName(role).toUpperCase());}
+117:   // r89 Sacked: the final season is the sacked one when a manager was sacked (state.sackedSeason), else the planned length.
+118:   function pmspFinalSeason(state){return Number.isInteger(state?.sackedSeason)?state.sackedSeason:Number(state?.totalSeasons);}
+119:   function pmspSackedNames(){const last=view?.projection?.seasonHistory?.[view.projection.seasonHistory.length-1];return ["playerOne","playerTwo"].filter(role=>last?.[role]?.sacked===true).map(role=>pmspManagerName(role).toUpperCase());}
 ```
-### lines 165-165
+### lines 170-170
 ```javascript
-165:   function pmspTerminalWitnessed(){const season=pmspEnsureCursor(),state=view?.state;return Boolean(season&&state?.terminal===true&&state.acceptedSeasons===pmspFinalSeason(state)&&season===pmspFinalSeason(state)&&pmspHistoryWitnessed());}
+170:   function pmspTerminalWitnessed(){const season=pmspEnsureCursor(),state=view?.state;return Boolean(season&&state?.terminal===true&&state.acceptedSeasons===pmspFinalSeason(state)&&season===pmspFinalSeason(state)&&pmspHistoryWitnessed());}
 ```
-### lines 179-179
+### lines 184-184
 ```javascript
-179:   function pmspMarkChampionDue(rivalryId){try{if(rivalryId&&typeof root.writeStorageValue==="function"&&root.readStorageValue?.(PMSP_CHAMPION_KEY)!==rivalryId)root.writeStorageValue(PMSP_CHAMPION_KEY,rivalryId);}catch(_error){}}
+184:   function pmspMarkChampionDue(rivalryId){try{if(rivalryId&&typeof root.writeStorageValue==="function"&&root.readStorageValue?.(PMSP_CHAMPION_KEY)!==rivalryId)root.writeStorageValue(PMSP_CHAMPION_KEY,rivalryId);}catch(_error){}}
 ```
 
 ## FILE: js/seasonFinalV10.js (3468 lines in total)
@@ -456,7 +456,7 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 3388:     // game itself (permanent) stays stopped.
 3389:     if(entry.stopped&&!entry.history&&!entry.permanent&&!entry.promise&&entry.retryTimer===null){entry.stopped=false;entry.attempts=CLOSED_HISTORY_MAX_ATTEMPTS-1;entry.retryAt=0;}
 3390:     if(entry.history||entry.stopped||entry.retryTimer!==null||!sfDetailsVisible())return;
-3391:     entry.retryTimer=root.setTimeout(()=>{entry.retryTimer=null;if(sfDetailsVisible()&&state("CareerModeProductionSharedTerminalClose")?.rivalryId===closed.rivalryId)wake();},Math.max(0,entry.retryAt-sfSteadyNow()));
+3391:     entry.retryTimer=root.setTimeout(()=>{entry.retryTimer=null;if(sfDetailsVisible()&&state("CareerModeProductionSharedTerminalClose")?.rivalryId===closed.rivalryId)wake();},Math.max(0,Math.ceil(entry.retryAt-sfSteadyNow())));
 3392:   }
 ```
 

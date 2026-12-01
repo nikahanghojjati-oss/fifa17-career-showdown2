@@ -16,7 +16,7 @@ You are an independent red-team reviewer on a BOUNDED hunt: one narrow area of t
 No FAIR, NORMAL-PLAY sequence may block or visibly glitch a Showdown. Any phone can reload, be killed, go offline, sleep, be swapped for another device (fresh browser, same manager signs in), run two tabs, or have its clock jump mid-season, and the Showdown must resume exactly where the shared record says, with nothing lost, repeated or invented, and every tap landing at most once. Safety stays in the background: no new confirm dialogs, warnings or extra taps.
 
 ## Code
-- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit 811169525b1267979d63d467cf06c942898affc9 (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
+- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit 5ad31fb7ff58140aa6532e14cb6d7f083c46eb26 (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
 - Each block below is an exact excerpt of the file at that commit. Every line is prefixed with its real line number in that file.
 - Files are cut to the functions that decide THIS area. Where a block starts or stops, the rest of the file is not shown. Rules files are Firestore security-rules fragments composed into the deployed Rules (at most 1,000 expressions evaluated per written document).
 
@@ -68,7 +68,7 @@ Never present a guess as a bug. Before reporting, try to refute each finding you
 Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 
 ## Report format (plain words, one markdown answer)
-- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (81116952).
+- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (5ad31fb7).
 - Then one block per finding: ID (G11-01, G11-02, ...), severity, TRACED/UNSURE, what the player sees, the sequence, file:line + quote, and the fix idea. P0 and P1 in full; P2 in a few lines; skip P3.
 - Close with: each question below you checked and found clean (one line each), and what you could not check because it lives outside this packet.
 
@@ -487,36 +487,36 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 205:   }
 ```
 
-## FILE: js/productionSharedMultiSeasonProgression.js (291 lines in total)
-### lines 233-259
+## FILE: js/productionSharedMultiSeasonProgression.js (296 lines in total)
+### lines 238-264
 ```javascript
-233:   async function pmspResumeFromAuthority(options={}){
-234:     if(!pmspSharedMarker())return null;
-235:     let result=await pmspRefresh();if(!result)result=await pmspRefresh();
-236:     const request=pmspRequest(),state=view?.state;
-237:     if(!result||!request||!view||view.authoritative!==true||!state||String(view.rivalryId||"")!==request.rivalryId)return null;
-238:     const total=Number(state.totalSeasons),accepted=Number(state.acceptedSeasons);
-239:     const held=options?.holdForReview===true&&pmspHoldsForReview(request.rivalryId,accepted,total,state.terminal);
-240:     const target=state.terminal===true?pmspFinalSeason(state):held?accepted:accepted+1;
-241:     heldSeason=held?Object.freeze({key:request.key,rivalryId:request.rivalryId,season:accepted}):null;
-242:     if(!Number.isInteger(total)||!Number.isInteger(accepted)||accepted<0||!Number.isInteger(target)||target<1||target>total)return null;
-243:     const previous=pmspEnsureCursor();
-244:     if(target>previous){
-245:       exposedSeason=target;
-246:       try{root.dispatchEvent?.(new root.CustomEvent("career-mode-shared-season-cursor-change",{detail:{rivalryId:request.rivalryId,previousSeason:previous,activeSeason:exposedSeason,acceptedSeasons:accepted,resumed:true}}));}catch(_error){}
-247:     }
-248:     pmspRender();pmspDecorateDashboard();
-249:     return Object.freeze({rivalryId:request.rivalryId,season:exposedSeason,acceptedSeasons:accepted,totalSeasons:total,terminal:state.terminal===true,heldForReview:held&&exposedSeason===accepted});
-250:   }
-251:   // F1: the held season's results could not be opened: move on to the active season exactly as an unheld resume does.
-252:   function pmspReleaseHeldSeason(){
-253:     const held=heldSeason;heldSeason=null;const request=pmspRequest(),state=view?.state;
-254:     if(!held||!request||request.key!==held.key||!state||state.terminal===true)return false;
-255:     const previous=pmspEnsureCursor(),target=held.season+1;if(previous!==held.season||target>Number(state.totalSeasons)||Number(state.acceptedSeasons)<held.season)return false;
-256:     exposedSeason=target;
-257:     try{root.dispatchEvent?.(new root.CustomEvent("career-mode-shared-season-cursor-change",{detail:{rivalryId:request.rivalryId,previousSeason:previous,activeSeason:exposedSeason,acceptedSeasons:state.acceptedSeasons,resumed:true}}));}catch(_error){}
-258:     pmspRender();pmspDecorateDashboard();return true;
-259:   }
+238:   async function pmspResumeFromAuthority(options={}){
+239:     if(!pmspSharedMarker())return null;
+240:     let result=await pmspRefresh();if(!result)result=await pmspRefresh();
+241:     const request=pmspRequest(),state=view?.state;
+242:     if(!result||!request||!view||view.authoritative!==true||!state||String(view.rivalryId||"")!==request.rivalryId)return null;
+243:     const total=Number(state.totalSeasons),accepted=Number(state.acceptedSeasons);
+244:     const held=options?.holdForReview===true&&pmspHoldsForReview(request.rivalryId,accepted,total,state.terminal);
+245:     const target=state.terminal===true?pmspFinalSeason(state):held?accepted:accepted+1;
+246:     heldSeason=held?Object.freeze({key:request.key,rivalryId:request.rivalryId,season:accepted}):null;
+247:     if(!Number.isInteger(total)||!Number.isInteger(accepted)||accepted<0||!Number.isInteger(target)||target<1||target>total)return null;
+248:     const previous=pmspEnsureCursor();
+249:     if(target>previous){
+250:       exposedSeason=target;
+251:       try{root.dispatchEvent?.(new root.CustomEvent("career-mode-shared-season-cursor-change",{detail:{rivalryId:request.rivalryId,previousSeason:previous,activeSeason:exposedSeason,acceptedSeasons:accepted,resumed:true}}));}catch(_error){}
+252:     }
+253:     pmspRender();pmspDecorateDashboard();
+254:     return Object.freeze({rivalryId:request.rivalryId,season:exposedSeason,acceptedSeasons:accepted,totalSeasons:total,terminal:state.terminal===true,heldForReview:held&&exposedSeason===accepted});
+255:   }
+256:   // F1: the held season's results could not be opened: move on to the active season exactly as an unheld resume does.
+257:   function pmspReleaseHeldSeason(){
+258:     const held=heldSeason;heldSeason=null;const request=pmspRequest(),state=view?.state;
+259:     if(!held||!request||request.key!==held.key||!state||state.terminal===true)return false;
+260:     const previous=pmspEnsureCursor(),target=held.season+1;if(previous!==held.season||target>Number(state.totalSeasons)||Number(state.acceptedSeasons)<held.season)return false;
+261:     exposedSeason=target;
+262:     try{root.dispatchEvent?.(new root.CustomEvent("career-mode-shared-season-cursor-change",{detail:{rivalryId:request.rivalryId,previousSeason:previous,activeSeason:exposedSeason,acceptedSeasons:state.acceptedSeasons,resumed:true}}));}catch(_error){}
+263:     pmspRender();pmspDecorateDashboard();return true;
+264:   }
 ```
 
 ## FILE: js/productionSharedTransferChallenge.js (1203 lines in total)

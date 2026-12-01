@@ -16,7 +16,7 @@ You are an independent red-team reviewer on a BOUNDED hunt: one narrow area of t
 No FAIR, NORMAL-PLAY sequence may block or visibly glitch a Showdown. Any phone can reload, be killed, go offline, sleep, be swapped for another device (fresh browser, same manager signs in), run two tabs, or have its clock jump mid-season, and the Showdown must resume exactly where the shared record says, with nothing lost, repeated or invented, and every tap landing at most once. Safety stays in the background: no new confirm dialogs, warnings or extra taps.
 
 ## Code
-- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit 811169525b1267979d63d467cf06c942898affc9 (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
+- Repo nikahanghojjati-oss/fifa17-career-showdown2, commit 5ad31fb7ff58140aa6532e14cb6d7f083c46eb26 (gameplay/r101, the first update after 3.0.0 "Phoenix" (3.0.0 is live on main)).
 - Each block below is an exact excerpt of the file at that commit. Every line is prefixed with its real line number in that file.
 - Files are cut to the functions that decide THIS area. Where a block starts or stops, the rest of the file is not shown. Rules files are Firestore security-rules fragments composed into the deployed Rules (at most 1,000 expressions evaluated per written document).
 
@@ -70,7 +70,7 @@ Never present a guess as a bug. Before reporting, try to refute each finding you
 Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 
 ## Report format (plain words, one markdown answer)
-- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (81116952).
+- First line: VERDICT: BLOCKER FOUND / REAL BUGS FOUND / NO BUG FOUND, then the commit you reviewed (5ad31fb7).
 - Then one block per finding: ID (G1-01, G1-02, ...), severity, TRACED/UNSURE, what the player sees, the sequence, file:line + quote, and the fix idea. P0 and P1 in full; P2 in a few lines; skip P3.
 - Close with: each question below you checked and found clean (one line each), and what you could not check because it lives outside this packet.
 
@@ -93,7 +93,7 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 
 ## Files
 
-## FILE: js/productionSharedSeasonResults.js (359 lines in total)
+## FILE: js/productionSharedSeasonResults.js (365 lines in total)
 ### lines 54-55
 ```javascript
 54:   // r89 Sacked: the tick shows once the Showdown's confirm time is known.
@@ -292,7 +292,7 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 283:     finally{pssrTapClear(request,publishRole);busy=false;if(pssrContextMatches(request))pssrRender();else pssrRenderWhenBack(request,failed);}
 284:   }
 ```
-### lines 293-354
+### lines 293-360
 ```javascript
 293:   function pssrRenderWhenBack(request,message){
 294:     const timer=typeof root.setTimeout==="function"?root.setTimeout:null;if(!timer||!request)return;
@@ -353,9 +353,15 @@ Report at most 5 findings, and stop when you have 2 TRACED P0/P1s.
 349:   // minutes of the wait (FAST_POLL_WINDOW_MS), then one per 60 s; a delivery still wakes the screen at once. A failed light
 350:   // read keeps the view, so the next wait check reads again. Nothing extra while this phone has not confirmed yet.
 351:   function pssrWaitCheckPath(){try{if(!pssrWaitingKey())return "";const request=pssrRequestContext();return request&&request.rivalryId&&Number.isInteger(request.seasonNumber)?`rivalries/${request.rivalryId}/seasonResults/season_${request.seasonNumber}`:"";}catch(_error){return "";}}
-352:   const WAIT_CHECK_SLOW_MS=60000;let waitCheckKey="",waitCheckSince=0,waitCheckLast=0;
-353:   function pssrWaitCheck(){const path=pssrWaitCheckPath();if(!path){waitCheckKey="";return;}if(busy||root.document?.visibilityState==="hidden"||root.navigator?.onLine===false)return;const key=pssrWaitingKey(),now=Date.now();if(key!==waitCheckKey){waitCheckKey=key;waitCheckSince=now;waitCheckLast=0;}if(now-waitCheckSince>=FAST_POLL_WINDOW_MS&&now-waitCheckLast<WAIT_CHECK_SLOW_MS-1000)return;waitCheckLast=now;try{root.CareerModeFirestoreBudget?.readServerNext?.(path);}catch(_error){}void pssrTick(true);}
-354:   function pssrInstall(){if(installed)return true;installed=true;if(root.document){root.document.addEventListener("click",pssrCapture,true);root.document.addEventListener("input",pssrDraftChange,true);root.document.addEventListener("change",pssrDraftChange,true);}root.addEventListener?.("career-mode-shared-season-cursor-change",()=>void pssrTick());if(typeof root.setInterval==="function"){pollTimer=root.setInterval(()=>{if(!root.CareerModeProductionSharedSeasonCommit?.waitingListenerHealthy?.())void pssrTick();else pssrWaitCheck();},POLL_MS);root.setInterval(pssrFastTick,FAST_POLL_MS);}return true;}
+352:   // r101 Fable FC3-01: leaving the waiting screens (History, a squad, Settings) no longer forgets the wait, so coming back
+353:   // does not start a new 3-minute run of 15 s checks (a browsing manager stayed at 4 checks a minute); the key carries the
+354:   // season, so a new wait still gets its own window, and the W5 Showdown reset clears it. FC3-03: the wait's own clock is
+355:   // steady (performance.now(); its three times are only compared with each other), so a phone clock set back neither pauses
+356:   // the check nor stretches the fast window.
+357:   const pssrSteadyNow=()=>{try{const p=root.performance;if(p&&typeof p.now==="function")return p.now();}catch(_error){}return Date.now();};
+358:   const WAIT_CHECK_SLOW_MS=60000;let waitCheckKey="",waitCheckSince=0,waitCheckLast=0;
+359:   function pssrWaitCheck(){const path=pssrWaitCheckPath();if(!path)return;if(busy||root.document?.visibilityState==="hidden"||root.navigator?.onLine===false)return;const key=pssrWaitingKey(),now=pssrSteadyNow();if(key!==waitCheckKey){waitCheckKey=key;waitCheckSince=now;waitCheckLast=0;}if(now-waitCheckSince>=FAST_POLL_WINDOW_MS&&now-waitCheckLast<WAIT_CHECK_SLOW_MS-1000)return;waitCheckLast=now;try{root.CareerModeFirestoreBudget?.readServerNext?.(path);}catch(_error){}void pssrTick(true);}
+360:   function pssrInstall(){if(installed)return true;installed=true;if(root.document){root.document.addEventListener("click",pssrCapture,true);root.document.addEventListener("input",pssrDraftChange,true);root.document.addEventListener("change",pssrDraftChange,true);}root.addEventListener?.("career-mode-shared-season-cursor-change",()=>void pssrTick());if(typeof root.setInterval==="function"){pollTimer=root.setInterval(()=>{if(!root.CareerModeProductionSharedSeasonCommit?.waitingListenerHealthy?.())void pssrTick();else pssrWaitCheck();},POLL_MS);root.setInterval(pssrFastTick,FAST_POLL_MS);}return true;}
 ```
 
 ## FILE: js/sharedSeasonResults.js (80 lines in total)
