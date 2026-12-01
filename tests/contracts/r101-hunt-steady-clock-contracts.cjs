@@ -60,5 +60,12 @@ const line=(src,re)=>{const m=re.exec(src);return m?m[0]:'';};
     assert.equal(reads,2,'1.5 s later the next read runs, however far the phone clock went back');
   }
   ok('C2','H4-04: Final Winner\'s trophy read retries on its 1 s backoff after a phone clock step back, not minutes later');
+  // r101 Fable FC1-01: performance.now() is fractional and setTimeout truncates its delay, so the retry timer could fire up to
+  // 1 ms before retryAt; the re-run then found the read not due and armed a 0 ms timer (one wasted wake). Whole milliseconds now.
+  {
+    const F=read('js/seasonFinalV10.js');
+    assert.match(F,/root\.setTimeout\(\(\)=>\{entry\.retryTimer=null;[^\n]*?\},Math\.max\(0,Math\.ceil\(entry\.retryAt-sfSteadyNow\(\)\)\)\);/,'the trophy retry timer waits whole milliseconds, never less than retryAt');
+  }
+  ok('C3','FC1-01: the trophy retry timer never fires before its retry time');
   console.log(`PASS r101 hunt steady clock contracts: ${checks} checks.`);
 })().catch(error=>{console.error(error);process.exit(1);});
