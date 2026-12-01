@@ -349,8 +349,14 @@
   // minutes of the wait (FAST_POLL_WINDOW_MS), then one per 60 s; a delivery still wakes the screen at once. A failed light
   // read keeps the view, so the next wait check reads again. Nothing extra while this phone has not confirmed yet.
   function pssrWaitCheckPath(){try{if(!pssrWaitingKey())return "";const request=pssrRequestContext();return request&&request.rivalryId&&Number.isInteger(request.seasonNumber)?`rivalries/${request.rivalryId}/seasonResults/season_${request.seasonNumber}`:"";}catch(_error){return "";}}
+  // r101 Fable FC3-01: leaving the waiting screens (History, a squad, Settings) no longer forgets the wait, so coming back
+  // does not start a new 3-minute run of 15 s checks (a browsing manager stayed at 4 checks a minute); the key carries the
+  // season, so a new wait still gets its own window, and the W5 Showdown reset clears it. FC3-03: the wait's own clock is
+  // steady (performance.now(); its three times are only compared with each other), so a phone clock set back neither pauses
+  // the check nor stretches the fast window.
+  const pssrSteadyNow=()=>{try{const p=root.performance;if(p&&typeof p.now==="function")return p.now();}catch(_error){}return Date.now();};
   const WAIT_CHECK_SLOW_MS=60000;let waitCheckKey="",waitCheckSince=0,waitCheckLast=0;
-  function pssrWaitCheck(){const path=pssrWaitCheckPath();if(!path){waitCheckKey="";return;}if(busy||root.document?.visibilityState==="hidden"||root.navigator?.onLine===false)return;const key=pssrWaitingKey(),now=Date.now();if(key!==waitCheckKey){waitCheckKey=key;waitCheckSince=now;waitCheckLast=0;}if(now-waitCheckSince>=FAST_POLL_WINDOW_MS&&now-waitCheckLast<WAIT_CHECK_SLOW_MS-1000)return;waitCheckLast=now;try{root.CareerModeFirestoreBudget?.readServerNext?.(path);}catch(_error){}void pssrTick(true);}
+  function pssrWaitCheck(){const path=pssrWaitCheckPath();if(!path)return;if(busy||root.document?.visibilityState==="hidden"||root.navigator?.onLine===false)return;const key=pssrWaitingKey(),now=pssrSteadyNow();if(key!==waitCheckKey){waitCheckKey=key;waitCheckSince=now;waitCheckLast=0;}if(now-waitCheckSince>=FAST_POLL_WINDOW_MS&&now-waitCheckLast<WAIT_CHECK_SLOW_MS-1000)return;waitCheckLast=now;try{root.CareerModeFirestoreBudget?.readServerNext?.(path);}catch(_error){}void pssrTick(true);}
   function pssrInstall(){if(installed)return true;installed=true;if(root.document){root.document.addEventListener("click",pssrCapture,true);root.document.addEventListener("input",pssrDraftChange,true);root.document.addEventListener("change",pssrDraftChange,true);}root.addEventListener?.("career-mode-shared-season-cursor-change",()=>void pssrTick());if(typeof root.setInterval==="function"){pollTimer=root.setInterval(()=>{if(!root.CareerModeProductionSharedSeasonCommit?.waitingListenerHealthy?.())void pssrTick();else pssrWaitCheck();},POLL_MS);root.setInterval(pssrFastTick,FAST_POLL_MS);}return true;}
 
   // Phoenix W5: a new Showdown (or the ended one let go on Home) puts this module's Showdown data back to a fresh page's (the reset in js/persistentNikDanielPair.js).

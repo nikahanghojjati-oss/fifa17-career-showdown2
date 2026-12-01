@@ -27,16 +27,16 @@ function world({controlledAtStart=true}={}){
     navigator:{serviceWorker:{controller:controlledAtStart?{id:'old'}:null}},
     document:{get visibilityState(){return st.hidden?'hidden':'visible';}},
     location:{reload(){st.reloads+=1;}},
-    setTimeout:(fn,ms)=>{const t={fn,ms};st.timers.push(t);return t;},
+    setTimeout:(fn,ms)=>{const t={fn,ms};st.timers.push(t);return t;},clearTimeout:t=>{const i=st.timers.indexOf(t);if(i>=0)st.timers.splice(i,1);},
     autoUpdateSafe:()=>st.safe,verifyOfflineReadiness:async()=>{st.verifies+=1;}};
   vm.createContext(sandbox);
   const lets=['let activationRequested=false;','let controllerReloaded=false;'];
   const had=/let pageHadController=[^\n]*\n/.exec(src);if(had)lets.push(had[0]);
   if(/let controllerReloadTimer=null;/.test(src))lets.push('let controllerReloadTimer=null;');
-  const fns=['onWorkerControllerChange','scheduleControllerReload'].map(fnBody).join('\n');
-  vm.runInContext(`${lets.join('\n')}\n${fns}\nconst handler=${listener()};\nglobalThis.fire=()=>{navigator.serviceWorker.controller={id:'new'};handler();};globalThis.ask=v=>{activationRequested=v;};`,sandbox);
+  const fns=['onWorkerControllerChange','scheduleControllerReload','onReloadTabShown'].map(fnBody).join('\n');
+  vm.runInContext(`${lets.join('\n')}\n${fns}\nconst handler=${listener()};\nglobalThis.fire=()=>{navigator.serviceWorker.controller={id:'new'};handler();};globalThis.ask=v=>{activationRequested=v;};globalThis.shown=()=>{if(typeof onReloadTabShown==="function")onReloadTabShown();};`,sandbox);
   const run=async()=>{for(let i=0;i<50&&st.timers.length;i+=1){const t=st.timers.shift();t.fn();await new Promise(r=>setImmediate(r));}};
-  return {st,fire:()=>sandbox.fire(),ask:v=>sandbox.ask(v),run};
+  return {st,fire:()=>sandbox.fire(),ask:v=>sandbox.ask(v),shown:()=>sandbox.shown(),run};
 }
 
 (async()=>{
@@ -63,5 +63,14 @@ function world({controlledAtStart=true}={}){
   {const w=world({controlledAtStart:false});w.fire();await w.run();assert.equal(w.st.reloads,0,'a first install never reloads');
    w.fire();await w.run();assert.equal(w.st.reloads,1,'a later release taking it over does');}
   ok('U3','a first install is never reloaded; a later new worker on that page is');
+  // r101 Fable FC3-02: the old tab sits hidden on Home (its re-test due in 15 s). Shown again, it re-tests at once, so a quick
+  // tap after switching back cannot carry the old page into the next step.
+  {const w=world();w.st.hidden=true;w.fire();w.st.timers.shift().fn();assert.equal(w.st.timers.length,1);assert.equal(w.st.timers[0].ms,15000,'hidden: re-test in 15 s');
+   w.st.hidden=false;w.shown();assert.equal(w.st.timers.length,1,'one timer, never two');assert.equal(w.st.timers[0].ms,0,'shown again: re-test at once');
+   await w.run();assert.equal(w.st.reloads,1,'reloads on Home the moment the tab is back');
+   w.shown();await w.run();assert.equal(w.st.reloads,1,'never twice');}
+  {const w=world();w.shown();assert.equal(w.st.timers.length,0,'no pending reload: a tab return does nothing');}
+  assert.match(src,/navigator\.serviceWorker\.addEventListener\("controllerchange",onWorkerControllerChange\);\n\s*document\.addEventListener\("visibilitychange",onReloadTabShown\);/,'the tab-return re-test is wired next to the controllerchange listener');
+  ok('U4','FC3-02: an old page waiting for Home re-tests the moment its tab is shown, not up to 15 s later');
   console.log(`PASS r101 hunt update reload contracts: ${checks} checks.`);
 })().catch(error=>{console.error(error);process.exit(1);});
