@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01 6:30 PM Boston time (EST)",
+ "generated": "2026-12-01 6:39 PM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5465,7 +5465,22 @@
    "revision": "3.0.0-r100",
    "when": "2026-11-30T22:18:18-05:00",
    "subject": "Merge pull request #1686 from nikahanghojjati-oss/gameplay/r100",
-   "fixes": [],
+   "fixes": [
+    {
+     "pr": 1695,
+     "title": "Release 3.1.0 (r101): Settings clubhouse bar, surfaces per clubhouse, hunt fixes",
+     "draft": true,
+     "branch": "gameplay/r101",
+     "sha": "811169525b1267979d63d467cf06c942898affc9",
+     "updated": "2026-12-01T23:33:00Z",
+     "gates": {
+      "passed": 16,
+      "running": 14,
+      "failed": 0,
+      "cancelled": 0
+     }
+    }
+   ],
    "today": []
   },
   "physio": {
@@ -6257,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 34346
+    "waiting_min": 34354
    },
    {
     "id": "HO-059",
@@ -7928,7 +7943,7 @@
   "**Nothing for you to do right now.**"
  ],
  "now": {
-  "moving": 43,
+  "moving": 44,
   "next": 42,
   "nik": 2,
   "later": 21,
@@ -9144,7 +9159,22 @@
     ]
    }
   },
-  "fixes": []
+  "fixes": [
+   {
+    "pr": 1695,
+    "title": "Release 3.1.0 (r101): Settings clubhouse bar, surfaces per clubhouse, hunt fixes",
+    "draft": true,
+    "branch": "gameplay/r101",
+    "sha": "811169525b1267979d63d467cf06c942898affc9",
+    "updated": "2026-12-01T23:33:00Z",
+    "gates": {
+     "passed": 16,
+     "running": 14,
+     "failed": 0,
+     "cancelled": 0
+    }
+   }
+  ]
  },
  "jobs": [
   {
