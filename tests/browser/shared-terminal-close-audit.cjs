@@ -53,6 +53,23 @@ function makeContext({role,store,provider=makeProvider(store)}){
 
   const raceStore=makeStore();let releaseRead;const raceProvider=makeProvider(raceStore);raceProvider.read=()=>new Promise(resolve=>{releaseRead=()=>resolve({ok:true,status:"open",rivalryId,rivalryState:"active",terminal:false});});const race=makeContext({role:"playerOne",store:raceStore,provider:raceProvider});const stale=race.context.CareerModeProductionSharedTerminalClose.refresh();await new Promise(resolve=>setImmediate(resolve));assert.equal(typeof releaseRead,"function");race.context.currentShowdown={...race.context.currentShowdown,sharedJourney:{mode:"shared",rivalryId:`pair_${"f".repeat(64)}`}};releaseRead();assert.equal(await stale,null);assert.equal(race.context.CareerModeProductionSharedTerminalClose.getState(),null,"a late read from the previous rivalry must never publish into a changed local Showdown context");
 
+  // Phoenix r100 FR4-04 (Fable FR4): a refresh started before the close (ptcReportUnlessClosed calls it directly) whose terminal
+  // read answers "open" after the close has landed must never publish BLOCKED, READY or nothing over the verified CLOSED.
+  for(const where of ["read","final"]){
+    const lateStore=makeStore(),lateProvider=makeProvider(lateStore),late=makeContext({role:"playerOne",store:lateStore,provider:lateProvider}),api=late.context.CareerModeProductionSharedTerminalClose;
+    assert.equal((await api.refresh()).phase,"READY",`FR4-04 ${where}: READY first`);
+    let release=null;
+    if(where==="read"){const read=lateProvider.read;lateProvider.read=options=>new Promise(resolve=>{release=()=>resolve({ok:true,status:"open",rivalryId:options.rivalryId,rivalryState:"active",terminal:false});lateProvider.read=read;});}
+    else{const finalApi=late.context.CareerModeProductionSharedFinalReconciliation;finalApi.getState=()=>null;finalApi.refresh=()=>new Promise(resolve=>{release=()=>resolve(finalProjection);});}
+    const stale=api.refresh();for(let i=0;i<5&&!release;i++)await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(typeof release,"function",`FR4-04 ${where}: the refresh is waiting`);
+    const closed=await api.close();assert.equal(closed.ok,true,`FR4-04 ${where}: the close lands`);assert.equal(api.getState().phase,"CLOSED");
+    release();const after=await stale;
+    assert.equal(api.getState().phase,"CLOSED",`FR4-04 ${where}: the late refresh keeps CLOSED (got ${api.getState()?.phase})`);
+    assert.equal(after?.phase,"CLOSED",`FR4-04 ${where}: the late refresh answers the held CLOSED`);
+    assert.equal(lateStore.closeCalls.length,1,`FR4-04 ${where}: one close only`);
+  }
+
   // JOB-1038: exercise installed automatic scheduling with real promise boundaries and a controlled timer queue.
   function automaticContext(options){const c=makeContext(options),timers=[];c.context.setTimeout=fn=>{timers.push(fn);return timers.length;};return {...c,timers};}
   async function settle(c){for(let i=0;i<20;i++){while(c.timers.length)c.timers.shift()();await new Promise(resolve=>setImmediate(resolve));}}

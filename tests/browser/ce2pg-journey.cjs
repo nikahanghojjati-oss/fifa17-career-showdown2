@@ -67,6 +67,10 @@ const clubDraw=require("./support/club-draw.cjs");
 // (Nik's real times): slow = longest he plays, fast = quickest, mid = in between.
 //   CE2PG_TRANSFER_MIN / CE2PG_RESULTS_MIN (default 40 / 90, slow)   CE2PG_MID_TRANSFER_MIN / CE2PG_MID_RESULTS_MIN (30 / 60)
 //   CE2PG_FAST_TRANSFER_MIN / CE2PG_FAST_RESULTS_MIN (25 / 30)       CE2PG_SHORT_MIN (1) each short wait (commit, ack, CONTINUE)
+//   CE2PG_CAREER_START_MIN / CE2PG_MID_CAREER_START_MIN / CE2PG_FAST_CAREER_START_MIN (10 / 6 / 4): once a Showdown, both managers create
+//   their FIFA 17 careers while Career Start is open; half the minutes nobody has tapped I STARTED, half one has and waits for the other.
+//   These two waits are sampled for their full slow minutes (the waiting phone polls every 3 s for its first 3 minutes, then every 15 s,
+//   so a short sample would not be steady) and the mid and fast paces are priced from that sample.
 // The results minutes are priced at the dearer of the two states a manager can be in on that screen (nobody has published yet, or this
 // manager has published and waits for the other).
 // Waits are sampled, then extrapolated linearly at the steady per-minute rate measured in the sample (CE2PG_BUDGET_SAMPLE_MIN for the
@@ -125,6 +129,8 @@ if(!process.env.FIRESTORE_EMULATOR_HOST){
 const {chromium}=require("playwright");
 const {resolveChromiumRuntime}=require("../support/chromium-runtime.cjs");
 const {installFirestoreMeter,createMeter}=require("./support/firestore-meter.cjs");
+const ring3=require("./support/ring3-meter.cjs");// POS1M Ring 3: time and Firebase cost per step (CE2PG_RING3=0 turns it off)
+const ring3Events=[];
 const billedMeter=require("./support/billed-meter.cjs");
 const {installMarbleConfirmAnswers}=require("./support/marble-confirm.cjs");
 
@@ -187,15 +193,17 @@ function startAppServer(rewrites=[]){
 const num=(name,fallback)=>{const v=Number(process.env[name]);return Number.isFinite(v)&&process.env[name]!==""&&process.env[name]!==undefined?v:fallback;};
 // The only place real-play waiting times live (slow, mid and fast pace; the gate checks all three).
 const WAIT_PROFILES=Object.freeze({
-  slow:Object.freeze({label:"slow",transfer:num("CE2PG_TRANSFER_MIN",40),results:num("CE2PG_RESULTS_MIN",90),short:num("CE2PG_SHORT_MIN",1)}),
-  mid:Object.freeze({label:"mid",transfer:num("CE2PG_MID_TRANSFER_MIN",30),results:num("CE2PG_MID_RESULTS_MIN",60),short:num("CE2PG_SHORT_MIN",1)}),
-  fast:Object.freeze({label:"fast",transfer:num("CE2PG_FAST_TRANSFER_MIN",25),results:num("CE2PG_FAST_RESULTS_MIN",30),short:num("CE2PG_SHORT_MIN",1)})
+  slow:Object.freeze({label:"slow",transfer:num("CE2PG_TRANSFER_MIN",40),results:num("CE2PG_RESULTS_MIN",90),short:num("CE2PG_SHORT_MIN",1),careerStart:num("CE2PG_CAREER_START_MIN",10)}),
+  mid:Object.freeze({label:"mid",transfer:num("CE2PG_MID_TRANSFER_MIN",30),results:num("CE2PG_MID_RESULTS_MIN",60),short:num("CE2PG_SHORT_MIN",1),careerStart:num("CE2PG_MID_CAREER_START_MIN",6)}),
+  fast:Object.freeze({label:"fast",transfer:num("CE2PG_FAST_TRANSFER_MIN",25),results:num("CE2PG_FAST_RESULTS_MIN",30),short:num("CE2PG_SHORT_MIN",1),careerStart:num("CE2PG_FAST_CAREER_START_MIN",4)})
 });
 // Wait points: which profile bucket pays for each, and its share of that bucket (transfer minutes are split over the screen's phases).
 const WAIT_POINTS=Object.freeze({
+  "career-start-open":{cat:"careerStart",share:0.5,full:true,why:"Career Start open on both phones, both managers creating their FIFA careers, nobody has tapped I STARTED"},
+  "career-start-waiting":{cat:"careerStart",share:0.5,full:true,why:"one manager tapped I STARTED, the other still creating his career"},
   "transfer-window":{cat:"transfer",share:0.6,why:"window open (at most 14 of the transfer minutes, see pointMinutes), both on the transfer screen"},
-  "transfer-guesses":{cat:"transfer",share:0.2,why:"one manager locked guesses, the other still typing (half of what is left after the window)"},
-  "transfer-signings":{cat:"transfer",share:0.2,why:"one manager locked signings, the other still typing (the other half)"},
+  "transfer-guesses":{cat:"transfer",share:0.2,sampleMin:5.5,warmMin:3.5,why:"one manager locked guesses, the other still typing (half of what is left after the window)"},
+  "transfer-signings":{cat:"transfer",share:0.2,sampleMin:5.5,warmMin:3.5,why:"one manager locked signings, the other still typing (the other half)"},
   "results-entry":{cat:"results",share:1,why:"both on the results entry screen while the season is played offline"},
   "results-published":{cat:"results",share:0,why:"first manager published, the other still on the results screen (priced into results-entry at the dearer rate)"},
   "commit":{cat:"short",share:1,why:"both published, waiting for the coordinator's commit"},
@@ -471,6 +479,7 @@ async function openManager(browser,account,label=account,reuse=null){
   const context=await browser.newContext({viewport});
   const log=reuse?reuse.log:{pageErrors:[],consoleErrors:[],failedRequests:[],httpErrors:[],forbidden:[],productionRuntime:0,taps:[]};
   await context.exposeBinding("__cmsTap",(_source,tap)=>{log.taps.push(tap);});
+  await ring3.install(context,label,ring3Events);
   await context.addInitScript(()=>{window.addEventListener("click",event=>{if(!event.isTrusted)return;const b=event.target&&event.target.closest&&event.target.closest("button,.menuTile");if(b&&typeof window.__cmsTap==="function")void window.__cmsTap({id:b.id||"",text:(b.textContent||"").replace(/\s+/g," ").trim().slice(0,60)});},true);});
   await context.route(/^https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/(firebase-[a-z-]+\.js)$/,route=>{
     const name=route.request().url().match(/(firebase-[a-z-]+\.js)$/)[1];
@@ -540,6 +549,9 @@ async function signIn(m,label,{fresh=false}={}){
   }
   await m.page.waitForFunction(text=>document.getElementById("onlinePlayerIdentityBadge")?.textContent===text,label.toUpperCase(),{timeout:30000});
   await m.page.waitForFunction(()=>{const s=window.CareerModePersistentNikDanielPair?.getState?.();return Boolean(s&&s.initialized===true&&s.busy===false);},null,{timeout:30000});
+  // r100 B2: signed in means the sign-in card has closed. Right after a close it stays up while a fresh browser's Showdown
+  // Champion decides (js/onlinePlayerIdentity.js), and Home under it is not reachable yet (#mainMenu still reads as visible).
+  await m.page.locator("#onlinePlayerIdentityOverlay").waitFor({state:"detached",timeout:20000}).catch(()=>{});
   // A seasons/connect screen opened by the first tap is left with its own back button, so the run starts on Showdown Home.
   await backToShowdownHome(m);
 }
@@ -638,6 +650,22 @@ async function nikJoins(daniel,nik,code,{typed,length}){
   return rivalryId;
 }
 // The shared setup through the real UI: league, clubs, both confirm, both start their careers.
+// Phoenix W5 (r100): Showdowns played back to back on the same pages (no reload between them; CE2PG_RELOAD_EVERY=0 makes that
+// true for every season) never show or keep the earlier Showdown: no game module's state names the earlier rivalry, the
+// new-Showdown reset ran with no failed clear, and the screen shows none of the earlier clubs that are not in this Showdown.
+async function checkNoEarlierShowdown(m,where,{selector=null,clubs=[]}={}){
+  const prev=(ctxRef?.career||[]).filter(e=>e!==ctxRef.entry&&e.rivalryId).at(-1);if(!prev)return true;
+  const seen=await m.page.evaluate(({prevId,selector})=>{
+    const names=["ProductionSharedShowdownSetup","ProductionSharedCareerStart","ProductionSharedTransferChallenge","ProductionSharedSeasonResults","ProductionSharedSeasonCommit","ProductionSharedCanonicalScoring","ProductionSharedHistoryConvergence","ProductionSharedMultiSeasonProgression","ProductionSharedJourneyReconnect","ProductionSharedFinalReconciliation","ProductionSharedTerminalClose","ProductionSharedLocalReconciliation","ProductionSharedJourneyConflicts"];
+    const holding=[];for(const n of names){let s="";try{s=JSON.stringify(window["CareerMode"+n]?.getState?.()??null)||"";}catch(_e){s="";}if(s.includes(prevId))holding.push(n);}
+    const reset=window.CareerModeShowdownReset,node=selector?document.querySelector(selector):null;
+    return {holding,runs:reset?.runs?.()??null,last:reset?.lastRun?.()??null,text:node?node.innerText:""};
+  },{prevId:prev.rivalryId,selector}).catch(error=>({error:String(error&&error.message||error)}));
+  const text=String(seen.text||"").toUpperCase(),stale=(prev.clubs||[]).filter(c=>!clubs.includes(c)&&text.includes(String(c).toUpperCase()));
+  return check(m,`${showdownNow}.noEarlier.${where}`,`back to back without a reload: ${where} keeps and shows nothing of Showdown ${prev.name} (none of 13 modules' state names its rivalry, the reset ran${selector?", none of its clubs on screen":""})`,
+    !seen.error&&seen.holding.length===0&&Number(seen.runs)>=1&&Array.isArray(seen.last?.failed)&&seen.last.failed.length===0&&stale.length===0&&!(selector&&/BOTH MANAGERS STARTED/.test(text)),
+    JSON.stringify({error:seen.error,holding:seen.holding,runs:seen.runs,last:seen.last,stale,prevClubs:prev.clubs,clubs}).slice(0,1200),{screen:where});
+}
 async function playSetup(daniel,nik){
   for(const m of [daniel,nik])await m.page.locator("#leagueWheelScreen").waitFor({state:"visible",timeout:45000});
   await check(nik,`setup.${showdownNow}.leagueWait`,"Nik waits for Daniel on the league wheel",await nik.page.locator("#spinLeague").isDisabled(),"Nik can spin",{screen:"League wheel"});
@@ -656,7 +684,10 @@ async function playSetup(daniel,nik){
     JSON.stringify({held,clubs,kinds:clubs.kinds}),{screen:"Club Assignment"});
   console.log(`  club draw: ${clubs.join(" v ")} (drawn as ${clubs.kinds.join("/")})`);
   for(const m of [daniel,nik])await m.page.locator("#productionSharedCareerStartOverlay").waitFor({state:"visible",timeout:30000});
+  for(const m of [daniel,nik])await checkNoEarlierShowdown(m,"careerStart",{selector:"#productionSharedCareerStartOverlay",clubs:[...clubs]});
+  await budgetWait("career-start-open");
   await daniel.page.getByRole("button",{name:`I STARTED AT ${clubs[0].toUpperCase()}`,exact:true}).click({timeout:30000});
+  await budgetWait("career-start-waiting");
   await nik.page.getByRole("button",{name:`I STARTED AT ${clubs[1].toUpperCase()}`,exact:true}).click({timeout:30000});
   await rosterRoulette.waitForTransfer([daniel.page,nik.page],45000);
   for(const m of [daniel,nik])await m.page.locator("#productionSharedCareerStartOverlay").waitFor({state:"hidden",timeout:30000});
@@ -1372,7 +1403,9 @@ async function budgetWait(point){
   if(!BUDGET_MODE)return;
   const def=WAIT_POINTS[point];if(!def)throw new Error(`unknown wait point ${point}`);
   const target=pointMinutes(point,WAIT_PROFILES[REALTIME_PROFILE||"slow"]);
-  const sample=def.share===0?SAMPLE_LONG_MIN:REALTIME_WAITS?target:Math.min(target,def.cat==="short"?SAMPLE_SHORT_MIN:SAMPLE_LONG_MIN);
+  // The Transfer War lock waits re-check every 30 s only for the fast lane's first 3 min (then every 2 min), so their sample runs past
+  // it (sampleMin) and their steady rate is taken after it (warmMin); the first minutes still count as measured.
+  const sample=def.share===0?SAMPLE_LONG_MIN:REALTIME_WAITS||def.full?target:Math.min(target,def.sampleMin||(def.cat==="short"?SAMPLE_SHORT_MIN:SAMPLE_LONG_MIN));
   const {daniel}=ctxRef;
   // The game's own read brake (CareerModeFirestoreBudget, r84 #994) engages after 150+ reads in 5 minutes without a tap, so a long wait can
   // cost less per minute than its first minutes: record whether it tripped during the wait.
@@ -1384,7 +1417,7 @@ async function budgetWait(point){
   const after={daniel:await stat(ctxRef.daniel),nik:await stat(ctxRef.nik)};
   const brake=Object.fromEntries(["daniel","nik"].map(u=>[u,{trips:(after[u]?.trips||0)-(before[u]?.trips||0),onAtEnd:Boolean(after[u]?.since)}]));
   meter.mark(`wait:${point}:${showdownNow}.S${seasonNow}:start@${from}`);meter.mark(`wait:${point}:${showdownNow}.S${seasonNow}:end@${to}`);
-  budgetWaits.push({brake,showdown:showdownNow,season:seasonNow,point,cat:def.cat,share:def.share,targetMin:target,sampleMin:(to-from)/60000,from,to});
+  budgetWaits.push({brake,showdown:showdownNow,season:seasonNow,point,cat:def.cat,share:def.share,warmMs:def.warmMin?def.warmMin*60000:null,targetMin:target,sampleMin:(to-from)/60000,from,to});
   await unlockProbe(point);
 }
 // CE2PG_UNLOCKS=N (budget mode): after a wait point's sample, each phone in turn locks and unlocks N times (the page goes hidden for
@@ -1469,8 +1502,8 @@ async function killTab(m){
   await m.page.goto(urlFor(m.account),{waitUntil:"domcontentloaded"});
   await m.page.locator("#loadingScreen").waitFor({state:"hidden",timeout:45000});
   const last=[...outageRuns].reverse().find(o=>o.user===m.user);if(last)last.killed=true;
-  // Sign-in is session-only by design (browserSessionPersistence, set in js/sparkConnectedAccount.js), so a new tab
-  // asks for SIGN IN WITH GOOGLE once; the player is then known from the Google account.
+  // Since r100 W4 the phone remembers sign-in (js/sparkConnectedAccount.js), so a new tab normally comes back signed in; if it
+  // still asks for SIGN IN WITH GOOGLE (a browser that cleared it), the player signs in once and is known from the Google account.
   const label=NAMES[m.account];
   const sign=m.page.getByRole("button",{name:"SIGN IN WITH GOOGLE"});
   if(!(await sign.isVisible().catch(()=>false)))await m.page.locator("#newShowdown").click({timeout:10000}).catch(()=>{});
@@ -1507,7 +1540,7 @@ function seasonBilled(fromT,toT){
   const measured=priceWindow(fromT,toT);
   const waits=budgetWaits.filter(w=>w.from>=fromT&&w.to<=toT);
   const rows=waits.map(w=>{
-    const warm=Math.min(30000,(w.to-w.from)/2);
+    const warm=w.warmMs&&!REALTIME_WAITS?Math.min(w.warmMs,(w.to-w.from)*0.8):Math.min(30000,(w.to-w.from)/2);
     const tail=priceWindow(w.from+warm,w.to),tailMin=(tail.ms)/60000||1e-9;
     const whole=priceWindow(w.from,w.to);
     // Real-time runs only: what extrapolating just the first SAMPLE minutes of this wait would have predicted for the whole wait.
@@ -1526,15 +1559,15 @@ function seasonBilled(fromT,toT){
   const sampledMs=waits.reduce((a,w)=>a+(w.to-w.from),0);
   const harnessMinutes=Math.max(0,(measured.ms-sampledMs)/60000);// in-game play/setup time the harness really spends in this season
   for(const [name,prof] of Object.entries(WAIT_PROFILES)){
-    let extraBilled=0,extraWrites=0,transferMin=0,resultsMin=0,shortMin=0;
+    let extraBilled=0,extraWrites=0,transferMin=0,resultsMin=0,shortMin=0,careerStartMin=0;
     for(const [i,w] of waits.entries()){
       const def=WAIT_POINTS[w.point],r=rows[i],want=pointMinutes(w.point,prof);
       extraBilled+=r.pricedRatePerMin*(want-w.sampleMin);extraWrites+=r.writeRatePerMin*(want-w.sampleMin);
-      if(def.cat==="transfer")transferMin+=want;else if(def.cat==="results")resultsMin+=want;else shortMin+=want;
+      if(def.cat==="transfer")transferMin+=want;else if(def.cat==="results")resultsMin+=want;else if(def.cat==="careerStart")careerStartMin+=want;else shortMin+=want;
     }
     const billed=Math.round(measured.billed+extraBilled);
-    const seasonMinutes=transferMin+resultsMin+shortMin+harnessMinutes;
-    profiles[name]={label:prof.label,transferMin:Math.round(transferMin*10)/10,resultsMin:Math.round(resultsMin*10)/10,shortMin:Math.round(shortMin*10)/10,harnessMin:Math.round(harnessMinutes*10)/10,seasonMinutes:Math.round(seasonMinutes*10)/10,
+    const seasonMinutes=transferMin+resultsMin+shortMin+careerStartMin+harnessMinutes;
+    profiles[name]={label:prof.label,transferMin:Math.round(transferMin*10)/10,resultsMin:Math.round(resultsMin*10)/10,shortMin:Math.round(shortMin*10)/10,careerStartMin:Math.round(careerStartMin*10)/10,harnessMin:Math.round(harnessMinutes*10)/10,seasonMinutes:Math.round(seasonMinutes*10)/10,
       billed,writes:Math.round(measured.writes+extraWrites),...paceBudget(seasonMinutes,billed)};
   }
   // Real-time validation of the extrapolation: measured total vs the total predicted from each wait's first sample minutes only.
@@ -1598,7 +1631,7 @@ function printBilled(label,b){
   if(b.check)console.log(`  EXTRAPOLATION CHECK ${label}: real-time waits cost ${b.check.realWaitBilled} billed; extrapolating only the first ${SAMPLE_LONG_MIN}/${SAMPLE_SHORT_MIN} min of each wait predicts ${b.check.predictedWaitBilled} (season ${b.check.realBilled} real vs ${b.check.predictedBilled} predicted, ${Math.round((b.check.predictedBilled-b.check.realBilled)/b.check.realBilled*1000)/10}%)`);
   console.log(`BILLED ${label}: measured ${Math.round(m.ms/1000)} s: ${m.docReads} doc reads + ${m.rulesReads} rules lookups on reads (+${m.rulesOnWrites} on writes) = ${m.billed} billed, ${m.writes} writes [daniel ${m.byUser.daniel.docReads}+${m.byUser.daniel.rulesReads}=${m.byUser.daniel.billed}, nik ${m.byUser.nik.docReads}+${m.byUser.nik.rulesReads}=${m.byUser.nik.billed}]; self lookups counted ${m.selfLookups}`);
   if(b.rows.length){
-    for(const pr of Object.values(b.profiles))console.log(`  BILLED ${label} @ ${pr.label}: season ${pr.seasonMinutes} min (transfer ${pr.transferMin} + results ${pr.resultsMin} + short waits ${pr.shortMin} + harness play ${pr.harnessMin}) -> ${pr.seasonsPerDay} seasons/day, budget ${pr.budget}; measured ${pr.billed} billed reads, ${pr.writes} writes: ${pr.pass?"PASS":"FAIL"}; the cost allows ${pr.realSeasonsPerDay} seasons/day`);
+    for(const pr of Object.values(b.profiles))console.log(`  BILLED ${label} @ ${pr.label}: season ${pr.seasonMinutes} min (transfer ${pr.transferMin} + results ${pr.resultsMin} + short waits ${pr.shortMin}${pr.careerStartMin?` + career start ${pr.careerStartMin}`:""} + harness play ${pr.harnessMin}) -> ${pr.seasonsPerDay} seasons/day, budget ${pr.budget}; measured ${pr.billed} billed reads, ${pr.writes} writes: ${pr.pass?"PASS":"FAIL"}; the cost allows ${pr.realSeasonsPerDay} seasons/day`);
     console.log(`  waits (${b.sampledMinutes} min sampled${REALTIME_WAITS?`, REAL TIME at the ${REALTIME_PROFILE} pace`:", extrapolated linearly at the sample's steady per-minute rate"}): ${b.rows.map(r=>`${r.point} ${r.sampleMin.toFixed(1)}/${r.targetMin}min ${r.tailBilled}b@${r.ratePerMin.toFixed(1)}/min (billed per minute of the sample: ${r.perMinute.join(",")}; read brake trips D ${r.brake.daniel.trips} N ${r.brake.nik.trips}${r.brake.daniel.onAtEnd||r.brake.nik.onAtEnd?", ON at the end":""}) [D ${r.perDevice.daniel.billedPerMin}, N ${r.perDevice.nik.billedPerMin} billed/min; docs D ${r.perDevice.daniel.docsPerMin}, N ${r.perDevice.nik.docsPerMin}/min] ${r.topModules.slice(0,3).map(x=>`${x.key} ${x.perMin}/min`).join(", ")}`).join("\n    ")}`);
   }
 }
@@ -1667,6 +1700,7 @@ async function playShowdown(ctx,spec){
     seasonNow=k;const final=k===(sackedAt||spec.length);
     await phase(`${spec.name}-S${k}-transfers`,()=>playTransfers(daniel,nik,`${spec.name}${k}`));
     const mode=await phase(`${spec.name}-S${k}-results`,()=>playSeasonResults(daniel,nik,k,plan[k-1]));
+    if(k===1)for(const m of [daniel,nik])await checkNoEarlierShowdown(m,"S1.results",{clubs:entry.clubs||[]});
     await phase(`${spec.name}-S${k}-commit`,()=>commitSeason(daniel,nik,k,plan[k-1],final));
     entry.seasons.push(plan[k-1]);
     if(OUTAGES){
@@ -1902,11 +1936,17 @@ async function main(){
         // r92 (T3): the page is taken off the game before its storage is wiped (a game page that finds its own storage empty under it logs
         // "The Save Library could not be inspected safely"). The keys are read, the page goes to about:blank, and the browser itself clears
         // the origin's local storage; the game is opened again from its address, as a phone that lost its storage would.
+        // r100: on Chrome 157 (headless shell) clearing "local_storage" also clears the tab's sessionStorage, where the Firebase
+        // sign-in lives, so the wiped page came back signed out and every end.wiped check failed falsely (Chrome 149/153 keep it).
+        // The check is about losing LOCAL storage only: the tab's sessionStorage is saved first and put back, before the game's
+        // own scripts run, on the first load that finds local storage empty (the wiped load; later loads leave it alone).
         const keys=await m.page.evaluate(()=>Object.keys(localStorage));
+        const session=await m.page.evaluate(()=>Object.fromEntries(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)])));
+        await m.page.addInitScript(saved=>{try{if(localStorage.length===0)for(const [k,v] of Object.entries(saved))if(sessionStorage.getItem(k)===null)sessionStorage.setItem(k,v);}catch(_e){}},session);
         await m.page.goto("about:blank");
         const cdp=await m.context.newCDPSession(m.page);
         try{await cdp.send("Storage.clearDataForOrigin",{origin:new URL(BASE).origin,storageTypes:"local_storage"});}finally{await cdp.detach().catch(()=>{});}
-        report.observations.push({where:"storage wipe",user:m.user,localStorageKeys:keys});
+        report.observations.push({where:"storage wipe",user:m.user,localStorageKeys:keys,sessionStorageKeysKept:Object.keys(session)});
         await m.page.goto(urlFor(m.account),{waitUntil:"domcontentloaded"});
         await m.page.locator("#loadingScreen").waitFor({state:"hidden",timeout:30000});
         await m.page.waitForFunction(()=>{const s=window.CareerModePersistentNikDanielPair?.getState?.();return Boolean(s&&s.initialized===true&&s.busy===false);},null,{timeout:30000}).catch(()=>{});
@@ -1951,7 +1991,7 @@ async function main(){
       const lines=[],failures=[];
       for(const e of seasons)for(const pr of Object.values(e.billed.profiles)){
         const bad=!pr.pass||pr.writes>BUDGET.writesPerSeason;
-        lines.push(`${e.label} @ ${pr.label}: ${pr.seasonMinutes} min (transfer ${pr.transferMin} + results ${pr.resultsMin} + short ${pr.shortMin} + harness ${pr.harnessMin}) -> ${pr.seasonsPerDay}/day, budget ${pr.budget}, billed ${pr.billed}, writes ${pr.writes}, capacity ${pr.realSeasonsPerDay}/day: ${bad?"FAIL":"PASS"}`);
+        lines.push(`${e.label} @ ${pr.label}: ${pr.seasonMinutes} min (transfer ${pr.transferMin} + results ${pr.resultsMin} + short ${pr.shortMin}${pr.careerStartMin?` + career start ${pr.careerStartMin}`:""} + harness ${pr.harnessMin}) -> ${pr.seasonsPerDay}/day, budget ${pr.budget}, billed ${pr.billed}, writes ${pr.writes}, capacity ${pr.realSeasonsPerDay}/day: ${bad?"FAIL":"PASS"}`);
         if(bad)failures.push({e,pr});
       }
       const worst=[...seasons].sort((a,b)=>Math.max(...Object.values(b.billed.profiles).map(x=>x.billed/x.budget))-Math.max(...Object.values(a.billed.profiles).map(x=>x.billed/x.budget)))[0];
@@ -1980,6 +2020,7 @@ async function main(){
       }catch(error){console.log(`attribution failed: ${error&&error.stack||error}`);}
       report.billed={budget:BILLED_BUDGET,profiles:WAIT_PROFILES,realtime:REALTIME_PROFILE,sampleLongMin:SAMPLE_LONG_MIN,sampleShortMin:SAMPLE_SHORT_MIN,rulesSha256:billedModel?.rulesSha256||null,seasons:seasons.map(e=>({label:e.label,measured:e.billed.measured,profiles:e.billed.profiles,waits:e.billed.waits,topModules:e.billed.topModules,topPaths:e.billed.topPaths})),screens};
     }
+    try{report.ring3=ring3.summarize({events:ring3Events,meterEvents:meter.events,phases:report.timings.phases,meterEntries:report.meter,playWindows,attribute:billedModel?(evs,all,key)=>billedMeter.attribute(billedModel,evs,all,key):null});}catch(error){report.ring3={error:String(error&&error.message||error).slice(0,300)};}
     const failed=report.checks.some(c=>!c.pass)||Boolean(failure);
     report.verdict=failed?"FAIL":"PASS";
     writeReport();await stopFontSweeps();writeFontSweep();

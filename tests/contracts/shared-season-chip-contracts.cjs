@@ -118,5 +118,5 @@ test('A Showdown the pair holds as closed is not offered as CONTINUE CAREER and 
   assert.equal(ui.indicator.textContent, 'Season 1 / 3', 'another save stays a live career');
   // ...and Home drawn before the pair answered is redrawn once the pair is initialised
   const identitySource = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../js/onlinePlayerIdentity.js'), 'utf8');
-  assert.match(identitySource, /\.finally\(\(\)=>\{persistentPairSyncPromise=null;[^}]*try\{root\.refreshMainMenuExperience\?\.\(\);\}catch\(_\)\{\}\}\);return persistentPairSyncPromise;\}/);
+  assert.match(identitySource, /\.finally\(\(\)=>\{persistentPairSyncPromise=null;[^}]*try\{root\.refreshMainMenuExperience\?\.\(\);\}catch\(_\)\{\}(?:\/\*[^*]*\*\/applyHomeContinueChecking\(\);)?\}\);return persistentPairSyncPromise;\}/);
 });

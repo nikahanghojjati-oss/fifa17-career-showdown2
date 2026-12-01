@@ -1,0 +1,9 @@
+{
+  "path": "tests/contracts/r100-signin-champion-hold-contracts.cjs",
+  "patterns": [
+    "^js/onlinePlayerIdentity\\.js$",
+    "^js/productionSharedJourneyEntry\\.js$",
+    "^tests/contracts/r100\\-signin\\-champion\\-hold\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-signin\\-champion\\-hold\\-contracts\\.json$"
+  ]
+}

@@ -302,6 +302,7 @@
       frame:definition.frame,mount:definition.mount,
       unmount:typeof definition.unmount==="function"?definition.unmount:null,
       overlay:definition.overlay===true,
+      slowHold:definition.slowHold===true,
       auto:definition.auto!==false,
       // hold: a screen its own module shows (auto:false) is still expect()ed on the frame the app shows it (JOB-1651).
       hold:definition.hold===true
@@ -323,26 +324,76 @@
   // The gate owns the loading screen only when it raised it (data-v10-gate): the startup splash, Roster Roulette and the Special
   // Player reveal raise it themselves and are never touched. Only full screens count; an overlay (Settings) never raises it.
   const gate={timer:null,raisedAt:0,lowering:null};
+  // Phoenix r100 FR8-01 (Fable FR8): every hold, cover and tap guard here is timed on the page's own steady clock
+  // (performance.now(), as js/ssjr.js's startup cap is), never the wall clock. A phone clock stepped back while LOADING was up
+  // (network time correcting a fast clock) used to keep it over a ready screen, the 15 s hold cap and the Home tile guards,
+  // for as long as the clock went back. Without performance.now() (very old browsers, test worlds) the wall clock, as before.
+  const vsNow=()=>{try{const p=root.performance;if(p&&typeof p.now==="function")return p.now();}catch(_error){}return Date.now();};
   const vsGateHeld=()=>[...pending.keys()].some(id=>registry.get(id)?.overlay!==true&&vsIsShown(id));
   function vsGateEl(){const el=vsHost("loadingScreen");return el&&el.dataset&&el.classList&&typeof el.getAttribute==="function"&&typeof el.setAttribute==="function"&&typeof el.removeAttribute==="function"?el:null;}
-  function vsGateHold(){
+  // r100 audit F2: a screen registered with slowHold (Select League while its League Roulette board is built: the engine, its
+  // pictures and its shaders, seconds on a slow phone) is known to wait long once its frame answers HOLD, so the loading
+  // screen comes up at once and whole, instead of after GATE_GRACE_MS of an empty page and a fade-in the board's shader
+  // compile could freeze half-way. A slow screen held while another owner's loading screen is up or leaving (the startup
+  // splash) takes it over as soon as that one has gone.
+  const slowNow=new Set();
+  // r100 L10 (#1644, 2 cores): Select League opened before its Team V file has registered (a reload into the waiting screen, Nik
+  // joining on a slow phone: js/ssjr.js defers js/v10Setup.js until Home) was held only after the grace, and not at all while
+  // the startup splash was up, so the splash left over a bare pending screen (no room picture, the plain wheel) and the cover
+  // rose again once the board had shown. A deferred screen known to hold that long is slow from its first frame, as if registered.
+  const SLOW_DEFERRED=Object.freeze(["leagueWheelScreen"]);
+  const vsSlowDeferred=id=>!registry.has(id)&&deferred.has(id)&&SLOW_DEFERRED.includes(id);
+  const vsGateSlow=()=>[...pending.keys()].some(id=>(registry.get(id)?.slowHold===true||slowNow.has(id)||vsSlowDeferred(id))&&vsIsShown(id));
+  // holdNow(id): a module about to start a long build for a shown screen that is not drawn yet (js/leagueRouletteStep.js, the
+  // board, which the shared presentation may start before Team V's file for the screen has even registered) holds the screen
+  // and brings the loading screen up whole at once. A drawn screen is never covered again; one drawn but still covered (pending,
+  // not revealed) may be held, so the cover stays until the module shows it (r100 L10 on #1678).
+  function vsHoldNow(id){
+    if(!vsIsShown(id)||(mounted.has(id)&&!pending.has(id)))return false;
+    slowNow.add(id);
+    if(!pending.has(id)){const host=vsHost(id);if(!host||!host.dataset)return false;host.dataset.v10Pending="1";pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});vsSyncStyles();}
+    vsGateHold(true);
+    return true;
+  }
+  function vsGateHold(now=false){
+    if(now===true&&gate.lowering===null&&!gate.raisedAt){if(gate.timer!==null){root.clearTimeout(gate.timer);gate.timer=null;}vsGateRaise(true);return;}
     if(gate.lowering!==null){root.clearTimeout(gate.lowering);gate.lowering=null;const el=vsGateEl();if(vsGateOwns(el)){el.classList.remove("is-exiting");el.setAttribute("aria-busy","true");el.removeAttribute("aria-hidden");vsSetNavMode("none");}else{gate.raisedAt=0;vsGateForget(el);}}
     if(gate.timer!==null||gate.raisedAt)return;
     gate.timer=root.setTimeout(vsGateRaise,GATE_GRACE_MS);
   }
-  function vsGateRaise(){
+  function vsGateRaise(now=false){
     gate.timer=null;
     const el=vsGateEl();
     // Another owner already shows it (or it is on its way out from startup): leave it alone.
-    if(!el||!vsGateHeld()||!el.hidden&&!el.classList.contains("hidden"))return;
+    if(!el||!vsGateHeld())return;
+    // (Verify on #1633) a slow screen is never faded in: it is up whole however it came to be raised.
+    const slow=vsGateSlow();if(slow){now=true;vsGateWatch(el);}
+    if(!el.hidden&&!el.classList.contains("hidden")){if(slow)gate.timer=root.setTimeout(()=>vsGateRaise(true),50);return;}
     const text=vsHost("loadingText");
     el.dataset.v10Gate="1";el.dataset.v10GateText=text?text.textContent:"";el.dataset.v10GateLabel=el.getAttribute("aria-label")||"";
     if(text)text.textContent="LOADING";
     el.setAttribute("aria-label","Loading");el.setAttribute("aria-busy","true");el.removeAttribute("aria-hidden");
-    // Fades in over the dark page with the splash's own opacity transition (is-exiting is its 0 state).
-    el.classList.add("is-exiting");el.classList.remove("hidden");el.hidden=false;void el.offsetWidth;el.classList.remove("is-exiting");
-    gate.raisedAt=Date.now();
+    // Fades in over the dark page with the splash's own opacity transition (is-exiting is its 0 state); a slow hold shows it whole.
+    if(now===true){const was=el.style.transition;el.style.transition="none";el.classList.remove("is-exiting","hidden");el.hidden=false;void el.offsetWidth;el.style.transition=was;}
+    else{el.classList.add("is-exiting");el.classList.remove("hidden");el.hidden=false;void el.offsetWidth;el.classList.remove("is-exiting");}
+    // raisedAt is also the "cover is up" flag: never 0, even when a coarse timer (resistFingerprinting) reads 0 at the start.
+    gate.raisedAt=Math.max(1,vsNow());
     vsSetNavMode("none");
+  }
+  // (Verify on #1633: Nik's first entry, once in 12, showed the empty held screen for 1.1 s) another owner's loading screen
+  // leaving while a slow screen is held (the startup splash at its 15 s cap, its 240 ms fade, a timer a busy page runs late)
+  // no longer uncovers it: its fade is called off (it stays whole), and the moment it is hidden the gate puts it back up, in the
+  // same task (a MutationObserver runs before the next frame is painted). The 50 ms look above stays as the fallback.
+  let gateWatch=null;
+  function vsGateWatch(el){
+    if(gateWatch||!el||typeof root.MutationObserver!=="function")return;
+    gateWatch=new root.MutationObserver(()=>{
+      if(vsGateOwns(el)||gate.lowering!==null||!vsGateSlow())return;
+      if(!el.hidden&&!el.classList.contains("hidden")){if(el.classList.contains("is-exiting"))el.classList.remove("is-exiting");return;}
+      if(gate.timer!==null){root.clearTimeout(gate.timer);gate.timer=null;}
+      if(!gate.raisedAt)vsGateRaise(true);
+    });
+    try{gateWatch.observe(el,{attributes:true,attributeFilter:["class","hidden"]});}catch(_error){gateWatch=null;}
   }
   // Roster Roulette or the Special Player reveal may take the loading screen over while it is up (they relabel it): from then
   // on it is theirs to hide.
@@ -367,21 +418,24 @@
         delete el.dataset.v10Gate;delete el.dataset.v10GateText;delete el.dataset.v10GateLabel;
         el.hidden=true;el.classList.add("hidden");
       },GATE_EXIT_MS);
-    },Math.max(0,GATE_MIN_MS-(Date.now()-gate.raisedAt)));
+    },Math.min(GATE_MIN_MS,Math.max(0,GATE_MIN_MS-(vsNow()-gate.raisedAt))));
   }
   // The cover's own timer: at STYLE_TIMEOUT_MS it ends the hold, unless the screen is shown and its files are still loading.
   function vsPendingTimer(id){return root.setTimeout(()=>vsPendingTimeout(id),STYLE_TIMEOUT_MS);}
   function vsPendingTimeout(id){
     const entry=pending.get(id);
     if(!entry)return;
-    if((loadingNow.has(id)||lateLoading.has(id)||vsHeld(id))&&vsIsShown(id)&&Date.now()-entry.since<LOAD_HOLD_MAX_MS){entry.timer=root.setTimeout(()=>vsPendingTimeout(id),250);return;}
+    if((loadingNow.has(id)||lateLoading.has(id)||vsHeld(id))&&vsIsShown(id)&&vsNow()-entry.since<LOAD_HOLD_MAX_MS){entry.timer=root.setTimeout(()=>vsPendingTimeout(id),250);return;}
     vsSettle(id);
   }
-  function vsHeld(id){try{return !mounted.has(id)&&registry.get(id)?.frame?.()===HOLD;}catch(_error){return false;}}
+  // Held: a screen whose frame answers HOLD and that is not drawn yet, or (r100 L10 on #1678) one drawn but not yet revealed that
+  // its module held with holdNow() (Select League's look mounted on Nik's JOIN before the board was armed): it stays covered
+  // until the module shows it, capped like every hold. A revealed screen is never held again.
+  function vsHeld(id){try{return (!mounted.has(id)||(pending.has(id)&&slowNow.has(id)))&&registry.get(id)?.frame?.()===HOLD;}catch(_error){return false;}}
   function vsSettle(id,reveal=false){
     const entry=pending.get(id);
     if(!entry)return;
-    pending.delete(id);root.clearTimeout(entry.timer);
+    pending.delete(id);root.clearTimeout(entry.timer);slowNow.delete(id);
     vsGateRelease();
     if(entry.host.dataset){
       delete entry.host.dataset.v10Pending;
@@ -437,8 +491,14 @@
     if(!host||!host.dataset||mounted.has(id))return false;
     vsSettle(id);
     host.dataset.v10Pending="1";
-    pending.set(id,{host,since:Date.now(),timer:vsPendingTimer(id)});
-    vsGateHold();
+    pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});
+    // (Verify on #1633) a slow screen whose frame will hold (Select League while its board is built) is covered from its first
+    // frame: drawing it waits for Team V's file, and the grace before the cover was the gap a busy page stretched to a second.
+    // r100 L10 on #1676 (Nik's JOIN at 390x844): Select League can open before the shared entry or the board says it will hold
+    // (the pair is not active yet), and until its look mounts (data-v10-setup) the page under it is the flat dark base with no
+    // room. A slow screen is therefore covered from its first frame whatever its frame will say; one that turns out not to hold
+    // is revealed as soon as it is drawn, as any screen is.
+    vsGateHold(registry.get(id)?.slowHold===true||vsSlowDeferred(id));
     vsSyncStyles();
     return true;
   }
@@ -458,15 +518,16 @@
       const current=mounted.get(id);
       // HOLD: nothing to draw yet. A drawn screen keeps its frame; a covered one stays covered (its module shows it later).
       if(frame===HOLD){
-        if(current)return true;
+        if(current)return true;// a drawn screen keeps its frame; finally leaves it pending while vsHeld (held by its module)
         held=true;
-        if(!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:Date.now(),timer:vsPendingTimer(id)});vsGateHold();vsSyncStyles();}
+        if(!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});vsGateHold(def.slowHold);vsSyncStyles();}
+        else if(def.slowHold)vsGateHold(true);
         return false;
       }
-      if(current&&current.frame===frame&&current.host===host&&host.isConnected!==false)return true;
+      if(current&&current.frame===frame&&current.host===host&&host.isConnected!==false){if(pending.has(id)&&slowNow.has(id)&&!decoding.has(id))revealed=true;return true;}
       // A screen drawn for the first time (or drawn again) keeps its content invisible until its pictures are decoded, then
       // reveals once; a screen the app did not expect() gets that pending state here.
-      if(!current&&!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:Date.now(),timer:vsPendingTimer(id)});vsGateHold();}
+      if(!current&&!pending.has(id)&&host.dataset){host.dataset.v10Pending="1";pending.set(id,{host,since:vsNow(),timer:vsPendingTimer(id)});vsGateHold();}
       // Styles first, then mount: Team V's layout code measures a container its own CSS already sizes.
       mounted.set(id,{frame,host});
       vsSyncStyles();
@@ -478,7 +539,15 @@
       // Still pending (content invisible) while the pictures decode; the reveal below starts only once they are ready.
       if(pending.has(id)){decoding.set(id,token);try{await vsDecodeImages(host,id);}finally{if(decoding.get(id)===token)decoding.delete(id);}if(vsIsShown(id)&&mounted.get(id)?.frame===frame)revealed=true;}
       return true;
-    }finally{if(!held&&!decoding.has(id))vsSettle(id,revealed);}
+    }finally{if(!held&&!decoding.has(id)&&!vsHeld(id))vsSettleDrawn(id,revealed);}
+  }
+  // r100 L10 on #1678: a slow screen (Select League) drawn while its own cover is up stays covered (pending) until that cover's
+  // minimum (GATE_MIN_MS) is over, when the cover would lower anyway: a board armed meanwhile (the pair going active just after
+  // Nik's JOIN opened the screen) can still hold it with holdNow() instead of finding it drawn and building with no cover.
+  function vsSettleDrawn(id,reveal){
+    const entry=pending.get(id),left=entry&&registry.get(id)?.slowHold===true&&gate.raisedAt?GATE_MIN_MS-(vsNow()-gate.raisedAt):0;
+    if(!(left>0)){vsSettle(id,reveal);return;}
+    root.setTimeout(()=>{if(pending.get(id)===entry&&!vsHeld(id)&&!decoding.has(id))vsSettle(id,reveal);},left);
   }
   function vsHide(id){vsSettle(id);vsUnmount(id);vsSyncStyles();}
   // The app rewrote the screen's host (e.g. its old renderer ran): forget the drawn frame so the next show() draws
@@ -618,9 +687,9 @@
     let lastTileTapAt=0,lastTile=null;
     vsDoc().addEventListener("click",event=>{
       const tile=event.target&&typeof event.target.closest==="function"?event.target.closest("#mainMenu .menuTile"):null;
-      if(lastTileTapAt&&tile!==lastTile&&Number(event.detail)>0&&Date.now()-lastTileTapAt<DOUBLE_TAP_MS){event.stopImmediatePropagation();event.preventDefault();return;}
+      if(lastTileTapAt&&tile!==lastTile&&Number(event.detail)>0&&vsNow()-lastTileTapAt<DOUBLE_TAP_MS){event.stopImmediatePropagation();event.preventDefault();return;}
       if(!tile||!tile.dataset)return;
-      const now=Date.now(),last=Number(tile.dataset.v10Tap||0),home=vsHost("mainMenu"),active=vsActiveScreen();
+      const now=vsNow(),last=Number(tile.dataset.v10Tap||0),home=vsHost("mainMenu"),active=vsActiveScreen();
       const homeGone=Boolean(home&&home.classList.contains("hidden"))||(active!==null&&active!=="mainMenu");
       if(tile.getAttribute("aria-busy")==="true"||homeGone||(last&&now-last<TAP_GUARD_MS)){event.stopImmediatePropagation();event.preventDefault();return;}
       tile.dataset.v10Tap=String(now);lastTileTapAt=now;lastTile=tile;
@@ -637,7 +706,7 @@
 
   const api=Object.freeze({
     contractVersion:1,BASE,EVENT,KIT,NAV,R78_STYLES,NAV_SCREENS,ROUTES,HOLD,
-    install:vsInstall,defer:vsDefer,mountNav:vsMountNav,ensureKit:vsEnsureKit,register:vsRegister,show:vsShow,hide:vsHide,expect:vsExpect,settle:vsSettle,invalidate:vsInvalidate,isMounted:vsIsMounted,
+    install:vsInstall,defer:vsDefer,holdNow:vsHoldNow,mountNav:vsMountNav,ensureKit:vsEnsureKit,register:vsRegister,show:vsShow,hide:vsHide,expect:vsExpect,settle:vsSettle,invalidate:vsInvalidate,isMounted:vsIsMounted,
     navFor:vsNavFor,navigate:vsNavigate,setNavRoute:vsSetNavRoute
   });
   return api;

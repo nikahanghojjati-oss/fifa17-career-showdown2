@@ -40,8 +40,20 @@
       const trophies={};
       for(const [role,m] of [["playerOne","daniel"],["playerTwo","nik"]]){const rec=p.managerRecords[role];if(!["championsLeagues","europaLeagues","leagueTitles","domesticCups","totalTrophies"].every(k=>number(rec[k])))return freeze(frame);trophies[m]={championsLeague:rec.championsLeagues,europaLeague:rec.europaLeagues,leagueTitles:rec.leagueTitles,domesticCups:rec.domesticCups,total:rec.totalTrophies};}
       frame.trophies=trophies;frame.status="ready";frame.message="";
+      // r100 Phoenix: Turning Points read the same verified history (no read, no write). Any failure leaves them out.
+      const turning=sfTurningPoints(p,frame);if(turning)frame.turningPoints=turning;
     }
     return freeze(frame);
+  }
+  // r100 Phoenix (B5): the three moments that decided the Showdown (js/turningPoints.js, a pure function over the verified
+  // history this frame was checked against). It sits beside the screen, never between two steps: if the module is missing or
+  // throws, or its record does not add up to the frame's totals, the Final Winner is drawn exactly as before.
+  function sfTurningPoints(p,frame){
+    try{
+      const api=root.CareerModeTurningPoints||(typeof module!=="undefined"&&module.exports&&typeof require==="function"?require("./turningPoints.js"):null);
+      const tp=typeof api?.turningPoints==="function"?api.turningPoints(p,{totals:frame.totals}):null;
+      return tp&&Array.isArray(tp.lines)&&tp.lines.length?tp:null;
+    }catch(_){return null;}
   }
   // r93 Golden Showdown screen (Nik 2026-11-14; R93-01 part A, plan gameplay/r93/GOLDEN_SHOWDOWN_PLAN.md). The rule is the one
   // the career screens use (js/careerScreenSeam.js goldenShowdownManagers, G1-G3): a finished 10-season Showdown, all 10
@@ -335,6 +347,8 @@ html[data-v10-screen="standings"] #app #standings.standingsScreenV10{position:re
   // r86 Special Player chip (js/specialPlayerChip.js, loaded in each screen's prepare step so the chip is in the first frame).
   const sfChip=()=>typeof module!=="undefined"&&module.exports&&typeof require==="function"?require("./specialPlayerChip.js"):root.CareerModeSpecialPlayerChip;
   function sfSpecial(pick){try{const chip=sfChip(),sp=chip?pick(chip):null;return sp&&sp.daniel&&sp.nik?{daniel:sp.daniel,nik:sp.nik}:null;}catch(_){return null;}}
+  // r100 Turning Points: loaded with the Final Winner's other files, behind the loading screen; a failed load only leaves them out.
+  function sfEnsureTurning(){if(root.CareerModeTurningPoints||typeof root.loadRuntimeScript!=="function")return Promise.resolve(Boolean(root.CareerModeTurningPoints));return Promise.resolve().then(()=>root.loadRuntimeScript("turning-points","js/turningPoints.js",()=>Boolean(root.CareerModeTurningPoints))).then(()=>true,()=>false);}
   function sfEnsureChip(){return Promise.resolve().then(()=>root.loadRuntimeScript("special-player-chip","js/specialPlayerChip.js",()=>Boolean(root.CareerModeSpecialPlayerChip))).then(()=>root.CareerModeSpecialPlayerChip.ensure()).catch(()=>false);}
   function sfGoldenCounts(career){
     try{const seam=root.CareerModeCareerScreenSeam,rows=career?.history?.showdowns;if(typeof seam?.goldenShowdownCounts!=="function"||!Array.isArray(rows))return null;
@@ -343,7 +357,7 @@ html[data-v10-screen="standings"] #app #standings.standingsScreenV10{position:re
   function standingsFrames(rivalry,career){
     const scope=rivalry&&["loading","empty","unavailable","partial","ready"].includes(rivalry.status)?rivalry:{status:"unavailable"};
     let current={status:scope.status};
-    if(scope.status==="unavailable"&&scope.notice==="continue")current.notice="continue";
+    if(scope.status==="unavailable"&&["continue","onTheWay"].includes(scope.notice))current.notice=scope.notice;
     if(["ready","partial","empty"].includes(scope.status)&&scope.score&&scope.managers){
       if(!["daniel","nik"].every(m=>number(scope.score[m])&&scope.managers[m]&&COUNT_FIELDS.every(k=>number(scope.managers[m][k]))))current={status:"unavailable"};
       else {current.score={...scope.score};current.managerRecords=Object.fromEntries(["daniel","nik"].map(m=>[m,Object.fromEntries(COUNT_FIELDS.map(k=>[k,scope.managers[m][k]]))]));}
@@ -360,6 +374,9 @@ html[data-v10-screen="standings"] #app #standings.standingsScreenV10{position:re
       if(all.status!=="unavailable"){all.standings=standings;if(all.status==="partial")all.coverage=career.coverage;}
     }
     if(["ready","partial"].includes(all.status)&&!all.standings)all={status:"unavailable"};
+    // r100 H1 F5: a career read past its wait: the kept numbers say they are still updating; none kept, TRY AGAIN
+    if(all.status==="unavailable"&&career?.notice==="retry")all.notice="retry";
+    if(career?.updating===true&&["ready","partial","empty"].includes(all.status))all.updating=true;
     // r86 Special Player chip: THIS SHOWDOWN shows the live Showdown's, CAREER the most recently confirmed one's (none before r86).
     if(current.score){const sp=sfSpecial(chip=>chip.live());if(sp)current.specialPlayers=sp;}
     if(all.standings){const sp=sfSpecial(chip=>chip.latest(career.history&&career.history.showdowns));if(sp)all.specialPlayers=sp;}
@@ -409,9 +426,182 @@ html[data-v10-screen="standings"] #app #standings.standingsScreenV10{position:re
     const snapshot=sfSnapshot(),pair=snapshot.pair;
     if(pair?.initialized===true&&pair.status==="unpaired"&&!pair.rivalryId&&snapshot.terminalClose?.phase==="CLOSED")snapshot.terminalClose=null;
     const view=root.CareerModeSharedActiveShowdownAdapter?.rivalryView(snapshot)||{status:"unavailable"};
-    // r87 career fixes (lane C C-01): out of the game the live providers never run, so THIS SHOWDOWN says how to load it
-    // instead of "Loading standings." forever (no read is made for this; in the game nothing changes).
-    return view.status==="loading"&&!sfLiveCanArrive()?{status:"unavailable",notice:"continue"}:view;
+    if(view.status!=="loading"){sfLoadingSince=0;return view;}
+    // r100 H2-1 (Nik: "Standings opened in the middle of a Showdown must always show the scores and everything, and never sit
+    // stuck loading"). In the game the live providers bring the numbers; while they are still on their way Standings waits,
+    // but at most SF_LIVE_WAIT_MS (a provider that is half up, or never answers, can no longer hold "Loading standings.").
+    const rid=typeof pair?.rivalryId==="string"?pair.rivalryId:"",inGame=sfLiveCanArrive();
+    if(inGame){
+      if(!sfLoadingSince||sfLoadingRid!==rid){sfLoadingSince=Date.now();sfLoadingRid=rid;sfWakeAfter(SF_LIVE_WAIT_MS+50);}
+      if(Date.now()-sfLoadingSince<SF_LIVE_WAIT_MS)return view;
+    }
+    // Out of the game (an app reopened on Home: the live providers only start with CONTINUE), or the live numbers did not
+    // come: this phone's own last verified numbers for this Showdown, used only once one read has shown that no later season
+    // has been accepted since (js/productionSharedMultiSeasonProgression.js keeps them). Never an older season.
+    const kept=sfKeptView(snapshot,rid);
+    if(kept)return kept;
+    // r87 career fixes (lane C C-01): nothing this phone can show yet, so THIS SHOWDOWN says how to load it instead of
+    // "Loading standings." forever. r100 Verify F2: a player already in the game is not sent to Home; the numbers are on
+    // their way, and CHECK AGAIN (a tap, never a loop) waits for them once more.
+    return {status:"unavailable",notice:inGame?"onTheWay":"continue"};
+  }
+  // ---- r100 H2-1: this Showdown's numbers on Standings after an app reopen ----
+  // The copy is the last authoritative Multi Season view this phone read (state, dashboard and the History projection,
+  // which the adapter verifies again as it always does). It is shown only when (1) the pair, read on Home, still names that
+  // Showdown as active, and (2) one read of the next season's commit (rivalries/{id}/seasonCommits/season_{n+1}) shows it
+  // is not ACKNOWLEDGED: so the copy holds every accepted season and no older standing is ever shown. A finished last season
+  // needs no read. The read is made once per Standings open (no listener, no retry) and gives up after SF_COPY_READ_MS:
+  // anything unread or failed keeps the "continue it from Home" notice; a copy found behind goes on to the verified read
+  // below (PR B), never to an older standing. CAREER is not touched.
+  const SF_LIVE_COPY_KEY="cms.liveStandings.v1",SF_LIVE_WAIT_MS=8000,SF_COPY_READ_MS=6000;
+  let sfLoadingSince=0,sfLoadingRid="",sfCopyCheck=null,sfCopyOpen=0;
+  function sfWakeAfter(ms){try{root.setTimeout(()=>{signature="";wake();},ms);}catch(_){}}
+  // A kept copy is either a Multi Season view (kept by the progression on every authoritative read) or, on a phone that had
+  // none, the verified read below (PR B): a History projection of the accepted seasons, or, before any season was accepted,
+  // the verified setup as a zero Multi Season view. Normalised to {multi,history,accepted,total,terminal,revisionKey}.
+  function sfKeptCopy(rid){
+    if(!/^pair_[0-9a-f]{64}$/.test(rid))return null;
+    let copy=null;try{copy=JSON.parse(String(root.readStorageValue?.(SF_LIVE_COPY_KEY,true)||"null"));}catch(_){return null;}
+    if(!copy||copy.schemaVersion!==1||copy.rivalryId!==rid)return null;
+    const total=n=>[1,3,5,10].includes(n);
+    const v=copy.view,st=v&&v.state;
+    if(v){
+      if(v.ok!==true||v.authoritative!==true||v.rivalryId!==rid||!st||st.rivalryId!==rid||!Number.isInteger(st.acceptedSeasons)||st.acceptedSeasons<0||!total(st.totalSeasons)||st.acceptedSeasons>st.totalSeasons)return null;
+      return {rivalryId:rid,multi:v,history:null,accepted:st.acceptedSeasons,total:st.totalSeasons,terminal:st.terminal===true,revisionKey:st.acceptedRevisionKey||""};
+    }
+    const h=copy.history,pr=h&&h.projection;
+    if(!h||h.ok!==true||h.authoritative!==true||h.phase!=="HISTORY_CONVERGED"||h.rivalryId!==rid||!pr||pr.rivalryId!==rid||!Number.isInteger(pr.acceptedSeasons)||pr.acceptedSeasons<1||!total(pr.totalSeasons)||pr.acceptedSeasons>pr.totalSeasons)return null;
+    return {rivalryId:rid,multi:null,history:h,accepted:pr.acceptedSeasons,total:pr.totalSeasons,terminal:false,revisionKey:pr.acceptedRevisionKey||""};
+  }
+  function sfCopyKey(c){return `${c.rivalryId}|${c.accepted}|${c.revisionKey}|${c.terminal===true}`;}
+  function sfKeptView(snapshot,rid){
+    const pair=snapshot.pair;
+    if(!pair||pair.initialized!==true||pair.connectionState!=="active"||pair.rivalryId!==rid)return null;
+    // this open's verified read (no copy, or a copy found behind) answers first: the read is its own freshness
+    const done=sfFresh&&sfFresh.rid===rid&&sfFresh.open===sfCopyOpen&&sfFresh.status==="done"?sfFresh:null;
+    if(done)return sfVerifiedView(snapshot,done.copy);
+    const copy=sfKeptCopy(rid);if(!copy)return sfFreshView(snapshot,rid);
+    // this open's check; one still in flight from a moment ago is taken over rather than read twice
+    const key=sfCopyKey(copy);let check=sfCopyCheck&&sfCopyCheck.key===key?sfCopyCheck:null;
+    if(check&&check.open!==sfCopyOpen){if(check.status==="checking")check.open=sfCopyOpen;else check=null;}
+    if(!check)check=sfStartCopyCheck(copy,key);
+    if(check.status==="checking")return {status:"loading"};
+    // r100 Verify F1 on #1650: a copy BEHIND (this phone committed the next season and the app closed before the other phone
+    // acknowledged it, so a newer season is accepted) is no worse than no copy: the same open makes the verified read.
+    if(check.status==="behind")return sfFreshView(snapshot,rid);
+    if(check.status!=="current")return null;
+    return sfVerifiedView(snapshot,copy);
+  }
+  // The adapter verifies the copy exactly as it verifies live numbers (the History projection again, byte for byte).
+  function sfVerifiedView(snapshot,copy){
+    const view=root.CareerModeSharedActiveShowdownAdapter?.rivalryView({...snapshot,multiSeason:copy.multi,history:copy.history})||null;
+    // "empty" is a Showdown with no season accepted yet (0 - 0, its league, clubs and season 1); a pending code never gets here
+    return view&&["ready","empty"].includes(view.status)?view:null;
+  }
+  // One read per Standings open: the next season's commit. Resolves "current" (not accepted: the copy is up to date),
+  // "behind" (accepted since: a newer season exists) or "unread" (no service, an error, or no answer in SF_COPY_READ_MS).
+  async function sfServices(){
+    const runtime=root.CareerModeProductionFirebaseRuntime||(typeof root.loadRuntimeScript==="function"?(await root.loadRuntimeScript("firebase-runtime","js/productionFirebaseRuntime.js",()=>root.CareerModeProductionFirebaseRuntime),root.CareerModeProductionFirebaseRuntime):null);
+    const services=(root.CareerModeFirestoreBudget?.services||(x=>x))(await runtime.ensureAccountServices());
+    if(!services||services.ok===false||!services.auth?.currentUser||!services.firestore||typeof services.firestoreSdk?.doc!=="function")throw new Error("STANDINGS_COPY_SERVICE");
+    return {services,runtime};
+  }
+  function sfStartCopyCheck(copy,key){
+    const check={key,open:sfCopyOpen,status:"checking"};sfCopyCheck=check;
+    const done=status=>{if(check.status!=="checking")return;check.status=status;if(sfCopyCheck===check){signature="";wake();}};
+    if(copy.terminal===true||copy.accepted>=copy.total){done("current");return check;}
+    const next=copy.accepted+1;
+    root.setTimeout?.(()=>done("unread"),SF_COPY_READ_MS);
+    check.promise=Promise.resolve().then(async()=>{
+      const {services}=await sfServices(),sdk=services.firestoreSdk;if(typeof sdk.runTransaction!=="function")throw new Error("STANDINGS_COPY_SERVICE");
+      const commit=await sdk.runTransaction(services.firestore,async tx=>{const snap=await tx.get(sdk.doc(services.firestore,"rivalries",copy.rivalryId,"seasonCommits",`season_${next}`));return snap&&typeof snap.exists==="function"&&snap.exists()?snap.data():null;});
+      done(commit&&commit.phase==="ACKNOWLEDGED"?"behind":"current");
+    }).catch(()=>done("unread"));
+    return check;
+  }
+  // ---- r100 H2-1 PR B: a phone with no kept copy (a new phone, or site data cleared) ----
+  // Once per Standings open, the session-free verified read History and Final Winner use for finished Showdowns
+  // (js/sparkCompletedShowdownReader.js readActiveShowdown: the rivalry, the setup ledger, then each accepted season's
+  // commit, public results and both role results, stopping at the first commit not ACKNOWLEDGED; 3 + 4n documents for n
+  // accepted seasons). Its result is verified there and again by the adapter, then kept (cms.liveStandings.v1), so the next
+  // open is the one-read check above. No listener, no retry; THIS SHOWDOWN waits for it at most SF_COPY_READ_MS, then says
+  // how to load it ("continue it from Home"); an answer that lands later still shows (and is kept). Any failure: the notice.
+  let sfFresh=null;
+  const SF_FRESH_MODULES=[["ssjr-shared-setup-catalog","js/sharedShowdownCatalog.js","CareerModeSharedShowdownCatalog"],["ssjr-shared-setup-protocol","js/sharedShowdownSetup.js","CareerModeSharedShowdownSetup"],["ssjr-season-results-protocol","js/sharedSeasonResults.js","CareerModeSharedSeasonResults"],["ssjr-season-commit-protocol","js/sharedSeasonCommit.js","CareerModeSharedSeasonCommit"],["ssjr-canonical-scoring-protocol","js/sharedCanonicalScoring.js","CareerModeSharedCanonicalScoring"],["ssjr-history-convergence-protocol","js/sharedHistoryConvergence.js","CareerModeSharedHistoryConvergence"],["career-completed-reader","js/sparkCompletedShowdownReader.js","CareerModeSparkCompletedShowdownReader"]];
+  function sfFreshView(snapshot,rid){
+    let fresh=sfFresh&&sfFresh.rid===rid?sfFresh:null;
+    if(fresh&&fresh.open!==sfCopyOpen){if(fresh.status==="reading")fresh.open=sfCopyOpen;else fresh=null;}
+    if(!fresh)fresh=sfStartFresh(snapshot,rid);
+    if(fresh.status==="reading")return fresh.late?null:{status:"loading"};
+    return fresh.status==="done"?sfVerifiedView(snapshot,fresh.copy):null;
+  }
+  function sfStartFresh(snapshot,rid){
+    const fresh={rid,open:sfCopyOpen,status:"reading",late:false};sfFresh=fresh;
+    const wakeIfMine=()=>{if(sfFresh===fresh){signature="";wake();}};
+    root.setTimeout?.(()=>{if(fresh.status==="reading"){fresh.late=true;wakeIfMine();}},SF_COPY_READ_MS);
+    fresh.promise=Promise.resolve().then(async()=>{
+      const {services,runtime}=await sfServices();
+      // the reader's protocols (the same files the live season providers load), then the reader
+      if(typeof root.loadRuntimeScript==="function")for(const [key,file,name] of SF_FRESH_MODULES)await root.loadRuntimeScript(key,file,()=>Boolean(root[name]));
+      const reader=root.CareerModeSparkCompletedShowdownReader;if(typeof reader?.readActiveShowdown!=="function")throw new Error("STANDINGS_FRESH_READER");
+      const sdk=(root.CareerModeFirestoreBudget?.meterSdk||(x=>x))(services.firestoreSdk?.getDoc?services.firestoreSdk:await import(runtime.firebaseFirestoreModule));
+      const read=await reader.readActiveShowdown({firestore:services.firestore,firebaseSdk:{...services.firestoreSdk,getDoc:sdk.getDoc},user:services.auth.currentUser,rivalryId:rid});
+      if(!read||read.status!=="active"||read.rivalryId!==rid)throw new Error(read?.code||"STANDINGS_FRESH_UNAVAILABLE");
+      const copy=read.projection?sfFreshHistory(read,rid):sfFreshZero(read,rid);
+      // kept only when the adapter takes it exactly as it would take live numbers
+      if(!copy||!sfVerifiedView(sfSnapshot(),copy))throw new Error("STANDINGS_FRESH_UNVERIFIED");
+      // r100 Verify F1: a late answer never replaces a newer copy kept meanwhile (the live progression's, with more seasons
+      // accepted, or a finished last season); that copy is shown after its own check instead.
+      const kept=sfKeptCopy(rid);if(kept&&(kept.accepted>copy.accepted||kept.terminal===true&&copy.terminal!==true))throw new Error("STANDINGS_FRESH_SUPERSEDED");
+      fresh.copy=copy;fresh.status="done";
+      // this open's freshness is the read itself: the kept copy is current for this open with no second read
+      sfCopyCheck={key:sfCopyKey(copy),open:fresh.open,status:"current"};
+      try{root.writeStorageValue?.(SF_LIVE_COPY_KEY,JSON.stringify(copy.history?{schemaVersion:1,rivalryId:rid,history:copy.history}:{schemaVersion:1,rivalryId:rid,view:copy.multi}),true);}catch(_){}
+    }).catch(()=>{fresh.status="failed";}).then(wakeIfMine);
+    return fresh;
+  }
+  function sfFreshHistory(read,rid){
+    const p=read.projection;
+    const history={ok:true,authoritative:true,runtimeRevision:"1.9.1-r12",phase:"HISTORY_CONVERGED",revision:1,rivalryId:rid,managerRole:read.managerRole,throughSeason:p.acceptedSeasons,acceptedRevisionKey:p.acceptedRevisionKey,projection:p};
+    return {rivalryId:rid,multi:null,history:JSON.parse(JSON.stringify(history)),accepted:p.acceptedSeasons,total:p.totalSeasons,terminal:false,revisionKey:p.acceptedRevisionKey||""};
+  }
+  // No season accepted yet: 0 - 0, season 1 of the verified setup (the adapter's zero view; no projection exists yet).
+  function sfFreshZero(read,rid){
+    const st=read.setup;if(!st||![1,3,5,10].includes(st.totalSeasons)||typeof st.leagueId!=="string"||typeof st.clubs?.playerOne!=="string"||typeof st.clubs?.playerTwo!=="string")return null;
+    const multi={ok:true,authoritative:true,rivalryId:rid,managerRole:read.managerRole,state:{rivalryId:rid,acceptedSeasons:0,totalSeasons:st.totalSeasons,activeSeason:1,leagueId:st.leagueId,fixedClubs:{playerOne:st.clubs.playerOne,playerTwo:st.clubs.playerTwo},terminal:false,acceptedRevisionKey:""}};
+    return {rivalryId:rid,multi,history:null,accepted:0,total:st.totalSeasons,terminal:false,revisionKey:""};
+  }
+  // Standings opening (its loader's prepare): a fresh check for this open, waited for at most SF_COPY_READ_MS behind the
+  // loading screen, and only when the live numbers cannot come (in the game nothing changes and nothing is read).
+  // Each entry to Standings is one open (Codex P2 on #1649). The loader runs prepare on the first entry only (js/v10Screens.js
+  // keeps it in screenLoads), so the open starts at whichever comes first, that prepare or career-mode-screen-shown for
+  // Standings, and ends when another screen is shown; redraws and a second signal for the same entry add no read.
+  let sfInStandings=false;
+  function sfEnterStandings(){if(sfInStandings)return;sfInStandings=true;sfCopyOpen+=1;sfLoadingSince=0;}
+  function sfStandingsShown(screen){if(screen!=="standings"){sfInStandings=false;return;}sfPrepareKeptStandings();}
+  // CHECK AGAIN (in the game, live numbers late): a new open on the player's tap: the live wait once more, then the copy's check.
+  function sfStandingsCheckAgain(){sfInStandings=false;sfPrepareKeptStandings();signature="";wake();}
+  function sfPrepareKeptStandings(){
+    sfEnterStandings();
+    try{
+      const snapshot=sfSnapshot(),view=root.CareerModeSharedActiveShowdownAdapter?.rivalryView(snapshot);
+      if(!view||view.status!=="loading"||sfLiveCanArrive())return Promise.resolve();
+      sfKeptView(snapshot,typeof snapshot.pair?.rivalryId==="string"?snapshot.pair.rivalryId:"");// starts this open's one read when a copy is kept
+      const rid=typeof snapshot.pair?.rivalryId==="string"?snapshot.pair.rivalryId:"",open=sfCopyOpen;
+      const freshPending=()=>{const f=sfFresh;return f&&f.open===open&&f.status==="reading"&&f.promise?f.promise:null;};
+      const check=sfCopyCheck;
+      // a copy found behind goes on to this open's verified read, still behind the loading screen (Verify F1)
+      const pending=check&&check.open===open&&check.status==="checking"&&check.promise?check.promise.then(()=>{if(check.status!=="behind"||sfCopyOpen!==open)return null;sfKeptView(sfSnapshot(),rid);return freshPending();}):freshPending();
+      return pending?Promise.race([pending,new Promise(r=>root.setTimeout(r,SF_COPY_READ_MS))]).catch(()=>{}):Promise.resolve();
+    }catch(_){return Promise.resolve();}
+  }
+  // r100 H2-1 PR C: Rivalry Statistics out of the game asks for the same THIS SHOWDOWN view (js/rivalryLegacyV10.js): one
+  // open of its own, so the same kept copy and one check (or, with no copy, the one verified read), waited for at most
+  // SF_COPY_READ_MS; null when there is nothing verified to show (the notice stays).
+  // Each Rivalry Statistics load is an open of its own, and leaves none behind (the next Standings entry starts its own).
+  async function sfKeptShowdownView(){
+    try{sfInStandings=false;await sfPrepareKeptStandings();const view=currentRivalry();return view&&["ready","empty"].includes(view.status)?view:null;}catch(_){return null;}
+    finally{sfInStandings=false;}
   }
   function sfLiveCanArrive(){
     try{return Boolean(root.CareerModeProductionSharedHistoryConvergence?.isActive?.()&&root.CareerModeProductionSharedShowdownSetup?.getState?.()?.sessionId);}catch(_){return false;}
@@ -420,21 +610,40 @@ html[data-v10-screen="standings"] #app #standings.standingsScreenV10{position:re
   // CE2PG: Standings only reused the model another screen last read, so opened first it said "unavailable" and
   // after a newer Showdown closed it kept the older career. Each Standings open now refreshes that model once
   // (the same exact gets Career Statistics makes when it opens); Career says Loading until it lands.
-  let standingsCareerLoad=null;
+  // r100 H1 F5 (half-up connection: Firestore requests hang with no error while the phone says online): CAREER said
+  // "Loading standings." for as long as the read hung. Now it waits at most SF_CAREER_WAIT_MS; after that it shows the last
+  // career numbers this page loaded with a "still updating" line, or, with none, says so with TRY AGAIN. The read itself is
+  // not cut: when its answer lands it still updates the screen. TRY AGAIN (the player's tap) is the only new read; there is
+  // no automatic retry, and a career that loads in time makes no extra read.
+  const SF_CAREER_WAIT_MS=12000;
+  let standingsCareerLoad=null,standingsCareerSlow=false;
   function sfOnlineCareer(){const id=state("CareerModeOnlinePlayerIdentity");return id?.registered===true&&["daniel","nik"].includes(id.managerId);}
   function refreshStandingsCareer(){
     if(standingsCareerLoad||!sfOnlineCareer()||typeof root.loadRuntimeScript!=="function")return;
+    standingsCareerSlow=false;
     const load=standingsCareerLoad=Promise.resolve().then(async()=>{
       if(!root.CareerModeRivalryLegacyV10)await root.loadRuntimeScript("rivalry-legacy-v10","js/rivalryLegacyV10.js",()=>Boolean(root.CareerModeRivalryLegacyV10));
       await root.CareerModeRivalryLegacyV10.loadCareerModel();
-    }).catch(()=>{}).then(()=>{if(standingsCareerLoad===load)standingsCareerLoad=null;signature="";wake();});
+    }).catch(()=>{}).then(()=>{if(standingsCareerLoad===load){standingsCareerLoad=null;standingsCareerSlow=false;}signature="";wake();});
+    try{root.setTimeout(()=>{if(standingsCareerLoad===load){standingsCareerSlow=true;signature="";wake();}},SF_CAREER_WAIT_MS);}catch(_){}
   }
-  function currentCareer(){try{const supplied=typeof careerStatisticsModel!=="undefined"?careerStatisticsModel:null;return supplied??(standingsCareerLoad?{status:"loading"}:root.CareerModeRivalryLegacyV10?.cachedCareerModel?.())??null;}catch(_){return null;}}
+  // TRY AGAIN on CAREER: a fresh read for this page (the one still hanging can no longer publish over it).
+  function sfRetryStandingsCareer(){if(!standingsCareerSlow)return;standingsCareerLoad=null;standingsCareerSlow=false;refreshStandingsCareer();signature="";wake();}
+  function currentCareer(){try{const supplied=typeof careerStatisticsModel!=="undefined"?careerStatisticsModel:null,kept=root.CareerModeRivalryLegacyV10?.cachedCareerModel?.()??null;if(supplied!=null)return supplied;
+    if(!standingsCareerLoad)return kept;
+    if(!standingsCareerSlow)return {status:"loading"};
+    return kept&&["ready","partial","empty"].includes(kept.status)?{...kept,updating:true}:{status:"unavailable",notice:"retry"};
+  }catch(_){return null;}}
   // HO-068: Team V's markup still names the plates-v2 phone plate; the Final Winner phone picture is the board room now
   // (its 590 px copy at the smallest download size, html[data-assets="0"]).
+  // r100 B7: the old Season Results phone room, phone managers and desktop hands, and the Final Winner near arms, sit in
+  // layers that are hidden at every size, tier and fallback (the clubhouse rooms paint both men), so their pictures are
+  // taken out before the markup is used and the browser never downloads them.
   function sfRooms(text){
     const lean=root.document?.documentElement?.dataset?.assets==="0";
-    return text.split("plates-v2/ENV_FINAL_WINNER_PHONE_V2.webp").join("plates-hc/ENV_BOARD_PHONE_HC_V3"+(lean?"_590W":"")+".webp");
+    return text.split("plates-v2/ENV_FINAL_WINNER_PHONE_V2.webp").join("plates-hc/ENV_BOARD_PHONE_HC_V3"+(lean?"_590W":"")+".webp")
+      .replace(/[ \t]*<source[^>]*(?:OVL_SR_(?:DANIEL|NIK)_(?:HAND_V1_[12]X|PHONE_V1)|ENV_SR_PHONE_V1)\.webp[^>]*>\n?/g,"")
+      .replace(/ (?:src|srcset)="[^"]*OVL_FW_(?:DANIEL|NIK)_NEAR_ARM_V1_[12]X\.webp[^"]*"/g,"");
   }
   function stageElement(folder){const holder=root.document.createElement("div");holder.innerHTML=templates[folder];return holder.firstElementChild;}
   const fail=error=>root.console?.warn?.("[Career Mode Showdown] Season visual unavailable",error);
@@ -523,6 +732,65 @@ html[data-v10-screen="standings"] #app #standings.standingsScreenV10{position:re
     const season=host.querySelector(".v10SeasonStage");if(season)season.hidden=true;host.classList.add("v10FinalMode");
     root.FINAL_WINNER_ROOT=final;root.FINAL_WINNER_FIXTURES={strings:strings["final-winner"],frames:{LIVE:frame}};root.ShowdownFinalWinnerBoot();
     sfSackedMarks(final,frame);
+    sfTurningMount(final,frame);
+  }
+  // r100 Turning Points on the Final Winner's own results panel: a third column on desktop, a third tab (TURNING POINTS) next to
+  // SUMMARY and HONOURS on phones, a full-width row on the upright tablet. Words only from the frame's lines; nothing is added
+  // when there are none, and a failure takes back what it added.
+  function sfTurningMount(final,frame){
+    const tp=frame?.turningPoints,panel=final?.querySelector?.(".finalWinnerResultsPanel");
+    if(!tp||!Array.isArray(tp.lines)||!tp.lines.length||!panel)return;
+    const doc=root.document,added=[];
+    try{
+      const honoursTab=panel.querySelector("#finalWinnerTabHonours"),tabs=panel.querySelector(".finalWinnerPhoneTabs");
+      if(honoursTab&&tabs){
+        const input=doc.createElement("input");input.type="radio";input.name=honoursTab.name;input.id="finalWinnerTabTurning";input.className="finalWinnerTabInput";
+        honoursTab.after(input);added.push(input);
+        const label=doc.createElement("label");label.htmlFor="finalWinnerTabTurning";label.setAttribute("role","tab");label.setAttribute("aria-controls","finalWinnerTurningPoints");label.textContent="TURNING POINTS";
+        tabs.appendChild(label);added.push(label);
+      }
+      const section=doc.createElement("section");section.id="finalWinnerTurningPoints";section.className="finalWinnerTurning";section.setAttribute("aria-label","Turning points");
+      const head=doc.createElement("h3");head.className="finalWinnerTurningHead";head.textContent="TURNING POINTS";
+      const list=doc.createElement("ol");list.className="finalWinnerTurningList";
+      for(const line of tp.lines.slice(0,3)){
+        const item=doc.createElement("li");item.className="finalWinnerTurningLine";item.dataset.kind=String(line.kind||"");
+        const kicker=doc.createElement("b");kicker.className="finalWinnerTurningKicker";kicker.textContent=String(line.kicker||"");
+        const text=doc.createElement("span");text.className="finalWinnerTurningText";text.textContent=String(line.text||"");
+        item.append(kicker,text);list.appendChild(item);
+      }
+      section.append(head,list);(panel.querySelector(".finalWinnerHonours")||panel.lastElementChild)?.after(section);added.push(section);
+      panel.classList.add("v10HasTurning");
+      sfTurningWatchFit(panel,section);
+    }catch(error){for(const node of added)node.remove();panel.classList.remove("v10HasTurning","v10TurningNoRoom");fail(error);}
+  }
+  // The desktop third column stays only where it really fits: every line whole and inside the panel, and clear of every word of
+  // the summary and the honours. A window too small for it keeps today's two-part panel (v10TurningNoRoom). Measured when the
+  // column first shows, on every window resize and when the fonts settle. The tab layouts (phones, tablets) are left to their rules.
+  function sfTurningFit(panel,section){
+    if(!panel.isConnected)return;
+    const view=root,shown=el=>Boolean(el)&&view.getComputedStyle(el).display!=="none",tabs=panel.querySelector(".finalWinnerPhoneTabs");
+    panel.classList.remove("v10TurningNoRoom");
+    if(shown(tabs)||!shown(section))return;
+    const box=section.getBoundingClientRect();let room=section.scrollHeight<=section.clientHeight+1;
+    for(const line of section.querySelectorAll(".finalWinnerTurningLine")){
+      const r=line.getBoundingClientRect();
+      if(line.scrollWidth>line.clientWidth+1||line.scrollHeight>line.clientHeight+1||r.top<box.top-1||r.bottom>box.bottom+1)room=false;
+    }
+    for(const cell of panel.querySelectorAll(".finalWinnerMetaStrip *, .finalWinnerHonours *")){
+      if(!room)break;if(cell.children.length||!cell.textContent.trim())continue;
+      const r=cell.getBoundingClientRect();
+      if(r.width&&r.height&&r.right>box.left-4&&r.left<box.right+4&&r.bottom>box.top&&r.top<box.bottom)room=false;
+    }
+    if(!room)panel.classList.add("v10TurningNoRoom");
+  }
+  function sfTurningWatchFit(panel,section){
+    const fit=()=>{try{sfTurningFit(panel,section);}catch(error){panel.classList.add("v10TurningNoRoom");}};
+    let observer=null;
+    const stop=()=>{root.removeEventListener?.("resize",onResize);observer?.disconnect();};
+    function onResize(){if(!panel.isConnected){stop();return;}fit();}
+    fit();root.addEventListener?.("resize",onResize);
+    if(typeof root.ResizeObserver==="function"){observer=new root.ResizeObserver(onResize);observer.observe(section);}
+    root.document?.fonts?.ready?.then(onResize,()=>{});
   }
   // r93 Golden Showdown screen (part A; Nik's card 2026-11-14 16:33 UTC: right BEFORE Final Winner). When the verified final
   // result is Golden it is drawn in place of the Final Winner, with one button, SEE FINAL WINNER, which draws the Final Winner
@@ -603,6 +871,25 @@ html[data-v10-screen="standings"] #app #standings.standingsScreenV10{position:re
 @media (min-width:1537px) and (min-height:501px), (min-width:901px) and (min-height:865px) {
  #app #seasonEntry .v10GoldenStage { background-image:image-set(url("${u("ENV_BOARD_PLATE_HC_V3_1920.webp")}") 1.25x); }
  html:is([data-assets="2"],[data-assets="3"],[data-assets="4"]) #app #seasonEntry .v10GoldenStage { background-image:image-set(url("${u("ENV_BOARD_PLATE_HC_V3_1920.webp")}") 1.25x,url("${u("ENV_BOARD_PLATE_HC_V3_2X.webp")}") 2x); }
+}
+/* r100 H3 F1: a window wider than the room (16:9; 1920x866, 2560x1080) is covered edge to edge, with no flat side bands. The
+   room is drawn the window's width there (one plate pixel = 100vw / 1536); its top stays where the hair clears the top bar by
+   10px, so the extra height is cut from the counter at the bottom. When the counter's lip falls too low for the strip and
+   SEE FINAL WINNER, they ride up just enough to stay on screen (as Final Winner's plaque does) and the trophy stands on them,
+   kept under the title lines. At 16:9 and narrower nothing changes. */
+@media (min-width:901px) and (min-height:501px) and (min-aspect-ratio:16/9) {
+ #app #seasonEntry .v10GoldenStage {
+  --gk:max(calc(var(--gh) / 864),min(calc(100vw / 1536),calc(var(--gh) / 864 * 1.4)));
+  --gdrop:max(0px,calc(var(--sd-nav-top-h,52px) + 10px - 49 * var(--gk)));
+  --glip:calc(var(--gdrop) + 641 * var(--gk));
+  --gcount:min(calc(var(--glip) + 12px),calc(var(--gh) - 176px));
+  --gcup-b:min(var(--glip),calc(var(--gcount) - 8px));
+  --gcup-h:min(calc(300 * var(--gk)),calc((var(--gcup-b) - var(--sd-nav-top-h,52px) - 190px) * 768 / 744));
+  height:max(var(--gh),calc(var(--gcount) + 176px));
+  background-size:auto calc(864 * var(--gk));
+ }
+ #app #seasonEntry .v10GoldenStage .goldenTrophy { top:calc(var(--gcup-b) - var(--gcup-h) * 744 / 768);height:var(--gcup-h);width:calc(var(--gcup-h) * 2 / 3); }
+ #app #seasonEntry .v10GoldenStage .goldenCounter { top:var(--gcount); }
 }
 /* Upright phones and tablets narrower than 901px: the phone plate from the top, the screen's own height or taller. */
 @media (max-width:900px) and (orientation:portrait) {
@@ -887,8 +1174,6 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
   background:#090b0e;
  }
 
- #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene { background-image:url("${assetUrl(BASE+"season-results/assets/ENV_SR_PHONE_V1.webp")}"); }
- #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::before { background-image:url("${assetUrl(BASE+"season-results/assets/OVL_SR_DANIEL_PHONE_V1.webp")}"),url("${assetUrl(BASE+"season-results/assets/OVL_SR_NIK_PHONE_V1.webp")}"); }
 
  /* Leave 430px for the live card, tabs, actions, gaps and bottom inset. */
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene {
@@ -985,8 +1270,11 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
 }
 
 /* JOB-1598: adopted 1229 sideways composition only (740x360 and 844x390).
-   Reuse the live form in document order. Review/errors expand in main's flow. */
-@media (min-width:640px) and (max-width:880px) and (min-height:340px) and (max-height:410px) and (orientation:landscape) {
+   Reuse the live form in document order. Review/errors expand in main's flow.
+   r100 B7 4th pass: every landscape window under 901 wide and up to 500 tall uses it (it was 560-880 x 340-410; the rest, a
+   mouse window at 640-900 x 411-500, phones under 560 wide or 340 tall, a touch screen zoomed to 880 x 411-500, got a black
+   single column with no room). From 501 tall the existing layouts take over. */
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape) {
  #app main:has(#seasonEntry.seasonScreenV10:not(.hidden):not(.v10FinalMode)) {
   overflow-y:auto; overflow-x:hidden;
  }
@@ -1001,18 +1289,18 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
   grid-template-rows:44px minmax(224px,1fr) auto 44px; gap:8px 14px;
   overflow:visible; background:#090b0e;
  }
- #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene {
+  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene {
   display:block; grid-column:1; grid-row:1/5; align-self:stretch;
   position:relative; z-index:1; min-width:0; min-height:0; margin:0;
   overflow:hidden; border-radius:5px; pointer-events:none;
-  background:#05070955 url("${assetUrl(BASE+"season-results/assets/ENV_SR_PHONE_V1.webp")}") center/cover;
+  background:#05070955;
  }
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::before,
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::after {
   content:""; position:absolute; pointer-events:none; background-repeat:no-repeat;
  }
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::before {
-  inset:0; background-image:url("${assetUrl(BASE+"season-results/assets/OVL_SR_DANIEL_PHONE_V1.webp")}"),url("${assetUrl(BASE+"season-results/assets/OVL_SR_NIK_PHONE_V1.webp")}");
+  inset:0; 
   background-position:left bottom 24%,right bottom 24%; background-size:55% 70%,55% 70%;
  }
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::after {
@@ -1108,6 +1396,11 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
   outline:2px solid white; outline-offset:2px;
  }
 }
+/* r100 B7: 560-639 px wide (no sideways phone layout before: a black page with no room) keeps the panels' own 340px and
+   gives the room what is left, so nothing is cut off at the right edge. 640 px and wider are unchanged. */
+@media (max-width:639px) and (max-height:500px) and (orientation:landscape) {
+ #app #seasonEntry.seasonScreenV10 .v10SeasonStage .season-layout { grid-template-columns:minmax(0,.8fr) minmax(340px,1.2fr); }
+}
 
 
 /* Claude lane, JOB-1598 at 740x360: the empty error line keeps a 20px placeholder that pushed the actions
@@ -1132,12 +1425,12 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene {
   display:block; grid-column:1/-1; grid-row:1; position:relative;
   min-width:0; height:clamp(160px,calc(100svh - 740px),440px); min-height:160px; margin:0 -18px;
-  overflow:hidden; pointer-events:none; background:#090b0e url("${assetUrl(BASE+"season-results/assets/ENV_SR_PHONE_V1.webp")}") center/cover;
+  overflow:hidden; pointer-events:none; background:#090b0e;
  }
 #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::before { content:""; position:absolute; pointer-events:none; background-repeat:no-repeat; }
 #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::after { content:""; position:absolute; pointer-events:none; background-repeat:no-repeat; }
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::before {
-  inset:0; background-image:url("${assetUrl(BASE+"season-results/assets/OVL_SR_DANIEL_PHONE_V1.webp")}"),url("${assetUrl(BASE+"season-results/assets/OVL_SR_NIK_PHONE_V1.webp")}"); background-position:left bottom 13%,right bottom 13%; background-size:49% 85%,49% 85%;
+  inset:0;  background-position:left bottom 13%,right bottom 13%; background-size:49% 85%,49% 85%;
  }
 #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::after { inset:73% 5% 3%; }
  /* Claude lane: the scene replaces the old hero band, so none of its reserved space stays in flow. */
@@ -1634,7 +1927,7 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
 /* JOB-1700: finish the adopted entry compositions, using the live nodes only.
    Entry fits the first view; review, scoring and error states grow in main. */
 @media (max-width:699px) and (orientation:portrait), (min-width:700px) and (max-width:900px) and (max-height:959px) and (orientation:portrait),
-       (min-width:640px) and (max-width:880px) and (min-height:340px) and (max-height:410px) and (orientation:landscape),
+       (max-width:900px) and (max-height:500px) and (orientation:landscape),
        (min-width:700px) and (max-width:900px) and (min-height:960px) and (orientation:portrait) {
  html[data-v10-screen="seasonEntry"] #app main:has(#seasonEntry.seasonScreenV10:not(.hidden):not(.v10FinalMode)) {
   position:fixed;inset:0;height:100svh;padding:0;overflow-x:hidden;overflow-y:auto;
@@ -1694,9 +1987,16 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .seasonResultCard { min-height:232px; }
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .season-action-row button { letter-spacing:.5px;line-height:1.3; }
 }
-@media (min-width:640px) and (max-width:880px) and (min-height:340px) and (max-height:410px) and (orientation:landscape) {
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape) {
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .season-layout:has(.season-review-panel.hidden) {
   grid-template-rows:44px minmax(224px,1fr) auto;gap:8px 14px;
+ }
+ /* r100 B7: the title in the room's lower band was sized from the window width (css/r78-type.css), so below about 800 px
+    it ran past the room column and lost its first and last letters. It now also stays inside the column it stands in;
+    where it already fit (844 px and wider) the size is the same. */
+ #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .v10SeasonPhoneScene { container-type:inline-size; }
+ :root:not(#sa-f1):not(#sa-f2):not(#sa-f3):not(#sa-f4):not(#sa-f5) #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::after {
+  font-size:min(calc(.9 * min(calc(var(--hc-title-h) * .88), calc((100vw - 28px) / var(--hcw)))), calc((100cqw - 8px) / var(--hcw)));
  }
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .season-layout:has(.season-review-panel.hidden) .season-action-row { grid-row:3;padding:0; }
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .v10SeasonPhoneScene { grid-row:1/4; }
@@ -1733,8 +2033,11 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
 /* r90: one rule for every landscape desktop window. The old list of exact size bands left gaps (1920x906 windowed
    Chromebook, 1280x900, 1366x900), where the board stayed absolute and an extra margin pushed it over Nik's face.
    r90 W9 (window sweep): no height cap either; above 1120px tall (1920x1200, 2560x1440, 3840x2160) the board stayed absolute
-   and scrolled inside itself. */
-@media (min-width:901px) and (min-height:501px) and (orientation:landscape) {
+   and scrolled inside itself.
+   r100 B7 (Verify F1): no height floor either. Below 501px tall (a Chromebook window dragged short) the board was squeezed
+   into the fixed stage: inputs overlapped, labels printed over each other, the cards covered the scoring panel and League
+   Position could not be clicked (1100x340). Every short window now uses this layout too, and main scrolls. */
+@media (min-width:901px) and (orientation:landscape) {
  html[data-v10-screen="seasonEntry"] #app main:has(#seasonEntry.seasonScreenV10:not(.hidden):not(.v10FinalMode)) {
   position:fixed;inset:0;height:100svh;padding:0;overflow-x:hidden;overflow-y:auto;
  }
@@ -1772,8 +2075,11 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage #scoring-heading { font-size:clamp(17px,calc(var(--sru)*1.6),30px);margin:0 0 6px; }
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .scoring-rule { font-size:clamp(13px,calc(var(--sru)*.9),17px);line-height:1.25; }
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .scoring-trophy { max-height:16svh; }
+ /* r100 B7: under about 495px tall the room column (16:9 of the height) is too narrow for the rows, so the two cards keep
+    at least 640px, and every score box stays clear of the trophies column. align-self (not auto margins) centres
+    them, also when that floor is wider than the room column and when a later rule narrows them (ultrawide 14/5) */
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .seasonEntryGrid:not(.hidden) {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3%;width:72.66%;min-width:0;margin:0 auto;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3%;width:max(72.66%,640px);min-width:0;margin:0;align-self:center;
  }
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .seasonEntryGrid .entry-panel {
   position:relative;inset:auto;left:auto!important;width:100%!important;min-width:0;height:auto;min-height:max(220px,32svh);
@@ -1846,9 +2152,9 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
  }
 }
 @media (max-width:699px) and (orientation:portrait), (min-width:700px) and (max-width:900px) and (max-height:959px) and (orientation:portrait),
-       (min-width:640px) and (max-width:880px) and (min-height:340px) and (max-height:410px) and (orientation:landscape),
+       (max-width:900px) and (max-height:500px) and (orientation:landscape),
        (min-width:700px) and (max-width:900px) and (min-height:960px) and (orientation:portrait),
-       (min-width:901px) and (min-height:501px) and (orientation:landscape) {
+       (min-width:901px) and (orientation:landscape) {
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage :is(button,.season-phone-tab,.season-phone-scoring-open,.season-phone-sheet-close):active {
   filter:brightness(.88);box-shadow:inset 0 2px 4px #0008;
  }
@@ -2189,6 +2495,70 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
  }
 }
 /* short windows (1280x650, 1366x768): the plaque rides a little higher so it clears the two buttons */
+/* r100 Phoenix (B5): Turning Points on the Final Winner's results panel. Added only when the lines exist (panel.v10HasTurning).
+   Desktop: a third column beside SUMMARY and HONOURS inside the same gold frame (no new position, nothing over the faces or
+   the exits). Phones upright and sideways, and the upright tablet: a third tab, TURNING POINTS, beside SUMMARY and HONOURS.
+   Three ids, so these rules sit above the Final Winner's own phone and tablet rules. */
+#app #seasonEntry.v10FinalMode #stage-root .finalWinnerTurning { display:none; min-width:0; box-sizing:border-box; }
+#app #seasonEntry.v10FinalMode #stage-root .finalWinnerTurningHead { margin:0; padding:0; font:800 11px/1 var(--sd-font-condensed,sans-serif); letter-spacing:.16em; color:var(--sd-gold-300,#f2c45b); text-align:center; }
+#app #seasonEntry.v10FinalMode #stage-root .finalWinnerTurningList { display:grid; grid-auto-rows:minmax(0,1fr); margin:0; padding:0; list-style:none; min-height:0; }
+#app #seasonEntry.v10FinalMode #stage-root .finalWinnerTurningLine { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:10px; min-width:0; margin:0; padding:0; border-top:1px solid #c49d4944; }
+#app #seasonEntry.v10FinalMode #stage-root .finalWinnerTurningKicker { font:800 10px/1.1 var(--sd-font-condensed,sans-serif); letter-spacing:.12em; color:var(--sd-gold-300,#f2c45b); white-space:nowrap; }
+#app #seasonEntry.v10FinalMode #stage-root .finalWinnerTurningText { min-width:0; font:600 12px/1.25 var(--sd-font-condensed,sans-serif); letter-spacing:.02em; color:#f3ead2; overflow-wrap:break-word; }
+/* desktop, and the r91 in-between windows that keep the desktop panel with no tabs (761-900 wide and over 500 tall held sideways,
+   900 wide held upright under 960 tall). The column is kept only where sfTurningFit finds it fits (else v10TurningNoRoom: the
+   panel is exactly today's); the honours keep their natural width so no number runs into the column. */
+@media (min-width:901px) and (min-height:501px),
+       (min-width:761px) and (max-width:900px) and (min-height:501px) and (orientation:landscape),
+       (min-width:900px) and (max-width:900px) and (max-height:959px) and (orientation:portrait) {
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning:not(.v10TurningNoRoom) { grid-template-columns:minmax(0,31%) minmax(max-content,.9fr) minmax(0,1.1fr); }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning:not(.v10TurningNoRoom) .finalWinnerTurning {
+  display:grid; grid-template-rows:auto minmax(0,1fr); row-gap:calc(var(--fwu,10px)*.25); grid-row:1/-1; grid-column:3; overflow:hidden;
+  padding:calc(var(--fwu,10px)*.5) calc(var(--fwu,10px)*.8) calc(var(--fwu,10px)*.3); border-left:1px solid #b38d414d;
+ }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning .finalWinnerTurningHead { font-size:max(8.5px,calc(var(--fwu,10px)*.73)); letter-spacing:.09em; padding-bottom:calc(var(--fwu,10px)*.25); }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning .finalWinnerTurningKicker { font-size:max(9px,calc(var(--fwu,10px)*.66)); }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning .finalWinnerTurningText { font-size:max(12px,calc(var(--fwu,10px)*.9)); line-height:1.2; }
+}
+/* the upright tablet shows SUMMARY and HONOURS side by side; with Turning Points it takes the phone's three tabs instead */
+@media (min-width:700px) and (max-width:900px) and (min-height:960px) and (orientation:portrait) {
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning { grid-template-columns:minmax(0,1fr); grid-template-rows:48px minmax(0,1fr); }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning .finalWinnerTabInput { display:block; position:absolute; width:1px; height:1px; margin:0; opacity:0; clip-path:inset(50%); pointer-events:none; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning .finalWinnerPhoneTabs { position:relative; z-index:3; display:grid; grid-row:1; grid-column:1; height:48px; border-bottom:1px solid #d9b64e; background:rgb(6 8 11 / .9); }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning .finalWinnerPhoneTabs label { display:flex; align-items:center; justify-content:center; min-width:0; min-height:44px; color:var(--sd-text-secondary,#cfc6b0); font:700 13px/1 var(--sd-font-condensed,sans-serif); border-bottom:2px solid transparent; cursor:pointer; user-select:none; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning :is(.finalWinnerMetaStrip,.finalWinnerHonours,.finalWinnerTurning) { grid-row:2; grid-column:1; border-right:0; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning #finalWinnerTabSummary:checked~.finalWinnerPhoneTabs label[for="finalWinnerTabSummary"],
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning #finalWinnerTabHonours:checked~.finalWinnerPhoneTabs label[for="finalWinnerTabHonours"] {
+  color:var(--sd-gold-300,#f2c45b); border-bottom-color:var(--sd-gold-300,#f2c45b); background:linear-gradient(180deg,rgb(242 196 91 / .1),transparent);
+ }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning #finalWinnerTabSummary:checked~:is(.finalWinnerHonours,.finalWinnerTurning),
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning #finalWinnerTabHonours:checked~:is(.finalWinnerMetaStrip,.finalWinnerTurning) { display:none; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning .finalWinnerTurningText { font-size:16px !important; }
+}
+/* phones upright and sideways, and the tablet above: three tabs across; TURNING POINTS takes the panel like SUMMARY and HONOURS */
+@media (max-width:760px), (min-width:640px) and (min-height:340px) and (max-height:500px) and (orientation:landscape),
+       (min-width:700px) and (max-width:900px) and (min-height:960px) and (orientation:portrait) {
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning .finalWinnerPhoneTabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel.v10HasTurning .finalWinnerPhoneTabs label { letter-spacing:.06em; text-align:center; line-height:1.1; padding:0 2px; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~.finalWinnerPhoneTabs label[for="finalWinnerTabTurning"] {
+  color:var(--sd-gold-300,#f2c45b); border-bottom-color:var(--sd-gold-300,#f2c45b); background:linear-gradient(180deg,rgb(242 196 91 / .1),transparent);
+ }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~:is(.finalWinnerMetaStrip,.finalWinnerHonours) { display:none; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~.finalWinnerTurning {
+  display:grid; grid-template-rows:minmax(0,1fr); grid-column:1/-1; min-height:0; overflow:auto; padding:2px 12px 6px;
+ }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~.finalWinnerTurning .finalWinnerTurningHead { display:none; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~.finalWinnerTurning .finalWinnerTurningLine { grid-template-columns:minmax(0,1fr); align-content:center; row-gap:2px; padding:6px 0; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~.finalWinnerTurning .finalWinnerTurningLine:first-child { border-top:0; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~.finalWinnerTurning .finalWinnerTurningText { font-size:13px; }
+}
+/* short upright phones (375x667): the panel under the totals is about 140px tall, so the season kicker runs in at the start of
+   its line instead of taking a row of its own, and all three lines fit without a scroll */
+@media (max-width:760px) and (max-height:720px) and (orientation:portrait) {
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~.finalWinnerTurning .finalWinnerTurningLine { display:block; padding:5px 0; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~.finalWinnerTurning .finalWinnerTurningKicker { display:inline; margin-right:7px; }
+ #app #seasonEntry.v10FinalMode #stage-root .finalWinnerResultsPanel #finalWinnerTabTurning:checked~.finalWinnerTurning .finalWinnerTurningText { display:inline; font-size:13px; line-height:1.25; }
+}
 /* r73 polish. Review: the projected overall bar is sized min(620px,92vw) by the old app sheet, wider than the review
    panel on phones, so it stops at the panel's inner edge; the review lines take the game's condensed face instead of the
    system font; the review heading is focused on open for screen readers only (tabindex -1), so it draws no ring. */
@@ -2359,13 +2729,13 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
  }
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene { background:none; }
 }
-@media (min-width:640px) and (max-width:880px) and (min-height:340px) and (max-height:410px) and (orientation:landscape) {
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape) {
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene {
   background:#090b0e url("${assetUrl(BASE+"plates-v2/ENV_SEASON_RESULTS_PHONE_V2.webp")}") center top/cover no-repeat;
  }
 }
 @media (max-width:699px) and (orientation:portrait), (min-width:700px) and (max-width:900px) and (max-height:959px) and (orientation:portrait),
-       (min-width:640px) and (max-width:880px) and (min-height:340px) and (max-height:410px) and (orientation:landscape),
+       (max-width:900px) and (max-height:500px) and (orientation:landscape),
        (min-width:700px) and (max-width:900px) and (min-height:960px) and (orientation:portrait) {
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene::before { content:none; }
 }
@@ -2396,7 +2766,7 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
    Settings phones). The page still scrolls for the rest of the form and the review, and it ends with the band in its own
    place in the flow, so at the end of the scroll nothing sits under it. (:not(#seasonEntryError) only lifts the selector over
    the phone block's :is(...,#seasonEntryError) rule, which counts as an id.) */
-@media (max-width:760px), (max-width:1000px) and (orientation:landscape) and (max-height:520px) {
+@media (max-width:760px), (max-width:900px) and (orientation:landscape) and (max-height:520px) {
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .season-action-row:not(.hidden):not(#seasonEntryError),
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .season-review-panel>.seasonReviewActions:has(>button:not(.hidden):not([hidden])) {
   position:sticky;bottom:0;z-index:8;align-self:stretch;box-sizing:border-box;
@@ -2407,7 +2777,7 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
 }
 /* r95 house (Lane B) sideways phone: the band sits in the right-hand column only; it runs to the window edge on the right and keeps
    the column's own left edge, with the same 16px gutter inside, and its track grows to fit so the buttons clear the bottom edge. */
-@media (max-width:1000px) and (orientation:landscape) and (max-height:520px) {
+@media (max-width:900px) and (orientation:landscape) and (max-height:520px) {
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .season-action-row:not(.hidden):not(#seasonEntryError) {
   margin-left:0;padding-left:0;
  }
@@ -2455,7 +2825,7 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
    FINAL (1024x768, 1536x864). Those windows now use the page-scroll layout 1366x768 and 1920x1080 already use (same cards,
    same order; main is the only scroller). Below 1240px the forms are wider than the gap between the two
    managers, so the cards stay in front of the cut-out and rim-light layers, as on the fixed stage. */
-@media (min-width:901px) and (max-width:1239px) and (min-height:501px) and (max-height:800px) and (orientation:landscape) {
+@media (min-width:901px) and (max-width:1239px) and (max-height:800px) and (orientation:landscape) {
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .sd-stage__layer--ui { z-index:5; }
  /* the stadium plate fills the window from its top, as on the fixed stage (no black bands on 4:3 and 16:10 windows) */
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .sd-stage__registered {
@@ -2464,7 +2834,7 @@ html[data-motion-reduced="true"] #app #seasonEntry.seasonScreenV10:not(.v10Final
 }
 /* r90: windows wider than 16:9 (a windowed 1920x906 Chromebook, 2560x1080) fill the width with the stadium plate from its
    top instead of showing black bands at both sides; the faces keep their place across the width. */
-@media (min-width:901px) and (min-height:501px) and (min-aspect-ratio:16/9) and (orientation:landscape) {
+@media (min-width:901px) and (min-aspect-ratio:16/9) and (orientation:landscape) {
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage .sd-stage__registered {
   top:0!important;width:100vw!important;height:56.25vw!important;
  }
@@ -2599,6 +2969,17 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
 @media (min-width:1537px), (min-width:901px) and (min-height:865px){
   #app main:has(> #seasonEntry.seasonScreenV10.v10FinalMode:not(.hidden)){background-image:image-set(url("${assetUrl(BASE+"plates-hc/ENV_BOARD_PLATE_HC_V3_1920.webp")}") 1.25x)}
   html:is([data-assets="2"],[data-assets="3"],[data-assets="4"]) #app main:has(> #seasonEntry.seasonScreenV10.v10FinalMode:not(.hidden)){background-image:image-set(url("${assetUrl(BASE+"plates-hc/ENV_BOARD_PLATE_HC_V3_1920.webp")}") 1.25x,url("${assetUrl(BASE+"plates-hc/ENV_BOARD_PLATE_HC_V3_2X.webp")}") 2x)}
+}
+/* r100 H3 F1: a window wider than the room (16:9; 1920x866, 2560x1080) is covered edge to edge, with no flat side bands: the
+   room is drawn the window's width (one plate pixel = 100vw / 1536), its top where the hair clears the top bar by 10px, so the
+   extra height is cut from the counter at the bottom. Every slot is placed in plate pixels, so it moves with the room; the
+   plaque and the buttons ride up to stay on screen as on any short window. At 16:9 and narrower nothing changes. */
+@media (min-width:901px) and (min-height:501px) and (min-aspect-ratio:16/9) {
+ #app main:has(> #seasonEntry.seasonScreenV10.v10FinalMode:not(.hidden)) {
+  --fw-k:max(calc(100svh / 864),min(calc(100vw / 1536),calc(100svh / 864 * 1.4)));
+  --fw-drop:max(0px,calc(var(--sd-nav-top-h,52px) + 10px - 49 * var(--fw-k)));
+  background-size:auto calc(864 * var(--fw-k));
+ }
 }
 /* r91 old-art: upright windows wider than 900 keep this desktop layout; the room is drawn the window's width (one plate
    pixel = 100vw / 1536) instead of its height, so both men stay whole, and the wood colour carries on below. */
@@ -2771,10 +3152,10 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
 /* r91 L3 (1180x820, 1280x650, 1366x768): below 1500px the title picture is as wide as the gap between the two managers
    (they stand at 29.5% and 66.5% of the room), so its last letter stood on Nik's hair. It is centred between the faces
    (48% of the room) and narrowed to fit the gap; 1500px and wider keep the approved size. */
-@media (min-width:901px) and (max-width:1499px) and (min-height:501px) and (orientation:landscape) {
+@media (min-width:901px) and (max-width:1499px) and (orientation:landscape) {
  #app #seasonEntry.seasonScreenV10:not(.v10FinalMode) .v10SeasonStage #screen-title { left:29.8%; width:36.4%; }
 }
-@media (min-width:640px) and (max-width:880px) and (min-height:340px) and (max-height:410px) and (orientation:landscape) {
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape) {
  #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene { background-image:url("${assetUrl(BASE+"plates-hc/ENV_BOARD_PHONE_HC_V3.webp")}"); }
  html[data-assets="0"] #app #seasonEntry.seasonScreenV10 .v10SeasonStage .v10SeasonPhoneScene { background-image:url("${assetUrl(BASE+"plates-hc/ENV_BOARD_PHONE_HC_V3_590W.webp")}"); }
 }
@@ -2905,10 +3286,10 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
 #app #seasonEntry:not(.v10FinalMode) .v10SeasonStage .seasonGoldenCourseMark { flex:0 0 auto; width:10px; height:10px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff4c6,#e2b448 55%,#8a6418); box-shadow:0 0 0 1px rgba(255,231,163,.5); }
 #app #seasonEntry:not(.v10FinalMode) .v10SeasonStage .seasonGoldenCourse { grid-column:1 / -1; width:max-content; max-width:100%; margin:0 0 8px; }
 #app #seasonEntry:not(.v10FinalMode) .v10SeasonStage .seasonGoldenCourseLine { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); visibility:visible !important; }
-@media (min-width:901px) and (min-height:521px), (min-width:1001px) {
+@media (min-width:901px) {
  #app #seasonEntry:not(.v10FinalMode) .v10SeasonStage .seasonGoldenCourse { display:none; }
 }
-@media (max-width:900px), (max-width:1000px) and (max-height:520px) {
+@media (max-width:900px) {
  #app #seasonEntry:not(.v10FinalMode) .v10SeasonStage .seasonGoldenCourseLine { display:none; }
 }
 #app #seasonEntry.v10FinalMode :is(.seasonGoldenCourse,.seasonGoldenCourseLine,.seasonGoldenCourseReview) { display:none; }
@@ -2984,7 +3365,7 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
         const sdk=(root.CareerModeFirestoreBudget?.meterSdk||(s=>s))(services.firestoreSdk?.getDoc?services.firestoreSdk:await import(runtime.firebaseFirestoreModule));
         const result=await root.CareerModeSparkCompletedShowdownReader.readCompletedShowdown({firestore:services.firestore,firebaseSdk:{...services.firestoreSdk,getDoc:sdk.getDoc},user,rivalryId});
         if(result?.status==="completed"&&result.rivalryId===rivalryId&&result.projection)entry.history={authoritative:true,phase:"HISTORY_CONVERGED",rivalryId,projection:result.projection,setupConfirmedAt:Number.isFinite(result.setupConfirmedAt)?result.setupConfirmedAt:null};
-        else if(root.CareerModeSparkCompletedShowdownReader.permanentFailure?.(result)===true)entry.stopped=true;
+        else if(root.CareerModeSparkCompletedShowdownReader.permanentFailure?.(result)===true){entry.stopped=true;entry.permanent=true;}
       }).catch(()=>{}).then(()=>{entry.promise=null;if(!entry.history&&entry.attempts>=CLOSED_HISTORY_MAX_ATTEMPTS)entry.stopped=true;entry.retryAt=Date.now()+Math.min(30000,1000*2**Math.min(entry.attempts-1,5));wake();});
     }
     return closedHistoryReads.get(rivalryId).history;
@@ -2997,6 +3378,12 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
     const closed=state("CareerModeProductionSharedTerminalClose"),entry=closedHistoryReads.get(closed?.rivalryId);
     if(closed?.phase!=="CLOSED"||!entry)return;
     await entry.promise;
+    // Phoenix r100 FR4-01 (Fable FR4): six failed reads in a row (Wi-Fi with no internet: the browser still says online, so all
+    // six run) used to stop them for the life of the page, and Final Winner kept "Trophy credits are unavailable" after the
+    // connection came back. The cap still ends the automatic retries, but a reconnect or the player coming back to the tab
+    // allows one more read each time (attempts stays at the cap, so a failure stops again at once). A failure stored in the
+    // game itself (permanent) stays stopped.
+    if(entry.stopped&&!entry.history&&!entry.permanent&&!entry.promise&&entry.retryTimer===null){entry.stopped=false;entry.attempts=CLOSED_HISTORY_MAX_ATTEMPTS-1;entry.retryAt=0;}
     if(entry.history||entry.stopped||entry.retryTimer!==null||!sfDetailsVisible())return;
     entry.retryTimer=root.setTimeout(()=>{entry.retryTimer=null;if(sfDetailsVisible()&&state("CareerModeProductionSharedTerminalClose")?.rivalryId===closed.rivalryId)wake();},Math.max(0,entry.retryAt-Date.now()));
   }
@@ -3051,8 +3438,8 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
     if(installed)return true;installed=true;
     root.SEASON_RESULTS_APP=true;root.FINAL_WINNER_APP=true;root.STANDINGS_APP=true;
     const loader=root.CareerModeV10Screens.install();
-    loader.register("seasonEntry",{auto:false,hold:true,css:["season-results/season-results.css","final-winner/final-winner.css","season-results/app.css"],js:[["v10-season-results","season-results/season-results.js",()=>typeof root.ShowdownSeasonResultsBoot==="function"],["v10-final-winner","final-winner/final-winner.js",()=>typeof root.ShowdownFinalWinnerBoot==="function"]],prepare:()=>Promise.all([prepare("season-results"),prepare("final-winner"),sfEnsureChip()]),frame:seasonScreenSource,mount:(frame,host)=>sfKeepFocus(()=>renderSeason(frame,host)),unmount:host=>sfKeepFocus(()=>{finalSeasonReview=false;restoreFinal(host);})});
-    loader.register("standings",{auto:false,hold:true,css:["standings/standings.css","season-results/app.css"],js:[["v10-standings","standings/standings.js",()=>typeof root.ShowdownStandingsBoot==="function"]],prepare:()=>Promise.all([prepare("standings"),standingsModules(),sfEnsureChip()]),frame:()=>standingsFrames(currentRivalry(),currentCareer()),mount:renderStandings,unmount(host){host.firstElementChild?.v10StageHandle?.destroy();host.replaceChildren();}});
+    loader.register("seasonEntry",{auto:false,hold:true,css:["season-results/season-results.css","final-winner/final-winner.css","season-results/app.css"],js:[["v10-season-results","season-results/season-results.js",()=>typeof root.ShowdownSeasonResultsBoot==="function"],["v10-final-winner","final-winner/final-winner.js",()=>typeof root.ShowdownFinalWinnerBoot==="function"]],prepare:()=>Promise.all([prepare("season-results"),prepare("final-winner"),sfEnsureChip(),sfEnsureTurning()]),frame:seasonScreenSource,mount:(frame,host)=>sfKeepFocus(()=>renderSeason(frame,host)),unmount:host=>sfKeepFocus(()=>{finalSeasonReview=false;restoreFinal(host);})});
+    loader.register("standings",{auto:false,hold:true,css:["standings/standings.css","season-results/app.css"],js:[["v10-standings","standings/standings.js",()=>typeof root.ShowdownStandingsBoot==="function"]],prepare:()=>Promise.all([prepare("standings"),standingsModules(),sfEnsureChip(),sfPrepareKeptStandings()]),frame:()=>standingsFrames(currentRivalry(),currentCareer()),mount:renderStandings,unmount(host){host.firstElementChild?.v10StageHandle?.destroy();host.replaceChildren();}});
     installStandingsRoute();installChampionBack();
     // r87 Touchline Gazette: its own page after Season Results (CONTINUE TO SEASON N+1) and after Final Winner (its exits).
     // Small and loaded here with the screens it follows; its paper, sheet and copy load only when a paper is due.
@@ -3066,9 +3453,13 @@ html:is([data-motion-reduced="true"],[data-reduced-motion="true"]) #app #seasonE
     root.addEventListener?.("career-mode-shared-history-convergence-state-change",()=>sfRetainHistory(state("CareerModeProductionSharedHistoryConvergence")));
     root.addEventListener?.("online",sfRetryClosedHistory);
     root.document.addEventListener("visibilitychange",sfRetryClosedHistory);
-    root.document.addEventListener("career-mode-screen-shown",()=>{signature="";followPair();if(root.getActiveScreenName?.()==="standings")refreshStandingsCareer();wake();});
+    root.document.addEventListener("career-mode-screen-shown",()=>{signature="";followPair();if(root.getActiveScreenName?.()==="standings")refreshStandingsCareer();sfStandingsShown(root.getActiveScreenName?.());wake();});
+    root.addEventListener?.("career-mode-standings-retry",sfRetryStandingsCareer);
+    root.addEventListener?.("career-mode-standings-check-again",sfStandingsCheckAgain);
     followPair();
     wake();return true;
   }
-  return Object.freeze({finalFrame,goldenCourse,goldenCourseChips:sfGoldenCourse,goldenScreenMarkup:goldenMarkup,seasonScreenSource,rematchFrame,standingsFrames,skinSeason,reviewFinalSeason,installChampionBack,gazetteHistory:()=>sfGazetteHistory,install:installResults});
+  // Phoenix W5: a new Showdown (or the ended one let go on Home) puts this module's Showdown data back to a fresh page's (the reset in js/persistentNikDanielPair.js).
+  try{(root.CareerModeShowdownClears||(root.CareerModeShowdownClears={}))["showdown-champion"]=()=>{retainedHistory=null;sfGazetteHistory=null;};}catch(_error){}
+  return Object.freeze({keptShowdownView:sfKeptShowdownView,finalFrame,goldenCourse,goldenCourseChips:sfGoldenCourse,goldenScreenMarkup:goldenMarkup,seasonScreenSource,rematchFrame,standingsFrames,skinSeason,reviewFinalSeason,installChampionBack,gazetteHistory:()=>sfGazetteHistory,install:installResults});
 });

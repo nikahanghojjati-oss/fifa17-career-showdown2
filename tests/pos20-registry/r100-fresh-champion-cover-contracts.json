@@ -1,0 +1,9 @@
+{
+  "path": "tests/contracts/r100-fresh-champion-cover-contracts.cjs",
+  "patterns": [
+    "^js/ssjr\\.js$",
+    "^js/productionSharedJourneyEntry\\.js$",
+    "^tests/contracts/r100\\-fresh\\-champion\\-cover\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-fresh\\-champion\\-cover\\-contracts\\.json$"
+  ]
+}

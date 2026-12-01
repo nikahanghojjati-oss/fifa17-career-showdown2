@@ -1,0 +1,9 @@
+{
+  "path": "tests/contracts/r100-fr8-startup-clock-contracts.cjs",
+  "patterns": [
+    "^js/v10Screens\\.js$",
+    "^js/ssjr\\.js$",
+    "^tests/contracts/r100\\-fr8\\-startup\\-clock\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-fr8\\-startup\\-clock\\-contracts\\.json$"
+  ]
+}

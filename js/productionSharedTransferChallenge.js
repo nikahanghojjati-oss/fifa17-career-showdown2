@@ -22,7 +22,7 @@
   const witnessedByContext=new Map();
   let fastWaitKey="",fastWaitSince=0;
   // The reason the roulette could not start on this phone (shown on the dashboard and on Career Start), or "" (Fable F2-05).
-  let rouletteError="",primePackLoadError=false;
+  let rouletteError="",primePackLoadError=false,primePackStopKey="",primePackNetSeq=0,primePackOnlineHeld=false;
   const PSTC_PRIME_PACK_TEXT="Prime Pack could not load. Check the connection and tap again.";
   const PSTC_ROULETTE_TEXT=Object.freeze({
     load:"The roulette could not load. Check the connection and tap again.",
@@ -60,6 +60,7 @@
   async function pstcEnsureDependencies(){
     if(typeof root.ensureGameplayModules==="function")await root.ensureGameplayModules();
     else if(typeof root.ensureGameplayRuntime==="function")await root.ensureGameplayRuntime();
+    pstcTapMemoryLoad();
     await pstcLoadScript("ssjr-production-setup","js/productionSharedShowdownSetup.js",()=>root.CareerModeProductionSharedShowdownSetup);
     await pstcLoadScript("ssjr-production-career-start","js/productionSharedCareerStart.js",()=>root.CareerModeProductionSharedCareerStart);
     await pstcLoadScript("ssjr-transfer-protocol","js/sharedTransferChallenge.js",()=>root.CareerModeSharedTransferChallenge);
@@ -90,13 +91,21 @@
   function pstcMonotonicNow(){const value=Number(root.performance&&typeof root.performance.now==="function"?root.performance.now():Number.NaN);if(!Number.isFinite(value)||value<0)pstcFail("TRANSFER_CLOCK_UNAVAILABLE","A steady clock is not available here, and the Transfer War needs one.");return value;}
   function pstcClockReady(request){return Boolean(request&&clockContextKey===request.key&&Number.isFinite(clockServerEpochMs)&&clockServerEpochMs>0&&Number.isFinite(clockPerformanceMs));}
   function pstcAuthoritativeNow(request=pstcRequestContext()){if(!pstcClockReady(request))pstcFail("TRANSFER_CLOCK_UNAVAILABLE","The Transfer War has no server time yet. Try again in a moment.");return Math.floor(clockServerEpochMs+Math.max(0,pstcMonotonicNow()-clockPerformanceMs));}
+  function pstcAuthStoreHidden(error){return /Database is closing\/hidden/.test(String(error?.message||""))||root.document?.visibilityState==="hidden";}
+  // One bounded wait: resolves true once the page is shown, false after HIDDEN_WAIT_MS still hidden (nothing is read meanwhile).
+  const HIDDEN_WAIT_MS=15*60*1000;
+  function pstcPageShown(limitMs=HIDDEN_WAIT_MS){const doc=root.document;if(!doc||doc.visibilityState!=="hidden"||typeof doc.addEventListener!=="function")return Promise.resolve(true);return new Promise(resolve=>{let timer=null;const finish=shown=>{if(timer!==null)root.clearTimeout?.(timer);timer=null;doc.removeEventListener("visibilitychange",done);root.removeEventListener?.("pageshow",done);resolve(shown);};const done=()=>{if(doc.visibilityState!=="hidden")finish(true);};doc.addEventListener("visibilitychange",done);root.addEventListener?.("pageshow",done);timer=root.setTimeout?.(()=>finish(false),limitMs)??null;});}
   async function pstcEnsureServerClock(user,request){
     if(!request||!pstcRequestMatches(request))return false;
     const monotonicNow=pstcMonotonicNow();
     if(pstcClockReady(request)&&Number.isFinite(clockRefreshPerformanceMs)&&monotonicNow-clockRefreshPerformanceMs<CLOCK_REFRESH_MS)return true;
     if(!user||typeof user.getIdTokenResult!=="function")pstcFail("TRANSFER_CLOCK_UNAVAILABLE","Server time is not available right now.");
-    const requestPerformanceMs=pstcMonotonicNow();
-    const token=await user.getIdTokenResult(true);
+    let requestPerformanceMs=pstcMonotonicNow(),token;
+    // r100 W4: the remembered sign-in lives in Firebase's IndexedDB store, which Firebase closes while the page is hidden (a
+    // locked phone), so a fresh token cannot be stored then ("Database is closing/hidden"). Ask once more when the page is shown; a page
+    // that stays hidden, or a second failure, surfaces the error as before.
+    try{token=await user.getIdTokenResult(true);}
+    catch(error){if(!pstcAuthStoreHidden(error)||!await pstcPageShown())throw error;if(!pstcRequestMatches(request))return false;requestPerformanceMs=pstcMonotonicNow();token=await user.getIdTokenResult(true);}
     if(!pstcRequestMatches(request))return false;
     const issuedAtEpochMs=Date.parse(String(token?.issuedAtTime||""));
     if(!Number.isFinite(issuedAtEpochMs)||issuedAtEpochMs<=0)pstcFail("TRANSFER_CLOCK_UNAVAILABLE","The server sent a time the game cannot use.");
@@ -116,7 +125,15 @@
       let saved=null;try{const storageKey=pstcViewingStorageKey();if(storageKey)saved=JSON.parse(root.readStorageValue?.(storageKey)||"null");}catch(_error){}
       witnessedByContext.set(scope,new Set(Array.isArray(saved)?saved.filter(phase=>REPLAY_PHASES.includes(phase)||phase==="RESULTS_VIEWED"):[]));
     }
-    return witnessedByContext.get(scope);
+    // Phoenix W2 (fresh device): a phase this manager acted in, by the shared record, was on his screen, whichever device it
+    // was: his own locked guesses mean he saw the window and the guesses, his own locked signings mean he saw the signings.
+    // So a phone swapped in later never replays them; the device note stays only a speed-up. The verdicts still show once here.
+    const witnessed=witnessedByContext.get(scope),role=view?.managerRole,state=view?.state;
+    if(state&&(role==="playerOne"||role==="playerTwo")&&key===viewContextKey){
+      if(Array.isArray(state.guessLockedRoles)&&state.guessLockedRoles.includes(role)){witnessed.add("WINDOW_OPEN");witnessed.add("GUESS_ENTRY");}
+      if(Array.isArray(state.signingLockedRoles)&&state.signingLockedRoles.includes(role)){witnessed.add("WINDOW_OPEN");witnessed.add("GUESS_ENTRY");witnessed.add("SIGNING_ENTRY");}
+    }
+    return witnessed;
   }
   function pstcCanResumeResults(){return Boolean(pstcCanRoute()&&view.state?.phase==="COMPLETED"&&!pstcReplayPhase()&&REPLAY_PHASES.every(phase=>pstcWitnessSet(viewContextKey).has(phase))&&pstcWitnessSet(viewContextKey).has("RESULTS_VIEWED"));}
   // r93 O1 (HUNT_AREAS_1_2, Nik's pick 2026-11-15): this phone has not shown this manager the completed Transfer War yet (a
@@ -179,7 +196,7 @@
     if(!request)return null;
     const ctx=await pstcProviderOptions(request,light,expiryOnly);if(!ctx||!pstcRequestMatches(request,ctx)||(expiryOnly&&pstcExpiryPaused()))return null;
     const result=pstcResultError(await provider.read(ctx.options),"The Transfer War could not load.");if(!pstcRequestMatches(request,ctx))return null;
-    if(!pstcBindView(result,ctx,request))return null;if(pstcTransferScreenVisible())pstcPrepareReplay();pstcSetError("");pstcRender();pstcDecorateDashboard();return view;
+    if(!pstcBindView(result,ctx,request))return null;if(pstcTransferScreenVisible())pstcPrepareReplay();pstcSetError("");pstcRender();pstcDecorateDashboard();pstcTapResend(request);return view;
   }
   // Routine polls and concurrent-expiry reconciliation must not replenish the automatic retry budget. A poll that lands while
   // a wake refresh failed still counts as the fresh authority that wake was waiting for, so expiry cannot stay paused forever.
@@ -223,8 +240,36 @@
   const PLAIN_PROVIDER_CODES=Object.freeze({TRANSFER_ROULETTE_PENDING:"Both managers spin the roulette before the Transfer War opens.",TRANSFER_SIGNINGS_INVALID:"Check each signing: a player name (80 characters at most), a previous league and a nationality.",TRANSFER_GUESSES_INVALID:"Check each guess: choose a FIFA 17 league or nationality."});
   function pstcCapSigningNames(){if(!root.document)return;for(const prefix of ["p1","p2"])for(let i=1;i<=3;i+=1){const input=pstcField(`${prefix}Signing${i}Name`);if(input&&typeof input.setAttribute==="function")input.setAttribute("maxlength",String(SIGNING_NAME_MAX));}}
   function pstcErrorText(error,fallback){const quota=root.CareerModeFirestoreBudget?.quotaMessage?.(error);if(quota)return quota;if(error&&error.repeatedRefusal===true)return PSTC_REFUSED_TEXT;const code=String(error?.code||""),message=String(error?.message||"");if(error&&error.plain===true&&message)return message;if(error&&error.providerResult!==true&&message&&message!==code&&!/\b\w+(?:[-_/]\w+)+\b|[(){}]|undefined|null/.test(message))return message;if(PLAIN_PROVIDER_CODES[code])return PLAIN_PROVIDER_CODES[code];if(/unavailable|deadline|offline|network|aborted/i.test(code))return PSTC_CONNECTION_TEXT;if(/permission/i.test(code))return PSTC_SESSION_TEXT;/* r87: never a raw code on screen */return fallback;}
-  async function pstcMutate(method,payload={}){
-    const request=pstcRequestContext();if(!request||busy||pstcReplayPhase()||(method==="advanceExpiredWindow"&&pstcExpiryPaused()))return false;busy=true;pstcSetError("");pstcRender();
+  // Phoenix W3 (one shared tap memory, js/sharedTapMemory.js): LOCK MY GUESSES and LOCK MY SIGNINGS are noted on this phone
+  // before they are sent, with what was locked. If the tab dies before the lock is known to have landed, the reopened screen
+  // sends the same lock once by itself after its own read, only while that read shows this manager's lock still open in that
+  // same phase (the Rules still judge it by server time, so a late lock is refused exactly as a tap would be). A note never
+  // outlives its season or its Showdown. Without the helper every tap works exactly as before.
+  const PSTC_TAP_STEP=Object.freeze({lockGuesses:"transferGuess",lockSignings:"transferSigning"});
+  function pstcTapMemory(){try{return root.CareerModeSharedTapMemory||null;}catch(_error){return null;}}
+  let tapMemoryLoading=null,tapResendKey="";
+  function pstcTapMemoryLoad(){if(!tapMemoryLoading)tapMemoryLoading=pstcLoadScript("shared-tap-memory","js/sharedTapMemory.js",()=>root.CareerModeSharedTapMemory).then(()=>pstcTapMemory(),()=>{tapMemoryLoading=null;return null;});return tapMemoryLoading;}
+  function pstcTapScope(method,request,role=view?.managerRole){return request&&PSTC_TAP_STEP[method]&&(role==="playerOne"||role==="playerTwo")?{rivalryId:request.rivalryId,season:request.seasonNumber,step:PSTC_TAP_STEP[method],role}:null;}
+  function pstcTapNote(method,request,payload){try{const scope=pstcTapScope(method,request);if(scope)pstcTapMemory()?.note?.(scope,{operationId:pstcRandomOperationId().replace(/^transfer_op_/,"tap_"),payload});}catch(_error){}}
+  function pstcTapClear(method,request,role){try{const scope=pstcTapScope(method,request,role);if(scope)pstcTapMemory()?.clear?.(scope);}catch(_error){}}
+  function pstcTapPending(method){const state=view?.state,role=view?.managerRole;if(!state||!role)return false;if(method==="lockGuesses")return state.phase==="GUESS_ENTRY"&&!state.guessLockedRoles?.includes(role);if(method==="lockSignings")return state.phase==="SIGNING_ENTRY"&&!state.signingLockedRoles?.includes(role);return false;}
+  function pstcTapResend(request){
+    if(!request||!view||viewContextKey!==request.key||!view.managerRole||busy||pstcReplayPhase())return false;
+    const memory=pstcTapMemory();if(!memory){void pstcTapMemoryLoad().then(loaded=>{if(loaded&&pstcRequestMatches(request))pstcTapResend(request);});return false;}
+    try{memory.moveOn?.({rivalryId:request.rivalryId,season:request.seasonNumber});}catch(_error){}
+    for(const method of ["lockGuesses","lockSignings"]){
+      const scope=pstcTapScope(method,request);if(!scope||!memory.peek?.(scope))continue;
+      const note=memory.takeForResend(scope,{pending:pstcTapPending(method),live:{rivalryId:request.rivalryId,season:request.seasonNumber}});
+      const key=method==="lockGuesses"?"guesses":"signings";
+      if(!note||!note.payload||!Array.isArray(note.payload[key]))continue;
+      const once=`${request.key}|${method}`;if(tapResendKey===once)return false;tapResendKey=once;
+      if(typeof root.setTimeout==="function")root.setTimeout(()=>{if(pstcRequestMatches(request))void pstcMutate(method,{[key]:note.payload[key]},{resend:true});},0);
+      return true;
+    }
+    return false;
+  }
+  async function pstcMutate(method,payload={},{resend=false}={}){
+    const request=pstcRequestContext();if(!request||busy||pstcReplayPhase()||(method==="advanceExpiredWindow"&&pstcExpiryPaused()))return false;if(!resend)pstcTapNote(method,request,payload);const tapRole=view?.managerRole;busy=true;pstcSetError("");pstcRender();
     try{
       return await pstcQueueProvider(async()=>{
         for(let attempt=0;;attempt+=1){
@@ -232,6 +277,7 @@
           const ctx=await pstcProviderOptions(request,false,method==="advanceExpiredWindow");if(!ctx||!pstcRequestMatches(request,ctx)||(method==="advanceExpiredWindow"&&pstcExpiryPaused()))return false;
           const current=pstcResultError(await provider.read(ctx.options),"The Transfer War did not refresh. Try again.");if(!pstcRequestMatches(request,ctx))return false;
           if(method==="advanceExpiredWindow"&&pstcExpiryPaused())return false;
+          if(pstcTapScope(method,request,tapRole)&&pstcOutcomeShown(method,current))pstcTapClear(method,request,tapRole);
           if(attempt>0&&pstcOutcomeShown(method,current)){if(pstcBindView(current,ctx,request)){pstcSetError("");if(pstcTransferScreenVisible())pstcPrepareReplay();pstcRender();pstcDecorateDashboard();}return true;}
           const options={...ctx.options,nowEpochMs:pstcAuthoritativeNow(request),operationId:pstcRandomOperationId(),baseRevision:Number(current.revision||0),...payload};
           let result;
@@ -242,6 +288,7 @@
             if(method==="advanceExpiredWindow"){try{if(!pstcExpiryPaused())await pstcRefreshNow(request,false,true);}catch(_refreshError){}pstcExpiryPermissionRefused(error,request);return true;}
             continue;
           }
+          pstcTapClear(method,request,tapRole);
           if(!pstcRequestMatches(request,ctx))return true;
           // F2-08 (Fable job 2): the write result carries the public state only. Keep this manager's own inputs (the read at the
           // top plus what was just locked) so the sealed rows stay on screen, and the rival's as last read.
@@ -256,7 +303,8 @@
         }
       });
     }catch(error){if(method==="advanceExpiredWindow")pstcExpiryPermissionRefused(error,request);if(pstcRequestMatches(request)){pstcSetError(pstcErrorText(error,"The Transfer War did not update. Try again."));pstcReport("Could not update the Transfer War",error);}return false;}
-    finally{busy=false;if(pstcRequestMatches(request))pstcRender();}
+    // Phoenix W3: the attempt got its answer on this page, so the note is done (it only serves a tab that died before it).
+    finally{if(PSTC_TAP_STEP[method])pstcTapClear(method,request,tapRole);busy=false;if(pstcRequestMatches(request))pstcRender();}
   }
   // ---- F2-08: a lock that is saved while its verdicts are still loading ----
   let savedPendingKey="",savedRetryTimer=null,savedRetryCount=0;
@@ -392,7 +440,36 @@
     const results=await Promise.all(Array.from({length:request.seasonNumber-1},(_,i)=>pstcRouletteVerdicts(request,i+1)));
     for(const result of results){if(!result||result.ok!==true)pstcFail("TRANSFER_ROULETTE_CHECK_FAILED",PSTC_BLOCKED_CHECK_TEXT);earlier.push(result.verdicts);hits.push(result.hits||null);}
     hits[request.seasonNumber]=await pstcCurrentHits(request,role);
+    await pstcReplayMissingHits(request,role,hits);
     return pstcRouletteBlocked(earlier,hits,request.seasonNumber,role);
+  }
+  // FR6-03 (Fable FR6, 3.0 RC): a season whose spin mark lost its outcome (a bare mark: the mark is there, the shot is not;
+  // js/sparkSharedTransferChallenge.js reads it as null) left LOCK with no shot bar for it, while the squad step replays that
+  // shot (js/squadSheetStep.js sqsHistory, "spin mark lost its outcome") and keeps the man out. LOCK now asks the very same
+  // replay (pstcSquadReplayHits: the roulette engine on that season's two locked squads and its Chamber Men cylinders), so
+  // a refusal is still exactly an engine bar. Only for such a season (a whole outcome reads nothing more); a replay that
+  // cannot run refuses with the TRY AGAIN words, as the squad step does, never a lock accepted unchecked.
+  async function pstcReplayMissingHits(request,role,hits){
+    const missing=[];for(let k=1;k<=request.seasonNumber;k+=1)if(!(hits[k]&&hits[k][role]))missing.push(k);
+    if(!missing.length)return hits;
+    const fail=()=>pstcFail("TRANSFER_ROULETTE_CHECK_FAILED",PSTC_BLOCKED_CHECK_TEXT);
+    const confirmedAtMs=pstcSetupState()?.setupUpdatedAtMs;if(!Number.isFinite(confirmedAtMs)||!view?.managerRole)fail();
+    const steps=await pstcSquadSteps();if(!steps)fail();
+    const ctx=pstcSquadContext(request,"pre",null);
+    // A Showdown the squad step does not play (none in 3.0) replays nothing there either: the engine's own rule, as before.
+    if(typeof steps.step.applies==="function"&&!steps.step.applies(ctx))return hits;
+    ctx.special=await pstcSquadSpecial(steps,request,confirmedAtMs,ctx.clubs);if(ctx.special===undefined)fail();
+    const provided=await pstcProviderOptions(request,true);if(!provided?.options)fail();
+    const options=provided.options,io={firestore:options.firestore,sdk:options.firebaseSdk,rivalryId:options.rivalryId,sessionId:options.sessionId,deviceId:options.deviceId};
+    // Codex P2 on #1676: a replay reads season k's boards, which replay earlier seasons' lost shots (either manager's) through
+    // ctx.replayHits on a board-cache miss, exactly as pstcSquadFirst and pstcSquadAfterTransfers wire it.
+    ctx.replayHits=k=>pstcSquadReplayHits(request,ctx,io,steps,confirmedAtMs,k);
+    for(const k of missing){
+      let replayed=null;try{replayed=await pstcSquadReplayHits(request,ctx,io,steps,confirmedAtMs,k);}catch(_error){replayed=null;}
+      if(!replayed||!replayed[role])fail();
+      hits[k]={...(hits[k]||{}),[role]:replayed[role]};
+    }
+    return hits;
   }
   function pstcBlockedNow(request=pstcRequestContext(),role=view?.managerRole){
     // r91 cut fix: every Showdown with a readable confirm time plays the roulette (step 2 removed the provider's old
@@ -525,7 +602,7 @@
     const target=event?.target,role=view?.managerRole;if(!target?.id||!role||!pstcSharedMarker())return;
     const prefix=pstcGuessPrefix(role);if(!new RegExp(`^${prefix}Guess[1-3](Type|Value)$`).test(target.id))return;
     if(view?.state?.phase!=="GUESS_ENTRY"||view.state.guessLockedRoles?.includes(role))return;
-    pstcSaveGuessDraft(role);
+    pstcTapClear("lockGuesses",pstcRequestContext(),role);pstcSaveGuessDraft(role);
     // The selector fills its canonical id in its own input handler, which runs after this capture handler; save once more when it has.
     if(typeof root.setTimeout==="function")root.setTimeout(()=>{if(view?.managerRole===role)pstcSaveGuessDraft(role);},0);
   }
@@ -617,7 +694,7 @@
     const refresh=pstcEnsureRefreshButton();pstcDisable(refresh,busy||isReplay);return true;
   }
   function pstcEnsureRefreshButton(){let button=pstcField("refreshSharedTransferChallenge");if(button)return button;const actions=root.document&&root.document.querySelector("#transferChallenge .transferTimerActions");if(!actions)return null;button=root.document.createElement("button");button.id="refreshSharedTransferChallenge";button.className="menuButton";button.type="button";button.textContent="REFRESH";button.addEventListener("click",event=>{event.preventDefault();if(pstcReplayPhase())return;void pstcRefresh().catch(error=>{pstcSetError(pstcErrorText(error,"The Transfer War did not refresh. Try again."));pstcReport("Unable to refresh Shared Transfer Challenge",error);});});actions.append(button);return button;}
-  function pstcDecorateDashboard(){if(!root.document||!pstcSharedMarker())return false;const currentKey=pstcCurrentContextKey();if(viewContextKey&&currentKey&&viewContextKey!==currentKey)return false;const button=pstcField("seasonPrimaryAction"),status=pstcField("dashboardTransferStatus"),state=view?.state||null;if(!button||!status)return false;button.dataset.sharedTransferChallenge="true";button.disabled=Boolean(openPromise);if(openPromise){button.setAttribute("aria-busy","true");button.textContent="OPENING TRANSFER WAR…";return true;}if(button.hasAttribute("aria-busy"))button.removeAttribute("aria-busy");const season=view?.seasonNumber||(()=>{try{return pstcSeason();}catch(_error){return 1;}})();if(!state){button.textContent=`START SEASON ${season} TRANSFER WAR`;status.textContent="Transfer War: ready";}else if(state.phase==="WINDOW_OPEN"){button.textContent="OPEN TRANSFER WAR";status.textContent="Transfer War: window live";}else if(state.phase==="GUESS_ENTRY"){button.textContent="ENTER GUESSES";status.textContent="Transfer War: guesses";}else if(state.phase==="SIGNING_ENTRY"){button.textContent="ENTER SIGNINGS";status.textContent="Transfer War: signings";}else{button.textContent="VIEW TRANSFER VERDICTS";status.textContent="Transfer War: complete";}if(rouletteError)status.textContent=rouletteError;else if(primePackLoadError)status.textContent=PSTC_PRIME_PACK_TEXT;return true;}
+  function pstcDecorateDashboard(){if(!root.document||!pstcSharedMarker())return false;const currentKey=pstcCurrentContextKey();if(viewContextKey&&currentKey&&viewContextKey!==currentKey)return false;const button=pstcField("seasonPrimaryAction"),status=pstcField("dashboardTransferStatus"),state=view?.state||null;if(!button||!status)return false;button.dataset.sharedTransferChallenge="true";button.disabled=Boolean(openPromise);if(openPromise){button.setAttribute("aria-busy","true");button.textContent="OPENING TRANSFER WAR…";return true;}if(button.hasAttribute("aria-busy"))button.removeAttribute("aria-busy");const season=view?.seasonNumber||(()=>{try{return pstcSeason();}catch(_error){return 1;}})();if(!state){button.textContent=pstcPrimePackIsNext()?"CONTINUE TO THE PRIME PACK":`START SEASON ${season} TRANSFER WAR`;status.textContent="Transfer War: ready";}else if(state.phase==="WINDOW_OPEN"){button.textContent="OPEN TRANSFER WAR";status.textContent="Transfer War: window live";}else if(state.phase==="GUESS_ENTRY"){button.textContent="ENTER GUESSES";status.textContent="Transfer War: guesses";}else if(state.phase==="SIGNING_ENTRY"){button.textContent="ENTER SIGNINGS";status.textContent="Transfer War: signings";}else{button.textContent="VIEW TRANSFER VERDICTS";status.textContent="Transfer War: complete";}if(rouletteError)status.textContent=rouletteError;else if(primePackLoadError)status.textContent=PSTC_PRIME_PACK_TEXT;return true;}
   // r88 Chamber Men (Nik 2026-11-02): before this season's roulette, both managers play a 7-round shootout; each goal loads one
   // live round in the rival's cylinder (js/chamberMen.js). false keeps the window shut: he went back to Showdown Home, or the step or its result could
   // not load (the dashboard says so; tapping again comes back). On true, chamberGate holds this season's two cylinders.
@@ -639,7 +716,10 @@
         resync:()=>{clockRefreshPerformanceMs=Number.NaN;return pstcEnsureServerClock(options.user,request);}};
       // The Transfer War started, so both managers spun with this season's cylinders already (their marks hold the outcome):
       // nothing finished is shown again and the roulette is passed too.
-      if(view.state){step.markDone(ctx);return true;}
+      // Phoenix W2 (fresh device): this manager's own spin mark for this season is on the server, so he finished this season's
+      // Chamber Men and roulette (the mark is written by the roulette's last tap). A phone swapped in after that goes straight
+      // on; nothing finished is shown again. The shared record decides, this phone's done note is only a speed-up.
+      if(view.state||pstcOwnSpinSaved(request)){step.markDone(ctx);return true;}
       const go=await step.run(ctx,io);
       if(go!==true){if(!step.wentHome?.())rouletteError=PSTC_ROULETTE_TEXT.chamberLoad;return false;}
       const cylinders=await step.cylinders(ctx,io);
@@ -661,6 +741,9 @@
       // squad screen: the wait says to update that phone (the roulette's own signal, the version on his spin mark).
       rivalBehind:stage==="pre"&&!view.state&&pstcSpunBeforeSquads(view.spinMarks?.[rival])};
   }
+  // Phoenix W2: this manager's own spin mark for this season, from the Transfer Challenge read just made for this request (no
+  // new read). Only before the window starts (once it has, view.state already says both spun).
+  function pstcOwnSpinSaved(request){const role=view?.managerRole;return Boolean(view&&request&&viewContextKey===request.key&&!view.state&&(role==="playerOne"||role==="playerTwo")&&view.spinMarks&&view.spinMarks[role]);}
   // M1 (2.4.0 hunt): a spin mark saved by a roulette engine before squad sheets (js/rosterRoulette.js ENGINE_REVISION 3 is the
   // first that spins on the two locked "pre" squads; a version reads rr4.<revision>.<hash>). Only a whole outcome counts; a
   // bare mark (true) or anything unreadable is not taken as "before squads".
@@ -690,6 +773,8 @@
       if(!view||!view.managerRole||!request)return true;
       // The Transfer War started: both squads were locked and the roulette spun on them (nothing finished is shown again).
       if(view.state)return true;
+      // Phoenix W2: his own spin mark is saved, so both squads were locked before it (the roulette waits for both): straight on.
+      if(pstcOwnSpinSaved(request))return true;
       // M1 (2.4.0 hunt): both managers already spun this season's roulette on a version before squads (an update in the middle
       // of the Showdown): that roulette is settled without squads, so no squad is asked for it. From the marks the Transfer
       // Challenge read just made; a season spun on squads (or not spun yet) still asks as before.
@@ -809,7 +894,9 @@
       if(typeof step.ensureDraw==="function"&&!await step.ensureDraw()){rouletteError=PSTC_ROULETTE_TEXT.draw;return false;}
       rouletteGate={key:request.key,applies:pstcRouletteAppliesTo(confirmedAtMs,step)};
       // Done on this browser before (or the step does not run for this manager): his mark still goes to the server once.
-      if(!step.decide(ctx)){rouletteClearedKey=request.key;await pstcAfterSpin(request);return true;}
+      // Phoenix W2: his own spin mark is saved (another device, or cleared storage): the roulette is finished for him, its
+      // result card was read before that mark was written. Only the rival's spin can still be waited for (the dashboard says so).
+      if(pstcOwnSpinSaved(request)||!step.decide(ctx)){rouletteClearedKey=request.key;await pstcAfterSpin(request);return true;}
       const go=await step.runBeforeTransfers(ctx);
       if(go){rouletteClearedKey=request.key;await pstcAfterSpin(request);}
       return go;
@@ -827,7 +914,19 @@
     if(!pstcPrimePackApplies(request,confirmedAtMs)||view?.state)return false;
     try{const list=JSON.parse(typeof root.readStorageValue==="function"&&root.readStorageValue(PRIME_PACK_DONE_KEY)||"[]");return !(Array.isArray(list)&&list.includes(`${request.rivalryId}|${request.seasonNumber}|${view?.managerRole}`));}catch(_error){return true;}
   }
+  // Phoenix B2 (r100, B1's network leg, seed 4181106201): a Prime Pack that could not load (the network went as he tapped I HAVE
+  // RELEASED HIM) left him on Career Start or the dashboard until he tapped again, while his rival waited on "Not here yet". The
+  // stop is remembered for this season (primePackStopKey), the button names the Prime Pack (primePackIsNext), and the phone tries
+  // the same path again by itself once each time the connection comes back (pstcPrimePackOnline). Nothing is read while offline.
   async function pstcPrimePackFirst(request){
+    const netSeq=primePackNetSeq,go=await pstcPrimePackFirstNow(request);
+    if(go===true||!primePackLoadError){if(primePackStopKey&&primePackStopKey===request?.key)primePackStopKey="";return go;}
+    primePackStopKey=request?.key||"";
+    // The connection went and came back while this attempt was failing (its online event found the attempt still running): one try now.
+    if(netSeq!==primePackNetSeq&&root.navigator?.onLine!==false&&typeof root.setTimeout==="function")root.setTimeout(()=>{pstcPrimePackOnline();},0);
+    return go;
+  }
+  async function pstcPrimePackFirstNow(request){
     primePackLoadError=false;
     try{
       if(!view||!view.managerRole||!request)return true;
@@ -855,6 +954,18 @@
       if(go!==true&&!step.wentHome?.())primePackLoadError=true;
       return go===true;
     }catch(_error){primePackLoadError=true;return false;}
+  }
+  function pstcPrimePackIsNext(){const request=pstcRequestContext();return Boolean(request&&primePackStopKey&&primePackStopKey===request.key&&!view?.state);}
+  function pstcPrimePackOnline(){
+    const request=pstcRequestContext();primePackOnlineHeld=false;
+    if(!request||!pstcPrimePackIsNext()||openPromise||root.navigator?.onLine===false)return false;
+    if(root.document?.visibilityState==="hidden"){primePackOnlineHeld=true;return false;}
+    // Career Start's own panel continues through its own button path (js/productionSharedCareerStart.js listens for this).
+    const panel=pstcField("productionSharedCareerStartOverlay");
+    if(panel&&!panel.classList.contains("hidden")){try{root.dispatchEvent?.(new root.CustomEvent("career-mode-shared-prime-pack-retry",{detail:{key:request.key}}));}catch(_error){return false;}return true;}
+    const dashboard=pstcField("dashboard");
+    if(dashboard&&!dashboard.classList.contains("hidden")){void pstcOpen().catch(()=>false);return true;}
+    return false;
   }
   // r87 roulette boards: each finished season's verdicts (both managers' signings, overall and release) are kept on this
   // phone when the Transfer Challenge shows them, so the next spins build their boards with no read. A season not kept
@@ -1052,7 +1163,11 @@
   function pstcFastPollDue(){const key=pstcWaitingKey();if(!key){fastWaitKey="";fastWaitSince=0;return false;}const now=Date.now();if(key!==fastWaitKey){fastWaitKey=key;fastWaitSince=now;}return now-fastWaitSince<FAST_POLL_WINDOW_MS;}
   // r75: while this screen waits on the partner, one live listener watches the shared document the partner's move changes;
   // the 3 s check below keeps running as the fallback and reads from the listener while it is healthy.
-  function pstcWatchWait(){const budget=root.CareerModeFirestoreBudget;if(!budget||typeof budget.watchWaitPoint!=="function")return;let path=null;try{path=root.document?.visibilityState==="hidden"?null:(pstcWaitingKey()||pstcLiveScreen()?(request=>request&&request.rivalryId&&Number.isInteger(request.seasonNumber)?`rivalries/${request.rivalryId}/transferChallenges/season_${request.seasonNumber}`:null)(pstcRequestContext()):null);}catch(_error){path=null;}let relaxed=false;try{relaxed=Boolean(path&&!pstcWaitingKey()&&pstcLiveScreen());}catch(_error){relaxed=false;}budget.watchWaitPoint("transfer",path,pstcWaitWake,{relaxed});}
+  // r100 read cut B (B4): after the first 3 minutes of waiting on the partner's lock (the fast lane's window), the waiting
+  // phone's listener is trusted like the open screen's (a server confirmation every 2 min, not every 30 s). The partner's
+  // lock still arrives through the listener at once; a listener that drops or goes to cache is unhealthy at once and the
+  // 15 s check reads fresh again. Measured: the 30 s re-confirm was ~2.7 billed reads a minute for as long as the wait lasted.
+  function pstcWatchWait(){const budget=root.CareerModeFirestoreBudget;if(!budget||typeof budget.watchWaitPoint!=="function")return;let path=null;try{path=root.document?.visibilityState==="hidden"?null:(pstcWaitingKey()||pstcLiveScreen()?(request=>request&&request.rivalryId&&Number.isInteger(request.seasonNumber)?`rivalries/${request.rivalryId}/transferChallenges/season_${request.seasonNumber}`:null)(pstcRequestContext()):null);}catch(_error){path=null;}let relaxed=false;try{relaxed=Boolean(path&&(pstcWaitingKey()?!pstcFastPollDue():pstcLiveScreen()));}catch(_error){relaxed=false;}budget.watchWaitPoint("transfer",path,pstcWaitWake,{relaxed});}
   // r75: the 15 s check of the visible Transfer screen always reads the shared challenge from the server, so a partner's
   // lock still shows within one poll on the screen the manager is looking at; checks from other screens reuse recent reads.
   // r84: the listener also watches while the window, guesses or signings are open on screen (not only after this manager's own
@@ -1071,7 +1186,7 @@
   // Red team R87-B-04: a second tab of the same signing entry saved a newer draft. This tab takes it over before its next
   // autosave, so a stale form never writes over the newer signings (the browser sends this event only to the other tabs).
   function pstcSigningDraftStorage(event){const role=view?.managerRole,key=role&&pstcSigningDraftKey(role);if(!key||event?.key!==key||!event.newValue)return;if(view?.state?.phase!=="SIGNING_ENTRY"||view.state.signingLockedRoles?.includes(role)||pstcReplayPhase())return;pstcRestoreSigningDraft(role,view.ownInputs||null,true);}
-  function pstcSigningDraftChange(event){const target=event?.target,role=view?.managerRole;if(!target?.id||!role||!target.id.startsWith(`${pstcRolePrefix(role)}Signing`))return;if(view?.state?.phase==="SIGNING_ENTRY"&&!view.state.signingLockedRoles?.includes(role))pstcSaveSigningDraft(role);}
+  function pstcSigningDraftChange(event){const target=event?.target,role=view?.managerRole;if(!target?.id||!role||!target.id.startsWith(`${pstcRolePrefix(role)}Signing`))return;if(view?.state?.phase==="SIGNING_ENTRY"&&!view.state.signingLockedRoles?.includes(role)){pstcTapClear("lockSignings",pstcRequestContext(),role);pstcSaveSigningDraft(role);}}
   function pstcTimerTick(){if(!pstcSharedMarker()||pstcReplayPhase()||pstcExpiryPaused())return;const active=root.document&&root.document.getElementById("transferChallenge");if(active&&!active.classList.contains("hidden"))pstcRenderTimer();}
   function pstcVisibilityChange(){
     if(!pstcSharedMarker())return;
@@ -1080,7 +1195,9 @@
     // Keep the shared deadline; refresh its clock and authority before expiry may act again.
     pstcClearClock();expiryNeedsAuthority=true;pstcScreenFresh();void pstcRefresh().catch(()=>{});
   }
-  function pstcInstall(){if(installed)return true;installed=true;if(root.document){root.document.addEventListener("click",pstcCapture,true);root.document.addEventListener("change",pstcGuessTypeChange,true);root.document.addEventListener("transfer-player-pick",pstcPlayerPick);root.document.addEventListener("focusin",pstcPlayerFocus);root.document.addEventListener("input",pstcSigningDraftChange);root.document.addEventListener("change",pstcSigningDraftChange);if(typeof root.addEventListener==="function")root.addEventListener("storage",pstcSigningDraftStorage);root.document.addEventListener("input",pstcGuessDraftChange,true);root.document.addEventListener("change",pstcGuessDraftChange,true);root.document.addEventListener("visibilitychange",pstcVisibilityChange);}root.addEventListener?.("online",pstcVisibilityChange);root.addEventListener?.("career-mode-shared-season-cursor-change",()=>{pstcClearCachedContext();void pstcTick();});if(typeof root.setInterval==="function"){pollTimer=root.setInterval(()=>void pstcTick(),POLL_MS);timerLoop=root.setInterval(pstcTimerTick,TIMER_MS);root.setInterval(pstcFastTick,FAST_POLL_MS);}if(pstcSharedMarker())void pstcTick();return true;}
+  function pstcInstall(){if(installed)return true;installed=true;if(typeof root.addEventListener==="function"){root.addEventListener("offline",()=>{primePackNetSeq+=1;});root.addEventListener("online",()=>{primePackNetSeq+=1;pstcPrimePackOnline();});}if(root.document?.addEventListener)root.document.addEventListener("visibilitychange",()=>{if(primePackOnlineHeld&&root.document.visibilityState!=="hidden")pstcPrimePackOnline();});if(root.document){root.document.addEventListener("click",pstcCapture,true);root.document.addEventListener("change",pstcGuessTypeChange,true);root.document.addEventListener("transfer-player-pick",pstcPlayerPick);root.document.addEventListener("focusin",pstcPlayerFocus);root.document.addEventListener("input",pstcSigningDraftChange);root.document.addEventListener("change",pstcSigningDraftChange);if(typeof root.addEventListener==="function")root.addEventListener("storage",pstcSigningDraftStorage);root.document.addEventListener("input",pstcGuessDraftChange,true);root.document.addEventListener("change",pstcGuessDraftChange,true);root.document.addEventListener("visibilitychange",pstcVisibilityChange);}root.addEventListener?.("online",pstcVisibilityChange);root.addEventListener?.("career-mode-shared-season-cursor-change",()=>{pstcClearCachedContext();void pstcTick();});if(typeof root.setInterval==="function"){pollTimer=root.setInterval(()=>void pstcTick(),POLL_MS);timerLoop=root.setInterval(pstcTimerTick,TIMER_MS);root.setInterval(pstcFastTick,FAST_POLL_MS);}if(pstcSharedMarker())void pstcTick();return true;}
 
-  return Object.freeze({contractVersion:1,feature:"ssjr-production-shared-transfer-challenge",rouletteBlocked:pstcRouletteBlocked,blockedFor:pstcBlockedFor,nameKey:pstcNameKey,blockedSignings:async()=>[...(await pstcBlockedNow()).values()],productionEnabled:true,requiresCareerStartReady:true,requiresExactActiveSession:true,privateUntilCompleted:true,serverClockAuthoritative:true,canonicalStorageMutation:false,billingRequired:false,blazeRequired:false,cloudRunRequired:false,cloudFunctionsRequired:false,orderedFullScreenReplay:true,inMemoryWitnessOnly:false,pollIntervalMs:POLL_MS,fastPollIntervalMs:FAST_POLL_MS,fastPollWindowMs:FAST_POLL_WINDOW_MS,isWaitingForRival:()=>Boolean(pstcWaitingKey()),spinsMissing:()=>[...pstcSpinsMissing()],rouletteError:()=>rouletteError||(primePackLoadError?PSTC_PRIME_PACK_TEXT:""),rouletteAppliesTo:pstcRouletteAppliesTo,install:pstcInstall,open:pstcOpen,refresh:pstcRefresh,getState:()=>view,isActive:pstcSharedMarker,canRoute:pstcCanRoute,canResumeResults:pstcCanResumeResults,rememberResultsView:pstcRememberResultsView,verdictsUnseen:pstcVerdictsUnseen,squadError:()=>squadError,squadAfterTransfers:pstcSquadAfterTransfers});
+  // Phoenix W5: a new Showdown (or the ended one let go on Home) puts this module's Showdown data back to a fresh page's (the reset in js/persistentNikDanielPair.js).
+  try{(root.CareerModeShowdownClears||(root.CareerModeShowdownClears={}))["transfer-war"]=()=>{pstcClearCachedContext();refreshContextKey="";witnessedByContext.clear();fastWaitKey="";fastWaitSince=0;rouletteError="";primePackLoadError=false;primePackStopKey="";primePackOnlineHeld=false;chamberGate=null;squadGate=null;rouletteGate={key:"",applies:false};spinPendingKey="";spinRefusedKey="";rouletteClearedKey="";savedPendingKey="";savedRetryCount=0;blockedMemo=null;blockedSeen=null;signingDraftKey="";guessDraftRef=null;squadError="";pendingOutcome=null;chamberWarmKey="";};}catch(_error){}
+  return Object.freeze({contractVersion:1,feature:"ssjr-production-shared-transfer-challenge",rouletteBlocked:pstcRouletteBlocked,blockedFor:pstcBlockedFor,nameKey:pstcNameKey,blockedSignings:async()=>[...(await pstcBlockedNow()).values()],productionEnabled:true,requiresCareerStartReady:true,requiresExactActiveSession:true,privateUntilCompleted:true,serverClockAuthoritative:true,canonicalStorageMutation:false,billingRequired:false,blazeRequired:false,cloudRunRequired:false,cloudFunctionsRequired:false,orderedFullScreenReplay:true,inMemoryWitnessOnly:false,pollIntervalMs:POLL_MS,fastPollIntervalMs:FAST_POLL_MS,fastPollWindowMs:FAST_POLL_WINDOW_MS,isWaitingForRival:()=>Boolean(pstcWaitingKey()),spinsMissing:()=>[...pstcSpinsMissing()],rouletteError:()=>rouletteError||(primePackLoadError?PSTC_PRIME_PACK_TEXT:""),primePackIsNext:pstcPrimePackIsNext,rouletteAppliesTo:pstcRouletteAppliesTo,install:pstcInstall,open:pstcOpen,refresh:pstcRefresh,getState:()=>view,isActive:pstcSharedMarker,canRoute:pstcCanRoute,canResumeResults:pstcCanResumeResults,rememberResultsView:pstcRememberResultsView,verdictsUnseen:pstcVerdictsUnseen,squadError:()=>squadError,squadAfterTransfers:pstcSquadAfterTransfers});
 });

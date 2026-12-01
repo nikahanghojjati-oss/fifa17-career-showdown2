@@ -77,8 +77,8 @@ const names=board=>board.map(row=>row&&row.name);
 
   // F17-02 / F17-03 / F17-06 (wording on the shootout screen).
   const cm=read("js/chamberMenStep.js");
-  assert.match(cm,/notice=\{text:"The pick did not go through\. Tap LOCK IN again\.",until:Date\.now\(\)\+NOTICE_MS\}/);
-  assert.match(cm,/ui\.status\.textContent=notice&&Date\.now\(\)<notice\.until\?notice\.text:/,"render() keeps the notice up");
+  assert.match(cm,/notice=\{text:"The pick did not go through\. Tap LOCK IN again\.",until:steady\(\)\+NOTICE_MS\}/);
+  assert.match(cm,/ui\.status\.textContent=notice&&steady\(\)<notice\.until\?notice\.text:/,"render() keeps the notice up");
   assert.ok(!/ui\.status\.textContent="The pick did not go through/.test(cm),"no longer written straight over by the next tick");
   ok("F17-02","a failed lock-in says so and stays on screen");
   // Turn by turn (Nik 2026-11-03): every kick's clock waits for the rival's lock-in, and the screen says so.

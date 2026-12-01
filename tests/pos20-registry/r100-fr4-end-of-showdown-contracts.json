@@ -1,0 +1,15 @@
+{
+  "path": "tests/contracts/r100-fr4-end-of-showdown-contracts.cjs",
+  "patterns": [
+    "^js/productionSharedTerminalClose\\.js$",
+    "^js/productionSharedJourneyEntry\\.js$",
+    "^js/productionSharedCareerStart\\.js$",
+    "^js/seasonFinalV10\\.js$",
+    "^css/remoteJoining\\.css$",
+    "^tests/browser/r100-fr4-end-on-career-start-audit\\.cjs$",
+    "^tests/browser/shared-terminal-close-audit\\.cjs$",
+    "^tests/contracts/hunt\\-1017\\-terminal\\-close\\-recovery\\-contracts\\.cjs$",
+    "^tests/contracts/r100\\-fr4\\-end\\-of\\-showdown\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-fr4\\-end\\-of\\-showdown\\-contracts\\.json$"
+  ]
+}

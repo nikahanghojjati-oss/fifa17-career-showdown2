@@ -1,5 +1,5 @@
-const RUNTIME_REVISION = "2.12.0-r99";
-const PREVIOUS_RUNTIME_REVISION = "2.11.0-r98";
+const RUNTIME_REVISION = "3.0.0-r100";
+const PREVIOUS_RUNTIME_REVISION = "2.12.0-r99";
 const CACHE_PREFIX = "career-mode-showdown-shell-";
 const MODE_CACHE_PREFIX = "career-mode-showdown-runtime-mode-";
 const CACHE_NAME = `${CACHE_PREFIX}${RUNTIME_REVISION}`;
@@ -49,8 +49,17 @@ const SHELL_FRAME_NAVIGATION_PATHS = new Set([
 // precached copies of the shell it runs (red team R87-B-03).
 const UNVERSIONED_SHELL_ASSET_PATHS = new Set([
     "css/r78-marble-tile.webp",
-    // R99-01: every themed clubhouse (Silver, Metallic Black, Premium Matte Black) draws the panels with its metal-black copy (index.html rewrites the url).
-    "css/r78-marble-tile-metal.webp",
+    // R99-01: every themed clubhouse (Silver, Black Steel, Graphite, Ruby, Emerald, Lapis, Rose Quartz, Amethyst, Viola, Turquoise) draws the panels with its metal-black copy (index.html rewrites the url).
+    "css/r78-marble-tile-silver.webp",
+    "css/r78-marble-tile-black.webp",
+    "css/r78-marble-tile-matte.webp",
+    "css/r78-marble-tile-ruby.webp",
+    "css/r78-marble-tile-emerald.webp",
+    "css/r78-marble-tile-lapis.webp",
+    "css/r78-marble-tile-rosequartz.webp",
+    "css/r78-marble-tile-amethyst.webp",
+    "css/r78-marble-tile-viola.webp",
+    "css/r78-marble-tile-turquoise.webp",
     "css/r95-type.css",
     // r95: the Instrument Sans variable faces the r95 type sheet asks for by a relative url(), so the request has no ?v=
     "visual-assets/v10_1/shared/fonts/instrument-sans-latin-wdth-normal.woff2",
@@ -243,6 +252,7 @@ const SHELL_PATHS = Object.freeze([
     "js/sharedSeasonCommit.js",
     "js/sparkSharedSeasonCommit.js",
     "js/productionSharedSeasonCommit.js",
+    "js/sharedTapMemory.js",
     "js/sharedCanonicalScoring.js",
     "js/sparkSharedCanonicalScoring.js",
     "js/productionSharedCanonicalScoring.js",
@@ -337,6 +347,8 @@ const SHELL_PATHS = Object.freeze([
     "visual-assets/v10_1/final-winner/app-strings.json",
     "visual-assets/v10_1/standings/app-strings.json",
     "js/seasonFinalV10.js",
+    "js/turningPoints.js",
+    "js/flightRecorder.js",
     "visual-assets/v10_1/season-results/app.css",
     "js/v10Screens.js",
     "js/homeScreensV10.js",
@@ -358,7 +370,16 @@ const SHELL_PATHS = Object.freeze([
     "visual-assets/v10_1/shared/fonts/OFL_InstrumentSans.txt",
     "css/r78-marble-surfaces.css",
     "css/r78-marble-tile.webp",
-    "css/r78-marble-tile-metal.webp",
+    "css/r78-marble-tile-silver.webp",
+    "css/r78-marble-tile-black.webp",
+    "css/r78-marble-tile-matte.webp",
+    "css/r78-marble-tile-ruby.webp",
+    "css/r78-marble-tile-emerald.webp",
+    "css/r78-marble-tile-lapis.webp",
+    "css/r78-marble-tile-rosequartz.webp",
+    "css/r78-marble-tile-amethyst.webp",
+    "css/r78-marble-tile-viola.webp",
+    "css/r78-marble-tile-turquoise.webp",
     "js/showdownConfirm.js",
     "visual-assets/v10_1/shared/navbar/navbar.css",
     "visual-assets/v10_1/shared/navbar/navbar.js",
@@ -426,12 +447,14 @@ const INSTALL_LANES = 4, OFFLINE_PACK_LANES = 2, DEPLOYED_CHECK_MS = 60000;
 // nothing to roll back to. Each release lists here the shell paths it added since PREVIOUS_RUNTIME_REVISION and the ones it
 // removed, so PREVIOUS_SHELL_PATHS is exactly the list that build precached (tests/fixtures/shell-paths/<revision>.json).
 // A release that moves PREVIOUS_RUNTIME_REVISION again resets BOTH sets to what it adds and removes since that revision.
-// 2.12.0 (r99): PREVIOUS is the live 2.11.0-r98 (262 paths, tests/fixtures/shell-paths/2.11.0-r98.json, main fec8af69). The STORY
-// site is never precached.
-// r99 adds the metal panel marble of the themed clubhouses (R99-01, 4 KB). It removes no shell path; the themed room
-// plates and themed loading rooms are images, runtime-cached like every other plate (never precached).
-const SHELL_PATHS_ADDED_SINCE_PREVIOUS = new Set(["css/r78-marble-tile-metal.webp"]);
-const SHELL_PATHS_REMOVED_SINCE_PREVIOUS = new Set([]);
+// 3.0.0 (r100, Phoenix): PREVIOUS is the live 2.12.0-r99 (263 paths, tests/fixtures/shell-paths/2.12.0-r99.json, main 7dc0d48e).
+// The STORY site is never precached.
+// r100 adds the shared tap memory (W3), the Turning Points engine and the Flight Recorder (B5), and one panel marble per
+// clubhouse (css/r78-marble-tile-<theme>.webp, 39 KB together). It removes 2.12.0's single shared metal marble, which every
+// clubhouse replaced with its own. The clubhouse room plates and loading rooms are images, runtime-cached on demand like every
+// other plate (never precached).
+const SHELL_PATHS_ADDED_SINCE_PREVIOUS = new Set(["js/sharedTapMemory.js","js/turningPoints.js","js/flightRecorder.js","css/r78-marble-tile-silver.webp","css/r78-marble-tile-black.webp","css/r78-marble-tile-matte.webp","css/r78-marble-tile-ruby.webp","css/r78-marble-tile-emerald.webp","css/r78-marble-tile-lapis.webp","css/r78-marble-tile-rosequartz.webp","css/r78-marble-tile-amethyst.webp","css/r78-marble-tile-viola.webp","css/r78-marble-tile-turquoise.webp"]);
+const SHELL_PATHS_REMOVED_SINCE_PREVIOUS = new Set(["css/r78-marble-tile-metal.webp"]);
 // Arch audit D1 (2.0.0): acceptance-only scripts are not precached (no release since 2.0.0 lists them). After the r91 cut
 // one is left, loaded only behind ?ssjr-acceptance (js/ssjr.js). A request for it comes from the shell of the revision that asks
 // for it (a page rolled back to an older build keeps its own copy), else the network, never a hard miss.
@@ -446,6 +469,12 @@ function versionedShellUrl(path, revision = RUNTIME_REVISION){
     const url = scopeUrl(path); url.searchParams.set("v", revision); return url.href;
 }
 function networkOnlyRequest(request){ return new Request(request,{cache:"reload"}); }
+// Phoenix r100 premium-only (Nik 2026-11-25: the game must never load the old pictures again): a picture this release has
+// not kept yet is fetched at this release's own URL (?v=<RUNTIME_REVISION>, as the shell is) with "no-cache", and stored under
+// its plain URL. A release re-cuts rooms under the same names; neither the browser's HTTP cache (GitHub Pages: max-age=600)
+// nor a CDN edge that still holds the previous release's bytes for the plain URL can hand an old room to the cache-first
+// image cache below. Every network fetch of a picture or an unversioned shell file in this worker goes through it.
+function revalidatedRequest(path){ return requestForShellPath(path); }
 function cacheNameForRevision(revision){ return revision ? `${CACHE_PREFIX}${revision}` : ""; }
 function revisionFromCacheName(cacheName){ return cacheName&&cacheName.startsWith(CACHE_PREFIX)?cacheName.slice(CACHE_PREFIX.length):""; }
 function compareRuntimeRevisions(a,b){
@@ -575,9 +604,9 @@ self.addEventListener("message",event=>{
 });
 self.addEventListener("activate",event=>{ event.waitUntil((async()=>{ const status=await verifyCache(RUNTIME_REVISION); if(!status.ok){throw new Error(`Refusing activation with incomplete application shell: ${status.missing.join(", ")}`);} await clearForcedRevision(); const recovery=await findRecoveryRuntime(); const keepShellCaches=new Set([CACHE_NAME,recovery.ok?recovery.cacheName:""] .filter(Boolean)); const keepImageCaches=new Set([V10_IMAGE_CACHE_NAME,recovery.ok?v10ImageCacheName(recovery.revision):""].filter(Boolean)); const cacheNames=await caches.keys(); await Promise.all(cacheNames.map(name=>{if(name.startsWith(CACHE_PREFIX)&&!keepShellCaches.has(name)){return caches.delete(name);}if(name.startsWith(MODE_CACHE_PREFIX)&&name!==MODE_CACHE_NAME){return caches.delete(name);}if(name.startsWith(V10_IMAGE_CACHE_PREFIX)&&!keepImageCaches.has(name)){return caches.delete(name);}return Promise.resolve(false);})); await self.clients.claim(); })()); });
 async function cachedShellResponse(path,revision){ const cacheName=cacheNameForRevision(revision); if(!cacheName||!(await cacheExists(cacheName))){return null;} const cache=await caches.open(cacheName); return cache.match(versionedShellUrl(path,revision)); }
-// r99 (R99-01): the themed (Silver, Metallic Black, Premium Matte Black) loading rooms are kept like the rooms (cache-first once seen), so a themed phone opens
+// r99 (R99-01): the themed (Silver, Black Steel, Graphite, Ruby, Emerald, Lapis, Rose Quartz, Amethyst, Viola, Turquoise) loading rooms are kept like the rooms (cache-first once seen), so a themed phone opens
 // offline in its own clubhouse; the Wooden loading room stays in the shell.
-const THEMED_LOADING_PATH = /^assets\/loading\/(?:silver|black|matte)\/ENV_LOADING_[A-Z0-9_]+\.webp$/;
+const THEMED_LOADING_PATH = /^assets\/loading\/(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\/ENV_LOADING_[A-Z0-9_]+\.webp$/;
 function isV10ImagePath(path){ return V10_IMAGE_PATH.test(path)||ON_DEMAND_DATA_PATH.test(path)||THEMED_LOADING_PATH.test(path); }
 // Images follow the shell the page runs: after a rollback they come from the retained revision's own image cache
 // (or its shell cache, for revisions that precached them), so an offline rollback keeps the art it had viewed. A miss is
@@ -587,13 +616,13 @@ async function v10ImageResponse(event,request,path){
     const revision=await v10ImageRevision(); const cache=await caches.open(v10ImageCacheName(revision)); const key=scopeUrl(path).href;
     const cached=await cache.match(key); if(cached){ return cached; }
     if(revision!==RUNTIME_REVISION){ const retained=await cachedShellResponse(path,revision); if(retained){ return retained; } }
-    const response=await fetch(request);
+    const response=await fetch(revalidatedRequest(path));
     if(response&&response.ok&&response.type==="basic"){ event.waitUntil(cache.put(key,response.clone()).catch(()=>{})); }
     return response;
 }
 async function unversionedShellResponse(event,request,path){
     const revision=await v10ImageRevision(); const cached=await cachedShellResponse(path,revision)||(revision!==RUNTIME_REVISION?await cachedShellResponse(path,RUNTIME_REVISION):null);
-    return cached||(revision===RUNTIME_REVISION&&OFFLINE_PACK_PATHS.has(path)?offlinePackResponse(event,path):fetch(request));
+    return cached||(revision===RUNTIME_REVISION&&OFFLINE_PACK_PATHS.has(path)?offlinePackResponse(event,path):fetch(revalidatedRequest(path)));
 }
 self.addEventListener("fetch",event=>{
     const request=event.request; if(request.method!=="GET"){return;} const url=new URL(request.url); const scope=scopeUrl(); if(url.origin!==scope.origin){return;}

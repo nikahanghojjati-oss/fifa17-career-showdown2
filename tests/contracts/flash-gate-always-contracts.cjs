@@ -40,5 +40,42 @@ const FLASH="V10_FLASH_BROWSER";
     assert.match(line,/required:\s*true/,`${name} journey stays required`);
     assert.doesNotMatch(line,/reportOnly/,`${name} journey blocks (no reportOnly)`);
   }
+  // r100 B7: Wooden flash stays on every route, unchanged; the three new clubhouses (V10_FLASH_CLUBHOUSES) run when a
+  // clubhouse-look file changes, and fail closed (no file list, full seal, escalation, a push to a branch).
+  const CLUB="V10_FLASH_CLUBHOUSES";
+  assert.equal(gate.groupOf(CLUB),"VISUAL","V10_FLASH_CLUBHOUSES belongs to the VISUAL proof group");
+  const runner=fs.readFileSync(path.join(ROOT,"scripts/pos10-proof-runner.mjs"),"utf8");
+  assert.match(runner,/V10_FLASH_BROWSER:\s*`CMS_AUDIT_RUN="pos10-impact-visual" npm run test:v10-flash`,/,"Wooden flash command unchanged");
+  assert.match(runner,/V10_FLASH_CLUBHOUSES:\s*`CMS_AUDIT_RUN="pos10-impact-visual" npm run test:v10-flash:clubhouses`,/,"clubhouse flash command");
+  // r100 (11 clubhouses): ten themed clubhouses at 3 to 4.5 min each outgrew the 30-minute default; the proof has its own
+  // limit, and that limit (plus the rest of the VISUAL group) still fits inside the L3B job.
+  const clubLimit=runner.match(/const proofTimeoutMs = \{V10_FLASH_CLUBHOUSES: (\d+) \* 60 \* 1000\};/);
+  assert.ok(clubLimit,"the clubhouse flash proof has its own time limit");
+  assert.ok(Number(clubLimit[1])>=55,"the clubhouse flash limit covers ten themed clubhouses at 4.5 min each with headroom");
+  assert.match(runner,/else run\(command,id,\{timeoutMs:proofTimeoutMs\[id\] \?\? defaultProofTimeoutMs\}\);/,"builtin proofs use their own limit when they have one");
+  const yml=fs.readFileSync(path.join(ROOT,".github/workflows/showdown-gate.yml"),"utf8");
+  const l3b=yml.slice(yml.indexOf("name: L3B visual")); const jobMin=Number((l3b.match(/timeout-minutes:\s*(\d+)/)||[])[1]);
+  assert.ok(jobMin>=Number(clubLimit[1])+8,`the L3B job (${jobMin} min) leaves room for the clubhouse flash limit plus the other VISUAL proofs`);
+  const scripts=JSON.parse(fs.readFileSync(path.join(ROOT,"package.json"),"utf8")).scripts;
+  assert.equal(scripts["test:v10-flash:clubhouses"],"node tests/browser/v10-screen-flash-clubhouses.cjs");
+  const wrapper=fs.readFileSync(path.join(ROOT,"tests/browser/v10-screen-flash-clubhouses.cjs"),"utf8");
+  assert.match(wrapper,/\["silver","black","matte","ruby","emerald","lapis","rosequartz","amethyst","viola","turquoise"\]/,"the wrapper runs every new clubhouse");
+  assert.doesNotMatch(wrapper,/\bbreak\b/,"the wrapper never stops at the first red clubhouse");
+  assert.match(wrapper,/if\(failed\.length\)/,"the wrapper fails at the end if any clubhouse failed");
+  const clubRoutes={
+    "doc-only":[["README.md"],false],"operations-only":[["NEXT_TASK.md"],false],"small JS":[["js/statistics.js"],false],
+    "screen css":[["css/v10Transfer.css"],true],"index.html":[["index.html"],true],"settings.js":[["js/settings.js"],true],
+    "visual-assets":[["visual-assets/v10_1/plates-hc/ENV_HOME_PLATE_HC_V3_2X.webp"],true],"loading plates":[["assets/loading/silver/ENV_LOADING_PLATE_HC_1X.webp"],true],
+    "clubhouse tools":[["tools/clubhouse-themes/finish.py"],true],"flash audit":[["tests/browser/v10-screen-flash-audit.cjs"],true],
+    "this contract":[["tests/contracts/flash-gate-always-contracts.cjs"],true],"release PR into main (version bump)":[["package.json","js/statistics.js"],true],
+    "full seal":[["js/ui.js"],true],"no file list":[[],true]
+  };
+  for(const [label,[files,want]] of Object.entries(clubRoutes)){
+    const route=router.routeFiles(files);
+    assert.ok(route.proofs.includes(FLASH),`${label}: Wooden flash on every route`);
+    assert.equal(route.proofs.includes(CLUB),want,`${label}: clubhouse flash ${want?"runs":"skipped"}`);
+    if(want){assert.ok(gate.selectedFor("L3B",route).includes(CLUB),`${label}: L3B runs the clubhouse flash`);assert.ok(gate.routedIds(route).includes(CLUB),`${label}: the seal requires it`);}
+  }
+  for(const ctx of [{forceFull:true},{uncertainty:"HIGH"}])assert.ok(router.routeFiles(["README.md"],ctx).proofs.includes(CLUB),`forced full seal (${JSON.stringify(ctx)}) runs the clubhouse flash`);
   console.log("PASS flash gate always contracts: V10_FLASH_BROWSER is routed to L3B on doc-only, operations-only, small-JS and full-seal routes; Season Results and Final Winner block.");
 })().catch(error=>{console.error(error&&error.stack||error);process.exitCode=1;});

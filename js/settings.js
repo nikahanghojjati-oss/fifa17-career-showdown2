@@ -626,7 +626,7 @@ function createMotionPanel(){
         ),
         createMotionChoice(
             "REDUCE MOTION",
-            "Cut menu transitions, the wheel delay and club reveal effects.",
+            "Cut menu transitions, the long League Roulette ball drop and club reveal effects.",
             state.motionPreference === "reduce",
             "reduce"
         )
@@ -1064,15 +1064,28 @@ async function runSettingsEndShowdown(button){
    are js/showdownModes.js. */
 
 // R99-01 (Nik 2026-11-23): the clubhouse look, on this device only. Wooden is the brown wood and marble the rooms were painted
-// in; Silver, Metallic Black and Premium Matte Black are the same rooms recoloured, with Daniel and Nik untouched. index.html
+// in; Platinum (key "silver"), Black Steel and Graphite are the same rooms recoloured, with Daniel and Nik untouched. index.html
 // applies the pick before anything paints (window.cmsClubhouse) and keeps it in this browser; nothing is read from or written
-// to Firestore. Names Nik gave them (2026-11-23): Wooden Clubhouse (the rooms as painted), Silver Clubhouse, Metallic Black
-// Clubhouse (key "black") and Premium Matte Black Clubhouse (key "matte"). Each has one line on what the room is made of.
+// to Firestore. Names Nik gave them (2026-11-23): Wooden Clubhouse (the rooms as painted), Platinum Clubhouse (key "silver"; Nik renamed
+// it from Silver on 2026-11-24, HO-161), Black Steel
+// Clubhouse (key "black") and Graphite Clubhouse (key "matte"); Ruby Clubhouse (key "ruby", Nik's name 2026-11-25) is its own painting
+// in red marble and oxblood leather; Emerald Clubhouse (key "emerald", 2026-11-26) is its own painting in malachite and
+// bottle-green leather; Lapis Clubhouse (key "lapis", 2026-11-26) is its own painting in lapis lazuli and hand-tooled lapis-blue
+// leather in the spirit of a Persian carpet; Rose Quartz Clubhouse (key "rosequartz", 2026-11-27) is its own painting in book-matched
+// rose quartz, plum velvet and plum-black fluted wood, with brushed rose gold; Turquoise Clubhouse (key "turquoise", 2026-11-28) is its own painting in book-matched
+// Persian turquoise, black volcanic stone with fiery veins, near-black walnut and deep teal velvet, with brushed platinum. Each has one line on what the room is made of.
 const SETTINGS_CLUBHOUSE_THEMES = [
     ["current", "Wooden Clubhouse", "Walnut panels and marble under warm lamplight, as the rooms were painted."],
-    ["silver", "Silver Clubhouse", "Polished silver panels in clean, cool daylight."],
-    ["black", "Metallic Black Clubhouse", "Brushed gunmetal and black marble, caught by gold lamplight."],
-    ["matte", "Premium Matte Black Clubhouse", "Soft-touch matte black, quiet and deep, lit by warm gold."]
+    ["silver", "Platinum Clubhouse", "Bright brushed platinum panels under cool night light."],
+    ["black", "Black Steel Clubhouse", "Brushed gunmetal and black marble, caught by gold lamplight."],
+    ["matte", "Graphite Clubhouse", "Velvet matte graphite with satin titanium, quiet and deep under warm lamps."],
+    ["ruby", "Ruby Clubhouse", "Red Rosso Levanto marble, oxblood leather and antique gold."],
+    ["emerald", "Emerald Clubhouse", "Polished malachite, bottle-green leather and dark walnut, with satin brass."],
+    ["lapis", "Lapis Clubhouse", "Honed lapis lazuli and hand-tooled blue leather, with ebony and satin gold."],
+    ["rosequartz", "Rose Quartz Clubhouse", "Book-matched rose quartz slabs, plum-black fluted wood and brushed rose gold."],
+    ["amethyst", "Amethyst Clubhouse", "Amethyst slabs, woven carbon fibre and cool brushed platinum, crest in stone."],
+    ["viola", "Viola Clubhouse", "Calacatta Viola marble, carved bull columns and brushed platinum with diamonds."],
+    ["turquoise", "Turquoise Clubhouse", "Book-matched Persian turquoise, black volcanic stone and brushed platinum."]
 ];
 function settingsClubhouseHintText(value){
     const theme = SETTINGS_CLUBHOUSE_THEMES.find(([key]) => key === value) || SETTINGS_CLUBHOUSE_THEMES[0];

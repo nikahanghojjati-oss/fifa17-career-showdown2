@@ -52,20 +52,47 @@
   }
   async function loadScript(key,path,ready){if(ready())return ready();if(typeof root.loadRuntimeScript!=="function")throw new Error("Required runtime is unavailable.");await root.loadRuntimeScript(key,path,ready);return ready();}
   async function loadStyle(){if(typeof root.loadRuntimeStyle==="function")await root.loadRuntimeStyle("ssjr-entry","css/remoteJoining.css");}
+  // r100 (Nik 2026-11-26: "Does it say drop the ball or spin the wheel? ... the right button"): the League Roulette is the 3D
+  // board on the waiting screen too (#1633), so while Daniel and Nik are not both connected it says WAITING FOR the other
+  // manager and the first ball, never the wheel's words; only the plain wheel where the board could not run keeps them.
+  function rouletteWaiting(){try{const step=root.CareerModeLeagueRouletteStep;return !(step&&typeof step.failed==="function"&&step.failed());}catch(_error){return true;}}
+  function otherManagerUpper(){
+    let role="";try{role=root.CareerModePersistentNikDanielPair?.getState?.()?.managerRole||"";}catch(_error){role="";}
+    const other=role==="playerOne"?"playerTwo":role==="playerTwo"?"playerOne":"";if(!other)return "THE OTHER PLAYER";
+    let name="";try{name=typeof currentShowdown!=="undefined"&&currentShowdown&&currentShowdown.managers?currentShowdown.managers[other]:"";}catch(_error){name="";}
+    return String(name||(other==="playerOne"?"Daniel":"Nik")).toUpperCase();
+  }
+  // WAITING is the Connect Players layer (js/connectPlayersScreenV10.js, #connectPlayersScreen), opened over the board with stayOnScreen.
+  const WAITING_LAYER_ID="connectPlayersScreen";
+  const waitingOpen=()=>{const layer=root.document&&root.document.getElementById(WAITING_LAYER_ID);return Boolean(layer&&!layer.classList.contains("hidden")&&!layer.hidden);};
+  let waitingWatched=null;
+  function watchWaitingLayer(){
+    const layer=root.document&&root.document.getElementById(WAITING_LAYER_ID);
+    if(!layer||layer===waitingWatched||typeof root.MutationObserver!=="function")return;
+    waitingWatched=layer;new root.MutationObserver(()=>applyLocalDrawLock()).observe(layer,{attributes:true,attributeFilter:["class","hidden"]});
+  }
   function applyLocalDrawLock(){
-    const locked=pending(),presentationOwns=locked&&presentationActive();
+    const locked=pending(),presentationOwns=locked&&presentationActive(),roulette=locked&&!presentationOwns&&rouletteWaiting();
     for(const id of [LOCAL_SPIN_ID,LOCAL_CLUB_ID]){
       const button=root.document&&root.document.getElementById(id);if(!button)continue;
-      if(locked&&!presentationOwns){button.disabled=true;button.dataset.sharedJourneyLocked="true";button.setAttribute("aria-disabled","true");button.title="Both players must be connected before this step.";}
+      if(locked&&!presentationOwns){button.disabled=true;button.dataset.sharedJourneyLocked="true";button.setAttribute("aria-disabled","true");button.title="Both players must be connected before this step.";
+        if(roulette&&id===LOCAL_SPIN_ID){const label=`WAITING FOR ${otherManagerUpper()}`;if(button.textContent!==label)button.textContent=label;}}
       else if(button.dataset.sharedJourneyLocked==="true"){button.disabled=false;delete button.dataset.sharedJourneyLocked;button.removeAttribute("aria-disabled");button.removeAttribute("title");}
     }
     const wheel=root.document&&root.document.querySelector("#leagueWheelScreen .wheelContainer");
     if(wheel){
       let resume=root.document.getElementById(SHARED_CONTINUE_ID);
-      if(locked&&!presentationOwns&&!resume){resume=create("button","menuButton","CONTINUE CAREER");resume.id=SHARED_CONTINUE_ID;resume.type="button";resume.addEventListener("click",()=>void continueFromLockedWheel());wheel.insertBefore(resume,wheel.querySelector(".backButton")||null);}
-      if((!locked||presentationOwns)&&resume)resume.remove();
+      // CONTINUE CAREER reopens WAITING (PR #901): while WAITING is open over the board it is the same step twice, so the board's
+      // screen shows one button, WAITING FOR the other manager; it comes back as soon as WAITING is closed (BACK, Escape, X).
+      // Nik 2026-11-27 (card): it sits in the button group under the board (note, CONTINUE CAREER, WAITING FOR NIK, BACK), never
+      // above the board: placed just before the roulette's button here, and given the button group's place in the Setup skin's stylesheet.
+      const reopen=locked&&!presentationOwns&&!(roulette&&waitingOpen());
+      if(reopen&&!resume){resume=create("button","menuButton","CONTINUE CAREER");resume.id=SHARED_CONTINUE_ID;resume.type="button";resume.addEventListener("click",()=>void continueFromLockedWheel());wheel.insertBefore(resume,root.document.getElementById(LOCAL_SPIN_ID)||wheel.querySelector(".backButton")||null);}
+      if(!reopen&&resume)resume.remove();
       let note=root.document.getElementById("sharedJourneyLeagueLockNote");
-      if(locked&&!presentationOwns&&!note){note=create("p","stateNote","Connect Daniel and Nik to pick the league.");note.id="sharedJourneyLeagueLockNote";wheel.insertBefore(note,wheel.firstChild);}
+      const words=roulette?"Both players must be connected before the first ball drops.":"Connect Daniel and Nik to pick the league.";
+      if(locked&&!presentationOwns&&!note){note=create("p","stateNote",words);note.id="sharedJourneyLeagueLockNote";wheel.insertBefore(note,wheel.firstChild);}
+      else if(locked&&!presentationOwns&&note&&note.textContent!==words)note.textContent=words;
       if((!locked||presentationOwns)&&note)note.remove();
     }
   }
@@ -219,7 +246,12 @@
         if(!state||state.phase!=="CLOSED")state=await close.refresh();
         if(state&&state.phase==="READY")result=await close.close();
         else if(state&&state.phase==="RECOVERY_PENDING"&&typeof close.retry==="function")result=await close.retry();
-        if(close.getState?.()?.phase!=="CLOSED"&&result?.ok!==true){
+        // Phoenix r100 FR4-03 (Fable FR4): the close was pending (BLOCKED, or a failed save) and a manager ended the Showdown
+        // early (END SHOWDOWN) before this START: the read above finds it DELETED. It has ended for both players and is closed
+        // for good, exactly what ptcClosedByRival answers as {ok:true,status:"deleted"} when the same END lands during the
+        // close, so START goes on to the seasons screen instead of saying it could not be closed.
+        const endedPhase=close.getState?.()?.phase;
+        if(endedPhase!=="CLOSED"&&endedPhase!=="DELETED"&&result?.ok!==true){
           throw new Error(state&&state.phase==="BLOCKED"
             ?"This Showdown has ended. It closes when Daniel and Nik are both connected; nothing new was started."
             :(result&&result.message)||"This Showdown has ended but could not be closed. Nothing new was started.");
@@ -358,44 +390,68 @@
   }
   // Job 19: a fresh runtime (reload) re-establishes the exact ACTIVE session and then resumes at the
   // provider-authoritative active season instead of replaying Career Start and season 1.
-  async function resumeSeasonResults(resumed){
-    const confirmed=root.CareerModeProductionSharedShowdownSetup?.getState?.();if(!confirmed||confirmed.ready!==true)return false;
+  // Returns the Season Results route ready to open (or null): opening it is the entry's landing (resumeAcceptedSeason).
+  async function seasonResultsRoute(resumed){
+    const confirmed=root.CareerModeProductionSharedShowdownSetup?.getState?.();if(!confirmed||confirmed.ready!==true)return null;
     const season=Number(resumed.season),role=confirmed.managerRole,rivalryId=confirmed.rivalryId;
     // F1: a Showdown whose seasons are all accepted resumes on its final season's results too: Final Winner and the automatic
     // close follow there, as on a phone that never reloaded (it used to land on a SHOWDOWN COMPLETE dashboard with a dead button).
-    if(!rivalryId||!role||!Number.isInteger(season)||season<1)return false;
+    if(!rivalryId||!role||!Number.isInteger(season)||season<1)return null;
     // A hint selects a possible route, never gameplay authority. Missing/unavailable storage keeps the full-screen fallback.
     let hint=null;try{hint=root.readStorageValue?.(`cms.transferViews.v1:${rivalryId}:${season}:${role}`);}catch(_error){}
-    if(!hint)return false;
+    if(!hint)return null;
     await loadScript("ssjr-production-transfer-challenge","js/productionSharedTransferChallenge.js",()=>root.CareerModeProductionSharedTransferChallenge);
     const transfer=root.CareerModeProductionSharedTransferChallenge;await transfer.refresh();
-    if(!transfer.canResumeResults())return false;
+    if(!transfer.canResumeResults())return null;
     transfer.install();
     await loadScript("ssjr-production-season-results-route","js/productionSharedSeasonResultsRoute.js",()=>root.CareerModeProductionSharedSeasonResultsRoute);
-    const route=root.CareerModeProductionSharedSeasonResultsRoute;route.install();return route.open();
+    const route=root.CareerModeProductionSharedSeasonResultsRoute;route.install();return route;
   }
   function localSeasonPlayed(){try{const showdown=typeof currentShowdown!=="undefined"?currentShowdown:null;return Boolean(showdown&&(Array.isArray(showdown.rounds)&&showdown.rounds.length>0||Number(showdown.currentRound)>1));}catch(_error){return false;}}
-  async function resumeAcceptedSeason(){
+  async function resumeAcceptedSeason(entry,confirmed){
     await loadScript("ssjr-production-multi-season","js/productionSharedMultiSeasonProgression.js",()=>root.CareerModeProductionSharedMultiSeasonProgression);
     const progression=root.CareerModeProductionSharedMultiSeasonProgression;
     if(!progression||typeof progression.resumeFromAuthority!=="function")return false;
     progression.install?.();
     // F1: a season this phone accepted but never continued from reopens on its results (Shared History, CONTINUE, Gazette).
     const resumed=await progression.resumeFromAuthority({holdForReview:true});
-    // r87 arch S-01: an unread season count is not "no season played". When the reads failed and this phone's own save
-    // already holds a played season, Career Start (season 1) is the wrong landing: fail into the retryable entry instead.
-    if(!resumed&&progression.lastError?.()&&localSeasonPlayed()){const error=new Error("Your season could not be checked. Check your internet, then press START again.");error.code="MULTI_SEASON_RESUME_UNREAD";throw error;}
+    // r87 arch S-01: an unread season count is not "no season played": when the reads failed, Career Start (season 1) may be
+    // the wrong landing, so the entry fails into the retryable one instead. Fable FR2-01 (r100): this no longer also asks the
+    // local save, because a shared Showdown's save never records its seasons (rounds stay [] and currentRound 1 on every
+    // phone, a fresh device's rebuilt shell too), so that check never held and a failed read in season 2+ opened Career Start.
+    // Fable FX1-02 (r100): the season reads also fail once the Showdown has closed under this entry (the other phone's final
+    // close: the provider refuses a rivalry that is no longer ACTIVE). As before FR2-01, a closed Showdown still gets its
+    // Champion screen (Terminal Close's own read, made only here, after a failed read; +0 reads in normal play) before the
+    // retryable "could not be checked" entry. An ended-early Showdown goes Home through enterFailed's leaveIfEnded.
+    if(!resumed&&progression.lastError?.()){
+      if(await showdownClosedNow()){await land(entry,openClosedShowdown);return true;}
+      const error=new Error("Your season could not be checked. Check your internet, then press START again.");error.code="MULTI_SEASON_RESUME_UNREAD";throw error;
+    }
     if(!resumed||!Number.isInteger(resumed.acceptedSeasons)||resumed.acceptedSeasons<0)return false;
     // The Results route is a nicer landing, never a new way to fail: any error here keeps the existing fallback.
-    let routed=false;try{routed=await resumeSeasonResults(resumed);}catch(_error){}
-    if(routed)return true;
+    let route=null;try{route=await seasonResultsRoute(resumed);}catch(_error){}
+    if(!route)return afterSeasonResults(entry,progression,resumed);
+    // Codex #1658: a held Results landing keeps its fallback. When it runs later (deferred) and Results cannot open, the
+    // rest of this entry runs then, exactly as it would have now: the dashboard (or the Champion screen), or, with no
+    // season accepted, the rest of openSharedExperience, with its own failure handling.
+    return land(entry,async deferred=>{
+      let routed=false;try{routed=await route.open();}catch(_error){}
+      if(routed)return true;
+      if(!deferred)return afterSeasonResults(entry,progression,resumed);
+      try{if(await afterSeasonResults(entry,progression,resumed)){applyLocalDrawLock();return true;}return await enterAfterResume(entry,confirmed);}
+      catch(error){return enterFailed(entry,confirmed,error);}
+    });
+  }
+  async function afterSeasonResults(entry,progression,resumed){
     if(resumed.heldForReview===true)progression.releaseHeldSeason?.();
     // F1: every season accepted and the final results could not open: a closed Showdown shows its Champion screen (or Home),
     // never the SHOWDOWN COMPLETE dashboard.
-    if(resumed.terminal===true&&await showdownClosedNow()){await openClosedShowdown();return true;}
+    if(resumed.terminal===true&&await showdownClosedNow()){await land(entry,openClosedShowdown);return true;}
     if(resumed.acceptedSeasons<1)return false;
-    if(typeof root.navigateTo==="function")await root.navigateTo("dashboard",{addToHistory:false,allowCanonicalFallback:true});else if(typeof root.showScreen==="function")await root.showScreen("dashboard",false);
-    progression.decorateDashboard?.();
+    await land(entry,async()=>{
+      if(typeof root.navigateTo==="function")await root.navigateTo("dashboard",{addToHistory:false,allowCanonicalFallback:true});else if(typeof root.showScreen==="function")await root.showScreen("dashboard",false);
+      progression.decorateDashboard?.();
+    });
     return true;
   }
   // F1 (fault suite, a stale tab or a reload at the close): a Showdown that has already closed must never open its Season 1
@@ -406,6 +462,11 @@
   function validRivalry(id){return /^pair_[0-9a-f]{64}$/.test(String(id||""));}
   function championPending(){try{const id=String(root.readStorageValue?.(CHAMPION_KEY)||"");return validRivalry(id)?id:"";}catch(_error){return "";}}
   function clearChampionPending(rivalryId){try{if(rivalryId&&championPending()===rivalryId)root.removeStorageValue?.(CHAMPION_KEY);}catch(_error){}}
+  // Phoenix W2 F3: the closed Showdown this phone has shown (or settled) its Champion screen for. Only a phone without it, and
+  // without the due note above, takes the fresh-device path below; a phone that played the Showdown to its end never does.
+  const CHAMPION_SHOWN_KEY="cms.championShown.v1";
+  function championShown(){try{const id=String(root.readStorageValue?.(CHAMPION_SHOWN_KEY)||"");return validRivalry(id)?id:"";}catch(_error){return "";}}
+  function noteChampionShown(rivalryId){try{if(validRivalry(rivalryId)&&championShown()!==rivalryId)root.writeStorageValue?.(CHAMPION_SHOWN_KEY,rivalryId);}catch(_error){}}
   function closedHere(){
     try{const t=root.CareerModeProductionSharedTerminalClose?.getState?.();if(t&&t.phase==="CLOSED"&&t.terminal===true&&validRivalry(t.rivalryId))return t.rivalryId;}catch(_error){}
     return "";
@@ -430,7 +491,7 @@
     championPromise=(async()=>{
       closePanel();try{root.CareerModeProductionSharedCareerStart?.closePanel?.();}catch(_error){}
       let shown=false;
-      try{if(closedHere()&&typeof root.navigateTo==="function"){await loadScript("ssjr-production-season-results","js/productionSharedSeasonResults.js",()=>root.CareerModeProductionSharedSeasonResults);shown=await root.navigateTo("seasonEntry",{addToHistory:false,allowCanonicalFallback:false})===true;}}catch(_error){shown=false;}
+      try{if(closedHere()&&typeof root.navigateTo==="function"){await loadScript("ssjr-production-season-results","js/productionSharedSeasonResults.js",()=>root.CareerModeProductionSharedSeasonResults);shown=await root.navigateTo("seasonEntry",{addToHistory:false,allowCanonicalFallback:false})===true;if(shown)noteChampionShown(closedHere());}}catch(_error){shown=false;}
       if(!shown&&typeof root.navigateTo==="function")await root.navigateTo("mainMenu",{addToHistory:false});
       return shown;
     })().finally(()=>{championPromise=null;});
@@ -458,9 +519,32 @@
   // The Champion screen of one closed Showdown on this phone's own save: one Terminal Close read (none when this page already
   // holds it CLOSED), then Season Results' host draws Final Winner. False (Home stays) when it is not this save's, not CLOSED
   // with its finish witness (DELETED: ended early), or anything fails.
-  async function championForClosedRivalry(rivalryId,pair){
+  // Codex on #1617: the closed Showdown's own save may already be active here (an earlier page rebuilt it, then its attach or
+  // read failed), so that exact save goes on to the attach too; any other active save never does.
+  async function adoptClosedShell(rivalryId,pair){
+    const api=root.CareerModePersistentNikDanielPair;if(!api||typeof api.adoptClosedShowdownShell!=="function"||pair?.closedRivalryId!==rivalryId)return false;
+    const before=root.CareerModeSaveLibraryRuntime?.getLibrarySnapshot?.();if(before?.activeSaveId&&before.activeSaveId!==pair.closedProviderSaveId)return false;
+    try{return await api.adoptClosedShowdownShell()===true;}catch(_error){return false;}
+  }
+  async function championForClosedRivalry(rivalryId,pair,{recentOnly=false,outcome=null}={}){
+    // outcome.settle=false: the answer may change on a later page (the server clock was not known, or the page left Home), so
+    // the fresh-device caller does not note it as settled.
+    const unsettled=()=>{if(outcome)outcome.settle=false;return false;};
     try{
       await ensureSaveAuthority();
+      // Codex on #1617: the fresh-device window is judged by a server-measured clock only (a fresh device has no offset yet).
+      // Unknown: nothing rebuilt, nothing read, nothing settled.
+      const clock=recentOnly?await freshServerClock():null;
+      if(recentOnly&&!clock)return unsettled();
+      // Verify on #1617: the pair's own close time (the closed rivalry's updatedAt, from the pair read already made) gates the
+      // rebuild, so a pair that names an old closed Showdown (a new browser long after) builds, points at and reads nothing.
+      const pairAge=recentOnly?closeAge(pair?.closedAtMs,clock):null;
+      if(recentOnly&&pairAge!==null&&pairAge>FRESH_CHAMPION_MS){if(outcome)outcome.old=true;return false;}
+      if(recentOnly&&pairAge===null&&Number.isFinite(Number(pair?.closedAtMs))&&Number(pair.closedAtMs)>0)return unsettled();
+      // Phoenix F3: a phone swapped right after the last CONFIRM has no save of this Showdown: its shell is rebuilt from the
+      // closed pair's exact slot and pointed at the closed rivalry (only on a device with no other active save, and only for a
+      // close the pair itself dates within the window; nothing written remotely).
+      if(recentOnly&&pairAge!==null)await adoptClosedShell(rivalryId,pair);
       const library=root.CareerModeSaveLibraryRuntime?.getLibrarySnapshot?.();
       if(pair?.closedProviderSaveId&&library?.activeSaveId!==pair.closedProviderSaveId){clearChampionPending(rivalryId);return false;}
       // The closed Showdown's own save is put back in memory (as Home's CONTINUE does, without its navigation): Terminal Close
@@ -471,6 +555,11 @@
       const close=await loadScript("ssjr-production-terminal-close","js/productionSharedTerminalClose.js",()=>root.CareerModeProductionSharedTerminalClose);
       close.install?.();const state=close.getState?.()?.phase==="CLOSED"?close.getState():await close.refresh();
       if(!state||state.phase!=="CLOSED"||state.terminal!==true||state.rivalryId!==rivalryId){if(state?.phase==="DELETED")clearChampionPending(rivalryId);return false;}
+      // Phoenix W2 F3: the fresh-device path shows the Champion only for a Showdown that closed moments ago by server time
+      // (Terminal Close's own close time, the second gate).
+      if(recentOnly){const age=closeAge(state.closedAtMs,clock);if(age===null)return unsettled();if(age>FRESH_CHAMPION_MS)return false;}
+      // Codex on #1617: the manager may have left Home while this read ran; the Champion never takes over another screen.
+      if(recentOnly&&(pageLeftHome||root.getActiveScreenName?.()!=="mainMenu"))return unsettled();
       return await openClosedShowdown();
     }catch(error){report("Could not open the Showdown Champion",error);return false;}
   }
@@ -499,7 +588,57 @@
     if(!next)return;
     if(next.status==="continuing"&&validRivalry(next.rivalryId)){enteringRivalryId=next.rivalryId;enteringAt=Date.now();return;}
     if(!enteringRivalryId&&!pageLeftHome&&next.connectionState==="active"&&validRivalry(next.rivalryId)&&next.rivalryId===championPending()&&!entryCloseTried.has(next.rivalryId)){enteringRivalryId=next.rivalryId;enteringAt=Date.now();return;}
-    if(pairSaysClosed(next,enteringRivalryId))championAfterEntryClosed(enteringRivalryId,next);
+    if(pairSaysClosed(next,enteringRivalryId)){championAfterEntryClosed(enteringRivalryId,next);return;}
+    championOnFreshDevice(next);
+  }
+  // Phoenix W2 F3 (swap fault, the lead's option 2): a manager whose phone died at the last CONFIRM SEASON signs in on another
+  // device. That device has no due note (cms.championPending.v1 lives on the old phone) and has shown no Champion for this
+  // Showdown, so Home showed and the Showdown Champion never appeared for him. Here, on such a device only (no due note, this
+  // Showdown's Champion never shown or settled here, the page never left Home, the pair names the closed Showdown), once per
+  // page: the same path a reload at the close takes (championForClosedRivalry: this save, one Terminal Close read, Season
+  // Results' host draws Final Winner as today) but only when that close is FRESH_CHAMPION_MS old or less by the server-checked
+  // close time. Older closes, ended early (DELETED), another save or any failure keep Home. A device that played to the end
+  // notes its Champion as shown, so it never reads here; a settled answer is noted too, so a device reads here once at most.
+  const FRESH_CHAMPION_MS=10*60*1000;let freshChampionTried=false,freshChampionRunning=false;
+  // r100 B2 (Reus Gate, chase seeds 1078-1081 at 300 ms): js/ssjr.js keeps the loading screen up while this page's fresh-device
+  // run is still deciding on Home, so the cover drops straight onto the Champion screen (or onto Home once it settles there)
+  // and Home never shows under a Champion that lands a moment later. Bounded by js/ssjr.js's 15 s startup cap. No read here.
+  function championFreshPending(){return freshChampionRunning&&root.getActiveScreenName?.()==="mainMenu";}
+  function closedShowdownOf(pair){
+    if(!pair)return "";
+    if(!pair.rivalryId&&validRivalry(pair.closedRivalryId))return pair.closedRivalryId;
+    return pair.connectionState==="closed"&&validRivalry(pair.rivalryId)?pair.rivalryId:"";
+  }
+  // The server clock, measured (Remote Joining's ID-token measure; no Firestore read), or null when it is not known: then
+  // the device clock is never trusted for the window. clock() is the server time now.
+  async function freshServerClock(){
+    try{
+      const [runtime,remote]=await Promise.all([loadScript("firebase-runtime","js/productionFirebaseRuntime.js",()=>root.CareerModeProductionFirebaseRuntime),loadScript("rj","js/sparkRemoteJoining.js",()=>root.CareerModeSparkRemoteJoining)]);
+      if(!runtime||typeof runtime.ensureAccountServices!=="function"||!remote||typeof remote.serverNow!=="function"||typeof remote.serverClockKnown!=="function")return null;
+      const user=(await runtime.ensureAccountServices())?.auth?.currentUser;if(!user)return null;
+      const now=Number(await remote.serverNow(user));if(!Number.isFinite(now)||now<=0||remote.serverClockKnown()!==true)return null;
+      return ()=>{const at=Number(remote.clockNow?.());return Number.isFinite(at)&&at>0&&remote.serverClockKnown()===true?at:null;};
+    }catch(_error){return null;}
+  }
+  // How long ago (server time) a close landed, or null when either time is missing or the close looks more than a minute
+  // ahead of the server clock (never judged then).
+  function closeAge(atMs,clock){const at=Number(atMs),now=typeof clock==="function"?clock():null;if(!Number.isFinite(at)||at<=0||!Number.isFinite(now))return null;const age=now-at;return age>=-60000?Math.max(0,age):null;}
+  function championOnFreshDevice(pair){
+    if(freshChampionTried||pageLeftHome||enteringRivalryId||championPending())return;
+    const rivalryId=closedShowdownOf(pair);if(!rivalryId||championShown()===rivalryId||entryCloseTried.has(rivalryId))return;
+    if(root.getActiveScreenName?.()!=="mainMenu")return;
+    freshChampionTried=true;entryCloseTried.add(rivalryId);freshChampionRunning=true;
+    const outcome={settle:true};
+    void championForClosedRivalry(rivalryId,pair,{recentOnly:true,outcome}).finally(()=>{freshChampionRunning=false;}).then(shown=>{
+      // Shown (noted by openClosedShowdown), too old by the server clock, ended early or another save: settled, never read here
+      // again. Codex on #1617: an answer that may change (clock not known, the page left Home) is never settled.
+      if(shown){noteChampionShown(rivalryId);return;}
+      if(!outcome.settle)return;
+      const t=root.CareerModeProductionSharedTerminalClose?.getState?.();
+      if(outcome.old){noteChampionShown(rivalryId);return;}
+      if(t&&t.rivalryId===rivalryId&&(t.phase==="CLOSED"||t.phase==="DELETED"))noteChampionShown(rivalryId);
+      else{const library=root.CareerModeSaveLibraryRuntime?.getLibrarySnapshot?.();if(pair.closedProviderSaveId&&library?.activeSaveId&&library.activeSaveId!==pair.closedProviderSaveId)noteChampionShown(rivalryId);}
+    },()=>false);
   }
   // r96 F3b: the reload resume (js/onlinePlayerIdentity.js openCanonicalCareerContinue) asks here before its START decision
   // when its fresh pair read says the Showdown is no longer live: true means the Champion screen of the Showdown this page
@@ -529,7 +668,9 @@
   let lastScreen="";
   function followChampionScreen(){
     const screen=root.getActiveScreenName?.()||"",closed=closedHere();
-    if(lastScreen==="seasonEntry"&&screen&&screen!=="seasonEntry"&&closed)clearChampionPending(closed);
+    if(lastScreen==="seasonEntry"&&screen&&screen!=="seasonEntry"&&closed){clearChampionPending(closed);noteChampionShown(closed);}
+    // Phoenix W2 F3: the Champion screen of a closed Showdown is up on this phone (it played to the end here).
+    if(screen==="seasonEntry"&&closed)noteChampionShown(closed);
     // r96 F3: the entry reached a game screen, so the followers there own the close from now on.
     if(screen&&screen!=="mainMenu"){enteringRivalryId="";pageLeftHome=true;}
     lastScreen=screen;
@@ -543,18 +684,103 @@
     if(NOT_CHAMPION_SCREENS.has(root.getActiveScreenName?.())||(careerStart&&!careerStart.classList.contains("hidden")))void openClosedShowdown();
     else if(closed===enteringRivalryId)championAfterEntryClosed(closed,root.CareerModePersistentNikDanielPair?.getState?.()||null);
   }
+  // Phoenix r100 (B2, twotabs end-showdown, Gate seed 2540913475): CONTINUE tapped on Home just as the other phone's END
+  // SHOWDOWN landed. Terminal Close had seen the Showdown DELETED (ended early) while Home showed, so it left nothing; the
+  // resume found no season to continue, showdownClosedNow counts only a finished (CLOSED) Showdown, and Career Start opened for
+  // the ended Showdown with nothing to take it away. Before (and right after) Career Start, an ended-early Showdown goes Home:
+  // only when Terminal Close holds this Setup's rivalry DELETED from its own read. That read is made here only when Career Start
+  // would be wrong or doubtful: this save already played a season, or the pair says this rivalry closed (the pair is never the
+  // answer, only the reason to ask). A fresh Showdown's first Career Start reads nothing more. A finished (CLOSED) Showdown
+  // keeps its Champion path above; History, Legacy and the totals are untouched (routing only).
+  function endedHere(rivalryId){try{const t=root.CareerModeProductionSharedTerminalClose?.getState?.();return Boolean(validRivalry(rivalryId)&&t&&t.phase==="DELETED"&&t.rivalryId===rivalryId);}catch(_error){return false;}}
+  async function leaveIfEnded(confirmed,mayRead){
+    const rivalryId=String(confirmed?.rivalryId||"");if(!validRivalry(rivalryId))return false;
+    let ended=endedHere(rivalryId);
+    if(!ended&&mayRead){
+      let doubt=localSeasonPlayed();try{doubt=doubt||pairSaysClosed(root.CareerModePersistentNikDanielPair?.getState?.(),rivalryId);}catch(_error){}
+      if(doubt){try{const close=await loadScript("ssjr-production-terminal-close","js/productionSharedTerminalClose.js",()=>root.CareerModeProductionSharedTerminalClose);close.install?.();await close.refresh();}catch(_error){}ended=endedHere(rivalryId);}
+    }
+    if(!ended)return false;
+    closePanel();try{root.CareerModeProductionSharedCareerStart?.closePanel?.();}catch(_error){}
+    try{if(root.CareerModeProductionSharedTerminalClose?.leaveEnded?.(rivalryId))return true;}catch(_error){}
+    if(typeof root.navigateTo==="function")await root.navigateTo("mainMenu",{addToHistory:false});
+    return true;
+  }
+  // H1 F8 (r100): a reload's resume can still be reading when js/app.js's 15 s startup cap lets the loading screen go
+  // (a 10-season Showdown on a slow network). The player then has Home, and may open another screen (Standings) before the
+  // resume lands; landing then (SHOWDOWN HOME, the season's results, Career Start, the Champion screen) closed the screen the
+  // player had just opened. The rule, checked at the moment an entry would land:
+  //   the entry started on Home, the loading screen is gone, and the active screen is one the PLAYER opened (a Home tile or
+  //   a nav tab, tapped or keyed, after the entry started: the next screen shown after that input), not Home
+  //   => the player took the page elsewhere: the entry does not land now. Its landing is kept and runs, unchanged, the next
+  //      time Home shows (no read, no tap); a newer entry, or the Showdown leaving this tab (the live-game flag dropped),
+  //      drops it. Home always shows the Showdown's tile meanwhile, so nothing is stranded.
+  // Otherwise (still on Home, the cover still up, a screen change no tap made, or an entry started from another screen) it
+  // lands exactly as before. H2 #1658: only a tap or key on a navigation control counts (a nav tab, desktop top bar or phone
+  // bottom bar, both [data-nav-key]; a Home tile; or any control on a screen the player opened that way, such as Rivalry
+  // Statistics from STATS), never one on a Showdown entry control (a CONTINUE CAREER / JOIN / NEW SHOWDOWN retap while a slow
+  // entry runs is not the player leaving Home), and only the screen that input opened: a screen the game itself shows next
+  // (the entry's own route, a join) drops it, so that entry lands as before. Verify #1658: only a browse screen can be the
+  // player's (Standings with its THIS SHOWDOWN / CAREER views, History, STATS, Rivalry Statistics, Trophy Room, Rules,
+  // Settings, Story), never a game screen; the CAREER tab is a Showdown entry (it opens the live step); and the tab already
+  // active (HOME on Home) or a locked bar's tab (only a notice) navigates nowhere, so it does not count.
+  const NAV_CONTROLS="[data-nav-key],.menuTile",ENTRY_CONTROLS="#newShowdown,#continueCareer,#startShowdown,#startSharedShowdown,#remoteJoiningButton,#continueSharedSetupGate,[data-nav-key=\"career\"]";
+  const BROWSE_SCREENS=Object.freeze(["standings","legacy","careerStatistics","statistics","trophyRoom","ruleBook","settings","story"]);
+  const NAV_INPUT_MS=20e3;
+  let entrySeq=0,deferredLanding=null,navInputAt=0,playerScreen=null;
+  function noteInput(event){
+    try{
+      const target=event&&event.target;if(!target||typeof target.closest!=="function"||target.closest(ENTRY_CONTROLS))return;
+      const nav=target.closest(NAV_CONTROLS);
+      if(nav&&(nav.disabled===true||nav.getAttribute?.("aria-current")==="page"||nav.getAttribute?.("aria-disabled")==="true"))return;
+      if(nav||playerScreen&&activeScreen()===playerScreen.screen)navInputAt=Date.now();
+    }catch(_error){}
+  }
+  function noteScreen(event){
+    const screen=String(event?.detail?.screen||activeScreen()),input=navInputAt;navInputAt=0;
+    if(!BROWSE_SCREENS.includes(screen)){playerScreen=null;return;}
+    if(input&&Date.now()-input<=NAV_INPUT_MS)playerScreen={screen,at:Date.now()};else if(!playerScreen||playerScreen.screen!==screen)playerScreen=null;
+  }
+  function playerLeftHome(entry){const left=playerScreen;return Boolean(left&&left.at>=entry.startedAt&&BROWSE_SCREENS.includes(left.screen)&&activeScreen()===left.screen);}
+  function activeScreen(){try{return String(root.getActiveScreenName?.()||"");}catch(_error){return "";}}
+  function startupCoverGone(){const cover=root.document?.getElementById?.("loadingScreen");return !cover||cover.hidden===true||Boolean(cover.classList?.contains?.("hidden"));}
+  function liveGameKept(){try{return root.sessionStorage?.getItem(LIVE_GAME_KEY)==="1";}catch(_error){return false;}}
+  async function land(entry,step){
+    if(entry&&entry.fromHome&&startupCoverGone()&&playerLeftHome(entry)){if(entry.seq===entrySeq)deferredLanding={seq:entry.seq,step,entry};return true;}
+    return step(false);
+  }
+  function landDeferred(){
+    const due=deferredLanding;if(!due||activeScreen()!=="mainMenu")return;
+    deferredLanding=null;if(due.seq!==entrySeq||!liveGameKept())return;
+    // Codex #1658: a held landing that fails on Home (Career Start, the dashboard, the Champion screen, League Roulette) gets the
+    // entry's own failure handling, as when it failed at once inside openSharedExperience: an ended Showdown goes Home,
+    // anything else opens GET READY with the error reported once. Never a silent report over a bare Home.
+    void Promise.resolve().then(()=>due.step(true)).then(()=>applyLocalDrawLock(),error=>enterFailed(due.entry,due.entry.confirmed||null,error)).catch(error=>report("Could not enter the Showdown",error));
+  }
+  // What openSharedExperience does once no accepted season resumed (also a held Results landing that could not open).
+  async function enterAfterResume(entry,confirmed){
+    if(await showdownClosedNow()){await land(entry,openClosedShowdown);return true;}
+    if(confirmed&&await leaveIfEnded(confirmed,true))return true;
+    if(confirmed){await land(entry,async()=>{await openCareerStart();if(await leaveIfEnded(confirmed,false))return;applyLocalDrawLock();});return true;}
+    await loadScript("ssjr-polished-presentation","js/productionSharedShowdownPresentation.js",()=>root.CareerModeProductionSharedShowdownPresentation);
+    const presentation=root.CareerModeProductionSharedShowdownPresentation;if(!presentation||typeof presentation.activate!=="function")throw new Error("Showdown presentation is unavailable.");
+    await land(entry,async()=>{await presentation.activate();applyLocalDrawLock();});return true;
+  }
+  async function enterFailed(entry,confirmed,error){
+    // An entry that failed because its Showdown was ended under it (the resume's reads or Career Start's own read hit the
+    // closed rivalry) goes Home too, instead of GET READY over the ended Showdown's Career Start.
+    try{if(confirmed&&await leaveIfEnded(confirmed,true))return true;}catch(_error){}
+    report("Could not enter the Showdown",error);await land(entry,()=>openPanel({routeToRemote:false}));return false;
+  }
   async function openSharedExperience(){
-    closePanel();
+    closePanel();let confirmed=null;
+    const entry={seq:++entrySeq,fromHome:activeScreen()==="mainMenu",startedAt:Date.now()};deferredLanding=null;
     try{
       await ensureSaveAuthority();
-      const confirmed=await confirmedSetupSnapshot();
-      if(confirmed&&await resumeAcceptedSeason()){applyLocalDrawLock();return true;}
-      if(await showdownClosedNow()){await openClosedShowdown();return true;}
-      if(confirmed){await openCareerStart();applyLocalDrawLock();return true;}
-      await loadScript("ssjr-polished-presentation","js/productionSharedShowdownPresentation.js",()=>root.CareerModeProductionSharedShowdownPresentation);
-      const presentation=root.CareerModeProductionSharedShowdownPresentation;if(!presentation||typeof presentation.activate!=="function")throw new Error("Showdown presentation is unavailable.");
-      await presentation.activate();applyLocalDrawLock();return true;
-    }catch(error){report("Could not enter the Showdown",error);await openPanel({routeToRemote:false});return false;}
+      confirmed=await confirmedSetupSnapshot();entry.confirmed=confirmed;
+      if(confirmed&&await resumeAcceptedSeason(entry,confirmed)){applyLocalDrawLock();return true;}
+      return await enterAfterResume(entry,confirmed);
+    }catch(error){return enterFailed(entry,confirmed,error);}
   }
   function remoteBoundToAuthority(remote,account,pairing,rivalry){return Boolean(remote&&remote.sessionState==="active"&&remote.sessionId&&remote.pendingAction==null&&rivalry&&rivalry.rivalryId&&remote.rivalryId===rivalry.rivalryId&&account&&account.accountId&&remote.accountId===account.accountId&&pairing&&pairing.deviceId&&remote.deviceId===pairing.deviceId&&Number.isFinite(remote.expiresAtEpochMs)&&Date.now()<remote.expiresAtEpochMs);}
   async function statusSnapshot(){
@@ -607,7 +833,7 @@
     root.CareerModeConnectPlayersScreenV10?.close?.({restoreFocus:false});
     overlay.classList.remove("hidden");await renderPanel({...options,status});return true;
   }
-  function closePanel(){const overlay=root.document&&root.document.getElementById(PANEL_ID);if(overlay)overlay.classList.add("hidden");return true;}
+  function closePanel(){const overlay=root.document&&root.document.getElementById(PANEL_ID);if(overlay)overlay.classList.add("hidden");applyLocalDrawLock();return true;}
   async function seasonsStartGate(){
     try{
       const modes=await loadScript("showdown-modes","js/showdownModes.js",()=>root.CareerModeShowdownModes);
@@ -683,7 +909,7 @@
     try{unsubscribe=typeof identity?.subscribe==="function"?identity.subscribe(watch):null;}catch(_error){unsubscribe=null;}watch();
     setTimeout(()=>void autoOpenAfterLoad().catch(error=>report("Could not open career entry",error)).finally(()=>{releaseStartupHold();try{unsubscribe?.();}catch(_error){}}),0);
   }
-  function install(){if(installed)return true;installed=true;root.document?.addEventListener?.("career-mode-screen-shown",followChampionScreen);root.addEventListener?.("career-mode-shared-terminal-close-state-change",followClose);/* F1: a due Champion screen is a live game for the reload resume (and its loading screen) */if(championPending())try{root.sessionStorage?.setItem(LIVE_GAME_KEY,"1");}catch(_error){}installStartButton();applyLocalDrawLock();watchEntryPair();const identity=entryIdentity();if(identity&&typeof identity.subscribe==="function")identityUnsubscribe=identity.subscribe(()=>syncStartButtonIdentity());const observer=new MutationObserver(()=>{installStartButton();applyLocalDrawLock();watchEntryPair();});observer.observe(root.document.documentElement,{childList:true,subtree:true});if(pending())startStartupResume();return true;}
+  function install(){if(installed)return true;installed=true;root.document?.addEventListener?.("career-mode-screen-shown",followChampionScreen);root.document?.addEventListener?.("career-mode-screen-shown",noteScreen);root.document?.addEventListener?.("career-mode-screen-shown",landDeferred);for(const type of ["pointerdown","keydown"])root.document?.addEventListener?.(type,noteInput,{capture:true,passive:true});root.addEventListener?.("career-mode-shared-terminal-close-state-change",followClose);/* F1: a due Champion screen is a live game for the reload resume (and its loading screen) */if(championPending())try{root.sessionStorage?.setItem(LIVE_GAME_KEY,"1");}catch(_error){}installStartButton();watchWaitingLayer();applyLocalDrawLock();watchEntryPair();const identity=entryIdentity();if(identity&&typeof identity.subscribe==="function")identityUnsubscribe=identity.subscribe(()=>syncStartButtonIdentity());const observer=new MutationObserver(()=>{installStartButton();watchWaitingLayer();applyLocalDrawLock();watchEntryPair();});observer.observe(root.document.documentElement,{childList:true,subtree:true});if(pending())startStartupResume();return true;}
 
-  return Object.freeze({contractVersion:7,feature:"ssjr-production-paired-first-entry",startOpensWaitingOverLeagueWheel:true,startNeverOffersToCloseLiveShowdown:true,connectedPairOpensRemoteJoiningDirectly:true,activeSessionContinuesIntoShowdown:true,productionEnabled:true,singleProductEntry:true,pairingBeforeLeagueClub:true,activeSessionBeforeLeagueClub:true,peerActiveReturnToSharedEntry:true,bothDevicesPrepareSharedShell:true,joinerShellProvisionedAutomatically:true,continueCareerUsesPairedAuthority:true,polishedLeagueWheelAfterAuthority:true,polishedClubPacksAfterAuthority:true,confirmedSetupResumesAtCareerStart:true,acceptedSeasonResumesAtActiveSeason:true,establishedPairNeverAutoOpensEntry:true,closedShowdownNeverReopensEntry:true,engineeringSetupPanelPlayerFacing:false,persistedSaveMarker:true,canonicalLocalSaveMutationDuringSharedSetup:false,billingRequired:false,install,preparePairingShell:startShared,provisionJoinerShell,openWaiting,followStartDecision,closeEndedThenNew,continueFromLockedWheel,startupResume:()=>startupResumePromise,openPanel,closePanel,openSharedExperience,openClosedShowdown,openFinalResult,championAfterClose,championTakingOver,isPending:pending});
+  return Object.freeze({championFreshPending,contractVersion:7,feature:"ssjr-production-paired-first-entry",startOpensWaitingOverLeagueWheel:true,startNeverOffersToCloseLiveShowdown:true,connectedPairOpensRemoteJoiningDirectly:true,activeSessionContinuesIntoShowdown:true,productionEnabled:true,singleProductEntry:true,pairingBeforeLeagueClub:true,activeSessionBeforeLeagueClub:true,peerActiveReturnToSharedEntry:true,bothDevicesPrepareSharedShell:true,joinerShellProvisionedAutomatically:true,continueCareerUsesPairedAuthority:true,polishedLeagueWheelAfterAuthority:true,polishedClubPacksAfterAuthority:true,confirmedSetupResumesAtCareerStart:true,acceptedSeasonResumesAtActiveSeason:true,establishedPairNeverAutoOpensEntry:true,closedShowdownNeverReopensEntry:true,engineeringSetupPanelPlayerFacing:false,persistedSaveMarker:true,canonicalLocalSaveMutationDuringSharedSetup:false,billingRequired:false,install,preparePairingShell:startShared,provisionJoinerShell,openWaiting,followStartDecision,closeEndedThenNew,continueFromLockedWheel,startupResume:()=>startupResumePromise,openPanel,closePanel,openSharedExperience,openClosedShowdown,openFinalResult,championAfterClose,championTakingOver,isPending:pending,isStarting:()=>busy});
 });

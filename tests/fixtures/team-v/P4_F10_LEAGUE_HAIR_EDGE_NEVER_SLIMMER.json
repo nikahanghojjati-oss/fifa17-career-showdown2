@@ -1,0 +1,43 @@
+{
+ "note": "written by tools/hero-faces/never_slimmer.py; do not edit by hand",
+ "before": "4e5b00f914626e8a302fb8440a11ff487177a97c",
+ "side": "right",
+ "files": {
+  "visual-assets/v10_1/plates-hc/ENV_BOX_PLATE_HC_V4_1920.webp": {
+   "sha256": "a2ec972b94299f8d13acc9b47cf5b7c464be8bc10f0735af2bc04eb814a59a43",
+   "before_sha256": "07ef695f75020922c7764b660119125ab7dbc4ce7ffa3630fdf43cd01778bf1e",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_BOX_PLATE_HC_V4_1920",
+   "outline_pts": 2178,
+   "short_pts": 0,
+   "room_moved_px": 192
+  },
+  "visual-assets/v10_1/plates-hc/ENV_BOX_PLATE_HC_V4_1X.webp": {
+   "sha256": "8964023329e251f6c0f6bb397d9884102b12a23f1153fbcdce58e52c5f4424f4",
+   "before_sha256": "645b41dbfe384d76518bcd8d9cf1344c70dd31f79e3512b9d9b7a379f53883ab",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_BOX_PLATE_HC_V4_1920",
+   "outline_pts": 1741,
+   "short_pts": 0,
+   "room_moved_px": 203
+  },
+  "visual-assets/v10_1/plates-hc/ENV_BOX_PLATE_HC_V4_2X.webp": {
+   "sha256": "2e11607b3c81fe2d149e101ceb218fba22a363261875cd990b0a655b41ca1f28",
+   "before_sha256": "bd44186644ecb67326ae9983638f1c5a540e2e22a0531b94ca444ba45631e342",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_BOX_PLATE_HC_V4_1920",
+   "outline_pts": 3486,
+   "short_pts": 0,
+   "room_moved_px": 582
+  }
+ }
+}

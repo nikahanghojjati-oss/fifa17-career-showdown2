@@ -206,10 +206,11 @@ function multiSandbox({accepted,total=3,terminal=false}){
   }
   console.log("ok C1 accepted season resumes on the dashboard; C2 season 1 still resumes into Career Start");
 
-  // C3/C4 (r87 arch S-01): the multi-season read failed twice (resumeFromAuthority null, lastError set). A phone whose own
-  // save already holds a played season must not land on Career Start (season 1); it fails into the retryable entry.
-  // A phone with no played season keeps the old Career Start fallback.
-  for(const [local,expectCareerStart] of [[{rounds:[{}],currentRound:2},false],[{rounds:[],currentRound:1},true]]){
+  // C3/C4 (r87 arch S-01, Fable FR2-01 r100): the multi-season read failed twice (resumeFromAuthority null, lastError set).
+  // An unread season count is never "no season played": a shared Showdown's own save never records its seasons (rounds stay
+  // [] and currentRound 1 on every phone, a fresh device's rebuilt shell too), so whatever the local save holds, the entry
+  // fails into the retryable "could not be checked" entry instead of Career Start (season 1).
+  for(const local of [{rounds:[{}],currentRound:2},{rounds:[],currentRound:1}]){
     const setup={ready:true,setup:{phase:"SHOWDOWN_CONFIRMED",revision:6}};
     let careerStartOpened=0;const reported=[];
     const t=bootEntry({pending:true,pairState:{status:"paired",rivalryId:RIVALRY,connectionState:"active"},extra:{
@@ -222,21 +223,85 @@ function multiSandbox({accepted,total=3,terminal=false}){
       CareerModeProductionSharedCareerStart:{openPanel:async()=>{careerStartOpened+=1;return true;}}
     }});
     await t.api.openSharedExperience();
-    if(expectCareerStart){
-      assert.equal(careerStartOpened,1,"C4 no played season: an unread count keeps the Career Start fallback");
+    const label=local.rounds.length?"C3 local rounds":"C4 shared shell (rounds [], season 1)";
+    assert.equal(careerStartOpened,0,`${label}: an unread season count never opens Career Start`);
+    assert.deepEqual(reported,["MULTI_SEASON_RESUME_UNREAD"],`${label}: the failed read is reported, not hidden`);
+    assert.deepEqual(t.calls.navigate,[],`${label}: no screen is opened on an unread season count`);
+  }
+  // C5: a read that did not fail (no lastError: no shared marker, or the context moved) keeps the Career Start fallback.
+  {
+    const setup={ready:true,setup:{phase:"SHOWDOWN_CONFIRMED",revision:6}};
+    let careerStartOpened=0;const reported=[];
+    const t=bootEntry({pending:true,pairState:{status:"paired",rivalryId:RIVALRY,connectionState:"active"},extra:{
+      currentShowdown:{sharedJourney:{contractVersion:1,mode:"shared"},rounds:[],currentRound:1},
+      reportApplicationError:(context,error)=>reported.push(String(error?.code||"")),
+      ensureSaveLibraryRuntimeAuthority:async()=>true,
+      ensureGameplayModules:async()=>true,
+      CareerModeProductionSharedShowdownSetup:{refresh:async()=>setup,getState:()=>setup},
+      CareerModeProductionSharedMultiSeasonProgression:{install(){},decorateDashboard(){},lastError:()=>"",resumeFromAuthority:async()=>null},
+      CareerModeProductionSharedCareerStart:{openPanel:async()=>{careerStartOpened+=1;return true;}}
+    }});
+    await t.api.openSharedExperience();
+    assert.equal(careerStartOpened,1,"C5 no read failure: the entry keeps the Career Start fallback");
+    assert.deepEqual(reported,[],"C5 nothing is reported without a read failure");
+  }
+  console.log("ok C3/C4 an unread season count never replays Career Start, whatever the local save holds; C5 fallback kept without a read failure");
+  // C6/C7 (Fable FX1-02 r100): the season reads fail because the other phone has just closed the Showdown (the provider
+  // refuses a rivalry that is no longer ACTIVE). Terminal Close is asked once, only after that failed read: CLOSED opens the
+  // Champion screen (as before FR2-01), never GET READY's "Check your internet"; a Showdown it does not see CLOSED keeps the
+  // retryable entry. Normal play (a read that did not fail) never asks.
+  for(const closes of [true,false]){
+    const setup={ready:true,rivalryId:RIVALRY,setup:{phase:"SHOWDOWN_CONFIRMED",revision:6}};
+    let careerStartOpened=0,closeReads=0,terminal={phase:"ACTIVE",terminal:false,rivalryId:RIVALRY};const reported=[];
+    const t=bootEntry({pending:true,pairState:{status:"paired",rivalryId:RIVALRY,connectionState:"active"},extra:{
+      currentShowdown:{sharedJourney:{contractVersion:1,mode:"shared"},rounds:[],currentRound:1},
+      reportApplicationError:(context,error)=>reported.push(String(error?.code||"")),
+      ensureSaveLibraryRuntimeAuthority:async()=>true,
+      ensureGameplayModules:async()=>true,
+      CareerModeProductionSharedShowdownSetup:{refresh:async()=>setup,getState:()=>setup},
+      CareerModeProductionSharedMultiSeasonProgression:{install(){},decorateDashboard(){},lastError:()=>"MULTI_SEASON_RIVALRY_INACTIVE",resumeFromAuthority:async()=>null},
+      CareerModeProductionSharedTerminalClose:{install(){},getState:()=>terminal,refresh:async()=>{closeReads+=1;if(closes)terminal={phase:"CLOSED",terminal:true,rivalryId:RIVALRY};return terminal;}},
+      CareerModeProductionSharedSeasonResults:{},
+      CareerModeProductionSharedCareerStart:{openPanel:async()=>{careerStartOpened+=1;return true;},closePanel(){}}
+    }});
+    await t.api.openSharedExperience();
+    const label=closes?"C6 closed under the entry":"C7 not closed";
+    assert.equal(careerStartOpened,0,`${label}: never Career Start`);
+    assert.ok(closeReads>=1,`${label}: Terminal Close is asked after the failed season read`);
+    if(closes){
+      assert.deepEqual(t.calls.navigate,["seasonEntry"],"C6 a Showdown closed under the entry opens its Champion screen");
+      assert.deepEqual(reported,[],"C6 no \"Check your internet\" for a closed Showdown");
     }else{
-      assert.equal(careerStartOpened,0,"C3 a played season is never sent back to Career Start because a read failed");
-      assert.deepEqual(reported,["MULTI_SEASON_RESUME_UNREAD"],"C3 the failed read is reported, not hidden");
-      assert.deepEqual(t.calls.navigate,[],"C3 no screen is opened on an unread season count");
+      assert.deepEqual(t.calls.navigate,[],"C7 a Showdown still live keeps the retryable entry");
+      assert.deepEqual(reported,["MULTI_SEASON_RESUME_UNREAD"],"C7 the failed read is reported");
     }
   }
-  console.log("ok C3 unread season count never replays Career Start mid-Showdown; C4 fresh Showdown fallback unchanged");
+  // C8: a read that did not fail never asks Terminal Close (+0 reads in normal play).
+  {
+    const setup={ready:true,rivalryId:RIVALRY,setup:{phase:"SHOWDOWN_CONFIRMED",revision:6}};
+    let closeReads=0;
+    const t=bootEntry({pending:true,pairState:{status:"paired",rivalryId:RIVALRY,connectionState:"active"},extra:{
+      currentShowdown:{sharedJourney:{contractVersion:1,mode:"shared"},rounds:[],currentRound:1},
+      reportApplicationError(){},
+      ensureSaveLibraryRuntimeAuthority:async()=>true,
+      ensureGameplayModules:async()=>true,
+      CareerModeProductionSharedShowdownSetup:{refresh:async()=>setup,getState:()=>setup},
+      CareerModeProductionSharedMultiSeasonProgression:{install(){},decorateDashboard(){},lastError:()=>"",resumeFromAuthority:async()=>({season:1,acceptedSeasons:0,terminal:false})},
+      CareerModeProductionSharedTerminalClose:{install(){},getState:()=>({phase:"ACTIVE"}),refresh:async()=>{closeReads+=1;return {phase:"ACTIVE"};}},
+      CareerModeProductionSharedCareerStart:{openPanel:async()=>true,closePanel(){}}
+    }});
+    await t.api.openSharedExperience();
+    assert.equal(closeReads,0,"C8 a season read that answered never asks Terminal Close");
+  }
+  console.log("ok C6/C7 a Showdown closed under a failed season read opens its Champion screen, a live one keeps the retry; C8 +0 reads in normal play");
+
 
   // D. Static locks: capability stays page-memory, marker shape unchanged, Career Start route literal kept.
   assert.equal(remoteSource.includes("sessionStorage"),false,"D1 the private-session capability is never persisted by Remote Joining");
   assert.equal(remoteSource.includes("localStorage"),false,"D1 the private-session capability is never persisted by Remote Joining");
   assert.match(entrySource,/showdown\.sharedJourney=\{contractVersion:1,mode:"shared",setupPending:true\}/,"D2 the permanent shared-mode marker shape is unchanged (it is the local draw lock)");
-  assert.match(entrySource,/if\(confirmed&&await resumeAcceptedSeason\(\)\)\{applyLocalDrawLock\(\);return true;\}\s*if\(await showdownClosedNow\(\)\)\{await openClosedShowdown\(\);return true;\}\s*if\(confirmed\)\{await openCareerStart\(\);applyLocalDrawLock\(\);return true;\}/,"D3 resume, then the close check (F1), are checked before the unchanged Career Start route");
+  assert.match(entrySource,/if\(confirmed&&await resumeAcceptedSeason\(entry,confirmed\)\)\{applyLocalDrawLock\(\);return true;\}\s*return await enterAfterResume\(entry,confirmed\);/,"D3 resume first, then the rest of the entry (a held Results landing that cannot open runs the same rest: Codex #1658)");
+  assert.match(entrySource,/async function enterAfterResume\(entry,confirmed\)\{\s*if\(await showdownClosedNow\(\)\)\{await land\(entry,openClosedShowdown\);return true;\}\s*if\(confirmed&&await leaveIfEnded\(confirmed,true\)\)return true;\s*if\(confirmed\)\{await land\(entry,async\(\)=>\{await openCareerStart\(\);if\(await leaveIfEnded\(confirmed,false\)\)return;applyLocalDrawLock\(\);\}\);return true;\}/,"D3 resume, then the close check (F1), then an ended-early Showdown goes Home (r100 B2, r100-ended-entry-contracts), are checked before the Career Start route");
   assert.doesNotMatch(entrySource,/if\(pending\(\)\)setTimeout\(\(\)=>void openPanel\(\),0\)/,"D4 install no longer opens GET READY from the marker alone");
   assert.doesNotMatch(multiSource,/\blocalStorage\b|sessionStorage/,"D5 the season cursor stays page memory; resume reads provider authority");
   console.log("ok D page-memory capability, marker shape and Career Start route locks hold");
@@ -282,7 +347,7 @@ function multiSandbox({accepted,total=3,terminal=false}){
     assert.match(multi,/if\(key!==lastErrorKey&&key!==heldErrorKey\)\{heldErrorKey=key;return null;\}heldErrorKey="";if\(key!==lastErrorKey\)pmspReport\(/,"F2 Multi Season holds a first refresh failure for one poll");
     assert.match(multi,/lastErrorCode="";lastErrorKey="";heldErrorKey="";\}return value;/,"F2 a successful Multi Season refresh clears the held failure");
     const history=read("js/productionSharedHistoryConvergence.js");
-    assert.match(history,/if\(key!==heldErrorKey\)\{heldErrorKey=key;if\(view&&contextKey===request\.key\)return view;phcClear\(request\);return null;\}heldErrorKey="";phcClear\(request\);phcReport\("Could not bring History up to date",error\);/,"F3 Shared History keeps its converged view through a first failure and clears and reports only when it repeats");
+    assert.match(history,/if\(key!==heldErrorKey\)\{heldErrorKey=(?:phcAckHeld\(request,error\)\?"":)?key;if\(view&&contextKey===request\.key\)return view;phcClear\(request\);return null;\}heldErrorKey="";phcClear\(request\);phcReport\("Could not bring History up to date",error\);/,"F3 Shared History keeps its converged view through a first failure and clears and reports only when it repeats");
     assert.doesNotMatch(history,/error=>\{if\(phcContextMatches\(request\)\)\{phcClear\(request\);/,"F3 a first failure never clears the converged History before the hold decision");
     assert.match(history,/phcRefreshNow\(request,light===true\)\.then\(value=>\{heldErrorKey="";return value;\}/,"F3 a successful History refresh clears the held failure");
   console.log("ok F Reconnect, Multi Season and Shared History report a failure only when it repeats on the next poll");

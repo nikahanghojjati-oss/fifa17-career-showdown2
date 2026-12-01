@@ -25,6 +25,7 @@
   // Wheel polish: the league name, lock note and Continue stay back until the wheel has stopped (4.1 s), then the
   // revealed league holds on screen for 2.6 s before the club packs, so both managers see the winner land.
   const LEAGUE_SPIN_MS=4100;
+  const ROULETTE_LINE="Five leagues. Four balls. One league stays.";
   const LEAGUE_REVEAL_HOLD_MS=2600;
   const LEAGUE_AUTO_FORWARD_MS=LEAGUE_SPIN_MS+LEAGUE_REVEAL_HOLD_MS;
   let leagueSpinUntil=0;
@@ -53,6 +54,14 @@
   // Polish pass (r87): players see the starting manager's name (Daniel), never "the host".
   function ssjpHostName(){const role=state&&state.setup&&state.setup.coordinatorRole||(state&&state.managerRole==="playerOne"?"playerTwo":"playerOne");return String(ssjpManagers()[role]||"Daniel");}
   function ssjpHostUpper(){return ssjpHostName().toUpperCase();}
+  // The other manager (this phone's role from the Setup, or from the pair while the Setup is not open yet): "NIK" on Daniel's
+  // phone, "DANIEL" on Nik's. No read: the pair's state is already on this page.
+  function ssjpOtherUpper(){
+    let role=state&&state.managerRole||"";
+    if(role!=="playerOne"&&role!=="playerTwo"){try{role=root.CareerModePersistentNikDanielPair?.getState?.()?.managerRole||"";}catch(_error){role="";}}
+    const other=role==="playerOne"?"playerTwo":role==="playerTwo"?"playerOne":"";
+    return other?String(ssjpManagers()[other]||(other==="playerOne"?"Daniel":"Nik")).toUpperCase():"THE OTHER PLAYER";
+  }
   function ssjpBoundSeasonLength(){
     const rivalryId=String(state?.rivalryId||"").trim(),match=/^pair_([0-9a-f])[0-9a-f]{63}$/i.exec(rivalryId);
     return match?SEASON_BY_CAPABILITY_NIBBLE[match[1].toLowerCase()]||null:null;
@@ -80,7 +89,13 @@
   function ssjpAdoptState(next){
     const nextKey=ssjpContextKey(next);
     if(presentationContextKey&&nextKey&&nextKey!==presentationContextKey)ssjpResetWitnesses();
-    presentationContextKey=nextKey||presentationContextKey;state=next;return state;
+    presentationContextKey=nextKey||presentationContextKey;state=next;ssjpForgetHeldStop(next);return state;
+  }
+  // Phoenix (B1 tabkill seed 4, FLAKY draw.savedStopCleared): the STOP saved on this phone is forgotten as soon as Firebase holds
+  // this manager's stop, on every Setup state this page takes in, whatever the draw shows: its 3D scene may still be loading
+  // (the draw's own accept waits for it) or Career Start may already cover it. The ledger's stop always wins; no read, no write.
+  function ssjpForgetHeldStop(next){
+    try{const setup=next?.setup,role=next?.managerRole||"";if(!drawStep||!role||!drawStep.isDraw(setup)||drawStep.storedStops(setup)[role]===null)return false;drawStep.clearPending({rivalryId:String(next.rivalryId||""),role});return true;}catch(_error){return false;}
   }
   function ssjpActionBusy(){return Boolean(actionPromise)||busy;}
 
@@ -96,17 +111,21 @@
   }
   async function ssjpEnsureGameplay(){if(typeof root.ensureGameplayModules!=="function")throw new Error("Gameplay presentation loader is unavailable.");await root.ensureGameplayModules();if(typeof root.ensureRequiredFootballVisualExperience==="function")await root.ensureRequiredFootballVisualExperience();}
   function ssjpIsDraw(setup){return Boolean(setup&&typeof setup==="object"&&Object.hasOwn(setup,"stops"));}
+  function ssjpAdoptRouletteStep(){
+    rouletteStep=root.CareerModeLeagueRouletteStep||null;
+    // A ball setting off, landing, its section joining the neighbours, or the board opening re-renders the words.
+    if(rouletteStep&&!rouletteListening){rouletteListening=true;rouletteStep.on(type=>{if(type!=="drop"&&active&&ssjpPending()&&ssjpActiveScreen()==="leagueWheelScreen")void ssjpRenderLeague();});}
+    return rouletteStep;
+  }
   function ssjpEnsureRouletteStep(){
     if(rouletteStep)return Promise.resolve(rouletteStep);
-    if(!rouletteStepPromise)rouletteStepPromise=ssjpLoadScript("league-roulette-step","js/leagueRouletteStep.js",()=>root.CareerModeLeagueRouletteStep).then(()=>{
-      rouletteStep=root.CareerModeLeagueRouletteStep||null;
-      // A ball setting off, landing, its section joining the neighbours, or the board opening re-renders the words.
-      if(rouletteStep&&!rouletteListening){rouletteListening=true;rouletteStep.on(type=>{if(type!=="drop"&&active&&ssjpPending()&&ssjpActiveScreen()==="leagueWheelScreen")void ssjpRenderLeague();});}
-      return rouletteStep;
-    }).catch(error=>{rouletteStepPromise=null;throw error;});
+    if(!rouletteStepPromise)rouletteStepPromise=ssjpLoadScript("league-roulette-step","js/leagueRouletteStep.js",()=>root.CareerModeLeagueRouletteStep).then(ssjpAdoptRouletteStep).catch(error=>{rouletteStepPromise=null;throw error;});
     return rouletteStepPromise;
   }
-  function ssjpRouletteOn(){return Boolean(rouletteStep&&rouletteStep.armed());}
+  // r100 (lr-buttons, silver, Daniel on the phone): the Setup skin arms the board idle before this module has loaded the step,
+  // and for that moment the words fell through to the 2D wheel's ("BOTH PLAYERS CONNECTED · Spin the wheel."). The step already
+  // on the page is the same one: it is taken at once, so the board's words follow the board from its first frame.
+  function ssjpRouletteOn(){if(!rouletteStep&&root.CareerModeLeagueRouletteStep)ssjpAdoptRouletteStep();return Boolean(rouletteStep&&rouletteStep.armed());}
   // Release review (#1567): the balls follow the ledger, not this phone's board. A roulette ledger before its fourth ball is
   // played with the text steps where js/leagueRouletteStep.js did not load or arm here (as where 3D cannot run), so the
   // rival's DROP BALL never vanishes. The board is not loaded late: it would replay balls over a screen that moved on.
@@ -123,7 +142,7 @@
   function ssjpEnsureDrawStep(){
     if(drawStep)return Promise.resolve(drawStep);
     if(!drawStepPromise)drawStepPromise=ssjpLoadScript("club-draw-step","js/clubDrawStep.js",()=>root.CareerModeClubDrawStep).then(()=>{
-      drawStep=root.CareerModeClubDrawStep||null;
+      drawStep=root.CareerModeClubDrawStep||null;ssjpForgetHeldStop(state);
       // A ball reaching full speed (STOP opens) or coming to rest (its club is named) re-renders the screen.
       if(drawStep&&!drawListening){drawListening=true;drawStep.on(()=>{if(active&&ssjpPending()&&ssjpActiveScreen()==="clubWheelScreen")void ssjpRenderCurrent();});}
       return drawStep;
@@ -176,6 +195,11 @@
     const ready=Boolean(state&&state.ready);
     if(ssjpRouletteOn()){ssjpRouletteSync();if(ready)return ssjpRenderRoulette(screen,result,button,note);}
     else if(ssjpRouletteTextSteps())return ssjpRenderRoulette(screen,result,button,note);
+    // r100 (Nik 2026-11-26: "Does it say drop the ball or spin the wheel? ... the right screen and the right button"): the League
+    // Roulette is the 3D board also before both players are connected (#1633), so its words are the roulette's, never a spin:
+    // the roulette line, WAITING FOR the other manager, and the first ball in the note. The plain wheel's words stay only where
+    // the roulette is not armed (the 2D league wheel of an older Setup).
+    if(!ready&&ssjpRouletteOn()){ssjpClearLeagueLock(null,track);ssjpText(result,ROULETTE_LINE);ssjpSetControl(button,{label:`WAITING FOR ${ssjpOtherUpper()}`,disabled:true});if(note){ssjpText(note,state&&state.status==="error"&&state.message||"Both players must be connected before the first ball drops.");note.classList.remove("hidden");}return true;}
     if(!ready){ssjpClearLeagueLock(null,track);ssjpText(result,"Connect both players to spin");ssjpSetControl(button,{label:"CONNECT BOTH PLAYERS FIRST",disabled:true});if(note){ssjpText(note,state&&state.message||"Both players must be connected before the wheel can spin.");note.classList.remove("hidden");}return true;}
     if(!state.setup){ssjpClearLeagueLock(note,track);ssjpText(result,"League wheel ready");ssjpSetControl(button,{label:state.remoteRole==="host"?"SPIN WHEEL":`WAITING FOR ${ssjpHostUpper()}`,disabled:state.remoteRole!=="host"||ssjpActionBusy()});ssjpSetSharedStatus(state.remoteRole==="host"?"BOTH PLAYERS CONNECTED · Spin the wheel.":`BOTH PLAYERS CONNECTED · Waiting for ${ssjpHostName()} to spin.`);return true;}
     if(state.setup.phase==="SHARED_SETUP_OPEN"){ssjpClearLeagueLock(note,track);ssjpText(result,"Spin to reveal the league");ssjpSetControl(button,{label:ssjpCoordinator()?"SPIN WHEEL":`WAITING FOR ${ssjpHostUpper()} TO SPIN`,disabled:!ssjpCoordinator()||ssjpActionBusy()});ssjpSetSharedStatus(ssjpCoordinator()?"SETUP OPEN · Spin the wheel.":`SETUP OPEN · Waiting for ${ssjpHostName()} to spin.`);return true;}
@@ -199,7 +223,7 @@
     const step=rouletteStep,setup=state.setup,hideNote=()=>{if(note){ssjpText(note,"");note.classList.add("hidden");}};
     if(!setup||setup.phase==="SHARED_SETUP_OPEN"){
       const mine=setup?ssjpCoordinator():state.remoteRole==="host";
-      ssjpText(result,"Five leagues. Four balls. One league stays.");
+      ssjpText(result,ROULETTE_LINE);
       ssjpSetControl(button,{label:mine?"DROP BALL":`WAITING FOR ${ssjpHostUpper()}`,disabled:!mine||ssjpActionBusy()});
       ssjpSetSharedStatus(mine?"BOTH PLAYERS CONNECTED · Drop the first ball.":`BOTH PLAYERS CONNECTED · ${ssjpHostName()} drops the first ball.`);
       hideNote();return true;
@@ -337,7 +361,7 @@
     if(ssjpIsDraw(setup))return ssjpRenderDraw(setup,screen,open);
     delete screen.dataset.clubDraw;
     if(setup.phase==="LEAGUE_WHEEL_COMMITTED"){clubRevealComplete=false;witnessedClubDigest=null;revealingClubDigest=null;ssjpResetPackCards();const confirmation=root.document.getElementById("clubRivalryConfirmation");if(confirmation)confirmation.classList.add("hidden");const panel=root.document.getElementById(SEASON_PANEL_ID);if(panel)panel.classList.add("hidden");ssjpText(root.document.getElementById("clubPackStatus"),"LEAGUE LOCKED · TWO CLUB PACKS READY");ssjpSetControl(open,{label:ssjpCoordinator()?"OPEN CLUB PACKS":`WAITING FOR ${ssjpHostUpper()} TO OPEN THE PACKS`,disabled:!ssjpCoordinator()||ssjpActionBusy(),hidden:false});ssjpRenderConfirmButton(setup);ssjpSetSharedStatus(ssjpCoordinator()?"CLUB PACKS · Open both packs.":`CLUB PACKS · Waiting for ${ssjpHostName()}. The packs open once the clubs lock.`);return true;}
-    ssjpSetControl(open,{label:"PACKS OPENED",disabled:true,hidden:true});ssjpAnimatePacks(setup);ssjpFillConfirmation(setup);if(setup.phase==="CLUB_ASSIGNMENTS_COMMITTED"&&ssjpCoordinator())void ssjpCommitPreparedSeasonLength();ssjpRenderSeasonControls(setup);ssjpRenderConfirmButton(setup);if(setup.phase==="SHOWDOWN_CONFIRMED")ssjpMaybeAutoOpenCareerStart(setup);if(setup.phase==="SHOWDOWN_CONFIRMED")ssjpSetSharedStatus(state?.ready!==true?"CONNECTION NEEDED · Reconnect both players before Career Start.":clubRevealComplete?"SETUP COMPLETE · Both managers saw the wheel and the club packs.":"SETUP COMPLETE · Finish watching both pack reveals.");else if(setup.phase==="SEASON_LENGTH_COMMITTED")ssjpSetSharedStatus(clubRevealComplete?"FINAL CONFIRMATION · Each manager confirms on their own device.":"WATCH BOTH CLUB PACK REVEALS · Confirmation opens after both packs are revealed here.");else ssjpSetSharedStatus(clubRevealComplete?"CLUBS REVEALED · Locking Daniel's season choice from Showdown start.":"OPENING CLUB PACKS · Both managers see the same reveals.");return true;
+    ssjpSetControl(open,{label:"PACKS OPENED",disabled:true,hidden:true});ssjpAnimatePacks(setup);ssjpFillConfirmation(setup);if(setup.phase==="CLUB_ASSIGNMENTS_COMMITTED"&&ssjpCoordinator())void ssjpCommitPreparedSeasonLength();ssjpRenderSeasonControls(setup);ssjpRenderConfirmButton(setup);if(setup.phase==="SHOWDOWN_CONFIRMED")ssjpMaybeAutoOpenCareerStart(setup);if(setup.phase==="SHOWDOWN_CONFIRMED")ssjpSetSharedStatus(state?.ready!==true?"CONNECTION NEEDED · Reconnect both players before Career Start.":clubRevealComplete?"SETUP COMPLETE · Both managers saw the League Roulette and the club packs.":"SETUP COMPLETE · Finish watching both pack reveals.");else if(setup.phase==="SEASON_LENGTH_COMMITTED")ssjpSetSharedStatus(clubRevealComplete?"FINAL CONFIRMATION · Each manager confirms on their own device.":"WATCH BOTH CLUB PACK REVEALS · Confirmation opens after both packs are revealed here.");else ssjpSetSharedStatus(clubRevealComplete?"CLUBS REVEALED · Locking Daniel's season choice from Showdown start.":"OPENING CLUB PACKS · Both managers see the same reveals.");return true;
   }
 
   // ---- R94-02 the spin and stop (draw 2) ----
@@ -428,7 +452,9 @@
   // r75: during the league and club-pack setup one live listener watches the shared setup document; the 2.5 s check
   // below keeps running as the fallback and reads from the listener while it is healthy.
   function ssjpWatchWait(){const budget=root.CareerModeFirestoreBudget;if(!budget||typeof budget.watchWaitPoint!=="function")return;let path=null;try{const rivalryId=String(state?.rivalryId||"").trim();if(active&&rivalryId&&ssjpPending()&&root.document?.visibilityState!=="hidden")path=`rivalries/${rivalryId}/sharedSetup/authoritative`;}catch(_error){path=null;}budget.watchWaitPoint("shared-setup",path,()=>{if(!busy&&!pollBusy)void ssjpPoll();});}
-  async function ssjpPoll(){ssjpWatchWait();if(!active||!ssjpPending()||busy||pollBusy||root.document&&root.document.visibilityState==="hidden")return;pollBusy=true;try{await ssjpRefresh();}catch(_error){}finally{pollBusy=false;}}
+  // r100 B6 JOIN speed: Terminal Close's context listener (rivalry root + Session) serves this check's rivalry and Session reads.
+  function ssjpWatchContext(){if(!active||!ssjpPending())return;try{root.CareerModeProductionSharedTerminalClose?.watchContextEarly?.();}catch(_error){}}
+  async function ssjpPoll(){ssjpWatchWait();ssjpWatchContext();if(!active||!ssjpPending()||busy||pollBusy||root.document&&root.document.visibilityState==="hidden")return;pollBusy=true;try{await ssjpRefresh();}catch(_error){}finally{pollBusy=false;}}
   function ssjpStartPolling(){if(pollTimer!==null||typeof root.setInterval!=="function")return;pollTimer=root.setInterval(()=>void ssjpPoll(),POLL_MS);}
   function ssjpStopPolling(){if(pollTimer!==null){root.clearInterval(pollTimer);pollTimer=null;}}
   // r79 gallery: js/productionSharedShowdownSetup.js answers a write that landed with its own ready state (status "ready", no
@@ -538,5 +564,7 @@
   function ssjpDeactivate(){active=false;ssjpStopPolling();ssjpResetWitnesses();if(rouletteStep)rouletteStep.arm(false);presentationContextKey="";actionPromise=null;workingControlId="";tapFailure="";tapFailureCode="";tapFailureSignature="";const panel=root.document&&root.document.getElementById(SEASON_PANEL_ID);if(panel)panel.remove();const note=root.document&&root.document.getElementById(STATUS_ID);if(note)note.remove();return true;}
   function ssjpInstall(){if(installed)return true;installed=true;return true;}
 
+  // Phoenix W5: a new Showdown (or the ended one let go on Home) puts this module's Showdown data back to a fresh page's (the reset in js/persistentNikDanielPair.js).
+  try{(root.CareerModeShowdownClears||(root.CareerModeShowdownClears={}))["setup-presentation"]=()=>{if(active)ssjpDeactivate();else{ssjpResetWitnesses();presentationContextKey="";tapFailure="";tapFailureCode="";tapFailureSignature="";}state=null;lastMutationCode="";lastMutationMessage="";};}catch(_error){}
   return Object.freeze({contractVersion:2,feature:"ssjr-production-shared-showdown-polished-presentation",productionEnabled:true,pairingRequired:true,exactActiveSessionRequired:true,providerOwnsDrawAuthority:true,bothManagerRolesWitnessLeagueWheel:true,bothManagerRolesWitnessClubPacks:true,peerAutoRefreshesAuthority:true,singleClickActionSerialization:true,contextScopedRevealWitnesses:true,oneClickFinalConfirmationHandoff:true,leagueRevealAutoForwardsToClubPacks:true,firstConfirmerAutoOpensCareerStart:true,usesLeagueWheelScreen:true,usesClubPackRevealScreen:true,engineeringSetupPanelPlayerFacing:false,localRandomLeagueAuthority:false,localRandomClubAuthority:false,canonicalStorageMutation:false,billingRequired:false,blazeRequired:false,cloudRunRequired:false,cloudFunctionsRequired:false,appCheckEnforcementRequired:false,install:ssjpInstall,activate:ssjpActivate,deactivate:ssjpDeactivate,refresh:ssjpRefresh,handleControlClick:ssjpHandleControlClick,handlesControl:ssjpHandlesControl,renderCurrent:ssjpRenderCurrent,isPresentationActive:()=>active&&ssjpPending(),getState:()=>Object.freeze({active:active&&ssjpPending(),phase:state&&state.setup&&state.setup.phase||null,revision:state&&state.setup&&state.setup.revision||0,managerRole:state&&state.managerRole||null,route:ssjpActiveScreen(),leagueWitnessed:witnessedLeagueId,clubPacksWitnessed:witnessedClubDigest,clubRevealComplete})});
 });

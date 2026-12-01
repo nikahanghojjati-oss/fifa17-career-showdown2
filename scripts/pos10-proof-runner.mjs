@@ -38,10 +38,13 @@ const commands = {
   FOOTBALL_VISUAL: `CMS_AUDIT_RUN="pos10-impact-visual" npm run test:football-visual`,
   SHARED_POLISHED_PRESENTATION_BROWSER: `CMS_CHROMIUM_MULTI_CONTEXT=1 CMS_AUDIT_RUN="pos10-impact-visual" node tests/browser/shared-showdown-polished-presentation-audit.cjs`,
   V10_FLASH_BROWSER: `CMS_AUDIT_RUN="pos10-impact-visual" npm run test:v10-flash`,
+  V10_FLASH_CLUBHOUSES: `CMS_AUDIT_RUN="pos10-impact-visual" npm run test:v10-flash:clubhouses`,
   RUNTIME_BOUNDARY_BROWSER: `CMS_AUDIT_RUN="pos10-impact-full" npm run test:runtime-boundary`,
   IDENTITY_SAFE_ANALYTICS_BROWSER: `CMS_AUDIT_RUN="pos10-impact-full" node tests/browser/identity-safe-career-analytics-audit.cjs`,
   OFFLINE_BOUNDARY_BROWSER: `CMS_AUDIT_RUN="pos10-impact-full" node tests/browser/offline-boundary-audit.cjs`,
   OFFLINE_CACHE_LIFECYCLE_BROWSER: `CMS_CHROMIUM_MULTI_CONTEXT=1 CMS_AUDIT_RUN="pos10-impact-full" node tests/browser/offline-cache-lifecycle-v2-audit.cjs`,
+  // r100 B1: settings-layout-audit ran only in main-push chromium-stability; it is an L2 FULL proof now.
+  SETTINGS_LAYOUT_BROWSER: `CMS_CHROMIUM_MULTI_CONTEXT=1 CMS_AUDIT_RUN="pos10-impact-full" node tests/browser/settings-layout-audit.cjs`,
   FULL_BROWSER_BUNDLE: `CMS_AUDIT_RUN="pos10-impact-full" npm run test:browser`
 };
 
@@ -49,6 +52,11 @@ const serverGroups = new Set(['REMOTE','STORAGE','VISUAL','FULL']);
 const delay = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const defaultProofTimeoutMs = 30 * 60 * 1000;
 const fullBrowserAuditTimeoutMs = 5 * 60 * 1000;
+// r100 (11 clubhouses): the clubhouse flash audit runs every themed clubhouse one after another, 3 to 4.5 minutes each on the
+// free runners: the 30-minute default cut it off mid-Viola (#1669 L3B, 2026-11-29), and the next run took 44 min 27 s for all
+// ten (4.4 min each under a full queue). Its own 60-minute limit keeps every clubhouse in the run with room for a slower runner,
+// inside the 75-minute L3B job.
+const proofTimeoutMs = {V10_FLASH_CLUBHOUSES: 60 * 60 * 1000};
 
 function run(command,label,{timeoutMs=defaultProofTimeoutMs,env=process.env}={}){
   process.stdout.write(`RUN POS10 proof ${label}\n`);
@@ -130,7 +138,7 @@ async function main(){
         const command = commands[id];
         if(!command) throw new Error(`Builtin proof command missing: ${id}`);
         if(id === 'FULL_BROWSER_BUNDLE') runFullBrowserBundle();
-        else run(command,id);
+        else run(command,id,{timeoutMs:proofTimeoutMs[id] ?? defaultProofTimeoutMs});
       }
     }
   }finally{

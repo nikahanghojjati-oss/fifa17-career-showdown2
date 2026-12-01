@@ -59,7 +59,7 @@ function createWorld({storage=null,now=1_800_000_000_000}={}){
   // Fake Firestore server with SDK-like accounting.
   const server=new Map();let version=1;
   const meter={reads:0,commits:0,docWrites:0,verifyWrites:0,listenerReads:0,transactions:0};
-  let quota=false;
+  let quota=false,listenDown=false;
   function snapshotOf(pathName,fromCache=false){
     const record=server.get(pathName);
     const data=record?JSON.parse(JSON.stringify(record.data)):null;
@@ -96,7 +96,7 @@ function createWorld({storage=null,now=1_800_000_000_000}={}){
     onSnapshot(ref,_options,next,error){
       const listener={path:ref.path,next,error,active:true};
       docListeners.push(listener);
-      Promise.resolve().then(()=>{if(!listener.active)return;if(quota){listener.active=false;error(quotaError());return;}meter.listenerReads+=1;meter.reads+=1;next(snapshotOf(ref.path));});
+      Promise.resolve().then(()=>{if(!listener.active)return;if(quota){listener.active=false;error(quotaError());return;}if(listenDown){listener.active=false;const failure=new Error("listen stream down");failure.code="unavailable";error(failure);return;}meter.listenerReads+=1;meter.reads+=1;next(snapshotOf(ref.path));});
       return ()=>{listener.active=false;};
     }
   };
@@ -122,7 +122,7 @@ function createWorld({storage=null,now=1_800_000_000_000}={}){
   }
   const activeListeners=()=>docListeners.filter(listener=>listener.active);
   return {clock,budget,services,sdk,db,meter,server,serverWrite,advance,setVisible,events,document,sandbox,activeListeners,
-    setQuota(value){quota=value;},failListeners(){for(const listener of docListeners)if(listener.active){listener.active=false;listener.error(new Error("listen stream dropped"));}},
+    setQuota(value){quota=value;},setListenDown(value){listenDown=value;},failListeners(code){for(const listener of docListeners)if(listener.active){listener.active=false;const error=new Error("listen stream dropped");if(code)error.code=code;listener.error(error);}},
     input(){for(const fn of document.listeners.pointerdown||[])fn();},
     cacheDeliver(pathName){for(const listener of docListeners)if(listener.active&&listener.path===pathName)listener.next(snapshotOf(pathName,true));}};
 }
@@ -431,14 +431,54 @@ async function check(id,label,fn){await fn();results.push(id);console.log(`ok ${
     assert.ok(seenAt!==null&&seenAt-at<=3100,`after a dropped listener the 3 s check still delivers the update (${seenAt-at} ms)`);
     const rate=await perMinute(world,0.9);
     assert.ok(rate.reads<=BUDGET.waitingFallbackReadsPerMinute,`fallback reads ${rate.reads}/min (budget ${BUDGET.waitingFallbackReadsPerMinute})`);
-    assert.equal(world.activeListeners().length,0,"no re-attach inside the 60 s back-off");
+    // Phoenix W8 (r100): a passing error builds the listener again after 2 s (it was a full minute), so the fallback reads stop.
+    assert.equal(world.activeListeners().length,1,"W8: the listener is built again after the short back-off");
     await world.advance(15000);
-    assert.equal(world.activeListeners().length,1,"the listener comes back after the back-off");
+    assert.equal(world.activeListeners().length,1,"the listener stays");
     // A cached (offline) delivery never serves the watched document.
     world.cacheDeliver(TRANSFER);
     world.serverWrite(TRANSFER,{phase:"window",requests:{}});
     await world.advance(3100);
     assert.equal(screen.seen.phase,"window");
+    screen.stop();
+  });
+
+  await check("FB6c","W8: a dead listener is built again after 2 s, then 8 s, then 30 s, then each minute; a listener that stayed up a minute starts again at 2 s; a Rules refusal keeps the minute; the rival's move shows within 5 s",async()=>{
+    const world=createWorld();seed(world);
+    const screen=createScreen(world,{owner:"results",watched:RESULTS,context:[RIVALRY,SESSION],fast:true,slow:true});
+    screen.start();await world.advance(10000);
+    assert.equal(world.activeListeners().length,1,"waiting: one live listener");
+    // Past the 3 minute fast window only the 15 s poll reads; this is where a dead listener used to cost up to 15 s.
+    const healthy=await perMinute(world,4);
+    assert.ok(healthy.reads<=BUDGET.waitingVisibleReadsPerMinute,`no extra reads while the listener is healthy (${healthy.reads}/min)`);
+    const attachedBefore=world.budget.stats().listenersAttached;
+    world.failListeners("unavailable");
+    world.serverWrite(RESULTS,{published:{playerTwo:true}});
+    const at=world.clock.now;let seenAt=null;
+    for(let step=0;step<200&&seenAt===null;step+=1){await world.advance(50);if(screen.seen?.published?.playerTwo===true)seenAt=world.clock.now;}
+    assert.ok(seenAt!==null&&seenAt-at<=5000,`the rival's publish shows within 5 s of the listener dying (${seenAt===null?"never":seenAt-at} ms)`);
+    await world.advance(5100);
+    assert.equal(world.activeListeners().length,1,"rebuilt after the 2 s back-off (by the next 3 s check)");
+    assert.equal(world.budget.stats().listenersAttached,attachedBefore+1);
+    // Fails again at once: 8 s, then 30 s, then the minute.
+    for(const [wait,label] of [[8000,"8 s"],[30000,"30 s"],[60000,"a minute"]]){
+      world.failListeners("unavailable");
+      // Asked straight away by the screen's 3 s check, nothing attaches until the wait is over.
+      await world.advance(wait-500);
+      assert.equal(world.activeListeners().length,0,`still waiting out the ${label} back-off`);
+      await world.advance(3600);
+      assert.equal(world.activeListeners().length,1,`rebuilt after ${label}`);
+      assert.equal(world.budget.stats().listenerRebuildWaitMs,wait);
+    }
+    // A listener that stayed up a minute starts the count again.
+    await world.advance(61000);
+    world.failListeners("unavailable");await world.advance(5100);
+    assert.equal(world.activeListeners().length,1,"after a minute up, the next failure is 2 s again (the next 3 s check builds it)");assert.equal(world.budget.stats().listenerRebuildWaitMs,2000);
+    // A Rules refusal is not a passing error: the full minute, and no wake read for it.
+    world.failListeners("permission-denied");
+    await world.advance(30000);
+    assert.equal(world.activeListeners().length,0,"a refused listener keeps the full minute");
+    assert.equal(world.budget.stats().listenerRebuildWaitMs,60000);
     screen.stop();
   });
 
@@ -448,6 +488,8 @@ async function check(id,label,fn){await fn();results.push(id);console.log(`ok ${
     const ask=()=>world.budget.watchWaitPoint("results",TRANSFER,()=>{});
     await screen.tick();
     for(let index=0;index<4;index+=1){ask();await world.advance(2500);}
+    // W8: one drop is now rebuilt within seconds, so this check keeps the listen stream down (every rebuild fails at once).
+    world.setListenDown(true);
     world.failListeners();
     assert.equal(world.budget.stats().listenerFallbacks,1,"the wait listener was attached and dropped");
     await screen.tick();
@@ -657,7 +699,7 @@ async function check(id,label,fn){await fn();results.push(id);console.log(`ok ${
     const onSnapshot=(ref,options,next,error)=>{listeners.active+=1;listeners.attached+=1;listeners.max=Math.max(listeners.max,listeners.active);let open=true;
       const off=world.sdk.onSnapshot(ref,options,snapshot=>{if(!open)return;serverReads[ref.path]=(serverReads[ref.path]||0)+1;next({...snapshot,data:()=>revive(snapshot.data())});},error);
       return()=>{if(open){open=false;listeners.active-=1;}off();};};
-    const sdk={...world.sdk,onSnapshot,doc:(_db,...segments)=>({path:segments.join("/")}),serverTimestamp:()=>({__serverTimestamp:true}),Timestamp:{fromMillis:ms=>({__ms:ms})},runTransaction:(db,fn)=>world.sdk.runTransaction(db,transaction=>fn({get:async ref=>{const snapshot=await transaction.get(ref);serverReads[ref.path]=(serverReads[ref.path]||0)+1;return{...snapshot,data:()=>revive(snapshot.data())};},set:(ref,value)=>transaction.set(ref,value)}))};
+    const sdk={...world.sdk,onSnapshot,doc:(_db,...segments)=>({path:segments.join("/")}),serverTimestamp:()=>({__serverTimestamp:true}),Timestamp:{fromMillis:ms=>({__ms:ms})},runTransaction:(db,fn)=>world.sdk.runTransaction(db,transaction=>fn({get:async ref=>{const snapshot=await transaction.get(ref);if(world.readGate)await world.readGate;serverReads[ref.path]=(serverReads[ref.path]||0)+1;return{...snapshot,data:()=>revive(snapshot.data())};},set:(ref,value)=>transaction.set(ref,value)}))};
     // No Connect Players screen on Home: the panel render finds nothing and draws nothing.
     Object.assign(world.document,{querySelector:()=>null,getElementById:()=>null,querySelectorAll:()=>[],dispatchEvent:()=>true});
     Object.assign(sandbox,{TextEncoder,crypto:require("node:crypto").webcrypto,
@@ -747,6 +789,79 @@ async function check(id,label,fn){await fn();results.push(id);console.log(`ok ${
     assert.ok(listeners.max<=1,"never a second listener");
     world.setVisible(false);const before=reads();await world.advance(5*60000);assert.equal(reads(),before,"fallback: none while hidden");world.setVisible(true);
     pair.stopJoinNoteWatch();home=false;const off=reads();await world.advance(5*60000);assert.equal(reads(),off,"fallback: none off Home");
+  });
+
+  await check("FB11w8","Phoenix W8 listener census: a note listener whose stream is down (it only turns fromCache) still brings Daniel's JOIN to Nik's Home, by the memoised read once per 30 s, and stops when a server copy is back",async()=>{
+    const stallWorld=async()=>{const w=await nikPairWorld();let home=true;w.isHomeShown=()=>home;w.leave=()=>{home=false;};w.reads=()=>w.serverReads[w.inbox]||0;
+      await w.pair.readPartnerRecord();assert.equal(await w.pair.watchJoinNote({isHomeShown:w.isHomeShown}),true);assert.equal(w.reads(),1);
+      // the stream goes down: the SDK marks its copy fromCache and delivers nothing more, not even an error
+      w.stall=()=>{w.world.cacheDeliver(w.inbox);for(const listener of w.world.activeListeners())listener.next=()=>{};};return w;};
+    // Daniel's START writes the note while Nik's listener is down: JOIN shows within one memo window, with one read
+    {const w=await stallWorld();w.stall();await w.world.advance(1000);const before=w.reads(),rivalryId=`pair_3${"4".repeat(63)}`;
+      w.world.serverWrite(w.inbox,{schemaVersion:1,rivalryId,totalSeasons:3,fromAccountId:"daniel",createdAt:{__ms:w.world.clock.now},expiresAt:{__ms:w.world.clock.now+20*60000}});
+      let seen=null;for(let t=0;t<=35000&&seen===null;t+=1000){if(w.pair.getJoinNoteState(w.world.clock.now).note?.rivalryId===rivalryId)seen=t;else await w.world.advance(1000);}
+      assert.ok(seen!==null&&seen<=30000,`Daniel's note reaches Nik's Home while the listener is down (${seen} ms)`);
+      assert.equal(w.reads()-before,1,"one read found it");assert.ok(w.listeners.max<=1,"never a second listener");
+      assert.equal(w.listeners.active,0,"JOIN showing: the watch stops");
+      await w.world.advance(5*60000);assert.equal(w.reads()-before,1,"nothing more is read while JOIN shows");}
+    // a quiet stall for the whole 10-minute Home window: at most one read per 30 s, none hidden, none off Home
+    {const w=await stallWorld();w.stall();const before=w.reads();
+      for(let t=0;t<10*60000;t+=5000){await w.pair.watchJoinNote({isHomeShown:w.isHomeShown,resume:true});await w.world.advance(5000);}
+      const quiet=w.reads()-before;assert.ok(quiet>=15&&quiet<=21,`10 stalled minutes on Home: ${quiet} note reads (once per 30 s)`);
+      await w.world.advance(5*60000);assert.equal(w.reads()-before,quiet,"the 10-minute window ends the reads");}
+    {const w=await stallWorld();w.stall();await w.world.advance(1000);w.world.setVisible(false);const before=w.reads();await w.world.advance(5*60000);
+      assert.equal(w.reads(),before,"hidden: no bridge read");w.world.setVisible(true);}
+    {const w=await stallWorld();w.stall();await w.world.advance(1000);w.pair.stopJoinNoteWatch();w.leave();const before=w.reads();await w.world.advance(5*60000);
+      assert.equal(w.reads(),before,"off Home: no bridge read");}
+    // the stream comes back before the first bridge read: its server copy ends the bridge, nothing extra is read
+    {const w=await stallWorld();const [listener]=w.world.activeListeners();const next=listener.next;w.world.cacheDeliver(w.inbox);await w.world.advance(1000);
+      next({exists:()=>false,data:()=>undefined,metadata:{fromCache:false,hasPendingWrites:false},ref:{path:w.inbox}});
+      const before=w.reads();await w.world.advance(5*60000);assert.equal(w.reads(),before,"a live listener again: no bridge reads");}
+    // Codex #1588: a bridge read still out when the listener comes back with Daniel's note never takes the JOIN away
+    {const w=await stallWorld();const [listener]=w.world.activeListeners();const next=listener.next;w.stall();let release;w.world.readGate=new Promise(resolve=>{release=resolve;});
+      await w.world.advance(31000);  // the bridge read has read the old (empty) inbox and is held before it returns
+      const rivalryId=`pair_3${"5".repeat(63)}`,data={schemaVersion:1,rivalryId,totalSeasons:3,fromAccountId:"daniel",createdAt:{__ms:w.world.clock.now},expiresAt:{__ms:w.world.clock.now+20*60000}};
+      w.world.server.set(w.inbox,{data,version:99});
+      next({exists:()=>true,data:()=>JSON.parse(JSON.stringify(data)),metadata:{fromCache:false,hasPendingWrites:false},ref:{path:w.inbox}});
+      assert.equal(w.pair.getJoinNoteState(w.world.clock.now).note?.rivalryId,rivalryId,"the listener's copy shows JOIN");
+      w.world.readGate=null;release();await w.world.advance(1000);
+      assert.equal(w.pair.getJoinNoteState(w.world.clock.now).note?.rivalryId,rivalryId,"the older bridge read landing after it keeps JOIN");}
+    // offline: the bridge waits for the browser to come back
+    {const w=await stallWorld();w.world.sandbox.navigator={onLine:false};w.stall();const before=w.reads();await w.world.advance(3*60000);
+      assert.equal(w.reads(),before,"offline: no bridge read");w.world.sandbox.navigator={onLine:true};await w.world.advance(2000);assert.equal(w.reads()-before,1,"back online: one read at once");}
+  });
+
+  await check("FB-W8-STEP","Codex #1588: a step bridge read through the budget layer reaches the server every time (readServerNext), so the rival's move shows within one bridge interval even past the first minute, when the 8 s pace is too slow for the fast-check window",async()=>{
+    for(const [file,watch,wait,ids,collection] of [["js/iconGuessStep.js","igsWatch","igsWait","igs","primePackRounds"],["js/chamberMenStep.js","cmsWatch","cmsWait","cms","chamberMenRounds"]]){
+      const world=createWorld(),src=fs.readFileSync(path.join(ROOT,file),"utf8");
+      const start=src.indexOf(`  async function ${watch}(io,ctx,onData,onError){`);assert.ok(start>0,`${watch} is where it was`);const body=src.slice(start,src.indexOf("\n  }\n",start)+4);
+      const helper=src.match(new RegExp(`  function ${ids}ServerNext\\(io,season\\)\\{[^\\n]*\\n`));assert.ok(helper,`${file} asks the budget layer for a server read`);
+      const pace=src.match(/const BRIDGE_FAST_MS=[^;]+;/);assert.ok(pace,`${file} sets its bridge pace`);
+      const realCollection=(src.match(/COLLECTION="([^"]+)"/)||[])[1];assert.ok(realCollection,`${file} names its collection`);
+      const rivalryId=`pair_9${"0".repeat(63)}`,docPath=`rivalries/${rivalryId}/${realCollection}/season_1`;
+      world.serverWrite(docPath,{revision:1,mark:"first"});
+      const sdk=world.services.firestoreSdk;
+      const io={sdk:{...sdk,onSnapshot:world.sdk.onSnapshot,doc:(_db,...segments)=>({path:segments.join("/")})},firestore:world.db,rivalryId};
+      const seen=[];
+      const code=`${pace[0].replace("const ","var ")}var COLLECTION=${JSON.stringify(realCollection)},POLL_MS=2500;const root=globalThis;
+        const ${wait}=ms=>new Promise(r=>setTimeout(r,ms));
+        function ${ids}SeasonId(s){return "season_"+s;}
+        async function ${watch.replace("Watch","SnapshotApi")}(io){return io.sdk;}
+        function ${ids}Ref(io,season){return io.sdk.doc(io.firestore,"rivalries",io.rivalryId,COLLECTION,${ids}SeasonId(season));}
+        ${helper[0]}${body}
+        (${watch})`;
+      const run=vm.runInContext(code,world.sandbox);
+      const off=await run(io,{season:1,managerRole:"playerOne"},data=>{seen.push(data&&data.mark);},()=>{});
+      await world.advance(100);assert.equal(seen.at(-1),"first",`${watch}: the listener's first server copy`);
+      // the stream goes down: one cached copy, then silence
+      world.cacheDeliver(docPath);for(const listener of world.activeListeners())listener.next=()=>{};
+      await world.advance(70000);   // past the first minute: Prime Pack is on its 8 s pace now
+      world.server.set(docPath,{data:{revision:2,mark:"rival moved"},version:999});const movedAt=world.clock.now;
+      let shownAt=null;for(let t=0;t<=20000&&shownAt===null;t+=500){if(seen.at(-1)==="rival moved")shownAt=world.clock.now-movedAt;else await world.advance(500);}
+      const step=file.includes("iconGuess")?8000:2500;
+      assert.ok(shownAt!==null&&shownAt<=step+500,`${watch}: the rival's move shows within one bridge interval through the budget layer (${shownAt} ms, interval ${step} ms)`);
+      off();
+    }
   });
 
   await check("FB11d","Codex #903: a miss the listener delivered is never served as the 30 s memo once the listener is gone (Daniel may write right after)",async()=>{
@@ -997,6 +1112,8 @@ async function check(id,label,fn){await fn();results.push(id);console.log(`ok ${
       await world.advance(10*60000);
       assert.equal(published(world),true,"it landed");
       sessions[SESSION_ID]="active";  // Nik joins well after the first 10 minutes
+      // r100 B6 JOIN speed: his join writes that session document (as the real provider does); Daniel's wait listener on it wakes his join check.
+      world.serverWrite(`rivalries/${RIVAL}/sessions/${SESSION_ID}`,{state:"active"});
       await world.advance(4100);
       assert.equal(remote.getState().sessionState,"active",`Daniel sees Nik join (${reopen?"after a reopen":"late landing"})`);}
 

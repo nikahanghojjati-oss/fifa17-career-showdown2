@@ -1,0 +1,12 @@
+{
+  "path": "tests/contracts/r100-b6-fr3-contracts.cjs",
+  "patterns": [
+    "^js/persistentNikDanielPair\\.js$",
+    "^js/sparkPrivatePairing\\.js$",
+    "^js/onlinePlayerIdentity\\.js$",
+    "^js/whichShowdownIsLive\\.js$",
+    "^tests/contracts/r100\\-b6\\-fr3\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r100\\-b6\\-fr3\\-contracts\\.json$",
+    "^tests/support/home-join-window-fixture\\.cjs$"
+  ]
+}

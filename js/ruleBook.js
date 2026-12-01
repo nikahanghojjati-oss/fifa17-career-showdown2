@@ -41,7 +41,7 @@ function createRuleBookScreen(){
         createRuleSection("01", "THE SHOWDOWN", [
             "Career Mode Showdown is a game for two managers: Daniel and Nik.",
             "Daniel starts every Showdown and picks its length: 1, 3, 5 or 10 seasons. Nik joins from Home.",
-            "League Roulette picks the league from five: Premier League, LaLiga, Bundesliga, Serie A and Ligue 1. You take turns to drop a ball, Daniel first, then Nik, Daniel and Nik, each on your own phone. Each ball knocks out the league it lands in, until one league is left on the whole wheel.",
+            "League Roulette picks the league from five: Premier League, LaLiga, Bundesliga, Serie A and Ligue 1. You take turns to drop a ball, Daniel first, then Nik, Daniel and Nik, each on your own phone. Each ball knocks out the league it lands in, until one league stays.",
             "The Ball Game then deals each of you six clubs from that league, one football each, and no club appears on both. Press STOP on your own phone and the crest facing you when your football comes to rest is your club. It stays yours for the whole Showdown.",
             "You each stop once. There is no second spin.",
             "Every season runs in the same order: Chamber Men, Squad Management, Roster Russian Roulette, Prime Pack, Transfer War, Squad Management again, then the season itself and Season Results."
@@ -113,13 +113,15 @@ function createRuleBookScreen(){
             "Either manager, or both, can be sacked. Any sacking ends the Showdown after that season: no more seasons are played.",
             "Every point up to then counts, so a sacked manager can still win.",
             "Sacked in the last season still counts as the full length, so a Golden Showdown is still possible.",
+            "Final Winner also shows the Showdown's Turning Points: the moments that decided it, read from the seasons both managers confirmed.",
             "Every finished Showdown, sacked ones too, counts on Legacy, the Trophy Room and every stats screen. A sacked one is marked SACKED."
         ]),
         createRuleSection("11", "CONNECTION & RECOVERY", [
             "Connect once before your first Showdown. After that, the same account and browser stay connected.",
             "A new browser may need to connect again.",
             "Daniel and Nik stay paired between Showdowns. UNPAIR in Settings ends the pairing.",
-            "Settings also picks your clubhouse: Wooden, Silver, Metallic Black or Premium Matte Black. Each phone or laptop keeps its own; it changes only the look, never the game.",
+            "Each phone or laptop remembers its sign-in. SIGN OUT in Settings ends it on that device.",
+            "Settings also picks your clubhouse: Wooden, Platinum, Black Steel, Graphite, Ruby, Emerald, Lapis, Rose Quartz, Amethyst, Viola or Turquoise. Each phone or laptop keeps its own; it changes only the look, never the game.",
             "Your Showdown is saved online. If a phone reloads or loses signal, open the game again and carry on from Home."
         ])
     );

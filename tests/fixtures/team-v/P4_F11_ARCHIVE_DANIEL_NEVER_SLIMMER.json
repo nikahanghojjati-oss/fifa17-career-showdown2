@@ -1,0 +1,67 @@
+{
+ "note": "P4 F-11 Archive Daniel: written by tools/hero-faces/never_slimmer.py; do not edit by hand; Wooden Archive V3 files built by tools/hero-faces/build_archive_daniel.py from Nik's ChatGPT picture (2026-11-29)",
+ "before": "c18847c8aace008c88a3df0d2899d766f9283ad5",
+ "side": "left",
+ "files": {
+  "visual-assets/v10_1/plates-hc/ENV_ARCHIVE_PLATE_HC_V3_2X.webp": {
+   "sha256": "57d1c8e521524e4774a71a8c592baed0c7bbe90c3843c4d6f74f2646bdbc7252",
+   "before_sha256": "496f835be01ff432cbf9bdcde5978461ca062dc6255a57ef75c161791e42c976",
+   "size": [
+    3072,
+    1728
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 3109,
+   "short_pts": 0,
+   "room_moved_px": 0
+  },
+  "visual-assets/v10_1/plates-hc/ENV_ARCHIVE_PLATE_HC_V3_1X.webp": {
+   "sha256": "e4d799f76768c145ce1b8638a4dcf24939d56a5f62c667765055dea89331bde9",
+   "before_sha256": "b7c453a0fc7a1b802946db771aeb666ee8f1e3b18354dd8faafb75bc6cccf10a",
+   "size": [
+    1536,
+    864
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1554,
+   "short_pts": 0,
+   "room_moved_px": 6
+  },
+  "visual-assets/v10_1/plates-hc/ENV_ARCHIVE_PLATE_HC_V3_1920.webp": {
+   "sha256": "61ca6e708c01b35afd40c835c83270b39899406b06e10fe3bce3cc7fb4badfbc",
+   "before_sha256": "ea6d0e206597602b3d2863560c0e4a91bffeb8842719e282ca8b9dc9b0667098",
+   "size": [
+    1920,
+    1080
+   ],
+   "mask": "ENV_ARCHIVE_PLATE_HC_V3_1920",
+   "outline_pts": 1942,
+   "short_pts": 0,
+   "room_moved_px": 1
+  },
+  "visual-assets/v10_1/plates-hc/ENV_ARCHIVE_PHONE_HC_V3.webp": {
+   "sha256": "a48d09900ce069d902bb4c7d8db33990d27a5d6ae0c834ae27806e8aafc253c2",
+   "before_sha256": "e9085b2e9f35fe90a90bf14d336b971c96989a66f6cc4d6d99df90a63e587e3b",
+   "size": [
+    1179,
+    2096
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 1664,
+   "short_pts": 0,
+   "room_moved_px": 2
+  },
+  "visual-assets/v10_1/plates-hc/ENV_ARCHIVE_PHONE_HC_V3_590W.webp": {
+   "sha256": "d69a19159f98a8765fe61a9cbb33d978afe4f6ed5320536760a36366ff9d2a11",
+   "before_sha256": "8a280a31f79c30fa788b64d6c47d6ec46c0b1fc8cd1b7e2132421c9ab04d38fb",
+   "size": [
+    590,
+    1049
+   ],
+   "mask": "ENV_ARCHIVE_PHONE_HC_V3",
+   "outline_pts": 826,
+   "short_pts": 0,
+   "room_moved_px": 16
+  }
+ }
+}

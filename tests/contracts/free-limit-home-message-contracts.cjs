@@ -7,7 +7,11 @@ const pairing=read("js/sparkPrivatePairing.js"),mark=pairing.indexOf("// Firesto
 assert.ok(mark>0,"run only the real budget layer, as in firestore-budget-contracts.cjs");
 const TEXT="Today's free online limit is used up. It resets at 3 a.m. Boston time. Your saved career is safe.";
 
-function world(){
+// The pause is capped at the next Pacific day + 60 s (js/sparkPrivatePairing.js fsbTrip, F3-07). On the real clock, in the 10 min
+// before 08:00 UTC (midnight Pacific, 3 a.m. Boston) every pause was capped and the 10 min resume timer these checks look for did
+// not exist (#1668 L1, 07:55 UTC). The sandbox clock is pinned to midday Pacific; the cap has its own check below.
+const MIDDAY_PACIFIC=Date.parse("2026-11-29T20:00:00Z"),RESET_PACIFIC=Date.parse("2026-11-30T08:00:00Z");
+function world(now=MIDDAY_PACIFIC){
   const nodes=new Map(),events=new Map(),timers=new Map();let sequence=0,screen="mainMenu",transactions=0;
   function element(tag){
     return {tagName:tag.toUpperCase(),dataset:{},children:[],textContent:"",isConnected:false,attributes:{},
@@ -31,6 +35,7 @@ function world(){
     CareerModeV10Screens:{register(id,definition){assert.equal(id,"mainMenu");this.definition=definition;},async show(){screen="mainMenu";this.definition.mount({},home);}}
   };
   sandbox.window=sandbox;vm.createContext(sandbox);
+  vm.runInContext(`Date.now=()=>${now};`,sandbox);
   // Use the existing notice implementation, including its real DOM/status and auto-dismiss behavior.
   const app=read("js/app.js"),noticeStart=app.indexOf("function rn()"),noticeEnd=app.indexOf("function reportApplicationError(");
   assert.ok(noticeStart>0&&noticeEnd>noticeStart);
@@ -68,6 +73,15 @@ function world(){
     const w=world();await w.open();w.leave();await w.trip();assert.equal(w.text(),null,"no Home notice on Settings");
     await w.reopen();assert.equal(w.text(),TEXT);assert.equal(w.transactions(),1);
     w.sandbox.showAppNotice("Another existing status","error",0);w.budget.reset();assert.equal(w.text(),"Another existing status");
+  });
+  await check("a pause 5 min before the Pacific reset ends at the reset + 60 s, never a full 10 min step",async()=>{
+    const at=RESET_PACIFIC-5*60000,w=world(at);await w.trip();
+    assert.equal(w.budget.state().until,RESET_PACIFIC+60000,"the pause is capped at midnight Pacific + 1 min");
+    const timer=[...w.timers.values()].find(item=>item.ms===RESET_PACIFIC+60000-at+50);
+    assert.ok(timer,"the one resume timer fires at the capped end");
+    assert.ok(timer.ms<w.budget.pauseStepsMs[0]+50,"shorter than the first pause step");
+    await w.open();assert.equal(w.text(),TEXT);
+    vm.runInContext(`Date.now=()=>${RESET_PACIFIC+60000+100};`,w.sandbox);timer.fn();assert.equal(w.text(),null,"the capped pause clears its notice at the reset");
   });
   if(failures){console.error(`FAIL free-limit Home message contracts: ${failures} checks`);process.exitCode=1;}
   else console.log("PASS free-limit Home message contracts: opening, live quota, reopening, resume, existing status styling, zero extra Firestore traffic.");
