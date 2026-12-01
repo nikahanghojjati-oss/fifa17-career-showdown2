@@ -63,8 +63,23 @@ PACKETS = [
   title="Chamber Men: page-level time checks, one visibility listener, the lock released on the server's yes (FZ2-01..04)",
   near="the FZ1 / FY2 fixes this delta sits on, LOCK IN taps, BACK and TRY AGAIN, END SHOWDOWN and a new Showdown",
   known=["Ask only: are FZ2-01..04 closed, and does this delta break anything nearby.", "Listed for after 3.0: a check let go after CHECK_KEEP_MS that lands later is not followed by a screen opened after the drop (OR-5); sel stays null when the clock locks '-' (OR-1)."],
-  extra={(1685, "js/chamberMenStep.js"): []}),
+  extra={}),
+ # FZ4 (2026-12-01 00:07 UTC): the FZ3-01 one-liner on #1685 since aca42f30. Set since/ledger once the new head lands.
+ dict(code="FZ4", slug="CHAMBER_MEN_FZ3_FIX", prs=[1685], since="aca42f30d181a3a7ddd2c724f772b6219e4d03af", ids=[], short_house=True, lead_cap=0, diff_ctx=5, numbered_diff=True, ledger_sections=["## FZ3 "], ledger_cut_after=True,
+  ask="(1) Is FZ3-01 closed on every path, including a page that loads hidden (the tab opened in the background)? (2) Does the change break anything nearby (an instant '-', a stuck hold, an extra check or read, BACK / TRY AGAIN)?",
+  title="Chamber Men: cmsSlept after a hidden load or return (FZ3-01)", near="",
+  extra_only=True, extra={(1685, "js/chamberMenStep.js"): ["L470-500", "L690-695"]}),
 ]
+
+SHORT_HOUSE = """You are an independent red-team reviewer checking a one-line FIX. Read only the code below; change nothing.
+
+Game: a private two-player FIFA 17 career "Showdown" (Daniel and Nik, one phone each, one Firestore on the Spark free tier: every read counts). Chamber Men is a turn-by-turn penalty shootout: each kick has a server-time clock; a letter that misses it is the timeout '-'. Phoenix bar: reloads, sleep, hidden tabs, offline, BACK / TRY AGAIN must never break a Showdown, send an instant '-', or add a tap or dialog. Out of scope: modified apps, old saves or versions.
+
+Answer exactly: {ASK}
+Label any new finding TRACED or UNSURE (say what you could not see) with severity P0-P3, what the player sees, the sequence, file:line + quote, and a one-line fix idea. At most 3. Try to refute each first.
+
+Report: first line VERDICT: FIX HOLDS / FIX INCOMPLETE / FIX BREAKS SOMETHING, then the head. Then one line per finding ID (CLOSED/OPEN + one-sentence reason), then new findings ({JOB}-01...), then what you could not check.
+"""
 
 HOUSE = """You are an independent red-team reviewer checking a FIX. Read only the code in this file. Change nothing, and write no patch longer than 5 lines.
 
@@ -174,6 +189,10 @@ def build(pk):
         if tests: body_prs += f"  (Also changes tests only, not shown: {', '.join(tests)}.)\n"
         for f in prod:
             patch = f.get('patch', '(no patch)')
+            if pk.get('diff_ctx'):
+                subprocess.run(['git', '-C', REPO_DIR, 'fetch', '-q', '--depth', '1', 'origin', pk['since']], check=True)
+                patch = sh('git', '-C', REPO_DIR, 'diff', f"-U{pk['diff_ctx']}", pk['since'], sha, '--', f['filename']).split('\n@@', 1)
+                patch = '@@' + patch[1] if len(patch) > 1 else '(no change)'
             if pk.get('compact_diff'): patch = "\n".join(l for l in patch.split("\n") if not l.startswith(' '))
             if pk.get('minus_only'): patch = "\n".join(l for l in patch.split("\n") if (l.startswith('-') and not l[1:].lstrip().startswith('//')) or l.startswith('@@'))
             note = " (changed lines only; the full new code is in the excerpts below)" if pk.get('compact_diff') else ""
@@ -194,7 +213,7 @@ def build(pk):
             body_files += f"\n## PR #{n} DIFF: {f['filename']} (+{f['additions']} -{f['deletions']}){note}\n```diff\n{patch}\n```\n"
         names = [f['filename'] for f in prod]
         ctx = [p for (pn, p) in pk.get('extra', {}) if pn == n and p not in names]
-        for path in ([] if pk.get("numbered_diff") else names + ctx):
+        for path in ([] if pk.get("numbered_diff") and not pk.get("extra") else names + ctx):
             f = next((x for x in prod if x['filename'] == path), {})
             text = show(sha, path); L = text.split('\n')
             if L and L[-1] == '': L = L[:-1]
@@ -208,7 +227,7 @@ def build(pk):
                 b = min(b, len(L))
                 body_files += f"### lines {a}-{b}\n```{lang(path)}\n" + "\n".join(f"{i}:{'+' if i in added else ' '} {L[i-1]}" if added else f"{i}: {L[i-1]}" for i in range(a, b + 1)) + "\n```\n"
     code = pk['code']
-    out = f"# Fable 5.2 fix check {code}: {pk['title']}\n\n" + HOUSE.replace('{JOB}', code).replace('{NEAR}', pk['near'])
+    out = f"# Fable 5.2 fix check {code}: {pk['title']}\n\n" + (SHORT_HOUSE.replace('{JOB}', code).replace('{ASK}', pk.get('ask', '')) if pk.get('short_house') else HOUSE.replace('{JOB}', code).replace('{NEAR}', pk['near']))
     out += "\n## Code\n- Repo nikahanghojjati-oss/fifa17-career-showdown2. Base: gameplay/r100 (the 3.0.0 release branch).\n" + body_prs
     if not pk.get('since'): out += "- Diffs are the PR's own diff against its base. Excerpts are exact lines of the file at the PR head, each prefixed with its real line number.\n"
     elif not pk.get('numbered_diff'): out += "- Excerpts are exact lines of the file at the new head, each prefixed with its real line number.\n"
