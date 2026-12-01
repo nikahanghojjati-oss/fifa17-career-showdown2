@@ -1,0 +1,15 @@
+{
+  "path": "tests/contracts/r101-clubhouse-surfaces-contracts.cjs",
+  "patterns": [
+    "^css/r78-marble-tile",
+    "^css/r78-marble-surfaces\\.css$",
+    "^chronicle/(index|book)\\.html$",
+    "^chronicle/edition\\.css$",
+    "^chronicle/assets/marble\\.webp$",
+    "^visual\\-assets/v10_1/plates\\-hc/TILE_SLAB_HC_V1_512\\.webp$",
+    "^tools/clubhouse\\-themes/",
+    "^index\\.html$",
+    "^tests/contracts/r101\\-clubhouse\\-surfaces\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r101\\-clubhouse\\-surfaces\\-contracts\\.json$"
+  ]
+}
