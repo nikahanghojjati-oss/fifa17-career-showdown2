@@ -301,6 +301,7 @@ check("Settings opens on the clubhouse showcase: picture and slab before choosin
   // Looking is free; only CHOOSE changes the clubhouse, through the one device-only switch.
   assert.match(fn, /choice\.addEventListener\("click", \(\) => \{\n\s+settingsClubhouseLooking = key;\n\s+show\(\);/, "a choice only shows that clubhouse");
   assert.equal((fn.match(/window\.cmsClubhouse\.set\(/g) || []).length, 1, "one place changes the clubhouse");
+  assert.match(fn, /const calm = Boolean\(getSettingsMotionState\(\)\?\.effectiveReduced\);\n\s+stage\.scrollIntoView\(\{ block: "start", behavior: calm \? "auto" : "smooth" \}\);/, "bringing the picture back follows the app's Reduce Motion, not only the device");
   assert.match(fn, /const now = window\.cmsClubhouse\.set\(theme\[0\]\);/, "CHOOSE sets the clubhouse being looked at");
   assert.match(fn, /`CHOOSE \$\{theme\[1\]\.toUpperCase\(\)\}`/);
   assert.match(fn, /"IN USE"/, "the clubhouse in use says so instead of offering CHOOSE");

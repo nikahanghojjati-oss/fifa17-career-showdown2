@@ -1195,7 +1195,8 @@ function createClubhouseShowcase(){
             // On a phone the choices sit under the picture: bring the picture back into view so the pick is seen.
             const top = stage.getBoundingClientRect().top;
             if(top < 0 && typeof stage.scrollIntoView === "function"){
-                const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                // The app's own Reduce Motion choice wins over the device (Codex #1687).
+                const calm = Boolean(getSettingsMotionState()?.effectiveReduced);
                 stage.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
             }
         });
