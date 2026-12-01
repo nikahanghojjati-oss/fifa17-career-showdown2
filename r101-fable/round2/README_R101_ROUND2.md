@@ -27,6 +27,17 @@ Each hunt is ONE read-only Fable 5.2 HIGH thread on ONE narrow area. Its packet 
 | G10 | Pairing, JOIN, sign-in/out, Remote Joining | G10_PAIRING_JOIN_SIGN_IN.md | .../G10_REPORT.md |
 | G11 | Resume, reload, swapped phone, tap memory | G11_RESUME_RELOAD_SWAPPED_PHONE.md | .../G11_REPORT.md |
 | G12 | End of Showdown, Final Winner, History | G12_END_OF_SHOWDOWN.md | .../G12_REPORT.md |
+| G13 | New Showdown and Career Start | G13_CAREER_START_NEW_SHOWDOWN.md | .../G13_REPORT.md |
+| G14 | END SHOWDOWN and Sacked fired mid-step | G14_SACKED_AND_END_SHOWDOWN_MID_STEP.md | .../G14_REPORT.md |
+| G15 | Standings, History and career screens | G15_STANDINGS_HISTORY_CAREER.md | .../G15_REPORT.md |
+| G16 | Two tabs / two devices of one manager | G16_TWO_TABS_TWO_DEVICES.md | .../G16_REPORT.md |
+| G17 | Silent listeners, offline-online | G17_LISTENER_DEATH_OFFLINE_ONLINE.md | .../G17_REPORT.md |
+| G18 | Composed Firestore Rules vs normal writes | G18_COMPOSED_RULES_NORMAL_WRITES.md | .../G18_REPORT.md |
+| G19 | Screen order, nav locks, Reus Gate | G19_SCREEN_ORDER_NAV_LOCKS.md | .../G19_REPORT.md |
+| G20 | Long Showdowns: 10 seasons, Golden, season-10 close | G20_LONG_SHOWDOWNS_TEN_SEASONS.md | .../G20_REPORT.md |
+
+## G13-G20 (lead 2026-12-01 23:28 UTC; Nik: more simultaneous hunts, bounded like Playground jobs)
+- Pinned at gameplay/r101 81116952 (42-67 KB each). G13-G19 cut no #1694 file. G20 cuts js/seasonFinalV10.js (GOLDEN + goldenFrame..goldenCourse only); built again at #1694 head 5ad31fb7, its packet is byte-identical apart from the commit line, so it does not need to wait. Rebuild only these: `python3 r101-fable/round2/build_g.py <checkout> r101-fable/round2 <SHA> G13 G14 G15 G16 G17 G18 G19 G20`.
 
 ## Thread instructions (the same for each hunt)
 1. `git fetch origin audit-packets` and read your packet in full with `git show origin/audit-packets:r101-fable/round2/<file>`. The packet text is your whole task.
