@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30 9:05 PM Boston time (EST)",
+ "generated": "2026-11-30 9:08 PM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5472,10 +5472,10 @@
      "draft": false,
      "branch": "gameplay/r100",
      "sha": "566c6964fafd69769b2c824f450656c4b204ef2b",
-     "updated": "2026-12-01T02:00:29Z",
+     "updated": "2026-12-01T02:07:49Z",
      "gates": {
-      "passed": 1,
-      "running": 49,
+      "passed": 5,
+      "running": 45,
       "failed": 0,
       "cancelled": 0
      }
@@ -5484,9 +5484,9 @@
    "today": []
   },
   "physio": {
-   "state": "clear",
-   "line": "All clear: every check has a machine.",
-   "gate": "POS20 #304 6/16",
+   "state": "barking",
+   "line": "Barking: Showdown Gate on #1686 has waited 7 min for a machine.",
+   "gate": "Gate #1686: L1… L2· L3A… L3B… L4✓ L5· L6… · seal pending · POS20 #1686 0/16",
    "source": "physio"
   },
   "v_headline": "Queued next",
@@ -6272,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 33061
+    "waiting_min": 33064
    },
    {
     "id": "HO-059",
@@ -9166,10 +9166,10 @@
     "draft": false,
     "branch": "gameplay/r100",
     "sha": "566c6964fafd69769b2c824f450656c4b204ef2b",
-    "updated": "2026-12-01T02:00:29Z",
+    "updated": "2026-12-01T02:07:49Z",
     "gates": {
-     "passed": 1,
-     "running": 49,
+     "passed": 5,
+     "running": 45,
      "failed": 0,
      "cancelled": 0
     }
