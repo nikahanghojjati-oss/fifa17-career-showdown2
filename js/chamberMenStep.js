@@ -25,6 +25,9 @@
   const PLAIN_WAIT_MS=4000;
   // r100 FR7-03: the server time check after the page was hidden holds the pick clock for at most RESYNC_WAIT_MS.
   const RESYNC_WAIT_MS=3000;
+  // r100 FZ2-04: a server time check still unanswered after CHECK_KEEP_MS is let go (a dead line): a screen opened later no
+  // longer waits on it.
+  const CHECK_KEEP_MS=15000;
   // Codex C2: past the rival's lock-in by the pick clock, the last kick's reveal and 2 s for the network, a pick lands as the
   // timeout '-'. The Rules hold 16.6 s (the 2.2.0 reveal); this phone's own limit is never longer.
   const LATE_MS=PICK_MS+KICK_MS+2000;
@@ -105,26 +108,20 @@
   // still the one it was built on (revision + 1, the rival's string unchanged, exactly one letter, the late rule), so a
   // stale copy (the rival's letter on its way, a second tab) is refused and the send goes on through the transaction below,
   // on the record as it is now. Kick 1 of the first manager creates the record and always takes the transaction.
-  // r100 FX2-03: a failure while the plain update is still queued (offline: it may yet land when the line comes back) is marked
-  // plainPending, so the screen holds that letter for the kick instead of letting another side race it.
+  // r100 FZ1: a plain update that does not answer may still be queued in the SDK when the transaction fails (offline); the
+  // screen's locked letter (cmsPlay) keeps every later send of that kick on the same letter, so nothing can race it.
   async function cmsSend(io,ctx,letter,kick,confirmed){
-    let settled=true;
     if(confirmed){
-      let plain=null;settled=false;
-      const attempt=cmsSendPlain(io,ctx,letter,kick,confirmed);attempt.then(()=>{settled=true;},()=>{settled=true;});
+      let plain=null;
+      const attempt=cmsSendPlain(io,ctx,letter,kick,confirmed);attempt.catch(()=>{});
       try{plain=await Promise.race([attempt,cmsWait(PLAIN_WAIT_MS).then(()=>null)]);}
       catch(error){if(!/permission/i.test(String(error&&error.code||"")))throw error;}
       if(plain)return plain;
     }
-    try{
-      try{return await cmsSendOnce(io,ctx,letter,kick);}
-      catch(error){
-        if(!/permission/i.test(String(error&&error.code||"")))throw error;
-        return await cmsSendOnce(io,ctx,letter,kick);
-      }
-    }catch(error){
-      if(!settled&&error&&typeof error==="object")try{error.plainPending=true;}catch(_error){}
-      throw error;
+    try{return await cmsSendOnce(io,ctx,letter,kick);}
+    catch(error){
+      if(!/permission/i.test(String(error&&error.code||"")))throw error;
+      return cmsSendOnce(io,ctx,letter,kick);
     }
   }
   async function cmsSendOnce(io,ctx,letter,kick){
@@ -458,6 +455,31 @@
       actions.append(retry,back);shell.append(actions);stage.append(shell);doc.body.append(stage);retry.focus();
     });
   }
+  // r100 FZ1 (Fable FX2-03, FY2, FZ1): one locked letter per kick for this page ({rivalryId, showdown, season, role, kick,
+  // letter}; showdown: the Showdown's confirmedAtMs, r100 FZ2-02). It is set when a send starts (LOCK IN, or the clock's '-'),
+  // and every later send of that kick, LOCK IN or the clock, in this screen or one opened again after BACK or TRY AGAIN, sends
+  // the same letter: a plain update still queued in the SDK can never be raced by another side. It ends when the server takes
+  // the letter (r100 FZ2-02: any queued copy is then refused for the revision), when the kick moves on, or when the server
+  // refuses the letter itself (a permission refusal of the transaction, made on the record as it is now: the late rule), so
+  // the clock's '-' then goes; the queued copy is refused by the same rule. A failure that is no answer (offline) keeps it.
+  // (A letter the phone itself sees as late goes as '-' in cmsSendPlain and cmsSendOnce, the lock's letter or not.)
+  let cmsLocked=null;
+  // r100 FZ1-02 / FZ2-01 / FZ2-03: the server time checks of returns to the page, while they are on their way (each let go
+  // after CHECK_KEEP_MS, FZ2-04). Kept for the page, not one screen: a screen opened again (BACK, TRY AGAIN) follows every
+  // one still on its way, as the screen that started it does. cmsSlept: the page was hidden since the last check started; a
+  // return while no screen is up (the TRY AGAIN card, Showdown Home, the loading cover) starts no check, so the next screen
+  // starts it. cmsOnReturn: the screen up now starts a check when the page is shown again. r100 FZ3-01: a return that no screen
+  // checked marks cmsSlept itself (a screen opened and closed while the page was hidden had cleared it; a page born hidden had
+  // no hide to mark).
+  const cmsTimeChecks=new Set();
+  let cmsSlept=false,cmsOnReturn=null;
+  function cmsCheckTime(io){
+    cmsSlept=false;
+    const check=Promise.resolve().then(()=>io.resync?.()).catch(()=>{}),drop=()=>{cmsTimeChecks.delete(check);};
+    cmsTimeChecks.add(check);check.then(drop);cmsWait(CHECK_KEEP_MS).then(drop);
+    return check;
+  }
+  try{const doc=cmsDoc();doc&&doc.addEventListener?.("visibilitychange",()=>{if(doc.visibilityState==="hidden"){cmsSlept=true;return;}if(cmsOnReturn)cmsOnReturn();else cmsSlept=true;});}catch(_error){}
   // One screen session: "continue", "back", or an error object.
   function cmsPlay(ctx,io){
     return new Promise(resolve=>{
@@ -467,14 +489,15 @@
       // record: the latest from the server. shown: how many kicks are shown (drawn or replayed) on screen. clock: {kick,
       // deadline} in server ms. sel: this manager's choice for the kick on now. revealUntil: the server time the kick on
       // screen stops being shown.
-      let record=null,confirmed=null,lastWriteMs=null,shown=0,clock=null,selKick=0,sel=null,revealUntil=0,revealing=null,sending=false,lastSendFail=-Infinity,notice=null,finished=false,stop=null,first=true,resultShown=false,kickToken=0,resyncing=false,resyncSeq=0,held=null;
+      let record=null,confirmed=null,lastWriteMs=null,shown=0,clock=null,selKick=0,sel=null,revealUntil=0,revealing=null,sending=false,lastSendFail=-Infinity,notice=null,finished=false,stop=null,first=true,resultShown=false,kickToken=0,resyncing=false,resyncSeq=0;
       const now=()=>{try{return io.now();}catch(_error){return Date.now();}};
+      const locked=()=>cmsLocked&&cmsLocked.rivalryId===ctx.rivalryId&&cmsLocked.showdown===ctx.confirmedAtMs&&cmsLocked.season===ctx.season&&cmsLocked.role===me?cmsLocked:null;
       // r100 FR7-04: the retry hold-off and the notice run on the page's steady clock, never the phone's wall clock (a clock
       // set back would hold LOCK IN and the timeout for as long as it went back).
       const steady=()=>{const v=Number(root.performance&&typeof root.performance.now==="function"?root.performance.now():Number.NaN);return Number.isFinite(v)?v:Date.now();};
       // r100 FR7-02: never step back to a record shorter than the one this phone holds (a late delivery or a late send answer).
       const behind=next=>Boolean(record&&next&&(next.playerOne.length<record.playerOne.length||next.playerTwo.length<record.playerTwo.length));
-      const end=value=>{if(finished)return;finished=true;if(playEnd===endNow)playEnd=null;root.clearInterval(timer);root.clearTimeout(revealing);cmsDoc().removeEventListener?.("visibilitychange",onVisibility);try{stop&&stop();}catch(_error){}resolve(value);};
+      const end=value=>{if(finished)return;finished=true;if(playEnd===endNow)playEnd=null;root.clearInterval(timer);root.clearTimeout(revealing);if(cmsOnReturn===onReturn)cmsOnReturn=null;try{stop&&stop();}catch(_error){}resolve(value);};
       const endNow=()=>end("ended");playEnd=endNow;
       const fail=error=>{if(finished)return;root.CareerModeFirestoreBudget?.noteError?.(error);end(error||{code:"CHAMBER_MEN_FAILED"});};
       // ---- drawing ----
@@ -546,9 +569,9 @@
       const showRow=kind=>{for(const k of ["shot","dive"])ui.rows[k].row.hidden=k!==kind;};
       const setChoices=(enabled,picked)=>{
         for(const kind of ["shot","dive"])for(const [side,b] of Object.entries(ui.rows[kind].buttons)){
-          b.setAttribute("aria-pressed",picked===side?"true":"false");b.disabled=!enabled||Boolean(held);
+          b.setAttribute("aria-pressed",picked===side?"true":"false");b.disabled=!enabled||Boolean(locked());
         }
-        ui.lock.disabled=!enabled||!(sel||held);
+        ui.lock.disabled=!enabled||!(sel||locked());
       };
       const showResult=()=>{
         if(resultShown)return;resultShown=true;
@@ -591,8 +614,9 @@
         }
         // A new kick clears the choice. The clock starts once the rival has locked in for this kick (and the last kick has
         // been shown on this phone); a screen opened mid-kick starts its clock now.
-        if(held&&held.kick!==n)held=null;
+        const lock=locked();if(lock&&lock.kick!==n)cmsLocked=null;
         if(selKick!==n){selKick=n;sel=null;clock=null;}
+        if(lock&&lock.kick===n&&!sel&&lock.letter!==engine.timeout)sel=lock.letter;
         // Codex #1232: the clock runs from the rival's lock-in on the server (the record's updatedAt: while he is one kick ahead,
         // the last write is his), so leaving and reopening the screen never restarts it. The last kick's reveal on this phone
         // still gets its time, never more than KICK_MS on top of the shared deadline.
@@ -616,19 +640,24 @@
         if(sending||finished||timedOut&&steady()-lastSendFail<SEND_RETRY_MS)return;
         const kick=engine.progress(record).done+1;
         if(engine.nextKick(record,me)!==kick)return;
-        // r100 FX2-03: a letter whose plain update may still land is the one sent again for this kick (LOCK IN or the clock).
-        const keep=held&&held.kick===kick?held.letter:null;
+        // r100 FZ1: the kick's locked letter, if any, is the one sent (LOCK IN or the clock); otherwise this send locks it.
+        const lock=locked(),keep=lock&&lock.kick===kick?lock.letter:null;
         if(!timedOut&&!sel&&!keep)return;
-        const letter=keep||engine.pick(timedOut?null:sel);
+        const letter=keep||engine.pick(timedOut?null:sel),mine=keep?lock:{rivalryId:ctx.rivalryId,showdown:ctx.confirmedAtMs,season:ctx.season,role:me,kick,letter};
+        cmsLocked=mine;if(letter!==engine.timeout)sel=letter;
         sending=true;setChoices(false,sel);
         cmsSend(io,ctx,letter,kick,stop?.live?.()===false?null:confirmed).then(result=>{
           sending=false;
+          // r100 FZ2-02: the letter is on the record: the lock has done its work.
+          if(result&&result.ok&&cmsLocked===mine)cmsLocked=null;
           if(result&&result.ok){notice=null;if(!behind(result.record))record=result.record;render();return;}
           if(result&&result.record&&!behind(result.record)){record=result.record;}
           render();
         },error=>{
           sending=false;lastSendFail=steady();root.CareerModeFirestoreBudget?.noteError?.(error);
-          if(error&&error.plainPending){held={kick,letter};if(letter!==engine.timeout)sel=letter;}
+          // r100 FZ1: the server refused the letter itself (the transaction's permission refusal, on the record as it is now): the
+          // lock ends and the clock's '-' goes next. Any other failure keeps it.
+          if(/permission/i.test(String(error&&error.code||""))&&cmsLocked===mine)cmsLocked=null;
           // A refused write means the record moved (the listener brings it); anything else is shown and retried by the clock.
           if(!/permission|aborted|failed-precondition/i.test(String(error&&error.code||"")))notice={text:"The pick did not go through. Tap LOCK IN again.",until:steady()+NOTICE_MS};
           render();
@@ -654,16 +683,22 @@
       // now gets its clock again from the corrected time (capped by the rival's lock-in, as on reopening the screen).
       // r100 FX2-01: a check that lands after the 3 s cap sets the clock again from the corrected time (the one set at the cap was
       // built on the stale time), so the corrected time never sends an instant '-'. A newer return to the page takes over.
-      const onVisibility=()=>{if(finished||cmsDoc().visibilityState==="hidden")return;const seq=++resyncSeq;resyncing=true;let checked=false;
-        const check=Promise.resolve().then(()=>io.resync?.()).catch(()=>{}).then(()=>{checked=true;});
-        const rebuild=()=>{if(seq!==resyncSeq)return;resyncing=false;if(finished)return;clock=null;render();};
+      // r100 FY2-01: any check that lands drops the clock (an older return's check can correct the time after a newer return's
+      // cap set the clock on the stale one); only the newest return ends the hold, so while it still checks no clock is set.
+      const follow=check=>{const seq=++resyncSeq;resyncing=true;let checked=false;check.then(()=>{checked=true;});
+        const rebuild=()=>{if(seq===resyncSeq)resyncing=false;if(finished)return;clock=null;render();};
         Promise.race([check,cmsWait(RESYNC_WAIT_MS)]).then(()=>{const late=!checked;rebuild();if(late)check.then(rebuild);});};
+      const onReturn=()=>{if(!finished)follow(cmsCheckTime(io));};
+      cmsOnReturn=onReturn;
+      // r100 FZ1-02 / FZ2-01 / FZ2-03: opened after a return that no screen checked, or while returns' checks are on their way:
+      // the same hold for each (oldest first, so the newest ends it), then the clock from the corrected time.
+      if(cmsSlept)cmsCheckTime(io);
+      for(const check of cmsTimeChecks)follow(check);
       // ---- input ----
       for(const kind of ["shot","dive"])for(const b of Object.values(ui.rows[kind].buttons))b.addEventListener("click",()=>{if(b.disabled||ui.rows[kind].row.hidden)return;sel=b.dataset.side;setChoices(true,sel);});
       ui.lock.addEventListener("click",()=>send(false));
       ui.next.addEventListener("click",()=>{if(resultShown){ui.next.disabled=true;end("continue");}});
       ui.back.addEventListener("click",()=>end("back"));
-      cmsDoc().addEventListener?.("visibilitychange",onVisibility);
       const timer=root.setInterval(render,TICK_MS);
       root.setTimeout(()=>{if(!record&&!finished)fail({code:"CHAMBER_MEN_TIMEOUT"});},LOAD_WAIT_MS);
       Promise.resolve().then(async()=>{
@@ -676,7 +711,7 @@
   function cmsActive(){return Boolean(running);}
 
   // Phoenix W5: a new Showdown (or the ended one let go on Home) puts this module's Showdown data back to a fresh page's (the reset in js/persistentNikDanielPair.js).
-  try{(root.CareerModeShowdownClears||(root.CareerModeShowdownClears={}))["chamber-men"]=()=>{memo.clear();};}catch(_error){}
+  try{(root.CareerModeShowdownClears||(root.CareerModeShowdownClears={}))["chamber-men"]=()=>{memo.clear();cmsLocked=null;};}catch(_error){}
   return Object.freeze({contractVersion:1,feature:"cms-chamber-men-step",stageId:STAGE_ID,collection:COLLECTION,objectType:OBJECT_TYPE,doneKey:DONE_KEY,keptKey:KEPT_KEY,
     pickMs:PICK_MS,kickMs:KICK_MS,applies:cmsApplies,ensure:cmsEnsure,record:cmsRecord,send:cmsSend,readRecord:cmsReadRecord,cylinders:cmsCylinders,
     run:cmsRun,close:cmsClose,end:cmsEnd,active:cmsActive,wentHome:()=>wentHome,markDone:cmsMarkDone,isDone:cmsIsDone});
