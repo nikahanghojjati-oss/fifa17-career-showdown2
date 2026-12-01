@@ -468,7 +468,9 @@
   // after CHECK_KEEP_MS, FZ2-04). Kept for the page, not one screen: a screen opened again (BACK, TRY AGAIN) follows every
   // one still on its way, as the screen that started it does. cmsSlept: the page was hidden since the last check started; a
   // return while no screen is up (the TRY AGAIN card, Showdown Home, the loading cover) starts no check, so the next screen
-  // starts it. cmsOnReturn: the screen up now starts a check when the page is shown again.
+  // starts it. cmsOnReturn: the screen up now starts a check when the page is shown again. r100 FZ3-01: a return that no screen
+  // checked marks cmsSlept itself (a screen opened and closed while the page was hidden had cleared it; a page born hidden had
+  // no hide to mark).
   const cmsTimeChecks=new Set();
   let cmsSlept=false,cmsOnReturn=null;
   function cmsCheckTime(io){
@@ -477,7 +479,7 @@
     cmsTimeChecks.add(check);check.then(drop);cmsWait(CHECK_KEEP_MS).then(drop);
     return check;
   }
-  try{const doc=cmsDoc();doc&&doc.addEventListener?.("visibilitychange",()=>{if(doc.visibilityState==="hidden"){cmsSlept=true;return;}if(cmsOnReturn)cmsOnReturn();});}catch(_error){}
+  try{const doc=cmsDoc();doc&&doc.addEventListener?.("visibilitychange",()=>{if(doc.visibilityState==="hidden"){cmsSlept=true;return;}if(cmsOnReturn)cmsOnReturn();else cmsSlept=true;});}catch(_error){}
   // One screen session: "continue", "back", or an error object.
   function cmsPlay(ctx,io){
     return new Promise(resolve=>{

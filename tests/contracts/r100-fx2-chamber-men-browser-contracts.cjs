@@ -36,6 +36,9 @@
 //      its clock (fails on fedc326d: no check, the clock runs on the stale time).
 //   Z10 (FZ2-04) a check that never answers is let go after 15 s: a screen opened later sets its clock at once (fails on
 //      fedc326d: a 3 s hold on every screen opened later).
+//   Z11 (FZ3-01) the page is hidden, a Chamber Men screen opens and closes while it is still hidden (its check clears the mark),
+//      the phone sleeps on and wakes on Showdown Home: the next screen still checks the time before its clock (fails on
+//      aca42f30).
 //   X4 (reads) a healthy line: the plain update is answered in 0.3 s; its copies carry it until then and no read is made
 //      (the bridge's first wait is 2.5 s), as before this fix.
 const assert=require('node:assert/strict');
@@ -85,7 +88,7 @@ async function scenario(name){
     const letters=d['kicks.playerOne'],at=H.doc.updatedAt.seconds*1000;if(letters.slice(-1)!=='-'&&realNow()>at+16600){H.refused+=1;return Promise.reject(Object.assign(new Error('denied'),{code:'permission-denied'}));}
     H.writes.push(letters);return Promise.resolve();};
   const io={firestore:{},sdk,rivalryId:rid,sessionId:'s',deviceId:'d',now:()=>realNow()-H.skew,resync:()=>H.resync()};
-  H.doc=['resync-late','two-returns','crossed','reopen-check','three-checks','wake-home','dead-check'].includes(name)?mk('LRMMRL','RLLMRR'):name==='late-locked'?mk('LRMMRL','RLLMRRM',realNow()-12000):['resync-late','two-returns','crossed','reopen-check'].includes(name)?mk('LRMMRL','RLLMRR'):name==='late-held'?mk('LRMMRL','RLLMRRM',realNow()-12000):name==='stalled'?mk('LRMMRL','RLLMRRM',realNow()-20000):mk('LRMMRL','RLLMRRM');
+  H.doc=['resync-late','two-returns','crossed','reopen-check','three-checks','wake-home','dead-check','hidden-open'].includes(name)?mk('LRMMRL','RLLMRR'):name==='late-locked'?mk('LRMMRL','RLLMRRM',realNow()-12000):['resync-late','two-returns','crossed','reopen-check'].includes(name)?mk('LRMMRL','RLLMRR'):name==='late-held'?mk('LRMMRL','RLLMRRM',realNow()-12000):name==='stalled'?mk('LRMMRL','RLLMRRM',realNow()-20000):mk('LRMMRL','RLLMRRM');
   // Z2: the phone's time is a minute behind (a failed check) before the screen opens.
   if(name==='stalled')H.skew=60000;
   void step.run({rivalryId:rid,managerRole:'playerOne',season:2,confirmedAtMs:Date.parse('2026-11-05T00:00:00Z')},io);
@@ -209,6 +212,19 @@ async function scenario(name){
     const again=await reopen(undefined,false);await wait(2000);
     out.checks=calls;out.status=again.querySelector('.cmStatus').textContent;
   }
+  if(name==='hidden-open'){
+    // BACK to Home; the page is hidden; Chamber Men opens and is left while it is still hidden (its quick check lands). The phone
+    // sleeps on (30 s behind) and wakes on Home. Nik locked in 20 s ago. Chamber Men again.
+    q('.cmBack').click();await wait(300);
+    let vis='visible';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>vis});
+    vis='hidden';document.dispatchEvent(new Event('visibilitychange'));H.resync=()=>new Promise(r=>setTimeout(r,100));
+    const hidden=await reopen(undefined,false);await wait(400);hidden.querySelector('.cmBack').click();await wait(300);
+    H.skew=30000;vis='visible';document.dispatchEvent(new Event('visibilitychange'));
+    let calls=0;H.resync=()=>{calls+=1;return new Promise(r=>setTimeout(()=>{H.skew=0;r();},300));};
+    H.doc=mk('LRMMRL','RLLMRRM',realNow()-20000);
+    const again=await reopen(undefined,false);await wait(2000);
+    out.checks=calls;out.status=again.querySelector('.cmStatus').textContent;
+  }
   if(name==='dead-check'){
     // A return whose check never answers; BACK; Chamber Men again 16 s later and Nik locks in: the clock is set at once.
     H.resync=()=>new Promise(()=>{});document.dispatchEvent(new Event('visibilitychange'));await wait(300);
@@ -241,7 +257,7 @@ async function scenario(name){
       await page.waitForFunction(()=>typeof window.loadRuntimeScript==='function',null,{timeout:20000});
       try{return await page.evaluate(scenario,name);}finally{await context.close();}
     };
-    const results=await Promise.all(['resync-late','pending','held','healthy','two-returns','late-held','reopen','crossed','stalled','reopen-check','inflight','late-locked','showdown-ok','showdown-failing','three-checks','wake-home','dead-check'].map(run));
+    const results=await Promise.all(['resync-late','pending','held','healthy','two-returns','late-held','reopen','crossed','stalled','reopen-check','inflight','late-locked','showdown-ok','showdown-failing','three-checks','wake-home','dead-check','hidden-open'].map(run));
     const by=Object.fromEntries(results.map(r=>[r.name,r]));
     console.log(JSON.stringify(results));
     {const r=by['resync-late'];assert.match(r.before.status,/No clock until Nik locks in/);assert.deepEqual(r.writes,[],'no instant "-" once the late check corrects the time');
@@ -293,6 +309,9 @@ async function scenario(name){
       assert.deepEqual(r.writes,['LRMMRL-'],'on the corrected time the kick is already past the Rules\' limit: "-" goes, no clock on the stale time');}
     ok('Z9','FZ2-03: a wake with no screen up: the next screen checks the time first');
     {const r=by['dead-check'];assert.match(r.clock,/^0:\d\d$/,`the clock is set at once (${r.clock})`);}
+    {const r=by['hidden-open'];assert.equal(r.checks,1,'the screen after the wake checks the time once, before its clock');
+      assert.deepEqual(r.writes,['LRMMRL-'],'on the corrected time the kick is past the Rules\' limit: "-" goes, no clock on the stale time');}
+    ok('Z11','FZ3-01: a screen opened and left while hidden never hides the wake from the next screen');
     ok('Z10','FZ2-04: a check that never answers is let go; later screens do not wait on it');
   }finally{
     if(browser)await browser.close();
