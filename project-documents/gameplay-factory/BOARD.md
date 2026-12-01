@@ -6,7 +6,7 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Mon 30 Nov, 9:51 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
+Updated Mon 30 Nov, 9:55 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 2.12.0-r99** (main `7dc0d48`, Tue 24 Nov 8:12 AM)
 
@@ -2122,7 +2122,7 @@ Live page: [mega/index.html](https://github.com/nikahanghojjati-oss/fifa17-caree
 
 | Lane | Item | What | State |
 | --- | --- | --- | --- |
-| 🟧 Team G lead | [PR #1686](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1686) | Release 3.0.0 (r100): Phoenix, a Showdown that cannot break; eleven clubhouses | 🟠 30 passed, 19 running, 1 cancelled |
+| 🟧 Team G lead | [PR #1686](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1686) | Release 3.0.0 (r100): Phoenix, a Showdown that cannot break; eleven clubhouses | 🟠 33 passed, 16 running, 1 cancelled |
 
 **Up next**
 
