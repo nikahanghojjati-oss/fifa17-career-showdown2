@@ -1351,11 +1351,14 @@ body #settingsOverlay.v10Settings #photoCredit a:hover, body #settingsOverlay.v1
   #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsConnectedAccountPanel, .settingsPanel--motion) { grid-row:2 !important; }
   #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > :is(.settingsPanel--application, .settingsPanel--data) { grid-row:3 !important; }
 }
+/* Short landscape keeps the Settings title in a rail at the top left; the first row (now the showcase, before the Account card)
+   starts below that rail, and Account, under the showcase, no longer needs the clearance (Codex on #1687). */
 @media (max-width:1199px) and (max-height:500px) and (orientation:landscape) {
-  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsConnectedAccountPanel { grid-row:2 / 5 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsConnectedAccountPanel { grid-row:2 / 5 !important; margin-top:0 !important; }
   #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsPanel--application { grid-row:2 !important; }
   #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsPanel--motion { grid-row:3 !important; }
   #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase):not(#cms1):not(#cms2) > .settingsPanel--data { grid-row:4 !important; }
+  #settingsOverlay.v10Settings #settingsDialog #settingsContent:not(#cms1):not(#cms2) > .settingsPanel.settingsClubhouseShowcase { margin-top:var(--settings-touch-rail) !important; }
 }
 #settingsOverlay.v10Settings .settingsClubhouseShowcase .settingsPanelHeading { margin-bottom:12px; }
 #settingsOverlay.v10Settings .settingsClubhouseStage { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px; padding:14px; border:1px solid var(--ch-metal); background:var(--ch-stone) center / cover no-repeat; transition:border-color .2s ease; }

@@ -314,6 +314,11 @@ check("Settings opens on the clubhouse showcase: picture and slab before choosin
     assert.ok(at > 0, `${media}: the other cards move one row down`);
     assert.ok((css.slice(at, css.indexOf("\n}", at)).match(/grid-row:/g) || []).length >= rows, `${media}: every pinned card moves`);
   }
+  // Short landscape keeps the Settings title in a rail at the top left: the showcase, now the first row, starts below it (Codex #1687).
+  const shortAt = css.indexOf("@media (max-width:1199px) and (max-height:500px) and (orientation:landscape) {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)");
+  const shortBlock = css.slice(shortAt, css.indexOf("\n}", shortAt));
+  assert.match(shortBlock, /\.settingsPanel\.settingsClubhouseShowcase \{ margin-top:var\(--settings-touch-rail\) !important; \}/, "short landscape: the showcase clears the title rail");
+  assert.match(shortBlock, /\.settingsConnectedAccountPanel \{ grid-row:2 \/ 5 !important; margin-top:0 !important; \}/, "short landscape: Account under the showcase drops the rail gap");
 });
 
 // HO-161 (Nik 2026-11-24, 11:35 AM Boston): "we are going to call it platinum from now on". Only the words a player reads change:
