@@ -6,9 +6,9 @@ Previous known-good runtime: `2.12.0-r99`
 
 r100 is 3.0.0, "Phoenix". Nik named it on 24 November (02:54 UTC): a Showdown that can't break, under any fair circumstance of
 normal play, proven by aggressive, fair red teams. 2.12.0 went live on 24 November at 13:26 UTC (8:26 AM Boston, main
-7dc0d48e). This file is the release record. The list below is every pull request merged into gameplay/r100 since then (101 of
-them, from #1574 to #1680, including the last Fable fix #1679 and the Platinum Settings title #1680, both merged on 30 November),
-and this release's version bump (the PR that adds this file). 3.0 is the final release of this run: everything Nik
+7dc0d48e). This file is the release record. The list below is every pull request merged into gameplay/r100 since then (105 of
+them, from #1574 to #1685, including the Platinum Settings title #1680 and the Fable fix-check fixes #1682 to #1685, the last
+of them merging into gameplay/r100 just before this PR), and this release's version bump (the PR that adds this file). 3.0 is the final release of this run: everything Nik
 asked for in it lands in it.
 
 ## Release day: both footers first
@@ -130,6 +130,16 @@ to Firebase.
 - **#1676** (ce11bd65): LOCK bars a shot man whose spin mark lost its outcome (FR6-03).
 - **#1678** (c67d57cf): pairing and sign-in fixes, client only (FR3).
 - **#1679**: see Pairing, joining and sign-in.
+
+### Fable's fix-check (FX1 to FX4) fixes
+
+- **#1682** (64cca407): a Showdown closed while a season read failed opens its closed (Champion) screen, never a stale step (FX1).
+- **#1683** (9a494719): Chamber Men picks survive a slow line: a late time check, an unanswered send or a queued pick still
+  lands, and the clock holds (FX2).
+- **#1684** (dff57130): pair-wait fixes: Daniel's last look counts its 30 minutes from when it came due, and a wake-up the
+  phone skipped reads on the next one (FX4).
+- **#1685** (final head 9074c0ef, the last PR into gameplay/r100 before this bump): Chamber Men picks and the clock survive
+  wake-ups: the clock stays right after two returns, and a held pick is let go once answered and kept across BACK (FY2).
 
 ### Rule Book (this PR)
 
@@ -287,8 +297,9 @@ local, uncommitted patch of its harness. Logs: gameplay/r100/threads/bump/m212-3
 ## Red team
 
 - Fable 5.2 final round FR1 to FR8 on the RC: the real findings are fixed in #1671 to #1679 above. Fable fix-check FX1 to FX4
-  (packets r100-fable/fixcheck, audit-packets 762d1b2d) are with Nik; the lead checks the answers. **The merge to main waits for
-  those answers, the lead's check and Nik's "merge r100".**
+  (packets r100-fable/fixcheck, audit-packets 762d1b2d) came back from Nik; the lead checked them, and the real findings are fixed
+  in #1682 to #1685 above (the last fix held on Fable's re-check). **The merge to main waits for the lead's check and Nik's
+  "merge r100".**
 - This bump gets `@codex review`, or a Claude high review on the exact head if Codex is out of usage.
 
 ## SSJR status
