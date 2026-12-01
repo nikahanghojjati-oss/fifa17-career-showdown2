@@ -1,0 +1,10 @@
+{
+  "path": "tests/contracts/r101-results-wait-check-contracts.cjs",
+  "patterns": [
+    "^js/productionSharedSeasonResults\\.js$",
+    "^tests/browser/fault\\-injection\\-journey\\.cjs$",
+    "^tests/browser/support/fij\\-silent\\-results\\.js$",
+    "^tests/contracts/r101\\-results\\-wait\\-check\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r101\\-results\\-wait\\-check\\-contracts\\.json$"
+  ]
+}
