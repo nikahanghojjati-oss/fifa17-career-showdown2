@@ -174,18 +174,21 @@ async function check(label,fn){try{await fn();console.log(`PASS ${label}`);}catc
           // commit from the server even though the listener looks healthy (a silent listener must not hold CONFIRM SEASON back):
           // one light read of the commit per 15 s for 3 minutes, then per 60 s (19 in ten minutes), plus the provider's own context
           // check every 5 minutes (2 more reads), so at most 23. Every other healthy wait still reads nothing.
-          const waitCheck=phase==="commit"&&role==="playerTwo",idle=waitCheck?23:10;
+          // r101 (hunt H1 lead, Nik's card 2026-12-01 "Add the backup check"): the same wait check for the results wait, on
+          // either manager who has confirmed his result: one light read of the season's shared results per 15 s for 3 minutes,
+          // then per 60 s (19 in ten minutes), so at most 23 as for the commit.
+          const waitCheck=phase==="commit"&&role==="playerTwo"||phase==="results",idle=waitCheck?23:10,awaited=phase==="results"?RESULTS:COMMIT;
           assert.equal(w.budget.stats().watching,watched,"this screen attaches the exact document awaited");
           assert.equal(w.budget.stats().watchHealthy,true,"first server snapshot establishes health");
-          const before={...w.meter},calls=w.calls(),commitBefore=w.readsByPath.get(COMMIT)||0;await w.advance(600000);
+          const before={...w.meter},calls=w.calls(),commitBefore=w.readsByPath.get(awaited)||0;await w.advance(600000);
           const reads=w.meter.reads-before.reads;
           console.log(`MEASURE ${screen}/${role}/${phase}: ${reads} reads / 10 min, ${w.meter.transactions-before.transactions} server transactions`);
           assert.ok(reads<=idle,`healthy wait read ${reads} documents; maximum ${idle}`);
           if(waitCheck){
-            assert.ok(reads>=18,`the wait check reads the commit while the listener looks healthy (${reads} reads)`);
-            const commitReads=(w.readsByPath.get(COMMIT)||0)-commitBefore;
-            assert.ok(commitReads>=18&&commitReads<=20,`one commit read per 15 s for 3 minutes, then per 60 s (${commitReads})`);
-            assert.ok(reads-commitReads<=4,`the wait check reads little besides the commit (${reads-commitReads})`);
+            assert.ok(reads>=18,`the wait check reads the awaited document while the listener looks healthy (${reads} reads)`);
+            const commitReads=(w.readsByPath.get(awaited)||0)-commitBefore;
+            assert.ok(commitReads>=18&&commitReads<=20,`one read of the awaited document per 15 s for 3 minutes, then per 60 s (${commitReads})`);
+            assert.ok(reads-commitReads<=4,`the wait check reads little besides the awaited document (${reads-commitReads})`);
           }else{
             assert.equal(w.meter.transactions-before.transactions,0,"healthy wait never repeats a server transaction");
             assert.equal(w.calls(),calls,"healthy wait does not re-enter provider chains");
@@ -219,8 +222,9 @@ async function check(label,fn){try{await fn();console.log(`PASS ${label}`);}catc
       const snapshot={exists:()=>true,data:()=>w.server.get(watched).data,metadata:{fromCache:false,hasPendingWrites:false}};
       listener.next(snapshot);await w.advance(3000);assert.equal(w.budget.stats().watchHealthy,true);
       const confirmed=w.calls(),confirmedReads=w.meter.reads;await w.advance(30000);
-      // results: a healthy listener stops every check; commit (playerTwo waits): only the 15 s wait check, 2 reads in 30 s.
-      if(phase==="results")assert.equal(w.calls(),confirmed);else assert.ok(w.meter.reads-confirmedReads<=2,"only the 15 s wait check reads while the commit listener looks healthy");
+      // A healthy listener stops every check but the 15 s wait check (playerTwo waits on the commit, or on the rival's result
+      // after confirming his own, r101): 2 reads in 30 s.
+      assert.ok(w.meter.reads-confirmedReads<=2,"only the 15 s wait check reads while the listener looks healthy");
       w.cacheDeliver(watched);assert.equal(w.budget.stats().watchHealthy,false);
       const cached=w.calls();await w.advance(3000);assert.ok(w.calls()>cached,"cache-only delivery resumes backup");
       listener.next(snapshot);await w.advance(3000);

@@ -597,8 +597,9 @@ async function inject(ctx,X,tap,other,rec){
       const waited=Date.now()-t0,held=await X.page.evaluate(()=>window.__fijSilenced||0).catch(()=>-1);
       await X.page.evaluate(()=>{window.__fijSilentResults=false;}).catch(()=>{});
       rec.detail=`results listeners silent (${reached?`wait listener healthy on ${before.watching}, ${before.served} results listener(s) served`:`state not reached: ${JSON.stringify(before)}`}); "${heading}" after ${Math.round(waited/1000)} s, ${held} deliveries held back${holdS>0?`; ${holdS} s hold: ${rec.holdReads} reads, billed ${rec.holdBilled??"?"}`:""}`;rec.silentWaitMs=waited;rec.silenced=held;
-      const shown=heading==="BOTH MANAGERS CONFIRMED";
-      rec.checks.push({id:"silentresults.prompt",phone:X.user,pass:shown&&waited<=20000,detail:shown&&waited<=20000?undefined:`${X.user} saw "${heading}" ${Math.round(waited/1000)} s after the rival's confirm (limit 20 s), ${held} deliveries held back`});
+      // Within the wait's first 3 minutes the wait check reads every 15 s (limit 20 s); after a hold past them, every 60 s (limit 65 s).
+      const shown=heading==="BOTH MANAGERS CONFIRMED",limit=holdS*1000>=180000?65000:20000;
+      rec.checks.push({id:"silentresults.prompt",phone:X.user,pass:shown&&waited<=limit,detail:shown&&waited<=limit?undefined:`${X.user} saw "${heading}" ${Math.round(waited/1000)} s after the rival's confirm (limit ${limit/1000} s), ${held} deliveries held back`});
       break;
     }
     case "network":{

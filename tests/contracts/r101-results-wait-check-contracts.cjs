@@ -66,10 +66,10 @@ ok("only the phone that has confirmed and waits pays for the wait check");
 const fij=fs.readFileSync(path.join(ROOT,"tests/browser/fault-injection-journey.cjs"),"utf8"),hook=fs.readFileSync(path.join(ROOT,"tests/browser/support/fij-silent-results.js"),"utf8");
 assert.match(fij,/const POINT_FAULTS=\[[^\]]*"silentresults"/,"silentresults is a point fault (run by hand, not a Gate leg)");
 assert.match(fij,/if\(FAULT==="silentresults"\)\{[^]*?await context\.addInitScript\(\{path:SILENT_RESULTS\}\);\n  \}/,"the silent-listener hook loads only for FIJ_FAULT=silentresults");
-assert.match(fij,/case "silentresults":\{[^]*?pass:shown&&waited<=20000/,"the fault point fails when BOTH MANAGERS CONFIRMED takes over 20 s");
+assert.match(fij,/case "silentresults":\{[^]*?limit=holdS\*1000>=180000\?65000:20000;[^]*?pass:shown&&waited<=limit/,"the fault point fails when BOTH MANAGERS CONFIRMED takes over 20 s (65 s after a hold past the 3-minute fast window)");
 assert.match(fij,/X=FAULT==="silentresults"\?\(F===daniel\?nik:daniel\):F/,"the fault sits on the phone that confirmed first and waits");
 assert.match(hook,/\/\\\/seasonResults\\\/season_\\d\+\$\//,"only the season's shared results listeners go silent");
 assert.match(hook,/if\(served&&window\.__fijSilentResults===true\)/,"silent only after the listener's first server copy");
-ok("FIJ_FAULT=silentresults: every results listener on the waiting phone goes silent after its first server copy; BOTH MANAGERS CONFIRMED must show within 20 s");
+ok("FIJ_FAULT=silentresults: every results listener on the waiting phone goes silent after its first server copy; BOTH MANAGERS CONFIRMED must show within 20 s (65 s after a FIJ_SILENT_HOLD_S hold past 3 minutes)");
 
 console.log(`PASS r101 Season Results wait check contracts: ${passed} checks.`);
