@@ -10,7 +10,8 @@
 //     clubhouse's panel marble (this device's pick, the key index.html reads).
 // S3  The panels and cards the r101 sweep found still painted in Wooden's black and gold in every clubhouse (Career Statistics,
 //     Trophy Room, New Showdown, Connect Players, Legacy, Squad Management, Season Results, Transfer War, Rivalry, Ball Game,
-//     the music player's track list) take each clubhouse's own panel finish (tools/clubhouse-themes/finish.py); Wooden matches
+//     the music player's track list) take each clubhouse's own panel finish (tools/clubhouse-themes/finish.py), and Transfer War's
+//     glass boards (clock sign, both managers' panels, rules card) take the clubhouse glass inside their bevel frame; Wooden matches
 //     none of it, and gold that means something (the golden trophy, a picked squad card, main buttons) keeps its gold.
 // The browser half (screenshots of every surface in every clubhouse) is tests/browser/r101-clubhouse-surfaces-sweep.cjs, by hand.
 const assert = require("node:assert/strict");
@@ -66,7 +67,7 @@ check("S3 every panel the sweep found unthemed takes each clubhouse's panel fini
   const tool = read("tools/clubhouse-themes/finish.py");
   const panels = ["#careerStatistics .glassPanel", "#trophyRoom .recordRibbon", "#trophyRoom .trophyTabs", "#trophyRoom .careerRank",
     "#trophyRoom .shelfGlass", ".setupBox", "#persistentNikDanielPairPanel", ".connectPlayersRole", ".legacyCard", ".sqmShelf",
-    ".seasonReviewAchievements", ".world > section.panel", ".rules-card"];
+    ".seasonReviewAchievements", ".sqmPanel", ".sqmSide"];
   const inner = ["#careerStatistics .headlineTile", "#careerStatistics .leaderCard", "#trophyRoom .trophyCard:not(.trophyCard--golden)", ".sqmTabs",
     ".sqmShelfCard:not(.is-picked, .is-target, .is-cursor, .is-board)", ".cmsMusicSheetList", "#onlineShowdownSetupNote", ".legacyViewToggle",
     ".connectPlayersTabs", ".rv-tabs", ".clubRevealCard"];
@@ -79,8 +80,18 @@ check("S3 every panel the sweep found unthemed takes each clubhouse's panel fini
     assert.ok(innerRule && /background:[^;]*!important/.test(innerRule), `${t}: the inner cards take the clubhouse panel colour`);
     for(const sel of inner) assert.ok(innerRule.includes(sel), `${t}: ${sel} takes the clubhouse card finish`);
     assert.doesNotMatch(innerRule.split("{")[1], /0 1\d+px [34]\dpx/, `${t}: inner cards carry no floating drop shadow`);
-    if(t !== "black") assert.ok(rules.some(l => l.includes("#careerStatistics .actionButton.secondary") && l.includes("button.sqmBtn:not(.is-primary)")), `${t}: the second buttons are re-metalled (Black Steel keeps its sharp gold)`);
+    if(t !== "black") assert.ok(rules.some(l => l.includes("#careerStatistics .actionButton.secondary") && l.includes("button.sqmBtn:not(.is-primary)") && l.includes("button.sqBack")), `${t}: the second buttons are re-metalled (Black Steel keeps its sharp gold)`);
+    const fillRule = rules.find(l => l.includes(".sqmStage") && l.includes(".sqmShelfCard.is-board"));
+    assert.ok(fillRule && /^[^{]*\{ background:[^;]*!important; \}$/.test(fillRule), `${t}: the Squad stage, hint and on-board cards take the panel colour and nothing else (the gold on-board line stays)`);
+    // Transfer War's boards are glass on pseudo-elements: the glass is the clubhouse's, the frame stays the bevel frame
+    const glass = block.split("\n").filter(l => l.startsWith(`html[data-clubhouse="${t}"]`) && /#transferChallenge \.tw-host/.test(l));
+    for(const sel of [".sign-screen::before", ".world > .panel::before", ".rules-inner.reg::before", ".tw-desktop-content .panel", ".tw-desktop-content .rules-card"])
+      assert.ok(glass.some(l => l.includes(sel)), `${t}: Transfer War ${sel} takes the clubhouse glass`);
+    const glassBody = glass.find(l => l.includes("{")).split("{")[1];
+    assert.match(glassBody, /padding-box, var\(--tp-bevel, var\(--h95-bevel\)\) border-box !important/, `${t}: the Transfer War board keeps its bevel frame`);
   }
+  // zero-size shells (Transfer War's window-phase sections) never take a panel finish: a ring on a 1920x0 box would draw a line
+  assert.doesNotMatch(block, /\.world > section\.panel[,)]/, "no panel finish on Transfer War's zero-size shells");
   assert.doesNotMatch(block.replace(/html\[data-clubhouse="\w+"\]/g, ""), /(^|\n)\s*:is\(/, "every rule is scoped to a picked clubhouse: Wooden matches none of them");
   assert.ok(!/trophyCard--golden[^)]*\)\s*\{/.test(block.replace(/:not\(\.trophyCard--golden\)/g, "")), "the golden trophy card keeps its gold");
   assert.match(tool, /INNER = \[/, "finish.py holds the card list");

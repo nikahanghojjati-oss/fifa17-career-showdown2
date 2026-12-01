@@ -37,19 +37,28 @@ BUTTONS = ["button.menuButton", "button.backButton", "button.compactButton", "bu
            "button.settingsMotionChoice", "#onlinePlayerIdentityBadge", ".seasonIndicator", "label.season-phone-tab",
            "label.season-phone-scoring-open", ".finalWinnerPhoneTabs > label",
            # r101 (Nik 2026-12-01, every surface matches its clubhouse): second buttons that kept Wooden's gold-on-black
-           "#careerStatistics .actionButton.secondary", "button.sqmBtn:not(.is-primary)"]
+           "#careerStatistics .actionButton.secondary", "button.sqmBtn:not(.is-primary)", "button.sqBack"]
 SECOND = [f"{b}:not({', '.join(PRIMARY)})" for b in BUTTONS]
 PANELS = [".sd-panel:not(.menuTile)", ".r78-panel", "#settingsDialog .settingsPanel", "#cmsMusicDockTop", ".cmsMusicSheet",
           # r101 (Nik 2026-12-01: "their slab and their background should match the clubhouse"): the panels the r101 sweep
           # (tests/browser/r101-clubhouse-surfaces-sweep.cjs) found still painted in Wooden's black and gold in every clubhouse
           "#careerStatistics .glassPanel", "#trophyRoom .recordRibbon", "#trophyRoom .trophyTabs", "#trophyRoom .careerRank",
           "#trophyRoom .shelfGlass", ".setupBox", "#persistentNikDanielPairPanel", ".connectPlayersRole", ".legacyCard",
-          ".sqmShelf", ".seasonReviewAchievements", ".world > section.panel", ".rules-card"]
+          ".sqmShelf", ".seasonReviewAchievements", ".sqmPanel", ".sqmSide"]
 # r101: small cards inside those panels take the clubhouse panel finish without the floating panel's drop shadow. A card
 # that marks a state (the golden trophy, a picked or targeted squad card) keeps its own gold: gold that means something.
 INNER = ["#careerStatistics .headlineTile", "#careerStatistics .leaderCard", "#trophyRoom .trophyCard:not(.trophyCard--golden)",
          ".sqmTabs", ".sqmShelfCard:not(.is-picked, .is-target, .is-cursor, .is-board)", ".cmsMusicSheetList",
          "#onlineShowdownSetupNote", ".legacyViewToggle", ".connectPlayersTabs", ".rv-tabs", ".clubRevealCard"]
+# r101: flat fills inside those panels take the clubhouse panel colour only (their own edges and state marks stay: an
+# on-the-board squad card keeps its gold top line).
+FILL = [".sqmStage", ".sqmHint", ".sqmShelfCard.is-board"]
+# r101: Transfer War's boards (the hanging clock sign, Daniel's and Nik's panels, the rules card) are glass drawn on a
+# pseudo-element over the office picture (css/v10Transfer.css: dark glass padding-box + the gold bevel border-box). The
+# glass takes the clubhouse panel colour; the bevel frame stays the frame (BEVELS re-metals it as before).
+TWGLASS = ["#transferChallenge .tw-host .sign-screen::before", "#transferChallenge .tw-host .world > .panel::before",
+           "#transferChallenge .tw-host .world > .rules-card > .rules-inner.reg::before",
+           "#transferChallenge .tw-host .tw-desktop-content .panel", "#transferChallenge .tw-host .tw-desktop-content .rules-card"]
 CARDS = [".seasonSummaryCard", ".overallScoreBox", ".seasonReviewWarning", ".summaryResult", ".seasonReviewStatus",
          ".finalWinnerMetaStrip", ".finalWinnerHonoursHead", ".finalWinnerTrophyMetric", ".settingsPanelHeading",
          ".settingsAudioRow", "select.settingsGfxSelect", ".summaryTotal", ".seasonReviewActions", ".season-phone-toolbar",
@@ -349,6 +358,22 @@ def inner(L):
     body = re.sub(r"0 1\d+px [34]\dpx rgba\([^)]*\),\s*", "", L["panel"])
     return body.replace("backdrop-filter: none !important;", "").strip()
 
+def layers(L):
+    """The clubhouse panel's background layers (top-level comma split)."""
+    bg = re.search(r"background:\s*(.*?)\s*!important", L["panel"]).group(1)
+    out, depth, cur = [], 0, ""
+    for ch in bg:
+        depth += (ch == "(") - (ch == ")")
+        if ch == "," and depth == 0: out.append(cur.strip()); cur = ""
+        else: cur += ch
+    return out + [cur.strip()]
+
+def fill(L): return "background: " + ", ".join(layers(L)) + " !important;"
+
+def twglass(L):
+    return "background: " + ", ".join(x + " padding-box" for x in layers(L)) + \
+           ", var(--tp-bevel, var(--h95-bevel)) border-box !important;"
+
 def block():
     out = [START, "\n/* r100 B7 (Nik 2026-11-24, picks 13:13 UTC): each clubhouse has its own UI finish. Silver: smoked graphite panels,\n"
            "   platinum frames, gold only where it means something (main button, winner, totals). Black Steel: polished black\n"
@@ -367,6 +392,8 @@ def block():
         out.append(rule(t, PANELS, L["panel"]))
         out.append(rule(t, CARDS, L["card"]))
         out.append(rule(t, INNER, inner(L)))
+        out.append(rule(t, FILL, fill(L)))
+        out.append(rule(t, TWGLASS, twglass(L)))
         out.append(f"{H(t)} #app #mainMenu.v10Home {{ {L['tilebevel']} }}\n" if L["tilebevel"] else "")
         out.append(rule(t, ["#app #mainMenu.v10Home .fifaMenuGrid > .menuTile:not(#continueCareer)"], L["tile"]))
         out.append(rule(t, ["#app #mainMenu.v10Home .fifaMenuGrid > .menuTile:not(#continueCareer)::before"], L["tilelight"]))
