@@ -35,9 +35,21 @@ PRIMARY = ["#continueCareer", "#seasonPrimaryAction", "#startShowdown", "#confir
 GOLD = PRIMARY + ["#outcomeHeadline", ".finalWinnerTotals", ".finalWinnerManager"]           # gold that carries meaning
 BUTTONS = ["button.menuButton", "button.backButton", "button.compactButton", "button.sd-btn", "button.r78-btn",
            "button.settingsMotionChoice", "#onlinePlayerIdentityBadge", ".seasonIndicator", "label.season-phone-tab",
-           "label.season-phone-scoring-open", ".finalWinnerPhoneTabs > label"]
+           "label.season-phone-scoring-open", ".finalWinnerPhoneTabs > label",
+           # r101 (Nik 2026-12-01, every surface matches its clubhouse): second buttons that kept Wooden's gold-on-black
+           "#careerStatistics .actionButton.secondary", "button.sqmBtn:not(.is-primary)"]
 SECOND = [f"{b}:not({', '.join(PRIMARY)})" for b in BUTTONS]
-PANELS = [".sd-panel:not(.menuTile)", ".r78-panel", "#settingsDialog .settingsPanel", "#cmsMusicDockTop", ".cmsMusicSheet"]
+PANELS = [".sd-panel:not(.menuTile)", ".r78-panel", "#settingsDialog .settingsPanel", "#cmsMusicDockTop", ".cmsMusicSheet",
+          # r101 (Nik 2026-12-01: "their slab and their background should match the clubhouse"): the panels the r101 sweep
+          # (tests/browser/r101-clubhouse-surfaces-sweep.cjs) found still painted in Wooden's black and gold in every clubhouse
+          "#careerStatistics .glassPanel", "#trophyRoom .recordRibbon", "#trophyRoom .trophyTabs", "#trophyRoom .careerRank",
+          "#trophyRoom .shelfGlass", ".setupBox", "#persistentNikDanielPairPanel", ".connectPlayersRole", ".legacyCard",
+          ".sqmShelf", ".seasonReviewAchievements", ".world > section.panel", ".rules-card"]
+# r101: small cards inside those panels take the clubhouse panel finish without the floating panel's drop shadow. A card
+# that marks a state (the golden trophy, a picked or targeted squad card) keeps its own gold: gold that means something.
+INNER = ["#careerStatistics .headlineTile", "#careerStatistics .leaderCard", "#trophyRoom .trophyCard:not(.trophyCard--golden)",
+         ".sqmTabs", ".sqmShelfCard:not(.is-picked, .is-target, .is-cursor, .is-board)", ".cmsMusicSheetList",
+         "#onlineShowdownSetupNote", ".legacyViewToggle", ".connectPlayersTabs", ".rv-tabs", ".clubRevealCard"]
 CARDS = [".seasonSummaryCard", ".overallScoreBox", ".seasonReviewWarning", ".summaryResult", ".seasonReviewStatus",
          ".finalWinnerMetaStrip", ".finalWinnerHonoursHead", ".finalWinnerTrophyMetric", ".settingsPanelHeading",
          ".settingsAudioRow", "select.settingsGfxSelect", ".summaryTotal", ".seasonReviewActions", ".season-phone-toolbar",
@@ -332,6 +344,11 @@ GOLD_TOKENS = """--sd-gold-100: #fff3b0; --sd-gold-200: #fff1b8; --sd-gold-300: 
   --h95-bevel: linear-gradient(135deg, #FFF1B8 0%, #E8B94A 16%, #8A6A12 38%, #F2C45B 58%, #FFF1B8 74%, #B8862A 100%);
   --h95-gold-face: linear-gradient(115deg, #FFE98F 0%, #F4CB5A 34%, #E8B93F 62%, #CD9526 100%); --sd-text-on-gold: #07080a;"""
 
+def inner(L):
+    """The clubhouse panel's own colour and edge for a card that sits inside a panel: the panel finish minus its drop shadow."""
+    body = re.sub(r"0 1\d+px [34]\dpx rgba\([^)]*\),\s*", "", L["panel"])
+    return body.replace("backdrop-filter: none !important;", "").strip()
+
 def block():
     out = [START, "\n/* r100 B7 (Nik 2026-11-24, picks 13:13 UTC): each clubhouse has its own UI finish. Silver: smoked graphite panels,\n"
            "   platinum frames, gold only where it means something (main button, winner, totals). Black Steel: polished black\n"
@@ -349,6 +366,7 @@ def block():
         out.append(f"{H(t)} {{{L['tokens']}\n}}\n")
         out.append(rule(t, PANELS, L["panel"]))
         out.append(rule(t, CARDS, L["card"]))
+        out.append(rule(t, INNER, inner(L)))
         out.append(f"{H(t)} #app #mainMenu.v10Home {{ {L['tilebevel']} }}\n" if L["tilebevel"] else "")
         out.append(rule(t, ["#app #mainMenu.v10Home .fifaMenuGrid > .menuTile:not(#continueCareer)"], L["tile"]))
         out.append(rule(t, ["#app #mainMenu.v10Home .fifaMenuGrid > .menuTile:not(#continueCareer)::before"], L["tilelight"]))
