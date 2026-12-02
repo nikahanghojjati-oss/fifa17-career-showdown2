@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02 8:32 AM Boston time (EST)",
+ "generated": "2026-12-02 8:36 AM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5465,7 +5465,22 @@
    "revision": "3.1.0-r101",
    "when": "2026-12-01T22:42:16-05:00",
    "subject": "Release 3.1.0 (r101) (#1695)",
-   "fixes": [],
+   "fixes": [
+    {
+     "pr": 1697,
+     "title": "Music plays again: fall back to Audius mirror nodes when the stream redirect fails",
+     "draft": false,
+     "branch": "claude-gameplay/music-stream-mirrors",
+     "sha": "57b5b1305daa447c035d529482fba5a3892be81d",
+     "updated": "2026-12-02T13:35:28Z",
+     "gates": {
+      "passed": 0,
+      "running": 32,
+      "failed": 0,
+      "cancelled": 0
+     }
+    }
+   ],
    "today": []
   },
   "physio": {
@@ -6257,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 35187
+    "waiting_min": 35191
    },
    {
     "id": "HO-059",
@@ -7928,7 +7943,7 @@
   "**Nothing for you to do right now.**"
  ],
  "now": {
-  "moving": 43,
+  "moving": 44,
   "next": 42,
   "nik": 2,
   "later": 21,
@@ -9144,7 +9159,22 @@
     ]
    }
   },
-  "fixes": []
+  "fixes": [
+   {
+    "pr": 1697,
+    "title": "Music plays again: fall back to Audius mirror nodes when the stream redirect fails",
+    "draft": false,
+    "branch": "claude-gameplay/music-stream-mirrors",
+    "sha": "57b5b1305daa447c035d529482fba5a3892be81d",
+    "updated": "2026-12-02T13:35:28Z",
+    "gates": {
+     "passed": 0,
+     "running": 32,
+     "failed": 0,
+     "cancelled": 0
+    }
+   }
+  ]
  },
  "jobs": [
   {
