@@ -1,14 +1,66 @@
 {
   "schema": "physio/v1",
-  "at": "2026-12-02T13:25:16.785Z",
-  "state": "ALL_CLEAR",
-  "checks": [],
+  "at": "2026-12-02T13:42:42.423Z",
+  "state": "BARKING",
+  "checks": [
+    {
+      "workflow": "Showdown Gate",
+      "head_sha": "57b5b1305daa447c035d529482fba5a3892be81d",
+      "pr": 1697,
+      "queued_minutes": 7.6,
+      "action": "none",
+      "attempt": 0,
+      "max_attempts": 2
+    }
+  ],
   "helpers_paused": [],
-  "gate": null,
+  "gate": {
+    "pr": 1697,
+    "head_sha": "57b5b1305daa447c035d529482fba5a3892be81d",
+    "lanes": [
+      {
+        "name": "L1 core",
+        "state": "running"
+      },
+      {
+        "name": "L2 browser full",
+        "state": "running"
+      },
+      {
+        "name": "L3A storage gameplay",
+        "state": "pass"
+      },
+      {
+        "name": "L3B visual",
+        "state": "running"
+      },
+      {
+        "name": "L4 remote",
+        "state": "pass"
+      },
+      {
+        "name": "L5 rules regression",
+        "state": "running"
+      },
+      {
+        "name": "L6 browser journey",
+        "state": "running"
+      },
+      {
+        "name": "L10 League Roulette 3D",
+        "state": "pass"
+      },
+      {
+        "name": "L11 hero rooms",
+        "state": "queued"
+      }
+    ],
+    "seal": "PENDING"
+  },
   "pos20": {
-    "pr": 304,
-    "passed": 6,
+    "pr": 1697,
+    "passed": 0,
     "total": 16,
-    "state": "pass"
+    "state": "running"
   }
 }
