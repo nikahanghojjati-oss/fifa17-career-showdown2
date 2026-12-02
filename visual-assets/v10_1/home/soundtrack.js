@@ -10,6 +10,10 @@
   if (window.HomeSoundtrack) return; // loaded once: a second copy would drop the playing <audio>
   let M = null, A = null, tracks = [], selectedKey = null;
   let audio = null, wantPlaying = false, failed = false;
+  // r102 (app, Nik 2026-12-02 "none of the music plays"): api.audius.co/.../stream redirects every song to one node
+  // (creatornode.audius.co) whose storage was down, so every song failed. After a stream error the player asks Audius
+  // once for that song's own stream address and its mirror nodes (GET /tracks/{id}) and tries them in turn.
+  let rescue = null; // { key, urls (null while asking), i } for the song now loading
   const listeners = [];
 
   const byKey = (k) => tracks.find((t) => t.key === k);
@@ -31,16 +35,64 @@
     audio.setAttribute("aria-hidden", "true");
     ["play", "playing", "pause", "waiting", "volumechange"].forEach((e) => audio.addEventListener(e, render));
     audio.addEventListener("ended", next);
-    audio.addEventListener("error", () => { if (audio.getAttribute("src")) { failed = true; wantPlaying = false; render(); } });
+    audio.addEventListener("error", onStreamError);
     // One long-lived <audio> on <body>, so the song keeps playing on every screen.
     audio.dataset.v10PersistentMedia = "home";
     document.body.appendChild(audio);
     return audio;
   }
 
-  function load(t) {
+  function giveUp() { rescue = null; failed = true; wantPlaying = false; render(); }
+
+  // The song's own stream URL first, then the same path on each mirror node. Only https addresses are used.
+  function rescueUrls(t) {
+    const url = `${A.apiBase}/tracks/${encodeURIComponent(t.audiusTrackId)}?app_name=${encodeURIComponent(A.appName)}`;
+    return window.fetch(url, { credentials: "omit", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const s = j && j.data && j.data.stream;
+        if (!s || typeof s.url !== "string" || !/^https:\/\//.test(s.url)) return [];
+        const u = new URL(s.url), out = [s.url];
+        (Array.isArray(s.mirrors) ? s.mirrors : []).forEach((m) => {
+          try { const o = new URL(m); if (o.protocol === "https:" && o.origin !== u.origin) out.push(o.origin + u.pathname + u.search); } catch (_) {}
+        });
+        return out;
+      })
+      .catch(() => []);
+  }
+
+  function useRescue(t) {
     const a = ensureAudio();
     failed = false;
+    a.src = rescue.urls[rescue.i++];
+    a.dataset.trackKey = t.key;
+    const p = a.play();
+    if (p && p.catch) p.catch((e) => { if (e && e.name === "NotAllowedError") { wantPlaying = false; render(); } });
+    render();
+  }
+
+  function onStreamError() {
+    if (!audio.getAttribute("src")) return;
+    const t = selected();
+    if (!wantPlaying || audio.dataset.trackKey !== t.key) { giveUp(); return; }
+    if (rescue && rescue.key === t.key) {
+      if (!rescue.urls) return; // still asking Audius
+      if (rescue.i < rescue.urls.length) useRescue(t); else giveUp();
+      return;
+    }
+    const mine = rescue = { key: t.key, urls: null, i: 0 };
+    render();
+    rescueUrls(t).then((urls) => {
+      if (rescue !== mine) return; // another song or a fresh Play took over
+      mine.urls = urls;
+      if (!wantPlaying || selectedKey !== mine.key) { rescue = null; return; }
+      if (urls.length) useRescue(t); else giveUp();
+    });
+  }
+
+  function load(t) {
+    const a = ensureAudio();
+    failed = false; rescue = null;
     a.src = streamUrl(t);
     a.dataset.trackKey = t.key;
   }
@@ -51,7 +103,8 @@
     if (a.dataset.trackKey !== selectedKey || failed || a.error) load(selected());
     wantPlaying = true; failed = false;
     const p = a.play();
-    if (p && p.catch) p.catch((e) => { if (e && e.name === "AbortError") return; wantPlaying = false; failed = e && e.name !== "NotAllowedError"; render(); });
+    // A dead stream also fires "error" on the <audio>, which onStreamError handles (mirrors, then STREAM UNAVAILABLE).
+    if (p && p.catch) p.catch((e) => { if (e && e.name === "NotAllowedError") { wantPlaying = false; render(); } });
     render();
   }
 
