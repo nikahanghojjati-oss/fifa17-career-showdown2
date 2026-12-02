@@ -6,7 +6,7 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Tue 1 Dec, 8:55 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
+Updated Tue 1 Dec, 9:03 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 3.0.0-r100** (main `540258f`, Mon 30 Nov 10:18 PM)
 
@@ -70,7 +70,7 @@ Updated Tue 1 Dec, 8:55 PM Boston time. Bug hunting only, no new features until 
 
 **#14 · 1836** `G` CE2PG release run A: 1 and 3 seasons, 3 runs each, plus a draw  
 `████░░░░░░` **40.0000 %**  
-⚪ Team white · model not set · worker working, draft PR #872 · CI 7 of 8 passed · last move 1110 h ago
+⚪ Team white · model not set · worker working, draft PR #872 · CI 7 of 8 passed · last move 1111 h ago
 
 **#15 · 1837** `G` CE2PG release run B: 5 seasons, 3 runs  
 `████░░░░░░` **40.0000 %**  
@@ -2122,7 +2122,7 @@ Live page: [mega/index.html](https://github.com/nikahanghojjati-oss/fifa17-caree
 
 | Lane | Item | What | State |
 | --- | --- | --- | --- |
-| 🟧 Team G lead | [PR #1695](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1695) | Release 3.1.0 (r101): Settings clubhouse bar, surfaces per clubhouse, hunt fixes | 🔴 24 passed, 5 running, 1 failed (draft) |
+| 🟧 Team G lead | [PR #1695](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1695) | Release 3.1.0 (r101): Settings clubhouse bar, surfaces per clubhouse, hunt fixes | 🔴 25 passed, 4 running, 1 failed (draft) |
 
 **Up next**
 
