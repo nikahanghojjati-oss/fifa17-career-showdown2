@@ -14,7 +14,7 @@ const ROOT=path.resolve(__dirname,"../..");
 const read=file=>fs.readFileSync(path.join(ROOT,file),"utf8");
 const sha=file=>crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT,file))).digest("hex");
 let n=0;
-function test(name,fn){try{fn();console.log(`ok ${++n} - ${name}`);}catch(error){console.error(`not ok ${++n} - ${name}`);throw error;}}
+function test(name,fn){const id=++n;try{const r=fn();if(r&&typeof r.then==="function"){r.then(()=>console.log(`ok ${id} - ${name}`),error=>{console.error(`not ok ${id} - ${name}`);console.error(error);process.exitCode=1;});return;}console.log(`ok ${id} - ${name}`);}catch(error){console.error(`not ok ${id} - ${name}`);throw error;}}
 
 const html=read("index.html"),binder=read("js/homeScreensV10.js"),soundtrack=read("visual-assets/v10_1/home/soundtrack.js");
 const adapter=read("css/homeV10.css"),homeCss=read("visual-assets/v10_1/home/home.css"),sw=read("service-worker.js");
@@ -44,7 +44,7 @@ function fakeDom(){
   window.window=window;
   return {window,document,body,created,requests};
 }
-function runSoundtrack(dom){vm.runInNewContext(soundtrack,{window:dom.window,document:dom.document,Element:dom.window.Element,console},{filename:"soundtrack.js"});return dom.window.HomeSoundtrack;}
+function runSoundtrack(dom){vm.runInNewContext(soundtrack,{window:dom.window,document:dom.document,Element:dom.window.Element,URL,console},{filename:"soundtrack.js"});return dom.window.HomeSoundtrack;}
 
 test("Home keeps every product id, button and text; the skin only decorates",()=>{
   for(const id of PRODUCT_IDS)assert.match(html,new RegExp(`id=["']${id}["']`),id);
@@ -81,7 +81,8 @@ test("Audius makes no request before the Play tap",()=>{
   assert.equal(audio.preload,"none");
   assert.equal(audio.src,"https://api.audius.co/v1/tracks/6R99GRQ/stream?app_name=CareerModeShowdown17");
   assert.equal(audio.paused,false);assert.deepEqual(dom.requests,[],"no fetch: the <audio> element streams");
-  assert.doesNotMatch(soundtrack,/fetch\s*\(|XMLHttpRequest|localStorage/);
+  assert.doesNotMatch(soundtrack,/XMLHttpRequest|localStorage/);
+  assert.equal((soundtrack.match(/fetch\s*\(/g)||[]).length,1,"the one fetch is the mirror lookup after a stream error");
 });
 test("one long-lived <audio> on <body> keeps playing after Home unmounts and is reused when Home mounts again",()=>{
   const dom=fakeDom(),api=runSoundtrack(dom);
@@ -113,13 +114,38 @@ test("r87: Play after a failed stream asks Audius again instead of replaying the
   const dom=fakeDom(),api=runSoundtrack(dom);
   api.init(Home.MEDIA);api.toggle();
   const audio=dom.created[0];
-  audio.paused=true;audio.fire("error");
+  audio.paused=true;api.pause();audio.fire("error");
   assert.equal(api.state().failed,true);assert.equal(api.state().wantPlaying,false);
   let loads=0;audio.load=()=>{loads+=1;};audio.src="";
   api.toggle();
   assert.match(audio.src,/6R99GRQ/,"the stream URL is set again");
   assert.equal(api.state().failed,false);assert.equal(api.state().wantPlaying,true);
   assert.equal(audio.paused,false);
+});
+test("r102 (Nik 2026-12-02): a dead Audius redirect falls back to the song's own stream URL, then its mirrors",async()=>{
+  const tick=()=>new Promise(r=>setImmediate(r));
+  const dom=fakeDom(),api=runSoundtrack(dom);
+  const sig="?signature=abc&skip_play_count=true";
+  dom.window.fetch=url=>{dom.requests.push(String(url));return Promise.resolve({ok:true,json:()=>Promise.resolve({data:{stream:{url:"https://node-a.example/tracks/cidstream/Q"+sig,mirrors:["https://node-b.example","http://plain.example","https://node-c.example/"]}}})});};
+  api.init(Home.MEDIA);api.toggle();
+  const audio=dom.created[0];
+  assert.deepEqual(dom.requests,[],"no lookup before a stream fails");
+  audio.fire("error");
+  assert.equal(api.state().failed,false,"a dead redirect is not shown as failed while mirrors remain");
+  assert.equal(api.state().wantPlaying,true);
+  await tick();await tick();
+  assert.deepEqual(dom.requests,["https://api.audius.co/v1/tracks/6R99GRQ?app_name=CareerModeShowdown17"]);
+  assert.equal(audio.src,"https://node-a.example/tracks/cidstream/Q"+sig,"the song's own stream URL first");
+  audio.fire("error");assert.equal(audio.src,"https://node-b.example/tracks/cidstream/Q"+sig,"then each https mirror, same path");
+  audio.fire("error");assert.equal(audio.src,"https://node-c.example/tracks/cidstream/Q"+sig,"plain http mirrors are skipped");
+  audio.fire("error");
+  assert.equal(api.state().failed,true,"every address failed: STREAM UNAVAILABLE");assert.equal(api.state().wantPlaying,false);
+  assert.equal(dom.requests.length,1,"one lookup per failed song");
+  // Play again starts fresh from the Audius redirect (and may look the mirrors up again).
+  api.toggle();assert.match(audio.src,/api\.audius\.co\/v1\/tracks\/6R99GRQ\/stream/);assert.equal(api.state().failed,false);
+  // A lookup that answers after the listener switched songs never hijacks the new song.
+  audio.fire("error");api.choose("kids");await tick();await tick();
+  assert.match(audio.src,/5xdlPEJ\/stream/,"the new song keeps its own stream");
 });
 test("r87 (Nik 2026-11-01): Home has no music strip; the old YouTube player and its diagnostics are gone",()=>{
   assert.doesNotMatch(html,/menuMusicTile|menuMusic(?:Toggle|Mute|Status|Player)|menuMediaSelector/,"no strip markup in index.html");
@@ -194,8 +220,9 @@ test("Team V files are the 5e05a1f copies with only the listed edits (HO-005: ph
   assert.doesNotMatch(homeCss,/OVL_HOME_(?:DANIEL|NIK)_PHONE_V1/,"HO-005: phone overlays without the ghost coat (V2)");
   // r85 (app, Nik 2026-10-27): a small API (toggle, mute, choose, tracks, current, subscribe) for the docked player in js/musicDockV10.js.
   // r87 (app): init keeps the chosen song, and Play after a failed stream asks Audius again.
+  // r102 (app, Nik 2026-12-02): after a stream error, the song's own stream URL and its mirror nodes are tried.
   // r87 (Nik 2026-11-01): no strip UI; the file owns only the <audio>, the playback state and the API.
-  assert.equal(sha("visual-assets/v10_1/home/soundtrack.js"),"1e8c1287fcc7cbd5c4f26232ccf297db82c8fbcbdc2e075f411aa38441759ac1");
+  assert.equal(sha("visual-assets/v10_1/home/soundtrack.js"),"b7bc23ab35cc063aadc474edfe7c971d54d0290489ef9ec443e37e1255631381");
   assert.equal((soundtrack.match(/r87 \(app\)/g)||[]).length,1);
   assert.doesNotMatch(soundtrack,/querySelector|getElementById|menuMusic|ui\./,"soundtrack.js reads no Home markup");
 });

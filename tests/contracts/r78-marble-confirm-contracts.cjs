@@ -206,15 +206,17 @@ check("R4b the marble tile is served from the precached shell without a ?v= quer
 // marble, tests/fixtures/shell-paths/2.12.0-r99.json), so the list hash changes again.
 // 3.1.0: the retained shell is 3.0.0's, filled by the 3.0.0 worker with its own 275 paths (tests/fixtures/shell-paths/3.0.0-r100.json),
 // so the list hash changes again.
-const R79_SHELL_PATHS_SHA256="207faddb2665421dac4bab267f47f1ac8ea435dad936facee5e29651d217c7b2";// sorted JSON of 3.0.0-r100's SHELL_PATHS (main 540258f0)
+// 3.1.1 (music hotfix): the retained shell is 3.1.0's, filled by the 3.1.0 worker with its own 275 paths, the same list as 3.0.0's
+// (tests/fixtures/shell-paths/3.1.0-r101.json), so the list hash is unchanged.
+const R79_SHELL_PATHS_SHA256="207faddb2665421dac4bab267f47f1ac8ea435dad936facee5e29651d217c7b2";// sorted JSON of 3.1.0-r101's SHELL_PATHS (main 1d2ce718), same as 3.0.0-r100's
 let previousShellChecks=Promise.reject(new Error("R4c did not run"));previousShellChecks.catch(()=>{});
 check("R4c an r79-only shell cache survives r80 activation and stays the rollback target",()=>{
   const crypto=require("node:crypto");
   const probe=swWorld(),diag=probe.diag;
-  assert.equal(diag.previousRevision,"3.0.0-r100");
-  assert.equal(diag.previousShellPaths.length,275,"3.0.0 shipped 275 shell paths");
-  assert.equal(crypto.createHash("sha256").update(JSON.stringify([...diag.previousShellPaths].sort())).digest("hex"),R79_SHELL_PATHS_SHA256,"the previous list is exactly 3.0.0's");
-  assert.deepEqual([...diag.previousShellPaths.filter(p=>!diag.shellPaths.includes(p))],[],"3.1.0 (r101) removes no path from the 3.0.0 shell");
+  assert.equal(diag.previousRevision,"3.1.0-r101");
+  assert.equal(diag.previousShellPaths.length,275,"3.1.0 shipped 275 shell paths");
+  assert.equal(crypto.createHash("sha256").update(JSON.stringify([...diag.previousShellPaths].sort())).digest("hex"),R79_SHELL_PATHS_SHA256,"the previous list is exactly 3.1.0's");
+  assert.deepEqual([...diag.previousShellPaths.filter(p=>!diag.shellPaths.includes(p))],[],"3.1.1 removes no path from the 3.1.0 shell");
   previousShellChecks=(async()=>{
     const IMG="career-mode-showdown-v10-images-",PREV="career-mode-showdown-shell-"+diag.previousRevision;
     // 1. a real r79 install: r79's own list only, plus its image cache and an older leftover
