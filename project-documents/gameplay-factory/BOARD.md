@@ -6,11 +6,11 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Wed 2 Dec, 10:09 AM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
+Updated Wed 2 Dec, 10:13 AM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 3.1.0-r101** (main `1d2ce71`, Tue 1 Dec 10:42 PM)
 
-🩺 **All clear: every check has a machine.** · Gate #1697: L1… L2… L3A✓ L3B… L4✓ L5… L6… L10✓ L11✓ · seal pending · POS20 #1697 0/16
+🩺 **All clear: every check has a machine.** · Gate #1697: L1… L2… L3A✓ L3B✓ L4✓ L5✓ L6… L10✓ L11✓ · seal pending · POS20 #1697 0/16
 
 ## Jobs
 
@@ -2122,7 +2122,7 @@ Live page: [mega/index.html](https://github.com/nikahanghojjati-oss/fifa17-caree
 
 | Lane | Item | What | State |
 | --- | --- | --- | --- |
-| 🟧 Team G lead | [PR #1697](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1697) | Release 3.1.1: music plays again (Audius mirror fallback) | ⏳ 25 passed, 7 running |
+| 🟧 Team G lead | [PR #1697](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1697) | Release 3.1.1: music plays again (Audius mirror fallback) | ⏳ 27 passed, 5 running |
 
 **Up next**
 

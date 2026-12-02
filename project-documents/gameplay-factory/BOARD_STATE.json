@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02 10:08 AM Boston time (EST)",
+ "generated": "2026-12-02 10:12 AM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5474,8 +5474,8 @@
      "sha": "5aee518ff6905fbcbee0417e6382495244049a33",
      "updated": "2026-12-02T14:27:29Z",
      "gates": {
-      "passed": 25,
-      "running": 7,
+      "passed": 27,
+      "running": 5,
       "failed": 0,
       "cancelled": 0
      }
@@ -5486,7 +5486,7 @@
   "physio": {
    "state": "clear",
    "line": "All clear: every check has a machine.",
-   "gate": "Gate #1697: L1… L2… L3A✓ L3B… L4✓ L5… L6… L10✓ L11✓ · seal pending · POS20 #1697 0/16",
+   "gate": "Gate #1697: L1… L2… L3A✓ L3B✓ L4✓ L5✓ L6… L10✓ L11✓ · seal pending · POS20 #1697 0/16",
    "source": "physio"
   },
   "v_headline": "Queued next",
@@ -6272,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 35284
+    "waiting_min": 35288
    },
    {
     "id": "HO-059",
@@ -9168,8 +9168,8 @@
     "sha": "5aee518ff6905fbcbee0417e6382495244049a33",
     "updated": "2026-12-02T14:27:29Z",
     "gates": {
-     "passed": 25,
-     "running": 7,
+     "passed": 27,
+     "running": 5,
      "failed": 0,
      "cancelled": 0
     }
