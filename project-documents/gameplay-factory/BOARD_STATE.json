@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01 11:57 PM Boston time (EST)",
+ "generated": "2026-12-02 12:01 AM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5466,13 +5466,7 @@
    "when": "2026-12-01T22:42:16-05:00",
    "subject": "Release 3.1.0 (r101) (#1695)",
    "fixes": [],
-   "today": [
-    {
-     "pr": 1695,
-     "title": "Release 3.1.0 (r101): Settings clubhouse bar, surfaces per clubhouse, hunt fixes",
-     "merged": "2026-12-02T03:42:17Z"
-    }
-   ]
+   "today": []
   },
   "physio": {
    "state": "clear",
@@ -6263,7 +6257,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 34673
+    "waiting_min": 34677
    },
    {
     "id": "HO-059",
