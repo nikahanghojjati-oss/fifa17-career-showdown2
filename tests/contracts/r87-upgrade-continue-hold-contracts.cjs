@@ -37,6 +37,16 @@ test("UH4 the note is per Showdown pairing; a phone that first sees a later seas
   hold.markContinued(R2,3);assert.equal(hold.holds(R2,2,3,false),false,"CONTINUE moves it on as before");
   store.clear();hold.note(R2,3);assert.equal(hold.continuedInto(R2),4);hold.note(R2,10);assert.equal(hold.continuedInto(R2),4,"a finished ten-season Showdown writes nothing more");
 });
+test("UH4b a device whose note is behind the accepted count (the manager played on elsewhere) is moved to the live season (r101 Fable FC2-02)",()=>{
+  // Opened once on a Chromebook in season 3 (accepted 2: note 3); seasons 3-5 played on the phone; Chromebook opened at accepted 5.
+  hold.note(R,2);assert.equal(hold.continuedInto(R),3);
+  hold.note(R,5);assert.equal(hold.continuedInto(R),6,"a stale note is moved to the live season like a missing one");
+  assert.equal(hold.holds(R,5,10,false),false,"no old review and no second CONTINUE on the device that did not play it");
+  // F1's own hold is untouched: this device finished season 6 (note 6) and was reloaded before CONTINUE.
+  hold.note(R,6);assert.equal(hold.continuedInto(R),6,"into===accepted is F1's hold, never moved");assert.equal(hold.holds(R,6,10,false),true);
+  // A season-1 note left behind (the old 3.0 case) is moved on too.
+  store.clear();hold.note(R2,0);hold.note(R2,4);assert.equal(hold.continuedInto(R2),5);assert.equal(hold.holds(R2,4,10,false),false);
+});
 test("UH5 a 1.9.10 Showdown upgraded during season 1 behaves like a 2.0.0 one",()=>{
   hold.note(R,0);assert.equal(hold.holds(R,1,5,false),true);
 });
