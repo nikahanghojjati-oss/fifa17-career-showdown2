@@ -1,16 +1,26 @@
 {
   "schema": "physio/v1",
-  "at": "2026-12-02T14:17:38.864Z",
-  "state": "ALL_CLEAR",
-  "checks": [],
+  "at": "2026-12-02T14:38:53.126Z",
+  "state": "BARKING",
+  "checks": [
+    {
+      "workflow": "Showdown Gate",
+      "head_sha": "5aee518ff6905fbcbee0417e6382495244049a33",
+      "pr": 1697,
+      "queued_minutes": 11.3,
+      "action": "none",
+      "attempt": 0,
+      "max_attempts": 2
+    }
+  ],
   "helpers_paused": [],
   "gate": {
     "pr": 1697,
-    "head_sha": "57b5b1305daa447c035d529482fba5a3892be81d",
+    "head_sha": "5aee518ff6905fbcbee0417e6382495244049a33",
     "lanes": [
       {
         "name": "L1 core",
-        "state": "pass"
+        "state": "running"
       },
       {
         "name": "L2 browser full",
@@ -18,23 +28,23 @@
       },
       {
         "name": "L3A storage gameplay",
-        "state": "pass"
+        "state": "queued"
       },
       {
         "name": "L3B visual",
-        "state": "pass"
+        "state": "running"
       },
       {
         "name": "L4 remote",
-        "state": "pass"
+        "state": "running"
       },
       {
         "name": "L5 rules regression",
-        "state": "pass"
+        "state": "running"
       },
       {
         "name": "L6 browser journey",
-        "state": "pass"
+        "state": "queued"
       },
       {
         "name": "L10 League Roulette 3D",
