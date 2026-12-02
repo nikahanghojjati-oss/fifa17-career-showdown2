@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01 7:13 PM Boston time (EST)",
+ "generated": "2026-12-01 7:17 PM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5471,11 +5471,11 @@
      "title": "Release 3.1.0 (r101): Settings clubhouse bar, surfaces per clubhouse, hunt fixes",
      "draft": true,
      "branch": "gameplay/r101",
-     "sha": "811169525b1267979d63d467cf06c942898affc9",
-     "updated": "2026-12-01T23:33:00Z",
+     "sha": "16a74957b89dd5a57e587c498c5bf4c2cb88f053",
+     "updated": "2026-12-02T00:13:56Z",
      "gates": {
-      "passed": 21,
-      "running": 8,
+      "passed": 12,
+      "running": 17,
       "failed": 1,
       "cancelled": 0
      }
@@ -6272,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 34389
+    "waiting_min": 34393
    },
    {
     "id": "HO-059",
@@ -9165,11 +9165,11 @@
     "title": "Release 3.1.0 (r101): Settings clubhouse bar, surfaces per clubhouse, hunt fixes",
     "draft": true,
     "branch": "gameplay/r101",
-    "sha": "811169525b1267979d63d467cf06c942898affc9",
-    "updated": "2026-12-01T23:33:00Z",
+    "sha": "16a74957b89dd5a57e587c498c5bf4c2cb88f053",
+    "updated": "2026-12-02T00:13:56Z",
     "gates": {
-     "passed": 21,
-     "running": 8,
+     "passed": 12,
+     "running": 17,
      "failed": 1,
      "cancelled": 0
     }
