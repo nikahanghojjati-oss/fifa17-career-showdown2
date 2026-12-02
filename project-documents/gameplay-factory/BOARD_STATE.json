@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01 9:51 PM Boston time (EST)",
+ "generated": "2026-12-01 10:02 PM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5474,8 +5474,8 @@
      "sha": "e387099bd57fcd03e43f853ee0ebd50f25d16f45",
      "updated": "2026-12-02T02:39:38Z",
      "gates": {
-      "passed": 53,
-      "running": 29,
+      "passed": 57,
+      "running": 25,
       "failed": 0,
       "cancelled": 18
      }
@@ -5485,9 +5485,9 @@
   },
   "physio": {
    "state": "barking",
-   "line": "Barking: Showdown Gate on #1695 has waited 7 min for a machine.",
-   "gate": "Gate #1695: L1… L2… L3A… L3B… L4✓ L5… L6· L10… L11✓ · seal pending · POS20 #1695 0/16",
-   "source": "physio"
+   "line": "Waiting: Showdown Gate on #1695 has waited 23 min for a machine (from GitHub).",
+   "gate": "Gate #1695: L1… L2… L4✓ L5… L6… · POS20 #1695 57/100",
+   "source": "github"
   },
   "v_headline": "Queued next",
   "v_jobs": [
@@ -6272,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 34546
+    "waiting_min": 34558
    },
    {
     "id": "HO-059",
@@ -9168,8 +9168,8 @@
     "sha": "e387099bd57fcd03e43f853ee0ebd50f25d16f45",
     "updated": "2026-12-02T02:39:38Z",
     "gates": {
-     "passed": 53,
-     "running": 29,
+     "passed": 57,
+     "running": 25,
      "failed": 0,
      "cancelled": 18
     }
