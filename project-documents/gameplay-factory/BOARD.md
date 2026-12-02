@@ -6,13 +6,11 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Tue 1 Dec, 8:07 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
-
-> ⚠ **Not fully current:** The Physio's own report is missing or older than 15 minutes; the check line comes straight from GitHub.
+Updated Tue 1 Dec, 8:16 PM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 3.0.0-r100** (main `540258f`, Mon 30 Nov 10:18 PM)
 
-🩺 **All clear (from GitHub).** · POS20 #304 7/7
+🐕 **Barking: Showdown Gate on #1696 has waited 27 min for a machine.** · POS20 #304 6/16
 
 ## Jobs
 
@@ -2124,7 +2122,7 @@ Live page: [mega/index.html](https://github.com/nikahanghojjati-oss/fifa17-caree
 
 | Lane | Item | What | State |
 | --- | --- | --- | --- |
-| 🟧 Team G lead | [PR #1695](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1695) | Release 3.1.0 (r101): Settings clubhouse bar, surfaces per clubhouse, hunt fixes | 🔴 17 passed, 12 running, 1 failed (draft) |
+| 🟧 Team G lead | [PR #1695](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1695) | Release 3.1.0 (r101): Settings clubhouse bar, surfaces per clubhouse, hunt fixes | 🔴 19 passed, 10 running, 1 failed (draft) |
 
 **Up next**
 
