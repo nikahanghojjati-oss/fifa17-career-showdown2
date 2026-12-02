@@ -6,13 +6,11 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Wed 2 Dec, 9:03 AM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
-
-> ⚠ **Not fully current:** The Physio's own report is missing or older than 15 minutes; the check line comes straight from GitHub.
+Updated Wed 2 Dec, 9:07 AM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 3.1.0-r101** (main `1d2ce71`, Tue 1 Dec 10:42 PM)
 
-🩺 **All clear (from GitHub).** · Gate #1697: L1… L2… L4✓ L5… L6✓ · POS20 #1697 14/32
+🩺 **All clear: every check has a machine.** · Gate #1697: L1… L2… L3A✓ L3B… L4✓ L5… L6✓ L10✓ L11✓ · seal pending · POS20 #1697 0/16
 
 ## Jobs
 
@@ -2124,7 +2122,7 @@ Live page: [mega/index.html](https://github.com/nikahanghojjati-oss/fifa17-caree
 
 | Lane | Item | What | State |
 | --- | --- | --- | --- |
-| 🟧 Team G lead | [PR #1697](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1697) | Music plays again: fall back to Audius mirror nodes when the stream redirect fails | ⏳ 13 passed, 19 running |
+| 🟧 Team G lead | [PR #1697](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1697) | Music plays again: fall back to Audius mirror nodes when the stream redirect fails | ⏳ 17 passed, 15 running |
 
 **Up next**
 
