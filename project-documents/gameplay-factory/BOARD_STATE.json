@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02 9:24 AM Boston time (EST)",
+ "generated": "2026-12-02 9:29 AM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5468,14 +5468,14 @@
    "fixes": [
     {
      "pr": 1697,
-     "title": "Music plays again: fall back to Audius mirror nodes when the stream redirect fails",
+     "title": "Release 3.1.1: music plays again (Audius mirror fallback)",
      "draft": false,
      "branch": "claude-gameplay/music-stream-mirrors",
-     "sha": "57b5b1305daa447c035d529482fba5a3892be81d",
-     "updated": "2026-12-02T13:38:28Z",
+     "sha": "5aee518ff6905fbcbee0417e6382495244049a33",
+     "updated": "2026-12-02T14:27:29Z",
      "gates": {
-      "passed": 31,
-      "running": 1,
+      "passed": 0,
+      "running": 32,
       "failed": 0,
       "cancelled": 0
      }
@@ -6272,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 35240
+    "waiting_min": 35244
    },
    {
     "id": "HO-059",
@@ -9162,14 +9162,14 @@
   "fixes": [
    {
     "pr": 1697,
-    "title": "Music plays again: fall back to Audius mirror nodes when the stream redirect fails",
+    "title": "Release 3.1.1: music plays again (Audius mirror fallback)",
     "draft": false,
     "branch": "claude-gameplay/music-stream-mirrors",
-    "sha": "57b5b1305daa447c035d529482fba5a3892be81d",
-    "updated": "2026-12-02T13:38:28Z",
+    "sha": "5aee518ff6905fbcbee0417e6382495244049a33",
+    "updated": "2026-12-02T14:27:29Z",
     "gates": {
-     "passed": 31,
-     "running": 1,
+     "passed": 0,
+     "running": 32,
      "failed": 0,
      "cancelled": 0
     }
