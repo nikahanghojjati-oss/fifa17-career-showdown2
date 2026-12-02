@@ -1,6 +1,6 @@
 {
   "schema": "physio/v1",
-  "at": "2026-12-02T14:55:55.327Z",
+  "at": "2026-12-02T15:10:30.288Z",
   "state": "ALL_CLEAR",
   "checks": [],
   "helpers_paused": [],
@@ -22,7 +22,7 @@
       },
       {
         "name": "L3B visual",
-        "state": "running"
+        "state": "pass"
       },
       {
         "name": "L4 remote",
@@ -30,7 +30,7 @@
       },
       {
         "name": "L5 rules regression",
-        "state": "running"
+        "state": "pass"
       },
       {
         "name": "L6 browser journey",
