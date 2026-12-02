@@ -65,11 +65,39 @@ Nothing to deploy for the Rules.
 
 ## Reads and writes
 
-READS_PENDING
+CE2PG, 3 seasons, both managers on two browsers against the Firebase emulator, this head (296/296 checks, 0 problems):
+**2,678 billed reads and 206 writes** (seasons 1,399 / 757 / 522; writes 120 / 58 / 28). 3.0.0 in the same harness (measured by
+the r100 bump on its candidate d5f89552): 2,718 and 206 (1,434 / 742 / 542). Same writes; reads within the run-to-run spread (-40).
+The one stated change is #1693's Season Results backup check. It runs only on a phone that has confirmed its result and waits
+for the rival's, only while it waits: about 2 billed reads a check, every 15 s for the first 3 minutes, then every 60 s. In
+#1693's measure that is about 9 billed reads for a 1-minute wait, 26 for 3 minutes, 41 for 10 and 84 for 30. In CE2PG both
+managers confirm within seconds, so it barely shows. #1694 FC3-01 stops a browsing manager from restarting the 15 s window, so
+it only lowers that. No other r101 change adds a read in normal play. Chrome 158 (the only Chrome in this container); the
+local firebase pin 12.17.0.
 
 ## Update safety
 
-SW_PENDING
+A real service-worker update, 3.0.0 (main 540258f0) to 3.1.0 (this head), on a 390x844 phone, measured locally on a static
+server that serves a picture asked for at its plain address with the 3.0.0 bytes (a stale CDN edge or HTTP cache, max-age=600
+like GitHub Pages). No Firebase. Five clubhouses: Wooden, Platinum, Black Steel, Graphite and Ruby.
+
+- **An open page takes the update by itself.** Two 3.0.0 tabs open on Home, 3.1.0 deployed, nobody reloads; tab A's update
+  check finds it. Both tabs were on 3.1.0 after 3.4 to 4.2 s in all five runs. This is 3.0.0's own code doing it: each 3.0.0
+  tab sees the waiting worker and applies it itself on Home (the Studio Z5 auto-update), so each one asked and each one
+  reloads. #1692 H3-01/H3-02 and #1694 FC3-02 (a page taken over by a worker it did not ask for reloads at its next safe Home
+  moment, and re-tests when its tab is shown) are 3.1.0 code, so they guard the update after this one; their contracts
+  (r101-hunt-update-reload) prove them.
+- **Retained cache:** the 3.1.0 worker keeps 3.0.0's shell and verifies it against 3.0.0's own list: 275 of 275, recovery
+  target 3.0.0-r100. Offline pack 107 of 107.
+- **Only the new pictures (Nik's rule):** 3.1.0 re-cuts one picture under the same name, Wooden's panel marble
+  (css/r78-marble-tile.webp, #1688). Each 3.0.0 phone first held the old bytes; on 3.1.0, with the stale edge on, it got the
+  new bytes in all five runs (old 0), and an audit of every picture in the 3.1.0 caches found no old one.
+- **First frame:** the clubhouse attribute is set on the first frame of the 3.1.0 page in every clubhouse (no Wooden flash);
+  the loading room is the clubhouse's own; no picture from another clubhouse loads.
+- **Offline:** an offline reopen reaches Home on 3.1.0 in all five.
+- **Rollback, stated truthfully:** no player screen reaches it (window.requestPreviousOfflineRuntime only). A rollback to
+  3.0.0 shows 3.0.0 as it shipped, including its old Wooden panel marble (the one #1688 replaced); every clubhouse pick is kept,
+  because 3.0.0 has all eleven. Clearing the rollback returns to 3.1.0 with the new marble.
 
 ## Version bump
 

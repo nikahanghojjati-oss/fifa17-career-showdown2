@@ -51,6 +51,10 @@ window.CHRONICLE_VOLUME29={
     },
     {
      "type": "p",
+     "text": "In the release’s own three-season test, played by both managers on two browsers against the Firebase emulator, 3.1.0 billed 2,678 reads and 206 writes, against 3.0.0’s 2,718 and the same 206. The backup check is the only new cost, and it is paid only by a phone that waits, about two reads at a time."
+    },
+    {
+     "type": "p",
      "text": "The Rules do not change. Both footers must say v3.1.0 before the first Showdown, because the game has still not launched, and until Nik says it has there are no mixed versions. Nik picked the number at half past six in the evening, Boston time, on the first of December, and asked for the release within three hours, without giving up anything that makes it good. None of it is physical proof. That still belongs to two phones, Daniel’s and Nik’s."
     }
    ],
@@ -120,9 +124,9 @@ window.CHRONICLE_VOLUME29={
      "kind": "pull-request"
     }
    ],
-   "words": 652,
+   "words": 707,
    "minutes": 3
   }
  ],
- "wordCount": 652
+ "wordCount": 707
 };
