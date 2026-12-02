@@ -288,6 +288,13 @@ function onWorkerControllerChange(){
     pageHadController=true;
     void verifyOfflineReadiness(navigator.serviceWorker.controller);
 }
+// r101 Fable FC3-02: an old page waiting for its Home moment re-tests the moment its tab is shown again, not up to 15 s
+// later, so a quick tap after switching back cannot carry the old page into the next step.
+function onReloadTabShown(){
+    if(document.visibilityState!=="visible"||!controllerReloadTimer||controllerReloaded)return;
+    clearTimeout(controllerReloadTimer);controllerReloadTimer=null;
+    scheduleControllerReload(0);
+}
 function scheduleControllerReload(delayMs){
     if(controllerReloadTimer||controllerReloaded)return;
     controllerReloadTimer=setTimeout(()=>{
@@ -621,6 +628,7 @@ function initializeOfflineApplication(){
     }
 
     navigator.serviceWorker.addEventListener("controllerchange",onWorkerControllerChange);
+    document.addEventListener("visibilitychange",onReloadTabShown);
 
     // r87 first load: the worker's install precaches the whole shell (about 4 MB, and again on every release), which shared
     // the phone's link with Home and held the Reus loading screen about 4 s longer on a slow phone. Registration and the update

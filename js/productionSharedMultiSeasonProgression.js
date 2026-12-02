@@ -63,7 +63,12 @@
   // r101 hunt H1-02 (pre-launch, no 1.9.10 Showdowns left): a phone that first sees a Showdown in a later season (a swapped or
   // fresh browser) notes that live season, so the season it finishes there keeps F1's hold (its review, CONTINUE and Gazette
   // after a reload) like every other phone.
-  function pmspNoteLiveSeason(rivalryId,accepted){if(accepted===0)pmspMarkContinued(rivalryId,1);else if(Number.isInteger(accepted)&&accepted>=1&&accepted<10&&pmspContinuedInto(rivalryId)===0)pmspMarkContinued(rivalryId,accepted+1);}
+  // r101 Fable FC2-02: a note BEHIND the accepted count (into<accepted) means this manager played on elsewhere (a season is
+  // accepted only once both managers acknowledged it, so this device missed at least one CONTINUE). It is moved to the live
+  // season like a missing note, so a device opened once in an earlier season does not reopen on an old review and ask for a
+  // CONTINUE the manager already made on his other device. F1's own hold (into===accepted: this device finished the season
+  // and has not tapped CONTINUE) is untouched.
+  function pmspNoteLiveSeason(rivalryId,accepted){if(accepted===0)pmspMarkContinued(rivalryId,1);else if(Number.isInteger(accepted)&&accepted>=1&&accepted<10&&pmspContinuedInto(rivalryId)<accepted)pmspMarkContinued(rivalryId,accepted+1);}
   // r100 H2-1: the last authoritative view this phone read, for Standings after an app reopen (js/seasonFinalV10.js shows it
   // only after one read proves no later season was accepted). One key: the newest Showdown's view replaces the one before, and
   // a copy naming another Showdown is never used. Written only when the view changes (not on every 15 s poll). Storage only, no read.

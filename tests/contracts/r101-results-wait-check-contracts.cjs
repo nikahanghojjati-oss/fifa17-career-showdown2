@@ -27,13 +27,13 @@ ok("Season Results: during the results wait the 15 s check reads the shared resu
 // W2: pssrWaitCheckPath and pssrWaitCheck, run on their own.
 const line=source.match(/  function pssrWaitCheckPath\(\)\{[^\n]*\n/);assert.ok(line,"pssrWaitCheckPath is defined on its own line");
 assert.doesNotMatch(line[0]+check[0],/runTransaction|getDoc|setDoc|wantFresh|onSnapshot/,"the wait check makes no read of its own");
-const slow=source.match(/  const WAIT_CHECK_SLOW_MS=60000;[^\n]*\n/)[0];
+const slow=source.match(/  const WAIT_CHECK_SLOW_MS=60000;[^\n]*\n/)[0],steady=source.match(/  const pssrSteadyNow=[^\n]*\n/);assert.ok(steady,"the wait check's steady clock (FC3-03)");
 const world=()=>{
-  const state={waiting:true,hidden:false,offline:false,busy:false,request:{rivalryId:"pair_x",seasonNumber:2},throwKey:false,now:0,asked:[],ticks:0,light:[]};
-  const sandbox={FAST_POLL_WINDOW_MS:180000,Date:{now:()=>state.now},get busy(){return state.busy;},
-    root:{get document(){return {visibilityState:state.hidden?"hidden":"visible"};},get navigator(){return {onLine:!state.offline};},CareerModeFirestoreBudget:{readServerNext:p=>state.asked.push(p)}},
-    pssrWaitingKey:()=>{if(state.throwKey)throw new Error("x");return state.waiting?"pair_x|2|publish":"";},pssrRequestContext:()=>state.request,pssrTick:light=>{state.ticks+=1;state.light.push(light===true);}};
-  vm.createContext(sandbox);vm.runInContext(`${line[0]}${slow}${check[0]}`,sandbox);
+  const state={waiting:true,hidden:false,offline:false,busy:false,request:{rivalryId:"pair_x",seasonNumber:2},key:"pair_x|2|publish",throwKey:false,now:0,wall:1_900_000_000_000,asked:[],ticks:0,light:[]};
+  const sandbox={FAST_POLL_WINDOW_MS:180000,Date:{now:()=>state.wall},get busy(){return state.busy;},
+    root:{get document(){return {visibilityState:state.hidden?"hidden":"visible"};},get navigator(){return {onLine:!state.offline};},performance:{now:()=>state.now},CareerModeFirestoreBudget:{readServerNext:p=>state.asked.push(p)}},
+    pssrWaitingKey:()=>{if(state.throwKey)throw new Error("x");return state.waiting?state.key:"";},pssrRequestContext:()=>state.request,pssrTick:light=>{state.ticks+=1;state.light.push(light===true);}};
+  vm.createContext(sandbox);vm.runInContext(`${steady[0]}${line[0]}${slow}${check[0]}`,sandbox);
   return {state,tick:()=>vm.runInContext("pssrWaitCheck()",sandbox)};
 };
 const run=options=>{const w=world();Object.assign(w.state,options);w.tick();return {asked:w.state.asked,ticks:w.state.ticks};};
@@ -51,9 +51,19 @@ assert.deepEqual(run({waiting:true,throwKey:true}),{asked:[],ticks:0},"a throw c
   assert.equal(w.state.ticks,19,`a 10-minute wait costs ${w.state.ticks} wait checks`);
   for(let t=615000;t<=1800000;t+=15000){w.state.now=t;w.tick();}
   assert.equal(w.state.ticks,39,`a 30-minute wait costs ${w.state.ticks} wait checks (Nik's card: about 40)`);
+  // r101 Fable FC3-01: leaving the waiting screens and coming back is the same wait: no new 3-minute run of 15 s checks.
   w.state.waiting=false;w.state.now+=15000;w.tick();w.state.waiting=true;w.state.now+=15000;w.tick();
-  assert.equal(w.state.ticks,40,"a new wait starts at 15 s again");
-  w.state.now+=15000;w.tick();assert.equal(w.state.ticks,41,"and keeps 15 s during its first 3 minutes");}
+  assert.equal(w.state.ticks,39,"back from another screen within the minute: still the 60 s pace");
+  w.state.now+=30000;w.tick();assert.equal(w.state.ticks,40,"the next check comes on the 60 s pace");
+  for(let n=0;n<20;n+=1){w.state.waiting=n%2===0;w.state.now+=15000;w.tick();}
+  assert.equal(w.state.ticks,44,"browsing back and forth for 5 minutes still costs at most one check a minute (4 here)");
+  // A new wait (another season) gets its own fast window.
+  w.state.key="pair_x|3|publish";w.state.waiting=true;w.state.now+=15000;w.tick();assert.equal(w.state.ticks,45,"a new wait checks at once");
+  w.state.now+=15000;w.tick();assert.equal(w.state.ticks,46,"and keeps 15 s during its first 3 minutes");}
+// r101 Fable FC3-03: the wait's clock is steady; a phone clock set back an hour neither pauses the check nor stretches the window.
+{const w=world();for(let t=15000;t<=600000;t+=15000){w.state.now=t;if(t===300000)w.state.wall-=3600000;w.tick();}
+  assert.equal(w.state.ticks,19,`a wall clock set back an hour mid-wait changes nothing (${w.state.ticks} checks in 10 minutes)`);}
+assert.doesNotMatch(check[0],/Date\.now\(\)/,"the wait check never reads the wall clock");
 ok("pssrWaitCheck: one server read of this season's shared results per 15 s for 3 minutes, then per 60 s (19 in 10 minutes, 39 in 30), only while this phone waits, visible, online and not busy");
 
 // W3: the wait check fires only on the waiting phone: pssrWaitingKey needs this manager's own confirmed result, a season not yet
