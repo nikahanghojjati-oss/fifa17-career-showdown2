@@ -6,7 +6,7 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Wed 2 Dec, 9:07 AM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
+Updated Wed 2 Dec, 9:11 AM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 3.1.0-r101** (main `1d2ce71`, Tue 1 Dec 10:42 PM)
 
@@ -2122,7 +2122,7 @@ Live page: [mega/index.html](https://github.com/nikahanghojjati-oss/fifa17-caree
 
 | Lane | Item | What | State |
 | --- | --- | --- | --- |
-| 🟧 Team G lead | [PR #1697](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1697) | Music plays again: fall back to Audius mirror nodes when the stream redirect fails | ⏳ 17 passed, 15 running |
+| 🟧 Team G lead | [PR #1697](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1697) | Music plays again: fall back to Audius mirror nodes when the stream redirect fails | ⏳ 18 passed, 14 running |
 
 **Up next**
 
