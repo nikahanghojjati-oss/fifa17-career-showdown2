@@ -6,11 +6,11 @@
 
 ![Team G progress](board-chart.svg)
 
-Updated Wed 2 Dec, 9:16 AM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
+Updated Wed 2 Dec, 9:20 AM Boston time. Bug hunting only, no new features until further notice. The Team G and Team V Custom views and the board artifact show this same board. History of every job and bug report: [Board history](BOARD_ARCHIVE.md) · hand-offs between teams: [relay](RELAY.md).
 
 🌐 **Live: 3.1.0-r101** (main `1d2ce71`, Tue 1 Dec 10:42 PM)
 
-🩺 **All clear: every check has a machine.** · Gate #1697: L1… L2… L3A✓ L3B… L4✓ L5… L6✓ L10✓ L11✓ · seal pending · POS20 #1697 0/16
+🩺 **All clear: every check has a machine.** · Gate #1697: L1✓ L2… L3A✓ L3B✓ L4✓ L5✓ L6✓ L10✓ L11✓ · seal pending · POS20 #1697 0/16
 
 ## Jobs
 
@@ -22,7 +22,7 @@ Updated Wed 2 Dec, 9:16 AM Boston time. Bug hunting only, no new features until 
 
 **#2 · 1727** `G` Connect Players (start and join): sideways phone study, re-run (stage 4)  
 `████░░░░░░` **40.0000 %**  
-🟢 Team green · model not set · worker working, draft PR #773 · CI 6 of 7 passed · last move 1225 h ago
+🟢 Team green · model not set · worker working, draft PR #773 · CI 6 of 7 passed · last move 1226 h ago
 
 **#3 · 1728** `G` Connect Players (start and join): upright tablet study, re-run (stage 4)  
 `████░░░░░░` **40.0000 %**  
@@ -58,7 +58,7 @@ Updated Wed 2 Dec, 9:16 AM Boston time. Bug hunting only, no new features until 
 
 **#11 · 1824** `G` Measure Firestore reads and writes per season, and predict seasons per day (emulator only)  
 `████░░░░░░` **40.0000 %**  
-⚪ Team white · model not set · worker working, draft PR #851 · CI 7 of 8 passed · last move 1164 h ago
+⚪ Team white · model not set · worker working, draft PR #851 · CI 7 of 8 passed · last move 1165 h ago
 
 **#12 · 1825** `G` Exact Rules lookup cost per season, and a ranked plan to cut it (emulator only, report only)  
 `████░░░░░░` **40.0000 %**  
@@ -2122,7 +2122,7 @@ Live page: [mega/index.html](https://github.com/nikahanghojjati-oss/fifa17-caree
 
 | Lane | Item | What | State |
 | --- | --- | --- | --- |
-| 🟧 Team G lead | [PR #1697](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1697) | Music plays again: fall back to Audius mirror nodes when the stream redirect fails | ⏳ 22 passed, 10 running |
+| 🟧 Team G lead | [PR #1697](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1697) | Music plays again: fall back to Audius mirror nodes when the stream redirect fails | ⏳ 30 passed, 2 running |
 
 **Up next**
 
