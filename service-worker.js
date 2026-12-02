@@ -1,5 +1,5 @@
-const RUNTIME_REVISION = "3.1.0-r101";
-const PREVIOUS_RUNTIME_REVISION = "3.0.0-r100";
+const RUNTIME_REVISION = "3.1.1-r101";
+const PREVIOUS_RUNTIME_REVISION = "3.1.0-r101";
 const CACHE_PREFIX = "career-mode-showdown-shell-";
 const MODE_CACHE_PREFIX = "career-mode-showdown-runtime-mode-";
 const CACHE_NAME = `${CACHE_PREFIX}${RUNTIME_REVISION}`;
@@ -447,9 +447,10 @@ const INSTALL_LANES = 4, OFFLINE_PACK_LANES = 2, DEPLOYED_CHECK_MS = 60000;
 // nothing to roll back to. Each release lists here the shell paths it added since PREVIOUS_RUNTIME_REVISION and the ones it
 // removed, so PREVIOUS_SHELL_PATHS is exactly the list that build precached (tests/fixtures/shell-paths/<revision>.json).
 // A release that moves PREVIOUS_RUNTIME_REVISION again resets BOTH sets to what it adds and removes since that revision.
-// 3.1.0 (r101): PREVIOUS is the live 3.0.0-r100 (275 paths, tests/fixtures/shell-paths/3.0.0-r100.json, main 540258f0).
+// 3.1.1 (r101 music hotfix): PREVIOUS is the live 3.1.0-r101 (275 paths, tests/fixtures/shell-paths/3.1.0-r101.json, main 1d2ce718).
 // The STORY site is never precached.
-// r101 adds and removes no shell path: its fixes change files already in the shell (they refill under the new revision) and the
+// 3.1.1 adds and removes no shell path (the music fix changes visual-assets/v10_1/home/soundtrack.js, already in the shell).
+// r101 added and removed no shell path either: its fixes change files already in the shell (they refill under the new revision) and the
 // Wooden panel marble is re-cut under its own name. The clubhouse room plates and loading rooms are images, runtime-cached on
 // demand like every other plate (never precached).
 const SHELL_PATHS_ADDED_SINCE_PREVIOUS = new Set([]);

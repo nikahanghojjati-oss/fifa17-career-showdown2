@@ -36,49 +36,50 @@ let checks=0;const ok=(id,label)=>{checks+=1;console.log(`ok ${checks} ${id} ${l
 }
 
 // RR3 (red team #5, moved on by 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0, the 2.5.1 hotfix, 2.6.0, 2.7.0, 2.8.0, 2.9.0, 2.10.0, 2.11.0,
-// 2.12.0, 3.0.0 and again by 3.1.0): PREVIOUS is the live 3.0.0-r100, so the retained shell is exactly 3.0.0's own 275 paths
-// (tests/fixtures/shell-paths/3.0.0-r100.json, main 540258f0): this release's shell minus what 3.1.0 added, plus what it removed. tests/contracts/r87-upgrade-rollback-list-contracts.cjs
+// 2.12.0, 3.0.0, 3.1.0 and again by the 3.1.1 music hotfix): PREVIOUS is the live 3.1.0-r101, so the retained shell is exactly 3.1.0's own 275 paths
+// (tests/fixtures/shell-paths/3.1.0-r101.json, main 1d2ce718): this release's shell minus what 3.1.1 added, plus what it removed. tests/contracts/r87-upgrade-rollback-list-contracts.cjs
 // names any drift.
 {
-  // 3.1.0 (r101) adds and removes no shell path (its fixes change files already in the shell; the Wooden panel marble is re-cut
+  // 3.1.1 (music hotfix) adds and removes no shell path (it changes visual-assets/v10_1/home/soundtrack.js, already in the shell).
+  // 3.1.0 (r101) added and removed no shell path either (its fixes change files already in the shell; the Wooden panel marble is re-cut
   // under its own name). Clubhouse room plates and loading rooms are runtime-cached images.
   const R101_ADDED=[];
   const R101_REMOVED=[];
   const sw=read('service-worker.js');
-  assert.match(sw,/const RUNTIME_REVISION = "3\.1\.0-r101";\nconst PREVIOUS_RUNTIME_REVISION = "3\.0\.0-r100";/);
+  assert.match(sw,/const RUNTIME_REVISION = "3\.1\.1-r101";\nconst PREVIOUS_RUNTIME_REVISION = "3\.1\.0-r101";/);
   const set=name=>JSON.parse('['+new RegExp(`const ${name} = new Set\\(\\[([^\\]]*)\\]\\);`).exec(sw)[1]+']');
   const added=set('SHELL_PATHS_ADDED_SINCE_PREVIOUS'),removed=set('SHELL_PATHS_REMOVED_SINCE_PREVIOUS');
-  const r100=JSON.parse(read('tests/fixtures/shell-paths/3.0.0-r100.json')).paths;
+  const r100=JSON.parse(read('tests/fixtures/shell-paths/3.1.0-r101.json')).paths;
   const shell=JSON.parse(/const SHELL_PATHS\s*=\s*Object\.freeze\((\[[\s\S]*?\])\);/.exec(sw)[1]);
   assert.equal(r100.length,275);
-  assert.deepEqual(added,shell.filter(p=>!r100.includes(p)),'the added list is this shell minus 3.0.0\'s');
+  assert.deepEqual(added,shell.filter(p=>!r100.includes(p)),'the added list is this shell minus 3.1.0\'s');
   assert.deepEqual(added,R101_ADDED,'r101 adds no shell path');
   assert.deepEqual(removed,R101_REMOVED,'r101 removes no shell path');
-  assert.deepEqual(r100.filter(p=>!shell.includes(p)),removed,'every 3.0.0 shell path is still precached');
+  assert.deepEqual(r100.filter(p=>!shell.includes(p)),removed,'every 3.1.0 shell path is still precached');
   assert.equal(shell.length,275-removed.length+added.length);
-  for(const p of ['js/gfxTier.js','js/chamberMenStep.js','js/chamberMenScene3d.js','js/chamberMenStadium3d.js','js/kits17.js','data/gazetteSacked.js','visual-assets/v10_1/roulette/vendor/three-r187.min.js','visual-assets/v10_1/chamber-men/vendor/meshopt_decoder-0.22.0.js','js/iconGuessStep.js','js/touchlineGazette.js','js/rosterRouletteStep.js','js/squadScreen.js','js/playerSearch.js','js/clubDrawStep.js','js/clubDrawScene3d.js','css/clubDraw.css','js/leagueRouletteStep.js','js/leagueRouletteScene3d.js'])assert.ok(r100.includes(p)&&!added.includes(p),`${p} is in 3.0.0's own list`);
+  for(const p of ['js/gfxTier.js','js/chamberMenStep.js','js/chamberMenScene3d.js','js/chamberMenStadium3d.js','js/kits17.js','data/gazetteSacked.js','visual-assets/v10_1/roulette/vendor/three-r187.min.js','visual-assets/v10_1/chamber-men/vendor/meshopt_decoder-0.22.0.js','js/iconGuessStep.js','js/touchlineGazette.js','js/rosterRouletteStep.js','js/squadScreen.js','js/playerSearch.js','js/clubDrawStep.js','js/clubDrawScene3d.js','css/clubDraw.css','js/leagueRouletteStep.js','js/leagueRouletteScene3d.js'])assert.ok(r100.includes(p)&&!added.includes(p),`${p} is in 3.1.0's own list`);
   assert.ok(!shell.some(p=>/^data\/fifa17\/players-/.test(p)),'the Transfer War player list is fetched on demand, never precached');
   assert.ok(!shell.some(p=>p.startsWith('visual-assets/v10_1/icon-guess/')&&/\.(webp|png|jpe?g)$/.test(p)),'Prime Pack pictures stay runtime-cached (V10_IMAGE_PATH)');
   assert.ok(!shell.some(p=>p.startsWith('chronicle/')),'the STORY site (chronicle/) is never precached');
   assert.ok(!shell.some(p=>p.startsWith('device-check')||p.startsWith('assets/level-guide/')),'the Device check pages are never precached');
-  ok('RR3','the retained 3.0.0-r100 shell is verified against its own 275 paths');
+  ok('RR3','the retained 3.1.0-r101 shell is verified against its own 275 paths');
 }
 
-// RR4 (3.1.0): one version everywhere it is pinned: package files, APP_VERSION (Settings and backups show it), the footer, the
+// RR4 (3.1.1): one version everywhere it is pinned: package files, APP_VERSION (Settings and backups show it), the footer, the
 // asset revision, every ?v= on Home's own files and the manifest icons, and the service worker.
 {
   const html=read('index.html'),app=read('js/app.js'),sw=read('service-worker.js'),manifest=read('manifest.webmanifest');
-  assert.equal(JSON.parse(read('package.json')).version,'3.1.0');
-  const lock=JSON.parse(read('package-lock.json'));assert.equal(lock.version,'3.1.0');assert.equal(lock.packages[''].version,'3.1.0');
-  assert.match(app,/^const APP_VERSION = "3\.1\.0";/);
-  assert.match(html,/<meta name="app-asset-revision" content="3\.1\.0-r101">/);
-  assert.match(html,/<footer>Career Mode Showdown<br>v3\.1\.0<\/footer>/);
+  assert.equal(JSON.parse(read('package.json')).version,'3.1.1');
+  const lock=JSON.parse(read('package-lock.json'));assert.equal(lock.version,'3.1.1');assert.equal(lock.packages[''].version,'3.1.1');
+  assert.match(app,/^const APP_VERSION = "3\.1\.1";/);
+  assert.match(html,/<meta name="app-asset-revision" content="3\.1\.1-r101">/);
+  assert.match(html,/<footer>Career Mode Showdown<br>v3\.1\.1<\/footer>/);
   const pins=[...html.matchAll(/\?v=([0-9][^"&]*)/g),...manifest.matchAll(/\?v=([0-9][^"&]*)/g),...app.matchAll(/\?v=([0-9][^"&]*)/g),...read('js/menuExperience.js').matchAll(/\?v=([0-9][^"&]*)/g)].map(m=>m[1]);
-  assert.ok(pins.length>=17,`${pins.length} pins`);assert.deepEqual([...new Set(pins)],['3.1.0-r101'],'every pinned asset revision is 3.1.0-r101');
-  assert.match(sw,/^const RUNTIME_REVISION = "3\.1\.0-r101";/);
+  assert.ok(pins.length>=17,`${pins.length} pins`);assert.deepEqual([...new Set(pins)],['3.1.1-r101'],'every pinned asset revision is 3.1.1-r101');
+  assert.match(sw,/^const RUNTIME_REVISION = "3\.1\.1-r101";/);
   for(const file of ['index.html','js/app.js','js/menuExperience.js','manifest.webmanifest','service-worker.js'])for(const old of ['1.9.9-r85','1.9.10-r86','2.0.0-r87','2.1.0-r88','2.2.0-r89','2.3.0-r90','2.4.0-r91','2.5.0-r92','2.5.1-r92','2.6.0-r93','2.7.0-r94','2.8.0-r95','2.9.0-r96','2.10.0-r97','2.11.0-r98','2.12.0-r99'])assert.ok(!read(file).includes(old),`${file} has no ${old} pin`);
-  for(const file of ['index.html','js/app.js','js/menuExperience.js','manifest.webmanifest'])assert.ok(!read(file).includes('3.0.0-r100'),`${file} has no 3.0.0-r100 pin`);
-  ok('RR4','3.1.0-r101 is the one version pinned everywhere');
+  for(const file of ['index.html','js/app.js','js/menuExperience.js','manifest.webmanifest'])for(const old of ['3.0.0-r100','3.1.0-r101'])assert.ok(!read(file).includes(old),`${file} has no ${old} pin`);
+  ok('RR4','3.1.1-r101 is the one version pinned everywhere');
 }
 
 // RR5 (old-era cut): there are no "live from date X" release gates. The only *_FROM_MS=Date.parse literal left in js/ is

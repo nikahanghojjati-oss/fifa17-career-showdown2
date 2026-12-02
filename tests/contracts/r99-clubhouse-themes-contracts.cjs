@@ -436,10 +436,10 @@ check("the clubhouses are Wooden, Platinum, Black Steel, Graphite, Ruby, Emerald
 check("the service worker precaches each clubhouse's panel marble the panels ask for by a relative url", () => {
   const sw = read("service-worker.js");
   const list = name => (sw.match(new RegExp(`const ${name} = (?:Object\\.freeze\\(\\[|new Set\\(\\[)([^]*?)\\]\\)`)) || [])[1] || "";
-  // 3.1.0 (r101): the marbles were added by 3.0.0, so they are now in the retained 3.0.0 shell (its fixture), not in the
+  // 3.1.1 (music hotfix): the marbles were added by 3.0.0 and kept by 3.1.0, so they are in the retained 3.1.0 shell (its fixture), not in the
   // added-since-previous list; a rollback to 3.0.0 still has every one of them.
-  const previous = JSON.parse(read("tests/fixtures/shell-paths/3.0.0-r100.json")).paths;
-  for(const theme of ["silver", "black", "matte", "ruby", "emerald", "lapis", "rosequartz", "amethyst", "viola", "turquoise"]) assert.ok(previous.includes(`css/r78-marble-tile-${theme}.webp`), `the retained 3.0.0 shell has the ${theme} marble`);
+  const previous = JSON.parse(read("tests/fixtures/shell-paths/3.1.0-r101.json")).paths;
+  for(const theme of ["silver", "black", "matte", "ruby", "emerald", "lapis", "rosequartz", "amethyst", "viola", "turquoise"]) assert.ok(previous.includes(`css/r78-marble-tile-${theme}.webp`), `the retained 3.1.0 shell has the ${theme} marble`);
   for(const name of ["SHELL_PATHS", "UNVERSIONED_SHELL_ASSET_PATHS"]){
     for(const theme of ["silver", "black", "matte", "ruby", "emerald", "lapis", "rosequartz", "amethyst", "viola", "turquoise"]) assert.match(list(name), new RegExp(`"css/r78-marble-tile-${theme}\\.webp"`), `${name} names the ${theme} marble`);
     assert.doesNotMatch(list(name), /r78-marble-tile-metal/, `${name} no longer names the old metal marble`);

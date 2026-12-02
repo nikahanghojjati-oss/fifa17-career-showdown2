@@ -10,8 +10,9 @@
 // 23bdd439, live since 2026-11-15; 2.6.0-r93 = main 5c5472f6, live since 2026-11-16; 2.7.0-r94 = main 5f22a328, live since
 // 2026-11-17; 2.8.0-r95 = main 30b79695, live since 2026-11-17; 2.9.0-r96 = main 56642b8f, live since 2026-11-18; 2.10.0-r97 =
 // main 4353ab5a, live since 2026-11-20; 2.11.0-r98 = main fec8af69, live since 2026-11-23; 2.12.0-r99 = main 7dc0d48e, live since
-// 2026-11-24; 3.0.0-r100 = main 540258f0, live since 2026-12-01). 3.1.0 moves PREVIOUS to 3.0.0-r100: 3.1.0 adds and removes no
-// shell path, so the rollback list is exactly 3.0.0's 275; this test names any drift.
+// 2026-11-24; 3.0.0-r100 = main 540258f0, live since 2026-12-01; 3.1.0-r101 = main 1d2ce718, live since 2026-12-02). The 3.1.1 music
+// hotfix moves PREVIOUS to 3.1.0-r101: 3.1.1 adds and removes no shell path, so the rollback list is exactly 3.1.0's 275 (the same
+// list as 3.0.0's); this test names any drift.
 // Run: node tests/contracts/r87-upgrade-rollback-list-contracts.cjs
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -52,7 +53,7 @@ test("UR2 the rollback list equals the previous revision's real shell, path for 
   assert.deepEqual({missing,extra},{missing:[],extra:[]},`rollback list for ${w.previous} is wrong; SHELL_PATHS_ADDED_SINCE_PREVIOUS should be exactly: ${JSON.stringify(w.shell.filter(p=>!real.includes(p)))}`);
 });
 
-test("UR3 the previous build's paths are all still precached, except the ones listed as removed (3.1.0: none)",()=>{
+test("UR3 the previous build's paths are all still precached, except the ones listed as removed (3.1.1: none)",()=>{
   const real=fixture(w.previous),shell=new Set(w.shell);
   assert.deepEqual(real.filter(p=>!shell.has(p)),w.removed,"a path the previous build precached left SHELL_PATHS without being listed in SHELL_PATHS_REMOVED_SINCE_PREVIOUS");
   assert.deepEqual(w.removed.filter(p=>shell.has(p)),[],"a removed path is still in SHELL_PATHS");
@@ -65,9 +66,10 @@ test("UR4 every added path is a current shell path, listed once",()=>{
   assert.equal(new Set(w.shell).size,w.shell.length,"SHELL_PATHS lists a path twice");
 });
 
-test("UR5 a 3.1.0 worker rolls back to the live 3.0.0 build",()=>{
-  assert.equal(w.revision,"3.1.0-r101");
-  assert.equal(w.previous,"3.0.0-r100");
+test("UR5 a 3.1.1 worker rolls back to the live 3.1.0 build",()=>{
+  assert.equal(w.revision,"3.1.1-r101");
+  assert.equal(w.previous,"3.1.0-r101");
+  assert.deepEqual(fixture("3.1.0-r101"),fixture("3.0.0-r100"),"3.1.0 shipped the same 275 shell paths as 3.0.0");
 });
 
 test("UR6 the r87 fixture is r86's list plus what 2.0.0 added, minus the seven acceptance-only scripts",()=>{
@@ -168,13 +170,13 @@ test("UR19 the 2.12.0 fixture is 2.11.0's list plus the shared metal marble (r99
   assert.deepEqual(r98.filter(p=>!r99.includes(p)),[],"r99 removed no shell path");
 });
 
-test("UR20 the 3.0.0 fixture is 2.12.0's list plus Phoenix's three scripts and one marble per clubhouse, minus the shared one; 3.1.0 adds and removes nothing",()=>{
+test("UR20 the 3.0.0 fixture is 2.12.0's list plus Phoenix's three scripts and one marble per clubhouse, minus the shared one; 3.1.0 and 3.1.1 add and remove nothing",()=>{
   const r100=fixture("3.0.0-r100"),r99=fixture("2.12.0-r99");
   assert.equal(r100.length,275);
   assert.deepEqual(r100.filter(p=>!r99.includes(p)),["js/sharedTapMemory.js","js/turningPoints.js","js/flightRecorder.js","css/r78-marble-tile-silver.webp","css/r78-marble-tile-black.webp","css/r78-marble-tile-matte.webp","css/r78-marble-tile-ruby.webp","css/r78-marble-tile-emerald.webp","css/r78-marble-tile-lapis.webp","css/r78-marble-tile-rosequartz.webp","css/r78-marble-tile-amethyst.webp","css/r78-marble-tile-viola.webp","css/r78-marble-tile-turquoise.webp"],"r100 added the shared tap memory, the Turning Points engine, the Flight Recorder and each clubhouse's panel marble");
   assert.deepEqual(r99.filter(p=>!r100.includes(p)),["css/r78-marble-tile-metal.webp"],"r100 removed only the shared metal marble");
-  assert.deepEqual(w.added,[],"r101 adds no shell path");
-  assert.deepEqual(w.removed,[],"r101 removes no shell path");
+  assert.deepEqual(w.added,[],"r101 and the 3.1.1 hotfix add no shell path");
+  assert.deepEqual(w.removed,[],"r101 and the 3.1.1 hotfix remove no shell path");
   assert.ok(!w.shell.some(p=>/(?:^|\/)(?:wooden|silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\//.test(p)),"clubhouse room plates and loading rooms are runtime-cached, never precached");
   assert.deepEqual(w.shell.filter(p=>/\.(?:webp|png|jpe?g|avif|svg|gif)$/i.test(p)&&!r100.includes(p)),[],"3.1.0 precaches no new picture");
 });
