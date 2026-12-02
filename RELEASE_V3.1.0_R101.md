@@ -7,7 +7,7 @@ Previous known-good runtime: `3.0.0-r100`
 r101 is the first release after 3.0.0 "Phoenix", which went live on 1 December 2026 at 03:24 UTC (10:24 PM Boston on
 30 November, main 540258f0). It is a fixes release: what Nik asked for on 3.0.0, and what the after-3.0 list and the r101 hunts
 found. This file is the release record. The list below is every pull request merged into gameplay/r101 since 540258f0
-(#1687 to #1694), and this release's version bump (the PR that adds this file).
+(#1687 to #1694, the last merging as 16a74957), and this release's version bump (the PR that adds this file).
 
 ## Release day: both footers first
 
@@ -50,7 +50,11 @@ v Burnley) stays. So:
 - **#1693 Season Results backup check** (81116952): a phone that has confirmed its result and waits for the rival's now
   checks the shared result itself if the live listener goes silent, so "CONFIRMED · WAITING FOR ..." can no longer hang until
   a touch (Nik chose "Add the backup check", 2026-12-01 19:21 UTC).
-- **#1694 Fix-check follow-ups** (FC1 to FC3): BASE_MERGE_PENDING
+- **#1694 Fix-check follow-ups** (FC1 to FC3, merged 16a74957): an old page waiting for its moment on Home re-checks as
+  soon as its tab is shown again; the Season Results backup check keeps its wait when a manager browses away and back, and it
+  and the season-commit backup check time themselves on the steady clock, so a phone clock set back neither pauses nor
+  stretches them; a manager who played on elsewhere has his season note moved to the live season; the Final Winner trophy
+  retry rounds its delay up.
 
 ### Rule Book and Story (this PR)
 

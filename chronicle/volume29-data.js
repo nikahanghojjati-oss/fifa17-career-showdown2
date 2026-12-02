@@ -117,7 +117,7 @@ window.CHRONICLE_VOLUME29={
     },
     {
      "branch": "gameplay/r101",
-     "ref": "cab491055c7e14a6c2657abbd3d6006ddb9d2ef7",
+     "ref": "16a74957b89dd5a57e587c498c5bf4c2cb88f053",
      "path": "Pull request #1694",
      "label": "PR #1694: the fix-check follow-ups",
      "url": "https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/1694",
