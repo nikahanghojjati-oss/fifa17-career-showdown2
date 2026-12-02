@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02 9:29 AM Boston time (EST)",
+ "generated": "2026-12-02 9:36 AM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5432,7 +5432,7 @@
    "reply": "no",
    "boston": "Mon 5 Oct 8:46 AM"
   },
-  "head": "3a7d45b7",
+  "head": "3a7d45b",
   "head_boston": "Wed 25 Nov 9:54 PM",
   "latest_id": "G2V-016",
   "feed_matches_latest": false,
@@ -5461,7 +5461,7 @@
  },
  "two": {
   "live": {
-   "sha": "1d2ce718",
+   "sha": "1d2ce71",
    "revision": "3.1.0-r101",
    "when": "2026-12-01T22:42:16-05:00",
    "subject": "Release 3.1.0 (r101) (#1695)",
@@ -5474,8 +5474,8 @@
      "sha": "5aee518ff6905fbcbee0417e6382495244049a33",
      "updated": "2026-12-02T14:27:29Z",
      "gates": {
-      "passed": 0,
-      "running": 32,
+      "passed": 2,
+      "running": 30,
       "failed": 0,
       "cancelled": 0
      }
@@ -5484,10 +5484,10 @@
    "today": []
   },
   "physio": {
-   "state": "clear",
-   "line": "All clear: every check has a machine.",
-   "gate": "Gate #1697: L1✓ L2… L3A✓ L3B✓ L4✓ L5✓ L6✓ L10✓ L11✓ · seal pending · POS20 #1697 0/16",
-   "source": "physio"
+   "state": "barking",
+   "line": "Waiting: Showdown Gate on #1697 has waited 9 min for a machine (from GitHub).",
+   "gate": "Gate #1697: L1… L2… L4… L5… L6· · POS20 #1697 2/32",
+   "source": "github"
   },
   "v_headline": "Queued next",
   "v_jobs": [
@@ -6272,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 35244
+    "waiting_min": 35252
    },
    {
     "id": "HO-059",
@@ -9168,8 +9168,8 @@
     "sha": "5aee518ff6905fbcbee0417e6382495244049a33",
     "updated": "2026-12-02T14:27:29Z",
     "gates": {
-     "passed": 0,
-     "running": 32,
+     "passed": 2,
+     "running": 30,
      "failed": 0,
      "cancelled": 0
     }
