@@ -115,11 +115,37 @@ like GitHub Pages). No Firebase. Five clubhouses: Wooden, Platinum, Black Steel,
   v10-rules-settings, v10-foundation F9/F9b/F10 (index.html sha e6fc45fd).
 - Startup gzip 33,993 of 34,000 (3.0.0: 33,992; the version strings only).
 
+## Tests on this branch
+
+- Full product contracts (`run-selected-product-contracts --all`) on the bump tree with #1694 merged in: 453 of 457 passed. The
+  four failures were fixed or re-checked on this head: two contracts need the record's "What did not change" and SSJR lines
+  (added); `r100-sw-no-stale-rooms` lost a race to #1692's new self-reload (a page taken over by a new worker reloads itself
+  after 1.2 s and aborted the audit's own navigation; it failed 1 of 2 runs on gameplay/r101 16a74957 too) and now waits for that
+  reload and opens Home again, every check unchanged (3 of 3 passes); `r87-career-load-gate-edges` passed when run alone.
+- The bump's own contracts, the Story contracts and `r101-hunt-update-reload` pass on the final head.
+
 ## Gallery (screens whose visible text this PR changes)
 
 - The footer on Home and the loading screen: v3.1.0 (was v3.0.0). Settings shows the app version 3.1.0 too.
 - The Story (/chronicle/): Volume 29, Edition 26, the 3.1.0 banner and counts.
 
+## What did not change
+
+- No tiebreak anywhere. Scoring, season order, the League Roulette's draw, the Ball Game, Chamber Men, Russian Roulette, Prime Pack
+  and the Transfer War rules are unchanged. The phases still run in order, never skipped or reordered.
+- Pairing, joining and the Remote Joining protocol keep their rules; the fixes above change how a phone waits and recovers,
+  not what it sends.
+- The Firestore Rules (above). Firebase remains Spark-only, billing remains OFF and App Check enforcement remains OFF.
+- The no-flash rules and the Reus Gate (the clubhouse is set before first paint).
+
+## Red team
+
+- Fable hunts H1 to H4 on gameplay/r101 832607b0: the confirmed findings are fixed in #1692 and #1693; Fable's fix check FC1 to
+  FC3 is answered in #1694. **The merge to main waits for the lead's check and Nik's "merge r101".**
+- This bump gets `@codex review`, or a Claude high review on the exact head if Codex is out of usage.
+
 ## SSJR status
 
-No physical acceptance is claimed for 3.1.0. The physical 100/100 credit was earned on r85.
+SSJR-1.1 remains frozen at `0/100`. SSJR-2.1 is `100/100`, earned on r85 (`1.9.9-r85`). No SSJR credit comes from this source,
+CI or deployment, and no new physical acceptance is claimed for 3.1.0. Its real-device proof is Nik and Daniel opening 3.1.0
+on their own phones.
