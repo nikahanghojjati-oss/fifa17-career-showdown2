@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02 8:36 AM Boston time (EST)",
+ "generated": "2026-12-02 8:48 AM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5432,7 +5432,7 @@
    "reply": "no",
    "boston": "Mon 5 Oct 8:46 AM"
   },
-  "head": "3a7d45b7",
+  "head": "3a7d45b",
   "head_boston": "Wed 25 Nov 9:54 PM",
   "latest_id": "G2V-016",
   "feed_matches_latest": false,
@@ -5461,7 +5461,7 @@
  },
  "two": {
   "live": {
-   "sha": "1d2ce718",
+   "sha": "1d2ce71",
    "revision": "3.1.0-r101",
    "when": "2026-12-01T22:42:16-05:00",
    "subject": "Release 3.1.0 (r101) (#1695)",
@@ -5472,10 +5472,10 @@
      "draft": false,
      "branch": "claude-gameplay/music-stream-mirrors",
      "sha": "57b5b1305daa447c035d529482fba5a3892be81d",
-     "updated": "2026-12-02T13:35:28Z",
+     "updated": "2026-12-02T13:38:28Z",
      "gates": {
-      "passed": 0,
-      "running": 32,
+      "passed": 5,
+      "running": 27,
       "failed": 0,
       "cancelled": 0
      }
@@ -5484,9 +5484,9 @@
    "today": []
   },
   "physio": {
-   "state": "clear",
-   "line": "All clear: every check has a machine.",
-   "gate": "POS20 #304 6/16",
+   "state": "barking",
+   "line": "Barking: Showdown Gate on #1697 has waited 10 min for a machine.",
+   "gate": "Gate #1697: L1… L2… L3A✓ L3B… L4✓ L5… L6… L10✓ L11· · seal pending · POS20 #1697 0/16",
    "source": "physio"
   },
   "v_headline": "Queued next",
@@ -6272,7 +6272,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 35191
+    "waiting_min": 35204
    },
    {
     "id": "HO-059",
@@ -9166,10 +9166,10 @@
     "draft": false,
     "branch": "claude-gameplay/music-stream-mirrors",
     "sha": "57b5b1305daa447c035d529482fba5a3892be81d",
-    "updated": "2026-12-02T13:35:28Z",
+    "updated": "2026-12-02T13:38:28Z",
     "gates": {
-     "passed": 0,
-     "running": 32,
+     "passed": 5,
+     "running": 27,
      "failed": 0,
      "cancelled": 0
     }
