@@ -92,6 +92,7 @@ function createRuleBookScreen(){
             "Enter each signing with his league, his nationality and his FIFA 17 overall.",
             "LOCK refuses a player the roulette shot, a player your rival guessed, and your rival's Special Player. None of them can join your squad.",
             "Do not enter your own Special Player: he is already your free extra signing.",
+            "Special Players go by name: a player who shares his name with either Special Player (another J. Rodríguez, say) cannot be signed either.",
             "Every signing your rival does not guess joins your squad on the Squad Management screen straight after the Transfer War.",
             "Start typing a name and the game suggests players from the full FIFA 17 launch list: all 17,597 players, free agents included. Any other name can still be typed.",
             "Only you see your signings' overalls. They are never part of a guess.",
@@ -121,7 +122,7 @@ function createRuleBookScreen(){
             "A new browser may need to connect again.",
             "Daniel and Nik stay paired between Showdowns. UNPAIR in Settings ends the pairing.",
             "Each phone or laptop remembers its sign-in. SIGN OUT in Settings ends it on that device.",
-            "Settings also picks your clubhouse: Wooden, Platinum, Black Steel, Graphite, Ruby, Emerald, Lapis, Rose Quartz, Amethyst, Viola or Turquoise. Each phone or laptop keeps its own; it changes only the look, never the game.",
+            "Settings also picks your clubhouse: Wooden, Platinum, Black Steel, Graphite, Ruby, Emerald, Lapis, Rose Quartz, Amethyst, Viola or Turquoise. It changes only the look, never the game.",
             "Your Showdown is saved online. If a phone reloads or loses signal, open the game again and carry on from Home."
         ])
     );

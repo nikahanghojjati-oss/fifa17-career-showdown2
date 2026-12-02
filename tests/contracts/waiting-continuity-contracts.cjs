@@ -243,13 +243,14 @@ async function scenario(screen,owner,phase,reloaded){
       let w=await world(screen,"session",phase);
       if(reload)w=await world(screen,"session",phase,true);
       // Phoenix r100: on the commit wait, Season Commit's own 15 s wait check may read the commit inside these 3 s (one light
-      // read, the same with or without the expiry); the expiry itself reads nothing else.
+      // read, the same with or without the expiry); the expiry itself reads nothing else. r101 (hunt H1 lead, #1693): the results
+      // wait has the same wait check (Season Results reads the season's shared results), so the same allowance applies there.
       const start=w.clock.now,before=w.meter.reads,commitBefore=w.readsByPath.get(w.watched)||0,stored=JSON.stringify([...w.server]);
       w.setRemote({...w.remote(),expiresAtEpochMs:start-1});
       await w.advance(3000);
       assert.equal(w.api.getState()?.phase,"FRESH_SESSION_REQUIRED","clock expiry must expose recovery within 3000 ms");
-      const waitChecks=phase==="commit"?(w.readsByPath.get(w.watched)||0)-commitBefore:0;
-      assert.ok(waitChecks<=1,"at most one Season Commit wait check in 3 s");
+      const waitChecks=(w.readsByPath.get(w.watched)||0)-commitBefore;
+      assert.ok(waitChecks<=1,"at most one wait check in 3 s");
       assert.equal(w.meter.reads-waitChecks,before,"expired-session clock check reads nothing");
       assert.equal(JSON.stringify([...w.server]),stored,"no server write drives clock expiry");
       console.log(`PASS ${label}: <=3000 ms, zero reads`);
@@ -339,9 +340,12 @@ async function scenario(screen,owner,phase,reloaded){
     for(const screen of ["mainMenu","standings","seasonEntry"])for(const owner of ["progression","final","terminal","session","rivalry"]){
       const label=`${screen}/${owner} real-owner idle and hidden cleanup`;
       try{
-        const w=await world(screen,owner),before=w.meter.reads;
-        await w.advance(600000);const reads=w.meter.reads-before;
-        assert.ok(reads<=10,`real owner spent ${reads} reads over ten idle minutes`);
+        const w=await world(screen,owner),before=w.meter.reads,watchedBefore=w.readsByPath.get(w.watched)||0;
+        await w.advance(600000);const reads=w.meter.reads-before,waitChecks=(w.readsByPath.get(w.watched)||0)-watchedBefore;
+        // r101 (hunt H1 lead, #1693): the results wait's own wait check reads the season's shared results once per 15 s for
+        // 3 minutes, then once per 60 s: at most 20 in ten minutes. Everything else keeps the old idle budget.
+        assert.ok(waitChecks<=20,`the results wait check read the shared results ${waitChecks} times in ten minutes`);
+        assert.ok(reads-waitChecks<=10,`real owner spent ${reads-waitChecks} reads over ten idle minutes besides the wait check`);
         w.setVisible(false);await w.advance(0);
         assert.equal(w.activeListeners().length,0,"hiding releases primary and authority listeners immediately");
         const hidden=w.meter.reads;await w.advance(60000);assert.equal(w.meter.reads,hidden);
@@ -362,7 +366,9 @@ async function scenario(screen,owner,phase,reloaded){
         assert.equal(w.s.CareerModeProductionSharedSeasonCommit.waitingListenerHealthy(),false);
         await w.advance(66000);
         assert.equal(w.s.CareerModeProductionSharedSeasonCommit.waitingListenerHealthy(),true,"existing ticks recover the authority listeners");
-        const before=w.meter.reads;await w.advance(600000);assert.ok(w.meter.reads-before<=10);
+        // r101 (#1693): less the results wait's own wait check (at most 20 reads of the shared results in ten minutes).
+        const before=w.meter.reads,watchedBefore=w.readsByPath.get(w.watched)||0;await w.advance(600000);
+        const waitChecks=(w.readsByPath.get(w.watched)||0)-watchedBefore;assert.ok(waitChecks<=20,`${waitChecks} wait checks in ten minutes`);assert.ok(w.meter.reads-before-waitChecks<=10,`${w.meter.reads-before-waitChecks} other reads in ten idle minutes`);
         const live=w.activeListeners().find(l=>l.path===COMMIT(2)),error=new Error("Quota exceeded");error.code="resource-exhausted";live.error(error);
         assert.equal(w.budget.paused(),true);assert.equal(w.activeListeners().filter(l=>l!==live).length,0);
         const paused=w.meter.reads;await w.advance(60000);assert.equal(w.meter.reads,paused,"quota hold performs no reads");

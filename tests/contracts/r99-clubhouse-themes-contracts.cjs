@@ -268,17 +268,80 @@ check("the loading room is written in the stored clubhouse's look, so a premium 
   assert.equal(api.fix("assets/loading/matte/ENV_LOADING_PLATE_HC_1X.webp"), "assets/loading/ENV_LOADING_PLATE_HC_1X.webp", "switching back to Wooden puts the Wooden room back");
 });
 
-check("Settings offers the clubhouse on this device, beside nothing it moves", () => {
+// r101 (Nik 2026-12-01): the clubhouse is the first thing in Settings, at the top. Nik, 8:41 AM Boston: a slim bar, only the
+// slabs: eleven choices each in its own slab and colours, then the chosen one's name, one brief line and CHOOSE. No Home picture,
+// no long text, no "each phone or laptop keeps its own" line. Choosing still only calls window.cmsClubhouse.set (this device).
+check("Settings opens on a slim clubhouse bar: eleven slab choices in their own colours, then a brief line and CHOOSE, no Home picture", () => {
   const s = read("js/settings.js");
-  const fn = (s.match(/function createClubhouseControl\(\)\{[^]*?\n\}/) || [])[0] || "";
-  assert.ok(fn, "the Clubhouse row");
+  const fn = (s.match(/function createClubhouseShowcase\(\)\{[^]*?\n\}/) || [])[0] || "";
+  assert.ok(fn, "the clubhouse showcase");
+  assert.doesNotMatch(s, /function createClubhouseControl\(|settingsClubhouseHintText|keeps its own pick/, "the old drop-down row and its device line are gone");
+  assert.doesNotMatch(read("js/ruleBook.js"), /Each phone or laptop keeps its own/, "the Rule Book does not repeat the device line either");
   const names = [...s.slice(s.indexOf("const SETTINGS_CLUBHOUSE_THEMES"), s.indexOf("];", s.indexOf("const SETTINGS_CLUBHOUSE_THEMES"))).matchAll(/\["(\w+)", "([^"]+)", "([^"]+)"\]/g)];
   assert.deepEqual(names.map(m => [m[1], m[2]]), [["current", "Wooden Clubhouse"], ["silver", "Platinum Clubhouse"], ["black", "Black Steel Clubhouse"], ["matte", "Graphite Clubhouse"], ["ruby", "Ruby Clubhouse"], ["emerald", "Emerald Clubhouse"], ["lapis", "Lapis Clubhouse"], ["rosequartz", "Rose Quartz Clubhouse"], ["amethyst", "Amethyst Clubhouse"], ["viola", "Viola Clubhouse"], ["turquoise", "Turquoise Clubhouse"]], "Nik's names, the Wooden Clubhouse (as painted) first; key silver is the Platinum Clubhouse (HO-161)");
-  for(const m of names) assert.ok(m[3].length > 20 && m[3].length < 80, `${m[2]} has one short line on what the room is made of`);
-  assert.match(fn, /hint\.textContent = settingsClubhouseHintText\(select\.value\)/, "the line follows the pick");
-  assert.match(fn, /window\.cmsClubhouse\.set\(select\.value\)/);
-  assert.doesNotMatch(fn, /firestore|Firestore|fetch\(/, "no network");
-  assert.match(s, /panel\.append\(createClubhouseControl\(\)\);\n    return panel;/, "at the end of the Showdown data card");
+  for(const m of names){
+    assert.ok(m[3].length > 40 && m[3].length < 100, `${m[2]} has one brief line (${m[3].length} characters)`);
+    assert.doesNotMatch(m[3], /phone|laptop|device|Premium|silver/i, `${m[1]}: the line is about the room only`);
+  }
+  const show = s.slice(s.indexOf("const SETTINGS_CLUBHOUSE_SHOWCASE"), s.indexOf("\n};", s.indexOf("const SETTINGS_CLUBHOUSE_SHOWCASE")));
+  const looks = [...show.matchAll(/\n    (\w+): \{ panel: "(#[0-9a-f]{6})", metal: "(#[0-9a-f]{6})", stone: "(#[0-9a-f]{6})" \}/g)];
+  assert.deepEqual(looks.map(m => m[1]), names.map(m => m[1]), "every clubhouse has its colours, in the same order");
+  assert.doesNotMatch(show, /about:/, "no long description");
+  assert.equal(new Set(looks.map(m => m[2])).size, 11, "eleven different panel colours");
+  // The only art is each clubhouse's own premium slab tile and room slab, read past the clubhouse rewrite (blob:), never Firestore.
+  assert.doesNotMatch(s, /ENV_HOME_PLATE_HC_V3_1X|settingsClubhousePicture|scrollIntoView/, "no Home lounge picture, nothing to scroll back to");
+  for(const file of ["TILE_SLAB_HC_V1_512.webp", "ENV_SLAB_HC_V1_1X.webp"]){
+    assert.match(s, new RegExp(`"${file.replace(/\./g, "\\.")}"`), `${file} is shown`);
+    for(const m of names){
+      const rel = `visual-assets/v10_1/plates-hc/${m[1] === "current" ? "" : `${m[1]}/`}${file}`;
+      assert.ok(fs.existsSync(path.join(ROOT, rel)), `${rel} exists`);
+    }
+  }
+  assert.match(s, /return `visual-assets\/v10_1\/plates-hc\/\$\{key === "current" \? "" : `\$\{key\}\/`\}\$\{file\}`;/, "Wooden is the plates-hc root, the others their own folder");
+  assert.match(s, /URL\.createObjectURL\(blob\)/, "shown from a blob, so the clubhouse in use never swaps the picture");
+  assert.doesNotMatch(fn + s.slice(s.indexOf("function loadSettingsClubhouseArt"), s.indexOf("let settingsClubhouseLooking")), /firestore|Firestore|onSnapshot|getDoc/, "no Firestore");
+  // Looking is free; only CHOOSE changes the clubhouse, through the one device-only switch.
+  assert.match(fn, /choice\.addEventListener\("click", \(\) => \{\n\s+settingsClubhouseLooking = key;\n\s+show\(\);/, "a choice only shows that clubhouse");
+  assert.equal((fn.match(/window\.cmsClubhouse\.set\(/g) || []).length, 1, "one place changes the clubhouse");
+  assert.match(fn, /const now = window\.cmsClubhouse\.set\(theme\[0\]\);/, "CHOOSE sets the clubhouse being looked at");
+  assert.match(fn, /settingsClubhouseChoose", "CHOOSE"\);/, "one short CHOOSE; the name is right beside it");
+  assert.match(fn, /choose\.setAttribute\("aria-label", `Choose the \$\{theme\[1\]\}`\);/, "a screen reader still hears which one");
+  assert.match(fn, /panel\.append\(picker, stage\);/, "the slabs first, the chosen one's line under them");
+  assert.match(fn, /"IN USE"/, "the clubhouse in use says so instead of offering CHOOSE");
+  assert.match(fn, /choices\.find\(choice => choice\.dataset\.clubhouseChoice === now\)\?\.focus\?\.\(\{ preventScroll: true \}\);/, "after CHOOSE, focus stays in Settings on the chosen clubhouse");
+  assert.doesNotMatch(fn, /settingsClubhouseInUse"\)\?\.focus/, "focus never goes to the IN USE tag, which cannot hold it");
+  // First in Settings, and no longer inside the Showdown data card.
+  assert.match(s, /fragment\.append\(\n\s+createClubhouseShowcase\(\),\n\s+createApplicationPanel\(\),/, "the showcase is the first card");
+  assert.match(s, /if\(active\)\{ panel\.append\(info, actions, note\); \}else\{ panel\.append\(info, note\); \}\n    return panel;/, "the Showdown data card no longer carries it");
+  const css = read("css/rulesSettingsV10.css");
+  assert.match(css, /#settingsContent:not\(#cms1\):not\(#cms2\) > \.settingsPanel\.settingsClubhouseShowcase \{ grid-column:1 \/ -1 !important; grid-row:1 !important; order:-1;/, "a full-width first row in every grid layout, and first on phones too (Nik: on top)");
+  for(const [media, rows] of [["(min-width: 1200px) and (min-height: 600px) and (min-aspect-ratio: 4/3) and (orientation: landscape)", 3], ["(min-width:700px) and (max-width:1199px) and (min-height:501px)", 2], ["(max-width:1199px) and (max-height:500px) and (orientation:landscape)", 4]]){
+    const at = css.indexOf(`@media ${media} {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)`);
+    assert.ok(at > 0, `${media}: the other cards move one row down`);
+    assert.ok((css.slice(at, css.indexOf("\n}", at)).match(/grid-row:/g) || []).length >= rows, `${media}: every pinned card moves`);
+  }
+  // Nik 2026-12-01: Account is the row right under the clubhouse on desktop (tablet and phone already had it first), and the
+  // cards in a row stretch so each pair lines up at the top and the bottom.
+  const deskAt = css.indexOf("@media (min-width: 1200px) and (min-height: 600px) and (min-aspect-ratio: 4/3) and (orientation: landscape) {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)");
+  const deskBlock = css.slice(deskAt, css.indexOf("\n}", deskAt));
+  assert.match(deskBlock, /> :is\(\.settingsPanel--account, \.settingsConnectedAccountPanel, \.settingsPanel--data\) \{ grid-row:2 !important; \}/, "desktop: Account (with Data) is the row under the clubhouse");
+  assert.match(deskBlock, /> :is\(\.settingsPanel--application, \.settingsPanel--motion\) \{ grid-row:3 !important; \}/, "desktop: Application and Motion come after Account");
+  const tabAt = css.indexOf("@media (min-width:700px) and (max-width:1199px) and (min-height:501px) {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)");
+  const tabBlock = css.slice(tabAt, css.indexOf("\n}", tabAt));
+  assert.match(tabBlock, /> :is\(\.settingsConnectedAccountPanel, \.settingsPanel--motion\) \{ grid-row:2 !important; \}/, "tablet: Account is in the row under the clubhouse");
+  for(const block of [deskBlock, tabBlock]) assert.match(block, /:is\(\.settingsConnectedAccountPanel, \.settingsPanel--data, \.settingsPanel--application, \.settingsPanel--motion\) \{ align-self:stretch !important; margin-top:0 !important; margin-bottom:0 !important; \}/, "the cards of a row share their top and bottom edge");
+  // Short landscape keeps the Settings title in a rail at the top left: the showcase, now the first row, starts below it (Codex #1687).
+  const shortAt = css.indexOf("@media (max-width:1199px) and (max-height:500px) and (orientation:landscape) {\n  #settingsOverlay.v10Settings #settingsDialog #settingsContent:has(> .settingsClubhouseShowcase)");
+  const shortBlock = css.slice(shortAt, css.indexOf("\n}", shortAt));
+  assert.match(shortBlock, /\.settingsPanel\.settingsClubhouseShowcase \{ margin-top:var\(--settings-touch-rail\) !important; \}/, "short landscape: the showcase clears the title rail");
+  assert.match(shortBlock, /\.settingsConnectedAccountPanel \{ grid-row:2 \/ 5 !important; margin-top:0 !important; \}/, "short landscape: Account under the showcase drops the rail gap");
+  // Desktop: the showcase makes the cards taller than one window, and main stays the only scroller there too (r80 short screens).
+  const rs = read("js/rulesSettingsV10.js");
+  const wrap = rs.slice(rs.indexOf("function settingsTouchScroller("), rs.indexOf("function mountSettings("));
+  assert.doesNotMatch(wrap, /matchMedia/, "the Settings main wraps the cards at every width, not only on touch widths");
+  assert.match(wrap, /main=element\("main","settingsTouchMain"\);\n\s+content\.before\(main\);main\.append\(content\);/);
+  assert.match(css, /@media \(min-width:1200px\) \{\n  #settingsOverlay\.v10Settings #settingsDialog > main\.settingsTouchMain \{ position:absolute; top:34%; left:7\.6%; width:84\.8%; height:56%;[^}]*overflow-y:auto;/, "desktop main takes the card box and scrolls");
+  assert.match(css, /> main\.settingsTouchMain > #settingsContent \{ position:relative !important; inset:auto !important; width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; \}/, "the desktop card box no longer scrolls by itself");
 });
 
 // HO-161 (Nik 2026-11-24, 11:35 AM Boston): "we are going to call it platinum from now on". Only the words a player reads change:
@@ -373,10 +436,15 @@ check("the clubhouses are Wooden, Platinum, Black Steel, Graphite, Ruby, Emerald
 check("the service worker precaches each clubhouse's panel marble the panels ask for by a relative url", () => {
   const sw = read("service-worker.js");
   const list = name => (sw.match(new RegExp(`const ${name} = (?:Object\\.freeze\\(\\[|new Set\\(\\[)([^]*?)\\]\\)`)) || [])[1] || "";
-  for(const name of ["SHELL_PATHS", "UNVERSIONED_SHELL_ASSET_PATHS", "SHELL_PATHS_ADDED_SINCE_PREVIOUS"]){
+  // 3.1.0 (r101): the marbles were added by 3.0.0, so they are now in the retained 3.0.0 shell (its fixture), not in the
+  // added-since-previous list; a rollback to 3.0.0 still has every one of them.
+  const previous = JSON.parse(read("tests/fixtures/shell-paths/3.0.0-r100.json")).paths;
+  for(const theme of ["silver", "black", "matte", "ruby", "emerald", "lapis", "rosequartz", "amethyst", "viola", "turquoise"]) assert.ok(previous.includes(`css/r78-marble-tile-${theme}.webp`), `the retained 3.0.0 shell has the ${theme} marble`);
+  for(const name of ["SHELL_PATHS", "UNVERSIONED_SHELL_ASSET_PATHS"]){
     for(const theme of ["silver", "black", "matte", "ruby", "emerald", "lapis", "rosequartz", "amethyst", "viola", "turquoise"]) assert.match(list(name), new RegExp(`"css/r78-marble-tile-${theme}\\.webp"`), `${name} names the ${theme} marble`);
     assert.doesNotMatch(list(name), /r78-marble-tile-metal/, `${name} no longer names the old metal marble`);
   }
+  assert.doesNotMatch(list("SHELL_PATHS_ADDED_SINCE_PREVIOUS"), /r78-marble-tile-metal/, "the added list never brings the old metal marble back");
   assert.match(sw, /THEMED_LOADING_PATH = \/\^assets\\\/loading\\\/\(\?:silver\|black\|matte\|ruby\|emerald\|lapis\|rosequartz\|amethyst\|viola\|turquoise\)/, "the themed loading rooms are runtime-cached");
   assert.ok(!/"assets\/loading\/(?:silver|black|matte|ruby|emerald|lapis|rosequartz|amethyst|viola|turquoise)\//.test(sw), "and never precached");
   assert.match(sw, /V10_IMAGE_PATH = \/\^visual-assets\\\/v10_1\\\/\.\+\\\./, "the themed rooms are runtime-cached like every plate");

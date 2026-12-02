@@ -1075,50 +1075,157 @@ async function runSettingsEndShowdown(button){
 // rose quartz, plum velvet and plum-black fluted wood, with brushed rose gold; Turquoise Clubhouse (key "turquoise", 2026-11-28) is its own painting in book-matched
 // Persian turquoise, black volcanic stone with fiery veins, near-black walnut and deep teal velvet, with brushed platinum. Each has one line on what the room is made of.
 const SETTINGS_CLUBHOUSE_THEMES = [
-    ["current", "Wooden Clubhouse", "Walnut panels and marble under warm lamplight, as the rooms were painted."],
-    ["silver", "Platinum Clubhouse", "Bright brushed platinum panels under cool night light."],
-    ["black", "Black Steel Clubhouse", "Brushed gunmetal and black marble, caught by gold lamplight."],
-    ["matte", "Graphite Clubhouse", "Velvet matte graphite with satin titanium, quiet and deep under warm lamps."],
-    ["ruby", "Ruby Clubhouse", "Red Rosso Levanto marble, oxblood leather and antique gold."],
-    ["emerald", "Emerald Clubhouse", "Polished malachite, bottle-green leather and dark walnut, with satin brass."],
-    ["lapis", "Lapis Clubhouse", "Honed lapis lazuli and hand-tooled blue leather, with ebony and satin gold."],
-    ["rosequartz", "Rose Quartz Clubhouse", "Book-matched rose quartz slabs, plum-black fluted wood and brushed rose gold."],
-    ["amethyst", "Amethyst Clubhouse", "Amethyst slabs, woven carbon fibre and cool brushed platinum, crest in stone."],
-    ["viola", "Viola Clubhouse", "Calacatta Viola marble, carved bull columns and brushed platinum with diamonds."],
-    ["turquoise", "Turquoise Clubhouse", "Book-matched Persian turquoise, black volcanic stone and brushed platinum."]
+    ["current", "Wooden Clubhouse", "The original lounge: dark walnut, black marble and brown leather under warm brass lamps."],
+    ["silver", "Platinum Clubhouse", "The brightest room: brushed platinum and white veined marble under cool night light."],
+    ["black", "Black Steel Clubhouse", "Built for night matches: gunmetal and black marble, picked out by sharp gold lamps."],
+    ["matte", "Graphite Clubhouse", "Quiet and modern: velvet matte graphite trimmed in satin titanium, lit by warm lamps."],
+    ["ruby", "Ruby Clubhouse", "The boldest room: red Rosso Levanto marble, oxblood leather and antique gold."],
+    ["emerald", "Emerald Clubhouse", "A private members' club in banded malachite, bottle-green leather and satin brass."],
+    ["lapis", "Lapis Clubhouse", "Royal blue lapis lazuli flecked with gold, hand-tooled blue leather and ebony."],
+    ["rosequartz", "Rose Quartz Clubhouse", "Glowing rose quartz against plum-black fluted wood, with brushed rose gold throughout."],
+    ["amethyst", "Amethyst Clubhouse", "A midnight lounge in violet amethyst, woven carbon fibre and cool brushed platinum."],
+    ["viola", "Viola Clubhouse", "A palace in white Calacatta Viola marble, carved bull columns and diamond-set platinum."],
+    ["turquoise", "Turquoise Clubhouse", "Persian turquoise meets black volcanic stone with fiery veins, teal velvet and platinum."]
 ];
-function settingsClubhouseHintText(value){
-    const theme = SETTINGS_CLUBHOUSE_THEMES.find(([key]) => key === value) || SETTINGS_CLUBHOUSE_THEMES[0];
-    return `${theme[2]} Each phone or laptop keeps its own pick.`;
+
+// r101 (Nik 2026-12-01): the clubhouse is the first thing in Settings, at the top. Nik, 8:41 AM Boston: keep it a slim bar,
+// only the slabs: eleven slab choices, each in its own slab and colours, and under them the chosen one's name, one brief line
+// and CHOOSE. No Home picture, no long text, no line about every device keeping its own pick. Clean.
+// Colours come from each clubhouse's own palette (tools/clubhouse-themes/finish.py): panel, metal edge, stone.
+const SETTINGS_CLUBHOUSE_SHOWCASE = {
+    current: { panel: "#1c130c", metal: "#d9b15f", stone: "#4a3220" },
+    silver: { panel: "#25282d", metal: "#d6d9de", stone: "#cfd1d4" },
+    black: { panel: "#0a0b0d", metal: "#f0c457", stone: "#17181a" },
+    matte: { panel: "#202124", metal: "#c6cace", stone: "#3d3e41" },
+    ruby: { panel: "#2a0a10", metal: "#c9a054", stone: "#7a1626" },
+    emerald: { panel: "#0f2e20", metal: "#c9a95c", stone: "#17603f" },
+    lapis: { panel: "#10265a", metal: "#dfc074", stone: "#1f3a93" },
+    rosequartz: { panel: "#44203e", metal: "#e2aca6", stone: "#b9718e" },
+    amethyst: { panel: "#2c2052", metal: "#d6d3e2", stone: "#4a368c" },
+    viola: { panel: "#352c46", metal: "#d8d6e0", stone: "#d9d3dc" },
+    turquoise: { panel: "#0e3640", metal: "#d8dade", stone: "#2f8796" }
+};
+
+// Each choice shows the clubhouse's own slab tile, and the line under them the chosen one's own room slab, read with fetch and
+// shown from a blob: URL, because the clubhouse script (index.html) rewrites every plates-hc address it sees to the clubhouse in
+// use, and here each must show its own.
+// Same-origin pictures only; nothing touches Firestore. A failed read leaves the colours showing.
+const settingsClubhouseArt = new Map();
+function settingsClubhouseArtUrl(key, file){
+    return `visual-assets/v10_1/plates-hc/${key === "current" ? "" : `${key}/`}${file}`;
 }
-function createClubhouseControl(){
-    const row = createSettingsElement("div", "settingsAudioRow settingsGfxRow settingsClubhouseRow");
-    const copy = createSettingsElement("div", "settingsAudioCopy");
-    const label = createSettingsElement("strong", "", "CLUBHOUSE");
-    label.id = "settingsClubhouseLabel";
-    const api = window.cmsClubhouse;
-    const hint = createSettingsElement("small", "settingsClubhouseHint", settingsClubhouseHintText(api ? api.theme() : "current"));
-    hint.id = "settingsClubhouseHint";
-    copy.append(label, hint);
-    const select = createSettingsElement("select", "settingsGfxSelect settingsClubhouseSelect");
-    select.setAttribute("aria-labelledby", "settingsClubhouseLabel settingsClubhouseHint");
-    for(const [value, text] of SETTINGS_CLUBHOUSE_THEMES){
-        const option = createSettingsElement("option", "", text);
-        option.value = value;
-        select.append(option);
+function loadSettingsClubhouseArt(key, file){
+    const url = settingsClubhouseArtUrl(key, file);
+    if(!settingsClubhouseArt.has(url)){
+        const read = typeof window.fetch === "function" && typeof URL.createObjectURL === "function"
+            ? window.fetch(url, { cache: "force-cache" })
+                .then(response => { if(!response.ok){ throw new Error(String(response.status)); } return response.blob(); })
+                .then(blob => URL.createObjectURL(blob))
+            : Promise.reject(new Error("no fetch"));
+        settingsClubhouseArt.set(url, read.catch(() => { settingsClubhouseArt.delete(url); return ""; }));
     }
-    select.value = api ? api.theme() : "current";
-    select.disabled = !api;
-    select.addEventListener("change", () => {
-        if(!window.cmsClubhouse){ return; }
-        select.value = window.cmsClubhouse.set(select.value);
-        hint.textContent = settingsClubhouseHintText(select.value);
-        if(typeof window.showAppNotice === "function"){
-            window.showAppNotice(`${select.options[select.selectedIndex].textContent} is on.`, "success", 2500);
-        }
+    return settingsClubhouseArt.get(url);
+}
+function paintSettingsClubhouseArt(node, key, file, apply){
+    if(!node.dataset){ node.dataset = {}; }
+    node.dataset.art = `${key}/${file}`;
+    void loadSettingsClubhouseArt(key, file).then(src => {
+        if(src && node.dataset.art === `${key}/${file}`){ apply(src); }
     });
-    row.append(copy, select);
-    return row;
+}
+
+function setSettingsClubhouseColours(node, look){
+    if(!node.style || typeof node.style.setProperty !== "function"){ return; }
+    node.style.setProperty("--ch-panel", look.panel);
+    node.style.setProperty("--ch-metal", look.metal);
+    node.style.setProperty("--ch-stone", look.stone);
+}
+
+let settingsClubhouseLooking = "";
+function settingsClubhouseInUse(){
+    return window.cmsClubhouse ? window.cmsClubhouse.theme() : "current";
+}
+function createClubhouseShowcase(){
+    const panel = createSettingsPanel("CLUBHOUSE", "CHOOSE YOUR CLUBHOUSE", "");
+    panel.classList.add("settingsClubhouseShowcase");
+    const inUse = settingsClubhouseInUse();
+    if(!SETTINGS_CLUBHOUSE_SHOWCASE[settingsClubhouseLooking]){ settingsClubhouseLooking = inUse; }
+
+    const picker = createSettingsElement("div", "settingsClubhousePicker");
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", "The eleven clubhouses");
+    // Under the slabs: the chosen one's name, one brief line and CHOOSE (or IN USE), on its own room slab and colours.
+    const stage = createSettingsElement("div", "settingsClubhouseStage");
+    stage.setAttribute("aria-live", "polite");
+    const info = createSettingsElement("div", "settingsClubhouseInfo");
+    const name = createSettingsElement("h4", "settingsClubhouseName");
+    name.id = "settingsClubhouseName";
+    const line = createSettingsElement("p", "settingsClubhouseLine");
+    info.append(name, line);
+    const action = createSettingsElement("div", "settingsClubhouseAction");
+    stage.append(info, action);
+
+    const choices = SETTINGS_CLUBHOUSE_THEMES.map(([key, label]) => {
+        const look = SETTINGS_CLUBHOUSE_SHOWCASE[key];
+        const choice = createSettingsElement("button", "settingsClubhouseChoice");
+        choice.type = "button";
+        choice.dataset.clubhouseChoice = key;
+        setSettingsClubhouseColours(choice, look);
+        const swatch = createSettingsElement("span", "settingsClubhouseSwatch");
+        swatch.setAttribute("aria-hidden", "true");
+        paintSettingsClubhouseArt(swatch, key, "TILE_SLAB_HC_V1_512.webp", src => { swatch.style.backgroundImage = `url("${src}")`; });
+        const word = createSettingsElement("span", "settingsClubhouseChoiceName", label.replace(/ Clubhouse$/, ""));
+        choice.append(swatch, word);
+        choice.addEventListener("click", () => {
+            settingsClubhouseLooking = key;
+            show();
+        });
+        picker.append(choice);
+        return choice;
+    });
+
+    function show(){
+        const key = settingsClubhouseLooking;
+        const theme = SETTINGS_CLUBHOUSE_THEMES.find(([k]) => k === key) || SETTINGS_CLUBHOUSE_THEMES[0];
+        const look = SETTINGS_CLUBHOUSE_SHOWCASE[theme[0]];
+        const current = settingsClubhouseInUse();
+        setSettingsClubhouseColours(stage, look);
+        stage.dataset.clubhouse = theme[0];
+        stage.style.removeProperty?.("--ch-slab");
+        paintSettingsClubhouseArt(stage, theme[0], "ENV_SLAB_HC_V1_1X.webp", src => { stage.style.setProperty("--ch-slab", `url("${src}")`); });
+        name.textContent = theme[1];
+        line.textContent = theme[2];
+        action.replaceChildren();
+        if(theme[0] === current){
+            action.append(createSettingsElement("span", "settingsClubhouseInUse", "IN USE"));
+        }else{
+            const choose = createSettingsElement("button", "menuButton primaryButton settingsClubhouseChoose", "CHOOSE");
+            choose.type = "button";
+            choose.setAttribute("aria-label", `Choose the ${theme[1]}`);
+            choose.disabled = !window.cmsClubhouse;
+            choose.addEventListener("click", () => {
+                if(!window.cmsClubhouse){ return; }
+                const now = window.cmsClubhouse.set(theme[0]);
+                settingsClubhouseLooking = now;
+                show();
+                // The CHOOSE button is gone now: keep focus inside Settings on this clubhouse's own choice (Codex #1687).
+                choices.find(choice => choice.dataset.clubhouseChoice === now)?.focus?.({ preventScroll: true });
+                if(typeof window.showAppNotice === "function"){
+                    window.showAppNotice(`${theme[1]} is on.`, "success", 2500);
+                }
+            });
+            action.append(choose);
+        }
+        for(const choice of choices){
+            const k = choice.dataset.clubhouseChoice;
+            choice.setAttribute("aria-pressed", String(k === theme[0]));
+            if(k === current){ choice.setAttribute("data-in-use", ""); }else{ choice.removeAttribute?.("data-in-use"); }
+            choice.setAttribute("aria-label", `${SETTINGS_CLUBHOUSE_THEMES.find(([x]) => x === k)[1]}${k === current ? ", in use" : ""}`);
+        }
+    }
+    show();
+    panel.append(picker, stage);
+    return panel;
 }
 
 function createDataPanel(){
@@ -1164,7 +1271,6 @@ function createDataPanel(){
     );
 
     if(active){ panel.append(info, actions, note); }else{ panel.append(info, note); }
-    panel.append(createClubhouseControl());
     return panel;
 }
 
@@ -1174,6 +1280,7 @@ function renderSettings(){
 
     const fragment = document.createDocumentFragment();
     fragment.append(
+        createClubhouseShowcase(),
         createApplicationPanel(),
         createMotionPanel(),
         createOfflinePanel(),

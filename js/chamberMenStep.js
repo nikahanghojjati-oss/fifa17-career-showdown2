@@ -28,6 +28,10 @@
   // r100 FZ2-04: a server time check still unanswered after CHECK_KEEP_MS is let go (a dead line): a screen opened later no
   // longer waits on it.
   const CHECK_KEEP_MS=15000;
+  // r101 OR-4 (Opus review of #1685): the clock's retries after the server refused a send (permission: every write refused for
+  // write authority, the session or device no longer valid) wait longer each time, 1.5 s doubling to 12 s, instead of a
+  // transaction round (2 reads) every 1.5 s for as long as the refusals last. A send the server takes starts again at 1.5 s.
+  const SEND_BACKOFF_MAX_MS=12000;
   // Codex C2: past the rival's lock-in by the pick clock, the last kick's reveal and 2 s for the network, a pick lands as the
   // timeout '-'. The Rules hold 16.6 s (the 2.2.0 reveal); this phone's own limit is never longer.
   const LATE_MS=PICK_MS+KICK_MS+2000;
@@ -471,12 +475,17 @@
   // starts it. cmsOnReturn: the screen up now starts a check when the page is shown again. r100 FZ3-01: a return that no screen
   // checked marks cmsSlept itself (a screen opened and closed while the page was hidden had cleared it; a page born hidden had
   // no hide to mark).
-  const cmsTimeChecks=new Set();
+  // r101 OR-5 (Opus review of #1685): a check let go after CHECK_KEEP_MS that then lands (a token refresh slower than 15 s) still
+  // corrects the time; a screen opened after it was let go set its clock on the stale time and never heard of it. Such checks
+  // are kept as late checks until one lands: a screen opened meanwhile follows them for a rebuild only (no hold), as the screen
+  // that started them does (FX2-01). Any check landing ends the late ones (the time has been corrected).
+  const cmsTimeChecks=new Set(),cmsLateChecks=new Set();
   let cmsSlept=false,cmsOnReturn=null;
   function cmsCheckTime(io){
     cmsSlept=false;
-    const check=Promise.resolve().then(()=>io.resync?.()).catch(()=>{}),drop=()=>{cmsTimeChecks.delete(check);};
-    cmsTimeChecks.add(check);check.then(drop);cmsWait(CHECK_KEEP_MS).then(drop);
+    const check=Promise.resolve().then(()=>io.resync?.()).catch(()=>{});
+    cmsTimeChecks.add(check);check.then(()=>{cmsTimeChecks.delete(check);cmsLateChecks.clear();});
+    cmsWait(CHECK_KEEP_MS).then(()=>{if(cmsTimeChecks.delete(check))cmsLateChecks.add(check);});
     return check;
   }
   try{const doc=cmsDoc();doc&&doc.addEventListener?.("visibilitychange",()=>{if(doc.visibilityState==="hidden"){cmsSlept=true;return;}if(cmsOnReturn)cmsOnReturn();else cmsSlept=true;});}catch(_error){}
@@ -489,7 +498,7 @@
       // record: the latest from the server. shown: how many kicks are shown (drawn or replayed) on screen. clock: {kick,
       // deadline} in server ms. sel: this manager's choice for the kick on now. revealUntil: the server time the kick on
       // screen stops being shown.
-      let record=null,confirmed=null,lastWriteMs=null,shown=0,clock=null,selKick=0,sel=null,revealUntil=0,revealing=null,sending=false,lastSendFail=-Infinity,notice=null,finished=false,stop=null,first=true,resultShown=false,kickToken=0,resyncing=false,resyncSeq=0;
+      let record=null,confirmed=null,lastWriteMs=null,shown=0,clock=null,selKick=0,sel=null,revealUntil=0,revealing=null,sending=false,lastSendFail=-Infinity,refusedSends=0,notice=null,finished=false,stop=null,first=true,resultShown=false,kickToken=0,resyncing=false,resyncSeq=0;
       const now=()=>{try{return io.now();}catch(_error){return Date.now();}};
       const locked=()=>cmsLocked&&cmsLocked.rivalryId===ctx.rivalryId&&cmsLocked.showdown===ctx.confirmedAtMs&&cmsLocked.season===ctx.season&&cmsLocked.role===me?cmsLocked:null;
       // r100 FR7-04: the retry hold-off and the notice run on the page's steady clock, never the phone's wall clock (a clock
@@ -617,6 +626,8 @@
         const lock=locked();if(lock&&lock.kick!==n)cmsLocked=null;
         if(selKick!==n){selKick=n;sel=null;clock=null;}
         if(lock&&lock.kick===n&&!sel&&lock.letter!==engine.timeout)sel=lock.letter;
+        // r101 OR-1: the clock locked the kick on '-' (send() clears the chosen side): no side shows pressed; the words say time is up.
+        const timeUp=Boolean(lock&&lock.kick===n&&lock.letter===engine.timeout);
         // Codex #1232: the clock runs from the rival's lock-in on the server (the record's updatedAt: while he is one kick ahead,
         // the last write is his), so leaving and reopening the screen never restarts it. The last kick's reveal on this phone
         // still gets its time, never more than KICK_MS on top of the shared deadline.
@@ -628,7 +639,7 @@
         // Fable F17-02: a failed send's notice stays up for NOTICE_MS instead of being written over by the next tick. Fable
         // F17-03: no clock until the rival locks in, and it says so.
         const theirPart=shooting?"dive":"shot";
-        ui.status.textContent=notice&&steady()<notice.until?notice.text:theirsSent>=n?`${NAMES[other]} has picked his ${theirPart}. Lock in your ${part}.`:`Pick your ${part}, then lock in. No clock until ${NAMES[other]} locks in his ${theirPart}.`;
+        ui.status.textContent=notice&&steady()<notice.until?notice.text:timeUp?"Time is up.":theirsSent>=n?`${NAMES[other]} has picked his ${theirPart}. Lock in your ${part}.`:`Pick your ${part}, then lock in. No clock until ${NAMES[other]} locks in his ${theirPart}.`;
         if(clock&&!stageShown){ui.goal.awaitScene?.();showStage();}
         if(clock){
           const left=Math.max(0,clock.deadline-now());
@@ -637,17 +648,17 @@
         }else ui.clock.textContent="";
       };
       const send=timedOut=>{
-        if(sending||finished||timedOut&&steady()-lastSendFail<SEND_RETRY_MS)return;
+        if(sending||finished||timedOut&&steady()-lastSendFail<Math.min(SEND_BACKOFF_MAX_MS,SEND_RETRY_MS*2**Math.max(0,refusedSends-1)))return;
         const kick=engine.progress(record).done+1;
         if(engine.nextKick(record,me)!==kick)return;
         // r100 FZ1: the kick's locked letter, if any, is the one sent (LOCK IN or the clock); otherwise this send locks it.
         const lock=locked(),keep=lock&&lock.kick===kick?lock.letter:null;
         if(!timedOut&&!sel&&!keep)return;
         const letter=keep||engine.pick(timedOut?null:sel),mine=keep?lock:{rivalryId:ctx.rivalryId,showdown:ctx.confirmedAtMs,season:ctx.season,role:me,kick,letter};
-        cmsLocked=mine;if(letter!==engine.timeout)sel=letter;
+        cmsLocked=mine;sel=letter===engine.timeout?null:letter;
         sending=true;setChoices(false,sel);
         cmsSend(io,ctx,letter,kick,stop?.live?.()===false?null:confirmed).then(result=>{
-          sending=false;
+          sending=false;refusedSends=0;
           // r100 FZ2-02: the letter is on the record: the lock has done its work.
           if(result&&result.ok&&cmsLocked===mine)cmsLocked=null;
           if(result&&result.ok){notice=null;if(!behind(result.record))record=result.record;render();return;}
@@ -657,9 +668,10 @@
           sending=false;lastSendFail=steady();root.CareerModeFirestoreBudget?.noteError?.(error);
           // r100 FZ1: the server refused the letter itself (the transaction's permission refusal, on the record as it is now): the
           // lock ends and the clock's '-' goes next. Any other failure keeps it.
-          if(/permission/i.test(String(error&&error.code||""))&&cmsLocked===mine)cmsLocked=null;
+          if(/permission/i.test(String(error&&error.code||""))){if(cmsLocked===mine)cmsLocked=null;refusedSends+=1;}
           // A refused write means the record moved (the listener brings it); anything else is shown and retried by the clock.
-          if(!/permission|aborted|failed-precondition/i.test(String(error&&error.code||"")))notice={text:"The pick did not go through. Tap LOCK IN again.",until:steady()+NOTICE_MS};
+          // r101 OR-1: a '-' is sent again by the clock, so its notice never asks for LOCK IN.
+          if(!/permission|aborted|failed-precondition/i.test(String(error&&error.code||"")))notice={text:letter===engine.timeout?"Time is up. Trying again.":"The pick did not go through. Tap LOCK IN again.",until:steady()+NOTICE_MS};
           render();
         });
       };
@@ -694,6 +706,8 @@
       // the same hold for each (oldest first, so the newest ends it), then the clock from the corrected time.
       if(cmsSlept)cmsCheckTime(io);
       for(const check of cmsTimeChecks)follow(check);
+      // r101 OR-5: a check let go before this screen opened may still land: the clock is then set again from the corrected time.
+      for(const check of cmsLateChecks)check.then(()=>{if(finished)return;clock=null;render();});
       // ---- input ----
       for(const kind of ["shot","dive"])for(const b of Object.values(ui.rows[kind].buttons))b.addEventListener("click",()=>{if(b.disabled||ui.rows[kind].row.hidden)return;sel=b.dataset.side;setChoices(true,sel);});
       ui.lock.addEventListener("click",()=>send(false));

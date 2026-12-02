@@ -1,0 +1,9 @@
+{
+  "path": "tests/contracts/r101-p3-prime-pack-contracts.cjs",
+  "patterns": [
+    "^js/(iconGuessStep|iconGuess|iconNames)\\.js$",
+    "^data/icons\\.js$",
+    "^tests/contracts/r101\\-p3\\-prime\\-pack\\-contracts\\.cjs$",
+    "^tests/pos20-registry/r101\\-p3\\-prime\\-pack\\-contracts\\.json$"
+  ]
+}

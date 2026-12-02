@@ -23,13 +23,14 @@ ok("Season Commit: during the wait the 15 s check reads the commit from the serv
 // S2: psscWaitCheckPath and psscWaitCheck, run on their own.
 const line=source.match(/  function psscWaitCheckPath\(\)\{[^\n]*\n/);assert.ok(line,"psscWaitCheckPath is where it was");
 assert.doesNotMatch(line[0]+check[0],/runTransaction|getDoc|setDoc|wantFresh|onSnapshot/,"the wait check makes no read of its own");
-const slow=source.match(/  const WAIT_CHECK_SLOW_MS=60000;[^\n]*\n/)[0];
+const slow=source.match(/  const WAIT_CHECK_SLOW_MS=60000;[^\n]*\n/)[0],steady=source.match(/  const psscSteadyNow=[^\n]*\n/);assert.ok(steady,"the wait check's steady clock (r101 Fable FC3-03)");
+assert.doesNotMatch(check[0],/Date\.now\(\)/,"the wait check never reads the wall clock (r101 Fable FC3-03: a clock set back paused it or stretched its fast window)");
 const world=()=>{
   const state={waiting:true,hidden:false,offline:false,busy:false,request:{rivalryId:"pair_x",seasonNumber:2},throwKey:false,now:0,asked:[],ticks:0,light:[]};
   const sandbox={FAST_POLL_WINDOW_MS:180000,Date:{now:()=>state.now},get busy(){return state.busy;},
     root:{get document(){return {visibilityState:state.hidden?"hidden":"visible"};},get navigator(){return {onLine:!state.offline};},CareerModeFirestoreBudget:{readServerNext:path=>state.asked.push(path)}},
     psscWaitingKey:()=>{if(state.throwKey)throw new Error("x");return state.waiting?"pair_x|2|commit":"";},psscRequestContext:()=>state.request,psscTick:light=>{state.ticks+=1;state.light.push(light===true);}};
-  vm.createContext(sandbox);vm.runInContext(`${line[0]}${slow}${check[0]}`,sandbox);
+  vm.createContext(sandbox);vm.runInContext(`${steady[0]}${line[0]}${slow}${check[0]}`,sandbox);
   return {state,tick:()=>vm.runInContext("psscWaitCheck()",sandbox)};
 };
 const run=options=>{const w=world();Object.assign(w.state,options);w.tick();return {asked:w.state.asked,ticks:w.state.ticks};};

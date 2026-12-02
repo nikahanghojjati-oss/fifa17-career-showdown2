@@ -35,7 +35,7 @@
   --ed-hair:rgba(228,191,108,.24);
   --ed-hair-2:rgba(228,191,108,.5);
   --ed-foil:linear-gradient(176deg,#fff0c4 0%,#f0cd7c 34%,#c9973c 66%,#efce80 100%);
-  --ed-marble:url("assets/marble.webp");
+  --ed-marble:url("assets/marble.webp");      /* the Wooden Clubhouse's own stone (css/r78-marble-tile.webp) */
   --ed-diamond:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='%23e4bf6c'/%3E%3C/svg%3E");
   --ed-serif:var(--r95-font);
   --ed-text:var(--r95-font);
@@ -46,6 +46,19 @@
   --bg:var(--ed-page);--panel:var(--ed-stone);--gold:var(--ed-gold);--gold-soft:#cfa95c;--text:var(--ed-ivory);
   --muted:var(--ed-ivory-2);--line:rgba(228,191,108,.18);--display:var(--ed-serif);--body:var(--ed-sans);
 }
+/* r101 (Nik 2026-12-01: every slab and background matches the clubhouse): the Story's marble panels are the picked clubhouse's
+   own panel marble, the same file the game draws (css/r78-marble-tile-<clubhouse>.webp, cut from its painted slab). The pick
+   is this device's (localStorage cmsClubhouseTheme, set in Settings), read by the line at the top of index.html and book.html. */
+html[data-clubhouse="silver"]{--ed-marble:url("../css/r78-marble-tile-silver.webp")}
+html[data-clubhouse="black"]{--ed-marble:url("../css/r78-marble-tile-black.webp")}
+html[data-clubhouse="matte"]{--ed-marble:url("../css/r78-marble-tile-matte.webp")}
+html[data-clubhouse="ruby"]{--ed-marble:url("../css/r78-marble-tile-ruby.webp")}
+html[data-clubhouse="emerald"]{--ed-marble:url("../css/r78-marble-tile-emerald.webp")}
+html[data-clubhouse="lapis"]{--ed-marble:url("../css/r78-marble-tile-lapis.webp")}
+html[data-clubhouse="rosequartz"]{--ed-marble:url("../css/r78-marble-tile-rosequartz.webp")}
+html[data-clubhouse="amethyst"]{--ed-marble:url("../css/r78-marble-tile-amethyst.webp")}
+html[data-clubhouse="viola"]{--ed-marble:url("../css/r78-marble-tile-viola.webp")}
+html[data-clubhouse="turquoise"]{--ed-marble:url("../css/r78-marble-tile-turquoise.webp")}
 .book-body{--paper:var(--ed-stone);--ink:var(--ed-ivory);--sub:var(--ed-ivory-2);--rule:rgba(228,191,108,.2)}
 .book-body[data-theme=light]{
   --paper:#f8f2e4;--ink:#1d1a14;--sub:#55503f;--rule:#d8caa9;--gold:#83601d;--text:#1d1a14;--muted:#55503f;

@@ -134,7 +134,15 @@ async function shownRoom(page){
         state.log.length = 0;  // from the activation on: release B's first boot
         await steady(page, () => page.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); if(!reg.waiting) return; const c = new MessageChannel(); await new Promise(ok => { c.port1.onmessage = ok; reg.waiting.postMessage({ type: "CMS_ACTIVATE_UPDATE" }, [c.port2]); setTimeout(ok, 15000); }); })).catch(() => {});
         await steady(page, () => page.waitForFunction(async r => { const reg = await navigator.serviceWorker.getRegistration(); return Boolean(reg && reg.active && !reg.waiting); }, REV_B, { timeout: 60000, polling: 500 }));
-        await page.goto(base, { waitUntil: "domcontentloaded" });
+        // r101 H3-01/H3-02 (#1692): a page taken over by a worker it did not ask for reloads itself at its next safe Home moment
+        // (1.2 s), so that reload can abort this navigation. Then the page is already on its way to release B: wait for it and
+        // open Home once more. Every check below still runs on release B.
+        try { await page.goto(base, { waitUntil: "domcontentloaded" }); }
+        catch(error){
+          if(!/ERR_ABORTED/.test(String(error && error.message))) throw error;
+          await page.waitForLoadState("domcontentloaded").catch(() => {});
+          await page.goto(base, { waitUntil: "domcontentloaded" });
+        }
         await steady(page, () => controlled(page, REV_B));
         await steady(page, () => homeUp(page));
         await page.waitForTimeout(2500);

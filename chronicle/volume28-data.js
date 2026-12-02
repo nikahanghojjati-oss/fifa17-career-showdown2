@@ -4,7 +4,7 @@
    clubhouses and Nik's only-the-new-paintings rule; hero faces; POS1M, the Gate lanes and Fable's final round with its fixes;
    no Rules change, no mixed versions, the rollback line; 3.0.0 going live (dateless until it ships). Written 30 November 2026
    from gameplay/r100. Loaded by volume28.js. Builder: gameplay/r100/threads/bump/v28.py (project files), or edit this JSON
-   directly. */
+   directly. 3.1.0 (r101) has its own Volume 29 (volume29-data.js). */
 window.CHRONICLE_VOLUME28={
  "capturedAt": "2026-11-30T16:00:00Z",
  "part": {

@@ -262,7 +262,7 @@
   }
   async function srjCheckForJoinOnce(sessionId,generation){
     /* r100 B6 JOIN speed: only a check that read the session lets the timed checks stand down (a failed read checks again on the next 4 s check) */
-    let settled=false;
+    let settled=false;const wakes=srjJoinWakes;
     try{
       root.CareerModeFirestoreBudget?.wantFresh?.();
       const context=await srjResolveContext();
@@ -273,7 +273,7 @@
       settled=read&&(result.state==="open"||take);
       if(take)srjAcceptResult(result,context,"host",result.state==="active"?"The other manager joined. Private session is active with exactly the two paired rivalry accounts.":`Private session refreshed at revision ${result.revision}.`);
     }catch(_error){}
-    finally{srjJoinCheckedAt=settled?Date.now():0;}
+    finally{srjJoinCheckedAt=settled&&wakes===srjJoinWakes?Date.now():0;}
   }
   async function srjRetryPendingOperation(){
     if(srjRetireEnded())return {ok:false,code:"REMOTE_JOINING_SHOWDOWN_ENDED",message:srjState.message};
@@ -413,11 +413,17 @@
      wait's timed checks; and a paused wait (its window ran out: TRY AGAIN) releases its listener until the wait resumes, and a
      check still running when the wait paused joins nothing. */
   let srjOfferWaitRivalryId=null,srjOfferCheckedAt=0,srjOfferWaking=null,srjJoinCheckedAt=0,srjJoinWaking=null;
+  /* r101 FX4-03 (Fable FX4, Remote Joining side): a wake that came while a check was on its way (its read may have left before the
+     change the wake reports) used to be stamped over by that check's "nothing new", so the timed checks stood down for up to the
+     30 s backstop; the pair side was fixed in #1684. Every wake is counted, and a check stamps only when no wake came while it
+     ran: the next timed check then reads (at most one read, only after a real change). */
+  let srjOfferWakes=0,srjJoinWakes=0;
   function srjBudget(){const budget=root.CareerModeFirestoreBudget;return budget&&typeof budget.watchWaitPoint==="function"?budget:null;}
   function srjWatchHealthy(path){const live=root.CareerModeFirestoreBudget?.stats?.();return Boolean(path&&live?.watchHealthy===true&&live.watching===path);}
   function srjOfferWaitPath(generation){return srjOfferWaitRivalryId&&generation===srjWaitGeneration&&srjState.auto==="waiting"&&!srjState.waitRetry&&!srjHasNonterminalSession()&&root.document?.visibilityState!=="hidden"?`rivalries/${srjOfferWaitRivalryId}/sessionOffers/current`:null;}
   function srjWatchOfferWait(generation){const budget=srjBudget();if(!budget)return null;let path=null;try{path=srjOfferWaitPath(generation);}catch(_error){path=null;}try{budget.watchWaitPoint("remote-join-offer",path,()=>srjOfferWake(generation));}catch(_error){}return path;}
   function srjOfferWake(generation){
+    srjOfferWakes+=1;
     /* FR3-03: a wake while busy cannot check now; it lets no timed check stand down, so the next 3 s check reads */
     if(generation===srjWaitGeneration&&srjState.busy)srjOfferCheckedAt=0;
     if(generation!==srjWaitGeneration||srjState.busy||srjState.auto!=="waiting"||srjState.waitRetry||srjHasNonterminalSession())return;
@@ -427,6 +433,7 @@
   function srjJoinWaitPath(sessionId){return srjHostWaitingForJoin(sessionId)&&!srjState.waitRetry&&srjState.rivalryId&&root.document?.visibilityState!=="hidden"?`rivalries/${srjState.rivalryId}/sessions/${sessionId}`:null;}
   function srjWatchJoinWait(sessionId,generation){const budget=srjBudget();if(!budget)return null;let path=null;try{path=generation===srjWaitGeneration?srjJoinWaitPath(sessionId):null;}catch(_error){path=null;}try{budget.watchWaitPoint("remote-join-session",path,()=>srjJoinWake(sessionId,generation));}catch(_error){}return path;}
   function srjJoinWake(sessionId,generation){
+    srjJoinWakes+=1;
     if(generation===srjWaitGeneration&&srjState.busy)srjJoinCheckedAt=0;
     if(generation!==srjWaitGeneration||srjState.busy||srjState.waitRetry||!srjHostWaitingForJoin(sessionId))return;
     srjJoinWaking=generation;
@@ -517,7 +524,7 @@
     /* r100 B6 JOIN speed: only a check that found nothing to do lets the timed checks stand down. A failed read, or an offer it
        could not join (another tab of this phone joined it a moment earlier), is checked again on the next 3 s check as before:
        the listener wakes only on a change, and none may come. */
-    let settled=false;
+    let settled=false;const wakes=srjOfferWakes;
     try{
       const context=await srjResolveContext(),offer=await srjReadOffer(context);
       /* FR3-03 (Fable FR3): only "no offer to join" settles; an offer this wait could not take now (busy) is checked again */
@@ -527,7 +534,7 @@
         if(adopted){settled=true;srjSetState({auto:null,waitRetry:false});return;}
       }else settled=!joinable;
     }catch(_error){}
-    finally{srjOfferCheckedAt=settled?Date.now():0;}
+    finally{srjOfferCheckedAt=settled&&wakes===srjOfferWakes?Date.now():0;}
   }
   function srjWaitForOffer(startedAt=Date.now(),generation=srjWaitGeneration){
     srjStopOfferWait();

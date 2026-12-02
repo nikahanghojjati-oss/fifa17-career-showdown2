@@ -9,6 +9,12 @@ let deferredInstallPrompt=window.__cmsDeferredInstallPrompt||null;
 let activationRequested=false;
 let lastActivationMessage="";
 let controllerReloaded=false;
+// r101 hunt H3-01/H3-02: the worker that served this page. A new worker taking it over (controllerchange) means this page runs
+// old files under the new build's worker, which pre-launch forbids (one version per device): it reloads at once when this page
+// asked for the update, else at its next safe moment on Home (the auto-update's own test). A first install (no worker at start,
+// the page came from the network) is taken over by the worker of this same build, so only a later change reloads it.
+let pageHadController=Boolean(navigator.serviceWorker?.controller);
+let controllerReloadTimer=null;
 let installPromptCaptured=Boolean(deferredInstallPrompt);
 let installedStandalone=false;
 let offlineReady=false;
@@ -269,6 +275,35 @@ function scheduleAutoApplyUpdate(){
         window.showAppNotice?.("Updating Career Mode Showdown to the latest version…","info",6000);
         await activateWaitingUpdate({quiet:true});
     },AUTO_UPDATE_DELAY_MS);
+}
+function onWorkerControllerChange(){
+    if(activationRequested&&!controllerReloaded){
+        controllerReloaded=true;
+        location.reload();
+        return;
+    }
+    // H3-01: this page asked, but the worker's answer came after the 4.5 s wait (activationRequested was cleared) and it
+    // activated anyway. H3-02: another tab of this browser applied the update. Either way this page is old: reload when safe.
+    if(pageHadController&&!controllerReloaded)scheduleControllerReload(AUTO_UPDATE_DELAY_MS);
+    pageHadController=true;
+    void verifyOfflineReadiness(navigator.serviceWorker.controller);
+}
+// r101 Fable FC3-02: an old page waiting for its Home moment re-tests the moment its tab is shown again, not up to 15 s
+// later, so a quick tap after switching back cannot carry the old page into the next step.
+function onReloadTabShown(){
+    if(document.visibilityState!=="visible"||!controllerReloadTimer||controllerReloaded)return;
+    clearTimeout(controllerReloadTimer);controllerReloadTimer=null;
+    scheduleControllerReload(0);
+}
+function scheduleControllerReload(delayMs){
+    if(controllerReloadTimer||controllerReloaded)return;
+    controllerReloadTimer=setTimeout(()=>{
+        controllerReloadTimer=null;
+        if(controllerReloaded)return;
+        if(document.visibilityState==="hidden"||!autoUpdateSafe()){scheduleControllerReload(15000);return;}
+        controllerReloaded=true;
+        location.reload();
+    },delayMs);
 }
 // r90 W8: the install holds only the essential shell; the later screens' offline pack downloads once the worker is active, at
 // idle and a little after Home, two files at a time (service-worker.js CMS_FILL_OFFLINE_PACK). One ask per page.
@@ -592,14 +627,8 @@ function initializeOfflineApplication(){
         return;
     }
 
-    navigator.serviceWorker.addEventListener("controllerchange",()=>{
-        if(activationRequested&&!controllerReloaded){
-            controllerReloaded=true;
-            location.reload();
-            return;
-        }
-        void verifyOfflineReadiness(navigator.serviceWorker.controller);
-    });
+    navigator.serviceWorker.addEventListener("controllerchange",onWorkerControllerChange);
+    document.addEventListener("visibilitychange",onReloadTabShown);
 
     // r87 first load: the worker's install precaches the whole shell (about 4 MB, and again on every release), which shared
     // the phone's link with Home and held the Reus loading screen about 4 s longer on a slow phone. Registration and the update
