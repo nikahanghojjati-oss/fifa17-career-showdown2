@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03 7:27 PM Boston time (EST)",
+ "generated": "2026-12-03 7:32 PM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5471,7 +5471,7 @@
   "physio": {
    "state": "clear",
    "line": "All clear: every check has a machine.",
-   "gate": "POS20 #304 6/16",
+   "gate": "",
    "source": "physio"
   },
   "v_headline": "Queued next",
@@ -6257,7 +6257,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 37283
+    "waiting_min": 37287
    },
    {
     "id": "HO-059",
