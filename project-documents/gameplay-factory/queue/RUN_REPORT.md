@@ -1,4 +1,4 @@
-# Mega factory run report · 2026-12-06T16:29:46Z
+# Mega factory run report · 2026-12-06T16:33:48Z
 
 Taken 551 of 552 jobs. By state: closed 82, merged 226, pr_open 34, retired 209, waiting 1
 
@@ -37,7 +37,7 @@ gameplay/train-rivalry-legacy-3 | 5 of 5 | [#536](https://github.com/nikahanghoj
 gameplay/train-rivalry-legacy-4 | 5 of 5 | [#539](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/539) | closed
 gameplay/train-career-screens-1 | 5 of 5 | [#586](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/586) | merged
 gameplay/train-career-screens-2 | 5 of 5 | [#686](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/686) | merged
-gameplay/train-rivalry-legacy-5 | 2 of 5 | [#542](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/542) | closed
+gameplay/train-rivalry-legacy-5 | 5 of 5 | [#542](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/542) | closed
 gameplay/train-rivalry-legacy-6 | 5 of 5 | [#721](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/721) | merged
 gameplay/train-rules-settings-1 | 5 of 5 | [#587](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/587) | closed
 gameplay/train-rules-settings-2 | 5 of 5 | [#687](https://github.com/nikahanghojjati-oss/fifa17-career-showdown2/pull/687) | merged
