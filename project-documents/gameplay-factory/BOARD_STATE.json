@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06 4:09 PM Boston time (EST)",
+ "generated": "2026-12-06 4:12 PM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -5432,7 +5432,7 @@
    "reply": "no",
    "boston": "Mon 5 Oct 8:46 AM"
   },
-  "head": "3a7d45b7",
+  "head": "3a7d45b",
   "head_boston": "Wed 25 Nov 9:54 PM",
   "latest_id": "G2V-016",
   "feed_matches_latest": false,
@@ -5461,7 +5461,7 @@
  },
  "two": {
   "live": {
-   "sha": "27730edb",
+   "sha": "27730ed",
    "revision": "3.1.1-r101",
    "when": "2026-12-02T15:25:04Z",
    "subject": "Release 3.1.1: music plays again (Audius mirror fallback) (#1697)",
@@ -6257,7 +6257,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 41405
+    "waiting_min": 41407
    },
    {
     "id": "HO-059",
