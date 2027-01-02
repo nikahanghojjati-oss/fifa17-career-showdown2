@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01 10:41 PM Boston time (EST)",
+ "generated": "2027-01-02 5:50 AM Boston time (EST)",
  "relay": {
   "live": true,
   "count": 601,
@@ -6257,7 +6257,7 @@
     "path": "project-documents/leads-relay/handoffs/HO-058_r90-visualidentity-js-changed-flat-crest.md",
     "worker": "",
     "pickup_min": null,
-    "waiting_min": 79237
+    "waiting_min": 79665
    },
    {
     "id": "HO-059",
